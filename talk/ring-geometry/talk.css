@@ -224,3 +224,33 @@ dialog [aria-current="step"] { font-weight: 700; color: var(--green); background
 @media (prefers-reduced-motion: reduce) {
   [data-result] { transition: none; }
 }
+
+.weak-maps { display: grid; grid-template: 1fr / minmax(0, 1fr); }
+.weak-maps canvas { grid-area: 1 / 1; }
+.story-readout h3 {
+  margin: .22em 0 0;
+  color: var(--green);
+  font-family: var(--sans);
+  font-size: 1.02em;
+  line-height: 1.35;
+}
+.story-readout { min-height: 7em; }
+.story-readout:has(+ .formal-statement:not([hidden])) { min-height: 0; }
+.formal-statement {
+  margin-top: .58em;
+  padding-top: .55em;
+  border-top: 1px solid var(--edge);
+  font-size: .88em;
+}
+.formal-statement:not([hidden]) { animation: theorem-reveal .3s ease-out both; }
+@keyframes theorem-reveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.scene { scroll-margin-top: 72px; }
+@media (max-width: 780px) {
+  .theorem-scene .formal-statement { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .formal-statement:not([hidden]) { animation: none; }
+}

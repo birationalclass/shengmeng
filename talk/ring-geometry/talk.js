@@ -46,24 +46,39 @@ const lineCases = {
 
 const weakCases = [
   {
-    height: 1, detail: 0,
-    formula: String.raw`V_{\mathbb C}(I_1)=\{(-1,1),(1,1)\}`,
-    text: "两个根在实轴上，同时也是复数根。"
+    height: 1, complex: 0, detail: 0,
+    beat: "两点各在一边",
+    formula: String.raw`c=1,\quad x=\pm1,\quad y=1`,
+    text: "如果继续降下直线，这两点会怎样？",
+    caption: "这里画的是实坐标 (x,y)，两个标记是真正的交点。"
   },
   {
-    height: 0, detail: 0,
-    formula: String.raw`V_{\mathbb C}(I_0)=\{(0,0)\},\qquad x^2=0`,
-    text: "只有一个不同的零点。消元得到的多项式 x² 在此有二重根。"
+    height: 0, complex: 0, detail: 0,
+    beat: "两点在原点相遇",
+    formula: String.raw`c=0,\quad V_{\mathbb R}(x^2,y)=\{(0,0)\}`,
+    text: "只有一个不同的零点。消元得到的 x² 在这里有二重根。",
+    caption: "直线与抛物线在原点相切。点的位置与重数是两件事。"
   },
   {
-    height: -1, detail: 0,
-    formula: String.raw`V_{\mathbb C}(I_{-1})=\{(i,-1),(-i,-1)\}`,
-    text: "两根沿虚轴分开。实数零点集为空，复数零点集有两点。"
+    height: -1, complex: 0, detail: 0,
+    beat: "图上没有交点了",
+    formula: String.raw`x^2=-1,\qquad V_{\mathbb R}(y-x^2,y+1)=\varnothing`,
+    text: "问题留在这里。没有实数解，换一个底域会怎样？",
+    caption: "仍在实平面观察。直线 y = −1 与这条抛物线没有实交点。"
   },
   {
-    height: -1, detail: 1,
-    formula: String.raw`\mathfrak m_+=(x-i,y+1),\qquad \mathfrak m_-=(x+i,y+1)`,
-    text: "在两个点分别取值，得到两个满同态到 ℂ。两个核都是包含 I₋₁ 的极大理想。"
+    height: -1, complex: 1, detail: 0,
+    beat: "同一个方程，重新看见两点",
+    formula: String.raw`V_{\mathbb C}(y-x^2,y+1)=\{(i,-1),(-i,-1)\}`,
+    text: "右图改画 x 的复数坐标，y 的值仍为 −1。",
+    caption: "两点画在复数 x 平面的虚轴上。原系统的解是 ℂ² 中的 (±i,−1)。"
+  },
+  {
+    height: -1, complex: 1, detail: 1,
+    beat: "每个点都给出一个极大理想",
+    formula: String.raw`\mathfrak m_\pm=(x\mp i,y+1)`,
+    text: "",
+    caption: "复数点与其代入同态的核相对应。"
   }
 ];
 
@@ -130,6 +145,13 @@ function updateReadouts(key) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.value) === state[id]));
     }
   }
+  if (!key || key === "weak") {
+    get("weak-beat").textContent = weakCases[state.weak].beat;
+    const revealed = state.weak === weakCases.length - 1;
+    get("weak-text").hidden = revealed;
+    get("weak-theorem").hidden = !revealed;
+    get("weak-equivalence").hidden = !revealed;
+  }
 }
 
 function targetVisual() {
@@ -144,6 +166,7 @@ function targetVisual() {
     verticalOpacity: state.axes !== 2 ? 1 : 0,
     horizontalOpacity: state.axes !== 1 ? 1 : 0,
     height: weakCases[state.weak].height,
+    complex: weakCases[state.weak].complex,
     detail: weakCases[state.weak].detail,
     phase: state.strong
   };
@@ -160,14 +183,28 @@ function drawCurrent() {
   const slide = slides[current];
   for (const canvas of slide.querySelectorAll("canvas")) {
     const kind = canvas.dataset.plot;
-    if (kind === "weak" || kind === "strong") window.NullstellensatzPlot?.draw(canvas, kind, visual);
-    else window.RealPlots?.draw(canvas, kind, visual);
+    if (kind === "weak-real" || kind === "weak") {
+      const opacity = kind === "weak-real" ? 1 - visual.complex : visual.complex;
+      canvas.style.opacity = opacity;
+      canvas.setAttribute("aria-hidden", String(opacity < .5));
+      if (opacity === 0) continue;
+      if (kind === "weak-real") window.RealPlots?.draw(canvas, "intersection", { ...visual, intersection: visual.height });
+      else window.NullstellensatzPlot?.draw(canvas, kind, visual);
+    } else if (kind === "strong") {
+      window.NullstellensatzPlot?.draw(canvas, kind, visual);
+    } else {
+      window.RealPlots?.draw(canvas, kind, visual);
+    }
   }
   if (slide.id === "intersection") {
     get("intersection-parameter").textContent = parameterLabel(visual.intersection, visual.intersection === state.intersection);
   }
   if (slide.dataset.sequence === "weak") {
     get("weak-parameter").textContent = parameterLabel(visual.height, visual.height === weakCases[state.weak].height);
+    const field = visual.complex === 0
+      ? "实坐标 (x,y) 平面"
+      : visual.complex === 1 ? "复数 x 平面" : "切换观察坐标";
+    get("weak-plane-mode").textContent = field;
   }
 }
 
@@ -263,7 +300,7 @@ function scheduleNextStep(name) {
     }
     setCase(name, next);
     scheduleNextStep(name);
-  }, 3000);
+  }, name === "weak" && state.weak === 2 ? 4900 : 3000);
 }
 
 for (const [id, key] of [["point-x", "pointX"], ["point-y", "pointY"], ["parameter", "parameter"]]) {

@@ -7,11 +7,11 @@
   <meta name="description" content="从点代入的核、曲线的坐标环和交点的重数，走到素理想与极大理想。">
   <title>从方程到图形，再从图形到环 · 孟晟</title>
   <link rel="stylesheet" href="../../study/spectral/vendor/katex.min.css">
-  <link rel="stylesheet" href="talk.css?v=20261130-nullstellensatz">
+  <link rel="stylesheet" href="talk.css?v=20261130-zero-story">
   <script src="../../study/spectral/vendor/katex.min.js" defer></script>
-  <script src="real-plots.js?v=20261130-nullstellensatz" defer></script>
-  <script src="nullstellensatz-plot.js?v=20261130-nullstellensatz" defer></script>
-  <script src="talk.js?v=20261130-nullstellensatz" defer></script>
+  <script src="real-plots.js?v=20261130-zero-story" defer></script>
+  <script src="nullstellensatz-plot.js?v=20261130-zero-story" defer></script>
+  <script src="talk.js?v=20261130-zero-story" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -222,39 +222,46 @@
 
   <section class="scene theorem-scene" id="nullstellensatz" data-title="希尔伯特零点定理 · 弱形式" data-sequence="weak">
     <p class="chapter">§6　希尔伯特零点定理</p>
-    <h2>弱形式 · 方程有没有共同零点？</h2>
+    <h2>图上的交点消失了，解去哪儿了？</h2>
     <div class="split">
       <div class="copy">
-        <p class="theorem-statement">设 <span data-m="k"></span> 是代数闭域。<span data-m="k[x_1,\ldots,x_n]"></span> 的每个真理想在 <span data-m="k^n"></span> 中都有共同零点。</p>
-        <p class="theorem-equivalent">等价地，每个极大理想都是某个 <span data-m="a\in k^n"></span> 的代入同态的核。</p>
-        <div class="formula lecture-formula" data-m="\mathfrak m_a=(x_1-a_1,\ldots,x_n-a_n)"></div>
-        <div class="demo-label">例 · 取 <span data-m="k=\mathbb C"></span></div>
-        <div class="formula" data-m="I_c=(y-x^2,\,y-c),\qquad x^2=c,\quad y=c"></div>
+        <p>让水平线穿过抛物线。先猜，每下降一次，有几个交点？</p>
+        <div class="formula lecture-formula" data-m="\left\{\begin{aligned}y&=x^2\\y&=c\end{aligned}\right.\qquad\Longleftrightarrow\qquad x^2=c,\quad y=c"></div>
         <div class="choices demo-controls" data-control="weak" aria-label="弱零点定理演示步骤">
-          <button type="button" data-value="0" aria-pressed="true">实根</button>
-          <button type="button" data-value="1" aria-pressed="false">重根</button>
-          <button type="button" data-value="2" aria-pressed="false">复根</button>
-          <button type="button" data-value="3" aria-pressed="false">点的极大理想</button>
+          <button type="button" data-value="0" aria-pressed="true">相交</button>
+          <button type="button" data-value="1" aria-pressed="false">相切</button>
+          <button type="button" data-value="2" aria-pressed="false">无实交点</button>
+          <button type="button" data-value="3" aria-pressed="false">看复数解</button>
+          <button type="button" data-value="4" aria-pressed="false">揭示定理</button>
         </div>
-        <div class="demo-readout" aria-live="polite">
+        <div class="demo-readout story-readout" aria-live="polite">
+          <h3 id="weak-beat" data-result></h3>
           <div class="formula" id="weak-formula" data-result></div>
           <p id="weak-text" data-result></p>
         </div>
-        <details><summary>为什么两种表述等价？</summary>
-          <p>若极大理想 <span data-m="\mathfrak m"></span> 有零点 <span data-m="a"></span>，则 <span data-m="\mathfrak m\subseteq\ker\mathrm{ev}_a"></span>。由极大性知二者相等。反过来，真理想包含于某个极大理想，后者对应的点也是前者的零点。</p>
+        <div id="weak-theorem" class="formal-statement" hidden>
+          <p class="theorem-statement">希尔伯特零点定理（弱形式）</p>
+          <p>设 <span data-m="k"></span> 是代数闭域。<span data-m="k[x_1,\ldots,x_n]"></span> 的每个真理想在 <span data-m="k^n"></span> 中都有共同零点。等价地，每个极大理想都是某个点 <span data-m="a\in k^n"></span> 的代入同态的核。</p>
+          <div class="formula" data-m="\mathfrak m_a=(x_1-a_1,\ldots,x_n-a_n)"></div>
+        </div>
+        <details id="weak-equivalence" hidden><summary>为什么两种表述等价？</summary>
+          <p>极大理想 <span data-m="\mathfrak m"></span> 若有零点 <span data-m="a"></span>，则 <span data-m="\mathfrak m\subseteq\ker\mathrm{ev}_a"></span>，由极大性知二者相等。反过来，真理想包含于某个极大理想，后者对应的点也是前者的零点。</p>
         </details>
       </div>
       <figure class="visual theorem-visual">
-        <div class="plot-title">复数 <span data-m="x"></span> 平面<span id="weak-parameter"></span></div>
-        <canvas data-plot="weak" role="img" aria-label="根随参数变化。横轴是 x 的实部，纵轴是 x 的虚部。实际零点为 (x,c)。"></canvas>
-        <figcaption>图中只画 <span data-m="x"></span> 坐标，原系统的零点是 <span data-m="(x,c)\in\mathbb C^2"></span>。</figcaption>
+        <div class="plot-title"><span id="weak-plane-mode"></span><span id="weak-parameter"></span></div>
+        <div class="weak-maps">
+          <canvas data-plot="weak-real" role="img" aria-label="实坐标平面中的抛物线与可调水平线"></canvas>
+          <canvas data-plot="weak" role="img" aria-label="复数根所在的坐标平面，横轴是 x 的实部，纵轴是 x 的虚部。"></canvas>
+        </div>
+        <figcaption id="weak-caption" data-result aria-live="polite"></figcaption>
       </figure>
     </div>
     <div class="sequence-footer">
       <button type="button" data-play="weak" aria-pressed="false">▶ 播放演示</button>
       <span>空格或 → 逐步演示</span>
     </div>
-    <template class="speaker">把这页接在实平面图之后：左边保持同一组方程，右边只画 x 的复数平面。c 从 1 降到 0，两根合并为一个不同零点，代数重数为二。c 再降到 −1，两根沿虚轴离开原点。最后查看两点的极大理想。强调这组方程是定理的例子，普遍情形的证明要用 Zariski 引理。若有同学问实数情形，下一页正好给出反例。</template>
+    <template class="speaker">第 1 步先猜交点个数。第 2 步两点合为一个，停一下，问方程里的重数去哪了。第 3 步特意留白：直线已穿过原点，实图上没有交点，方程究竟有没有解？第 4 步才切换观察的坐标，图中画 x 的实部和虚部，y 仍固定为 −1。第 5 步展示两个点评价的核，再由这一个例子引出弱零点定理。一般结论还须证明，通常从 Zariski 引理推出。</template>
   </section>
 
   <section class="scene theorem-scene" id="nullstellensatz-strong" data-title="希尔伯特零点定理 · 强形式" data-sequence="strong">
