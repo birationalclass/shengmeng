@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf8f1">
+  <meta name="description" content="从点代入的核、曲线的坐标环和交点的重数，走到素理想与极大理想。">
+  <title>从方程到图形，再从图形到环 · 孟晟</title>
+  <link rel="stylesheet" href="../../study/spectral/vendor/katex.min.css">
+  <link rel="stylesheet" href="talk.css">
+  <script src="../../study/spectral/vendor/katex.min.js" defer></script>
+  <script src="talk.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a href="../" class="back">← Talk</a>
+  <span class="course">孟晟 · 代数学 I</span>
+  <div class="toolbar">
+    <button id="notes-button" type="button" aria-controls="notes" aria-expanded="false" title="讲者提示（N）">讲者提示</button>
+    <button id="outline-button" type="button" aria-haspopup="dialog" title="目录（O）">目录</button>
+    <button id="fullscreen" type="button" aria-label="进入全屏" title="全屏（F）">⛶</button>
+  </div>
+</header>
+<main id="stage">
+  <section class="scene cover" id="cover" data-title="从方程到图形，再从图形到环">
+    <div class="split">
+      <div class="copy">
+        <p class="chapter">抽象代数 I · 课堂专题</p>
+        <h1>从方程到图形，<br>再从图形到环</h1>
+        <p class="lead">从代数几何与交换代数看数形结合</p>
+        <p class="signature">孟晟 · 华东师范大学</p>
+        <p class="subtle">从环同态出发，走到素理想与极大理想。</p>
+      </div>
+      <figure class="visual">
+        <canvas data-plot="cover" role="img" aria-label="抛物线与水平直线相交于两点"></canvas>
+        <figcaption><span data-m="y=x^2"></span> 与 <span data-m="y=1"></span></figcaption>
+      </figure>
+    </div>
+    <template class="speaker">全场按约 35–40 分钟设计。开头先问：高中时我们用画图数交点，已经学完环同态后，能不能反过来，通过算一个环读出交点的信息？投影只显示简要内容。点击「讲者提示」可展开每页的追问与推导。</template>
+  </section>
+
+  <section class="scene" id="equations" data-title="从两条曲线的交点开始">
+    <p class="chapter">§1　从图形回到方程</p>
+    <h2>两个交点，怎样写进一个环？</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="cover" role="img" aria-label="抛物线与水平直线在横坐标负一和正一处相交"></canvas>
+        <figcaption>两个交点 <span data-m="(-1,1),\ (1,1)"></span>。</figcaption>
+      </figure>
+      <div class="copy">
+        <p>画图时把两条曲线叠在一起。列式时要求两个方程同时成立。</p>
+        <div class="formula" data-m="y-x^2=0,\qquad y-1=0"></div>
+        <div class="band">在多项式环中，把这两个关系都令为零。</div>
+        <div class="formula" data-m="\mathbb R[x,y]/(y-x^2,\,y-1)"></div>
+      </div>
+    </div>
+    <template class="speaker">请学生先说出消元步骤：把 y=1 代入 y=x²。接下来保留同一个例子，先解决「令关系为零」在环里的准确意思，第 7 页再用它算交点。</template>
+  </section>
+
+  <section class="scene" id="evaluation" data-title="点代入的核">
+    <p class="chapter">§2　从环同态到极大理想</p>
+    <h2>一个点对应一个代入同态</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="point" role="img" aria-label="坐标平面上的选定点"></canvas>
+        <figcaption id="point-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="copy">
+        <div class="formula" data-m="\mathrm{ev}_{(a,b)}:\ \mathbb R[x,y]\twoheadrightarrow\mathbb R,\quad f\longmapsto f(a,b)"></div>
+        <div class="ranges">
+          <label for="point-x">横坐标 <output id="point-x-value">1</output></label>
+          <input id="point-x" type="range" min="-2" max="2" step="1" value="1">
+          <label for="point-y">纵坐标 <output id="point-y-value">1</output></label>
+          <input id="point-y" type="range" min="-2" max="2" step="1" value="1">
+        </div>
+        <div class="formula" id="point-kernel"></div>
+        <p>像是域，所以这个核是极大理想。</p>
+        <details><summary>为什么核恰好由两个一次式生成？</summary>
+          <div class="formula" data-m="f(x,y)-f(a,b)=[f(x,y)-f(a,y)]+[f(a,y)-f(a,b)]"></div>
+          <p>右侧两项分别可被 <span data-m="x-a"></span> 与 <span data-m="y-b"></span> 整除。</p></details>
+      </div>
+    </div>
+    <template class="speaker">问：为什么是满射？每个实数都是某个常数多项式的值。为什么最后是极大？用同态基本定理识别商环，再看域的理想。提醒：核是所有在该点为零的多项式，不只是写在括号中的两个生成元。</template>
+  </section>
+
+  <section class="scene" id="parabola" data-title="抛物线的坐标环">
+    <p class="chapter">§2　从环同态到极大理想</p>
+    <h2>把多项式限制在抛物线上</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="parabola" role="img" aria-label="抛物线及随参数移动的点"></canvas>
+        <figcaption id="parameter-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="copy">
+        <div class="formula" data-m="\rho:\ \mathbb R[x,y]\twoheadrightarrow\mathbb R[t],\qquad f\longmapsto f(t,t^2)"></div>
+        <label class="parameter" for="parameter">参数 <span data-m="t"></span> <output id="parameter-value">1</output></label>
+        <input id="parameter" type="range" min="-2" max="2" step=".25" value="1">
+        <div class="formula" data-m="\ker\rho=(y-x^2),\qquad \mathbb R[x,y]/(y-x^2)\cong\mathbb R[t]"></div>
+        <p>商环是整环，且不是域。<span data-m="(y-x^2)"></span> 是素理想，但不是极大理想。</p>
+        <details><summary>核的计算</summary><p>把 <span data-m="f(x,y)-f(x,x^2)"></span> 看成关于 <span data-m="y"></span> 的多项式差，它可被 <span data-m="y-x^2"></span> 整除。若代入后是零多项式，则 <span data-m="f(x,x^2)=0"></span>。</p></details>
+      </div>
+    </div>
+    <template class="speaker">沿抛物线变化的多项式函数仍依赖参数 t，所以会得到多项式环。把参数再固定为实数 a，得到点评价 ev_(a,a²)。从参数线到平面的几何映射，对应 ρ 从平面多项式环到一元多项式环，箭头方向相反。</template>
+  </section>
+
+  <section class="scene" id="containment" data-title="理想包含与图形包含">
+    <p class="chapter">§3　理想如何描述图形</p>
+    <h2>方程更多，满足条件的点更少</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="containment" role="img" aria-label="可切换显示平面、抛物线和抛物线上的点"></canvas>
+        <figcaption id="containment-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="copy">
+        <div class="choices" data-control="containment" aria-label="选择理想">
+          <button type="button" data-value="0" aria-pressed="true">平面</button>
+          <button type="button" data-value="1" aria-pressed="false">抛物线</button>
+          <button type="button" data-value="2" aria-pressed="false">点 (1, 1)</button>
+        </div>
+        <div class="formula" id="containment-formula"></div>
+        <p id="containment-text" aria-live="polite"></p>
+        <div class="band"><span data-m="I\subseteq J"></span> 时，<span data-m="V(J)\subseteq V(I)"></span>。</div>
+      </div>
+    </div>
+    <template class="speaker">依次点平面、抛物线、点。让学生先在图上猜包含方向，再验证 y−x²=(y−1)−(x−1)(x+1) 属于 (x−1,y−1)。最后用两个核的包含解释同一件事：凡在整条抛物线上消失的函数，必在曲线上的指定点消失。</template>
+  </section>
+
+  <section class="scene" id="axes" data-title="两条坐标轴与零因子">
+    <p class="chapter">§3　理想如何描述图形</p>
+    <h2>乘积等于零，图形是两部分的并集</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="axes" role="img" aria-label="方程 xy 等于零的零点集是两条坐标轴"></canvas>
+        <figcaption id="axes-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="copy">
+        <div class="choices" data-control="axes" aria-label="选择方程">
+          <button type="button" data-value="0" aria-pressed="true"><span data-m="xy=0"></span></button>
+          <button type="button" data-value="1" aria-pressed="false"><span data-m="x=0"></span></button>
+          <button type="button" data-value="2" aria-pressed="false"><span data-m="y=0"></span></button>
+        </div>
+        <div class="formula" id="axes-formula"></div>
+        <p id="axes-text" aria-live="polite"></p>
+        <div class="band">在 <span data-m="\mathbb R[x,y]/(xy)"></span> 中，<span data-m="\bar x\ne0,\ \bar y\ne0"></span>，但 <span data-m="\bar x\bar y=0"></span>。</div>
+      </div>
+    </div>
+    <template class="speaker">问：如果 xy 在两轴的每个点都为零，为什么 x 和 y 仍各自非零？让同学指出 x 在哪一条轴上不恒为零。然后用竖轴的商环 R[y]、横轴的商环 R[x] 对照。零因子在这里记录的是两个部分各自消失的方式。</template>
+  </section>
+
+  <section class="scene" id="intersection" data-title="相交、相切与商环">
+    <p class="chapter">§4　交点与重根</p>
+    <h2>把直线移到相切，环怎样变？</h2>
+    <div class="split">
+      <figure class="visual">
+        <canvas data-plot="intersection" role="img" aria-label="抛物线与可调水平直线的交点"></canvas>
+        <figcaption id="intersection-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="copy">
+        <p>固定抛物线 <span data-m="y=x^2"></span>，移动水平直线 <span data-m="y=c"></span>。</p>
+        <div class="choices" data-control="intersection" aria-label="选择直线高度">
+          <button type="button" data-value="1" aria-pressed="true">两点 · c = 1</button>
+          <button type="button" data-value="0" aria-pressed="false">相切 · c = 0</button>
+          <button type="button" data-value="-1" aria-pressed="false">无实点 · c = −1</button>
+        </div>
+        <div class="formula" id="intersection-formula"></div>
+        <p id="intersection-text" aria-live="polite"></p>
+        <details><summary>为什么消元给出这个商环？</summary><p>先对 <span data-m="(y-x^2)"></span> 取商，得到 <span data-m="\mathbb R[x]"></span>。此时 <span data-m="y-c"></span> 变成 <span data-m="x^2-c"></span>，再取商即可。</p></details>
+      </div>
+    </div>
+    <template class="speaker">先走 c=1：映射 f↦(f(−1),f(1))，用一次插值证满射，核为 (x²−1)。再选 c=0，学生常说只有一个点，应该得到 R。要求他们算 x̄² 与 x̄，指出这次商环保留重根。最后选 c=−1，实图无交点但商环是 C，与上次的 Q[x]/(x²−2) 同样是通过代入识别商环。</template>
+  </section>
+
+  <section class="scene" id="double-point" data-title="相切的商环保留一阶信息">
+    <p class="chapter">§4　交点与重根</p>
+    <h2>同一个实点，两个不同的商环</h2>
+    <div class="columns">
+      <div>
+        <h3>只取点的值</h3>
+        <div class="formula" data-m="\mathbb R[x]/(x)\cong\mathbb R"></div>
+        <p>模掉 <span data-m="x"></span> 后，只剩常数项 <span data-m="f(0)"></span>。</p>
+      </div>
+      <div>
+        <h3>保留相切的信息</h3>
+        <div class="formula" data-m="\mathbb R[x]/(x^2)"></div>
+        <p>模掉 <span data-m="x^2"></span> 后，余式仍有一次项。<span data-m="\bar x\ne0"></span>，但 <span data-m="\bar x^2=0"></span>。</p>
+      </div>
+    </div>
+    <div class="band"><span data-m="[f]=f(0)+f^{\prime}(0)\bar x\quad\text{in }\mathbb R[x]/(x^2)"></span></div>
+    <p class="takeaway">点的集合看不到相切。商环把重根保留了下来。</p>
+    <template class="speaker">这里的导数只需高中多项式求导。一阶系数就是 f′(0)。请学生举出同值但不同类的两个多项式，例如 1 与 1+x。两者在原点的值相同，在模 x² 的商环中不同。这里讨论的是选定方程所定义的商环。若用所有在实零点集上消失的多项式取商，得到的是左边的环。</template>
+  </section>
+
+  <section class="scene" id="criteria" data-title="素理想与极大理想的商环判据">
+    <p class="chapter">§5　素理想与极大理想</p>
+    <h2>用商环判断两种理想</h2>
+    <p>设 <span data-m="R"></span> 是交换含幺环，<span data-m="P,M"></span> 为真理想。</p>
+    <div class="columns">
+      <div>
+        <h3>素理想</h3>
+        <div class="formula" data-m="P\text{ prime}\iff R/P\text{ is a domain}"></div>
+        <p><span data-m="\bar a\bar b=0"></span> 等价于 <span data-m="ab\in P"></span>。两个条件是同一句话的两种写法。</p>
+        <details><summary>再看抛物线</summary><p><span data-m="\mathbb R[x,y]/(y-x^2)\cong\mathbb R[t]"></span> 是整环。它的一个典型非零非单位元是 <span data-m="t"></span>。</p></details>
+      </div>
+      <div>
+        <h3>极大理想</h3>
+        <div class="formula" data-m="M\text{ maximal}\iff R/M\text{ is a field}"></div>
+        <p>若 <span data-m="a\notin M"></span>，由极大性有 <span data-m="M+(a)=R"></span>。把 <span data-m="1=m+ra"></span> 投到商环，<span data-m="\bar r"></span> 就是 <span data-m="\bar a"></span> 的逆。</p>
+        <details><summary>反方向</summary><p>域的理想只有零理想和整个域。取商映射的原像，含 <span data-m="M"></span> 的理想只有 <span data-m="M"></span> 和 <span data-m="R"></span>。</p></details>
+      </div>
+    </div>
+    <div class="band">域是整环，所以极大理想必为素理想。抛物线给出了逆命题的反例。</div>
+    <template class="speaker">让学生先讲素理想判据的两个方向。再追问极大判据：为何 a 不在 M 就使 M+(a) 严格大于 M？如何写出逆元？也可以把反向用 J 中的一个 a∉M 推出 1∈J，无需先讲理想对应定理。</template>
+  </section>
+
+  <section class="scene" id="spectrum" data-title="可选展望：为什么让素理想成为点">
+    <p class="chapter">可选展望 · 代数几何</p>
+    <h2>把素理想当作点，图形还能看见什么？</h2>
+    <div class="split">
+      <div class="dictionary">
+        <div><span data-m="(0)"></span><span>整个平面的泛点</span></div>
+        <div><span data-m="(y-x^2)"></span><span>抛物线的泛点</span></div>
+        <div><span data-m="(x-1,y-1)"></span><span>坐标为 (1,1) 的闭点</span></div>
+      </div>
+      <div class="copy">
+        <div class="formula" data-m="\operatorname{Spec}R=\{\mathfrak p\subset R:\mathfrak p\text{ is prime}\}"></div>
+        <p>在谱上，点 <span data-m="\mathfrak p"></span> 的闭包是 <span data-m="V(\mathfrak p)=\{\mathfrak q:\mathfrak p\subseteq\mathfrak q\}"></span>，其中 <span data-m="\mathfrak q"></span> 取遍素理想。曲线可以由一个泛点连同它的闭包来描述。</p>
+        <p>极大理想就是闭点。闭点的剩余域可以大于底域。例如 <span data-m="(x^2+1)\subset\mathbb R[x]"></span> 的剩余域是 <span data-m="\mathbb C"></span>。</p>
+      </div>
+    </div>
+    <p class="references"><a href="https://stacks.math.columbia.edu/tag/00E0">Stacks Project · 环的谱</a><a href="https://stacks.math.columbia.edu/tag/00FV">Stacks Project · Hilbert 零点定理</a></p>
+    <template class="speaker">本页可跳过。强调左栏以 R[x,y] 为环。前面画的是实坐标点，本页讨论的是谱上的素理想点。若底域 k 代数闭，则由 Hilbert 零点定理，有限变量多项式环的每个极大理想都来自某个 k 坐标点。在 R 上不能直接这样说。也可留下问题：有了 φ:R→S，为什么 S 中的素理想取原像会给出 R 中的点？</template>
+  </section>
+
+  <section class="scene" id="practice" data-title="课堂练习：从一条直线到一个点">
+    <p class="chapter">课堂练习</p>
+    <h2>哪一个是素理想，哪一个是极大理想？</h2>
+    <p>在 <span data-m="\mathbb R[x,y]"></span> 中，考虑三个理想。先画图，再求商环。</p>
+    <div class="formula" data-m="I=(y-2x),\quad J=(y-2x,x-1),\quad K=((x-1)(y-2x))"></div>
+    <div class="answers">
+      <details><summary>直线 <span data-m="I"></span></summary><p>代入 <span data-m="y=2x"></span> 得商环 <span data-m="\mathbb R[x]"></span>，所以素而不极大。</p></details>
+      <details><summary>交点 <span data-m="J"></span></summary><p>再代入 <span data-m="x=1"></span>，只剩 <span data-m="(1,2)"></span>。商环为 <span data-m="\mathbb R"></span>，所以极大，也素。</p></details>
+      <details><summary>两条直线的并集 <span data-m="K"></span></summary><p><span data-m="x-1"></span> 与 <span data-m="y-2x"></span> 在商环中各自非零，乘积为零，所以既不素也不极大。</p></details>
+    </div>
+    <div class="band">加在同一个理想里的方程要同时成立。乘积方程只需有一个因子为零。</div>
+    <template class="speaker">留两三分钟让学生独立画出 y=2x 与 x=1。先收一个图形答案，再要求说出具体的商环或零因子。收尾时把「图上有什么」与「环里怎样证」各问一遍。</template>
+  </section>
+
+  <section class="scene" id="summary" data-title="数形结合在环论里怎样做">
+    <p class="chapter">回到数形结合</p>
+    <h2>在图上提出问题，在环里验证</h2>
+    <div class="columns">
+      <div><h3>从形到数</h3><p>限制到一条曲线或一个点，用同态写下。求核，再把限制后的函数写成商环。</p></div>
+      <div><h3>从数到形</h3><p>从关系看零点集，从零因子看这里的分支，从幂零元看这里的重根。用整环和域区分素理想与极大理想。</p></div>
+    </div>
+    <div class="band">同态给出限制，理想记录消失，商环保留限制之后的运算。</div>
+    <p class="references"><a href="../../courses/abstract-algebra/2026-fall/?view=lesson&amp;section=3.4#homomorphism">回顾 §3.4 环的同态</a><a href="../../courses/abstract-algebra/2026-fall/?view=lesson&amp;section=3.5#prime">进入 §3.5 素理想与极大理想 →</a></p>
+    <template class="speaker">可以用最后一句结束：高中数形结合把方程和图像来回翻译。这里多了一样东西，商环把函数怎样运算也保留下来，因此能问图上不易看出来的问题，例如相切点的重数。</template>
+  </section>
+</main>
+<aside id="notes" hidden aria-label="讲者提示">
+  <div><strong>讲者提示</strong><button type="button" id="close-notes" aria-label="关闭讲者提示">×</button></div>
+  <p id="notes-text"></p>
+</aside>
+<footer class="footer">
+  <span id="page-title"></span>
+  <nav aria-label="翻页">
+    <button id="previous" type="button" aria-label="上一页" title="上一页（←）">←</button>
+    <span id="folio" aria-live="polite"></span>
+    <button id="next" type="button" aria-label="下一页" title="下一页（→ 或空格）">→</button>
+  </nav>
+</footer>
+<dialog id="outline" aria-labelledby="outline-title">
+  <form method="dialog"><h2 id="outline-title">报告目录</h2><button aria-label="关闭目录">×</button></form>
+  <ol id="outline-items"></ol>
+</dialog>
+</body>
+</html>

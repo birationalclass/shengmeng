@@ -213,6 +213,18 @@
       text-wrap: balance;
     }
 
+    .talk + .talk { margin-top: 26px; }
+    .geometry-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: .38em;
+      font-family: Georgia, serif;
+      font-size: clamp(30px, 4vw, 65px);
+    }
+    .geometry-preview span:nth-child(even) { font-size: .58em; color: var(--muted); }
+
     .site-footer { margin-top: 45px; border-top: 1px solid var(--line); }
     .site-footer .shell { padding-block: 22px; color: var(--muted); font-size: 13px; }
 
@@ -246,7 +258,31 @@
 
   <main class="shell">
     <h1 data-zh="报告">Talk</h1>
-    <p class="intro" data-zh="学术报告与交互式演示。">Research talks and interactive presentations.</p>
+    <p class="intro" data-zh="学术报告、课堂专题与交互式演示。">Research talks, classroom talks, and interactive presentations.</p>
+
+    <article class="talk" aria-labelledby="ring-geometry-title">
+      <div class="talk-details">
+        <p class="event"><span data-zh="代数学 I · 课堂专题">Abstract Algebra I · Classroom talk</span></p>
+        <h2 id="ring-geometry-title" data-zh="从方程到图形，再从图形到环">From Equations to Shapes and Back to Rings</h2>
+        <p class="subtitle" data-zh="从代数几何与交换代数看数形结合">A first look at geometry through commutative algebra</p>
+        <p class="speaker" data-zh="孟晟">Sheng Meng</p>
+        <p class="summary" data-zh="从抛物线的交点出发，用环同态、理想与商环描述图形。移动直线，看看相切的重根怎样留在商环里，再用素理想与极大理想区分曲线和点。">Begin with the intersections of a parabola and a line. Use homomorphisms, ideals, and quotient rings to see how a ring records tangency and why prime and maximal ideals describe different geometric objects.</p>
+        <a class="open-talk" href="./ring-geometry/">
+          <span data-zh="打开交互演示">Open interactive talk</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <figure class="figure">
+        <div class="geometry-preview" aria-hidden="true">
+          <span>ℝ[x, y]</span>
+          <span>↘</span>
+          <span>ℝ[t]</span>
+          <span>↘</span>
+          <span>ℝ</span>
+        </div>
+        <figcaption data-zh="平面上的函数，先限制到抛物线，再在曲线上一点取值。">Restrict functions from the plane to the parabola, then evaluate at a point.</figcaption>
+      </figure>
+    </article>
 
     <article class="talk" aria-labelledby="lecture-title">
       <div class="talk-details">
