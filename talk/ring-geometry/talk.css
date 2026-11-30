@@ -131,3 +131,96 @@ dialog [aria-current="step"] { font-weight: 700; color: var(--green); background
   .toolbar { margin-left: auto; }
   .formula .katex { font-size: 1em; }
 }
+
+/* The formula and plot occupy the same places as the scene advances. */
+.scene:not(.cover) > .split {
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+}
+.theorem-scene { justify-content: flex-start; }
+.demo-readout {
+  min-height: 6.2em;
+  margin-top: .45em;
+  padding: .12em .65em .28em;
+  background: #f0ece2;
+  border-left: 3px solid var(--green);
+}
+.demo-readout p { font-size: .88em; }
+[data-result] {
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.is-transitioning [data-result] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.live-parameter,
+#weak-parameter {
+  color: var(--rust);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.live-parameter {
+  margin: .3em 0;
+  font-size: .8em;
+  font-weight: 650;
+}
+.theorem-statement {
+  margin-bottom: .36em;
+  font-weight: 620;
+}
+.theorem-equivalent { color: var(--muted); font-size: .9em; }
+.lecture-formula {
+  margin: .08em 0 .6em;
+  color: var(--green);
+  border-block: 1px solid var(--edge);
+}
+.demo-label { color: var(--green); font-size: .78em; font-weight: 700; }
+.demo-controls { margin-top: .43em; }
+.theorem-visual {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(160deg, #f7f2e7, #fbf8f1 70%);
+}
+.plot-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3em;
+  padding: .55em .62em .1em;
+  color: var(--green);
+  font-size: .83em;
+  font-weight: 650;
+}
+#weak-parameter { margin-left: auto; }
+.theorem-visual canvas { height: clamp(250px, 43vh, 500px); }
+.sequence-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6em 1em;
+  color: var(--muted);
+  font-size: .75em;
+}
+.sequence-footer button { color: var(--green); }
+.sequence-footer button[aria-pressed="true"] { background: var(--green); color: white; }
+@media (min-width: 781px) and (max-height: 800px) {
+  .theorem-scene { padding-block: 18px; gap: 10px; }
+  .theorem-scene h2 { font-size: clamp(34px, 3.5vw, 60px); }
+  .theorem-scene .split { align-items: start; }
+  .theorem-scene .formula .katex-display { margin-block: .35em; }
+  .theorem-scene .plot-title { padding-top: .34em; }
+}
+@media (max-width: 780px) {
+  .scene:not(.cover) > .split { grid-template-columns: minmax(0, 1fr); }
+  .theorem-scene .split { display: flex; flex-direction: column; align-items: stretch; gap: .55em; }
+  .theorem-scene .copy { display: contents; }
+  .theorem-visual { order: 1; align-self: stretch; }
+  .theorem-visual canvas { height: clamp(225px, 31vh, 310px); }
+  .theorem-scene .demo-readout, .theorem-scene details { order: 2; }
+  .demo-readout { min-height: 7.2em; }
+  .sequence-footer span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-result] { transition: none; }
+}

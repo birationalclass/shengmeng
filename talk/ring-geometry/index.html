@@ -7,9 +7,11 @@
   <meta name="description" content="从点代入的核、曲线的坐标环和交点的重数，走到素理想与极大理想。">
   <title>从方程到图形，再从图形到环 · 孟晟</title>
   <link rel="stylesheet" href="../../study/spectral/vendor/katex.min.css">
-  <link rel="stylesheet" href="talk.css">
+  <link rel="stylesheet" href="talk.css?v=20261130-nullstellensatz">
   <script src="../../study/spectral/vendor/katex.min.js" defer></script>
-  <script src="talk.js" defer></script>
+  <script src="real-plots.js?v=20261130-nullstellensatz" defer></script>
+  <script src="nullstellensatz-plot.js?v=20261130-nullstellensatz" defer></script>
+  <script src="talk.js?v=20261130-nullstellensatz" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -36,23 +38,23 @@
         <figcaption><span data-m="y=x^2"></span> 与 <span data-m="y=1"></span></figcaption>
       </figure>
     </div>
-    <template class="speaker">全场按约 35–40 分钟设计。开头先问：高中时我们用画图数交点，已经学完环同态后，能不能反过来，通过算一个环读出交点的信息？投影只显示简要内容。点击「讲者提示」可展开每页的追问与推导。</template>
+    <template class="speaker">原主线可讲约 35–40 分钟，零点定理演示可另留 10–15 分钟。开头先问：高中时我们用画图数交点，已经学完环同态后，能不能反过来，通过算一个环读出交点的信息？投影只显示简要内容。点击「讲者提示」可展开每页的追问与推导。</template>
   </section>
 
   <section class="scene" id="equations" data-title="从两条曲线的交点开始">
     <p class="chapter">§1　从图形回到方程</p>
     <h2>两个交点，怎样写进一个环？</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="cover" role="img" aria-label="抛物线与水平直线在横坐标负一和正一处相交"></canvas>
-        <figcaption>两个交点 <span data-m="(-1,1),\ (1,1)"></span>。</figcaption>
-      </figure>
       <div class="copy">
         <p>画图时把两条曲线叠在一起。列式时要求两个方程同时成立。</p>
         <div class="formula" data-m="y-x^2=0,\qquad y-1=0"></div>
         <div class="band">在多项式环中，把这两个关系都令为零。</div>
         <div class="formula" data-m="\mathbb R[x,y]/(y-x^2,\,y-1)"></div>
       </div>
+      <figure class="visual">
+        <canvas data-plot="cover" role="img" aria-label="抛物线与水平直线在横坐标负一和正一处相交"></canvas>
+        <figcaption>两个交点 <span data-m="(-1,1),\ (1,1)"></span>。</figcaption>
+      </figure>
     </div>
     <template class="speaker">请学生先说出消元步骤：把 y=1 代入 y=x²。接下来保留同一个例子，先解决「令关系为零」在环里的准确意思，第 7 页再用它算交点。</template>
   </section>
@@ -61,10 +63,6 @@
     <p class="chapter">§2　从环同态到极大理想</p>
     <h2>一个点对应一个代入同态</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="point" role="img" aria-label="坐标平面上的选定点"></canvas>
-        <figcaption id="point-caption" aria-live="polite"></figcaption>
-      </figure>
       <div class="copy">
         <div class="formula" data-m="\mathrm{ev}_{(a,b)}:\ \mathbb R[x,y]\twoheadrightarrow\mathbb R,\quad f\longmapsto f(a,b)"></div>
         <div class="ranges">
@@ -73,12 +71,16 @@
           <label for="point-y">纵坐标 <output id="point-y-value">1</output></label>
           <input id="point-y" type="range" min="-2" max="2" step="1" value="1">
         </div>
-        <div class="formula" id="point-kernel"></div>
+        <div class="formula" id="point-kernel" data-result></div>
         <p>像是域，所以这个核是极大理想。</p>
         <details><summary>为什么核恰好由两个一次式生成？</summary>
           <div class="formula" data-m="f(x,y)-f(a,b)=[f(x,y)-f(a,y)]+[f(a,y)-f(a,b)]"></div>
           <p>右侧两项分别可被 <span data-m="x-a"></span> 与 <span data-m="y-b"></span> 整除。</p></details>
       </div>
+      <figure class="visual">
+        <canvas data-plot="point" role="img" aria-label="坐标平面上的选定点"></canvas>
+        <figcaption id="point-caption" data-result aria-live="polite"></figcaption>
+      </figure>
     </div>
     <template class="speaker">问：为什么是满射？每个实数都是某个常数多项式的值。为什么最后是极大？用同态基本定理识别商环，再看域的理想。提醒：核是所有在该点为零的多项式，不只是写在括号中的两个生成元。</template>
   </section>
@@ -87,10 +89,6 @@
     <p class="chapter">§2　从环同态到极大理想</p>
     <h2>把多项式限制在抛物线上</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="parabola" role="img" aria-label="抛物线及随参数移动的点"></canvas>
-        <figcaption id="parameter-caption" aria-live="polite"></figcaption>
-      </figure>
       <div class="copy">
         <div class="formula" data-m="\rho:\ \mathbb R[x,y]\twoheadrightarrow\mathbb R[t],\qquad f\longmapsto f(t,t^2)"></div>
         <label class="parameter" for="parameter">参数 <span data-m="t"></span> <output id="parameter-value">1</output></label>
@@ -99,6 +97,10 @@
         <p>商环是整环，且不是域。<span data-m="(y-x^2)"></span> 是素理想，但不是极大理想。</p>
         <details><summary>核的计算</summary><p>把 <span data-m="f(x,y)-f(x,x^2)"></span> 看成关于 <span data-m="y"></span> 的多项式差，它可被 <span data-m="y-x^2"></span> 整除。若代入后是零多项式，则 <span data-m="f(x,x^2)=0"></span>。</p></details>
       </div>
+      <figure class="visual">
+        <canvas data-plot="parabola" role="img" aria-label="抛物线及随参数移动的点"></canvas>
+        <figcaption id="parameter-caption" data-result aria-live="polite"></figcaption>
+      </figure>
     </div>
     <template class="speaker">沿抛物线变化的多项式函数仍依赖参数 t，所以会得到多项式环。把参数再固定为实数 a，得到点评价 ev_(a,a²)。从参数线到平面的几何映射，对应 ρ 从平面多项式环到一元多项式环，箭头方向相反。</template>
   </section>
@@ -107,20 +109,20 @@
     <p class="chapter">§3　理想如何描述图形</p>
     <h2>方程更多，满足条件的点更少</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="containment" role="img" aria-label="可切换显示平面、抛物线和抛物线上的点"></canvas>
-        <figcaption id="containment-caption" aria-live="polite"></figcaption>
-      </figure>
       <div class="copy">
         <div class="choices" data-control="containment" aria-label="选择理想">
           <button type="button" data-value="0" aria-pressed="true">平面</button>
           <button type="button" data-value="1" aria-pressed="false">抛物线</button>
           <button type="button" data-value="2" aria-pressed="false">点 (1, 1)</button>
         </div>
-        <div class="formula" id="containment-formula"></div>
-        <p id="containment-text" aria-live="polite"></p>
+        <div class="formula" id="containment-formula" data-result></div>
+        <p id="containment-text" data-result aria-live="polite"></p>
         <div class="band"><span data-m="I\subseteq J"></span> 时，<span data-m="V(J)\subseteq V(I)"></span>。</div>
       </div>
+      <figure class="visual">
+        <canvas data-plot="containment" role="img" aria-label="可切换显示平面、抛物线和抛物线上的点"></canvas>
+        <figcaption id="containment-caption" data-result aria-live="polite"></figcaption>
+      </figure>
     </div>
     <template class="speaker">依次点平面、抛物线、点。让学生先在图上猜包含方向，再验证 y−x²=(y−1)−(x−1)(x+1) 属于 (x−1,y−1)。最后用两个核的包含解释同一件事：凡在整条抛物线上消失的函数，必在曲线上的指定点消失。</template>
   </section>
@@ -129,18 +131,14 @@
     <p class="chapter">§3　理想如何描述图形</p>
     <h2>乘积等于零，图形是两部分的并集</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="axes" role="img" aria-label="方程 xy 等于零的零点集是两条坐标轴"></canvas>
-        <figcaption id="axes-caption" aria-live="polite"></figcaption>
-      </figure>
       <div class="copy">
         <div class="choices" data-control="axes" aria-label="选择方程">
           <button type="button" data-value="0" aria-pressed="true"><span data-m="xy=0"></span></button>
           <button type="button" data-value="1" aria-pressed="false"><span data-m="x=0"></span></button>
           <button type="button" data-value="2" aria-pressed="false"><span data-m="y=0"></span></button>
         </div>
-        <div class="formula" id="axes-formula"></div>
-        <p id="axes-text" aria-live="polite"></p>
+        <div class="formula" id="axes-formula" data-result></div>
+        <p id="axes-text" data-result aria-live="polite"></p>
         <div class="band">在 <span data-m="\mathbb R[x,y]/(xy)"></span> 中，<span data-m="\bar x\ne0,\ \bar y\ne0"></span>，但 <span data-m="\bar x\bar y=0"></span>。</div>
         <details><summary>从这个例子读出「不可约」</summary>
           <p>一个非空代数集若不能写成两个真代数子集的并，就叫不可约。两条轴的并可以拆开，抛物线则不可约。</p>
@@ -148,6 +146,10 @@
           <p>反过来，若能拆成两个真代数子集，就从各自的定义方程中挑一个在另一部分不恒为零的方程。两者各自不在 <span data-m="I(X)"></span> 里，乘积却在。故 <span data-m="I(X)"></span> 为素理想恰好对应 <span data-m="X"></span> 不可约。</p>
         </details>
       </div>
+      <figure class="visual">
+        <canvas data-plot="axes" role="img" aria-label="方程 xy 等于零的零点集是两条坐标轴"></canvas>
+        <figcaption id="axes-caption" data-result aria-live="polite"></figcaption>
+      </figure>
     </div>
     <template class="speaker">问：如果 xy 在两轴的每个点都为零，为什么 x 和 y 仍各自非零？让同学指出 x 在哪一条轴上不恒为零。然后用竖轴的商环 R[y]、横轴的商环 R[x] 对照。零因子在这里记录的是两个部分各自消失的方式。可展开「不可约」补上一般论证。抛物线的消失理想就是 (y−x²)，因为实数域无限，f(t,t²) 在每个实数处为零就必为零多项式。</template>
   </section>
@@ -156,10 +158,6 @@
     <p class="chapter">§4　交点与重根</p>
     <h2>把直线移到相切，环怎样变？</h2>
     <div class="split">
-      <figure class="visual">
-        <canvas data-plot="intersection" role="img" aria-label="抛物线与可调水平直线的交点"></canvas>
-        <figcaption id="intersection-caption" aria-live="polite"></figcaption>
-      </figure>
       <div class="copy">
         <p>固定抛物线 <span data-m="y=x^2"></span>，移动水平直线 <span data-m="y=c"></span>。</p>
         <div class="choices" data-control="intersection" aria-label="选择直线高度">
@@ -167,10 +165,15 @@
           <button type="button" data-value="0" aria-pressed="false">相切 · c = 0</button>
           <button type="button" data-value="-1" aria-pressed="false">无实点 · c = −1</button>
         </div>
-        <div class="formula" id="intersection-formula"></div>
-        <p id="intersection-text" aria-live="polite"></p>
+        <div class="formula" id="intersection-formula" data-result></div>
+        <div class="live-parameter" id="intersection-parameter"></div>
+        <p id="intersection-text" data-result aria-live="polite"></p>
         <details><summary>为什么消元给出这个商环？</summary><p>先对 <span data-m="(y-x^2)"></span> 取商，得到 <span data-m="\mathbb R[x]"></span>。此时 <span data-m="y-c"></span> 变成 <span data-m="x^2-c"></span>，再取商即可。</p></details>
       </div>
+      <figure class="visual">
+        <canvas data-plot="intersection" role="img" aria-label="抛物线与可调水平直线的交点"></canvas>
+        <figcaption id="intersection-caption" data-result aria-live="polite"></figcaption>
+      </figure>
     </div>
     <template class="speaker">先走 c=1：映射 f↦(f(−1),f(1))，用一次插值证满射，核为 (x²−1)。再选 c=0，学生常说只有一个点，应该得到 R。要求他们算 x̄² 与 x̄，指出这次商环保留重根。最后选 c=−1，实图无交点但商环是 C，与上次的 Q[x]/(x²−2) 同样是通过代入识别商环。</template>
   </section>
@@ -215,6 +218,102 @@
     </div>
     <div class="band">域是整环，所以极大理想必为素理想。抛物线给出了逆命题的反例。</div>
     <template class="speaker">让学生先讲素理想判据的两个方向。再追问极大判据：为何 a 不在 M 就使 M+(a) 严格大于 M？如何写出逆元？也可以把反向用 J 中的一个 a∉M 推出 1∈J，无需先讲理想对应定理。</template>
+  </section>
+
+  <section class="scene theorem-scene" id="nullstellensatz" data-title="希尔伯特零点定理 · 弱形式" data-sequence="weak">
+    <p class="chapter">§6　希尔伯特零点定理</p>
+    <h2>弱形式 · 方程有没有共同零点？</h2>
+    <div class="split">
+      <div class="copy">
+        <p class="theorem-statement">设 <span data-m="k"></span> 是代数闭域。<span data-m="k[x_1,\ldots,x_n]"></span> 的每个真理想在 <span data-m="k^n"></span> 中都有共同零点。</p>
+        <p class="theorem-equivalent">等价地，每个极大理想都是某个 <span data-m="a\in k^n"></span> 的代入同态的核。</p>
+        <div class="formula lecture-formula" data-m="\mathfrak m_a=(x_1-a_1,\ldots,x_n-a_n)"></div>
+        <div class="demo-label">例 · 取 <span data-m="k=\mathbb C"></span></div>
+        <div class="formula" data-m="I_c=(y-x^2,\,y-c),\qquad x^2=c,\quad y=c"></div>
+        <div class="choices demo-controls" data-control="weak" aria-label="弱零点定理演示步骤">
+          <button type="button" data-value="0" aria-pressed="true">实根</button>
+          <button type="button" data-value="1" aria-pressed="false">重根</button>
+          <button type="button" data-value="2" aria-pressed="false">复根</button>
+          <button type="button" data-value="3" aria-pressed="false">点的极大理想</button>
+        </div>
+        <div class="demo-readout" aria-live="polite">
+          <div class="formula" id="weak-formula" data-result></div>
+          <p id="weak-text" data-result></p>
+        </div>
+        <details><summary>为什么两种表述等价？</summary>
+          <p>若极大理想 <span data-m="\mathfrak m"></span> 有零点 <span data-m="a"></span>，则 <span data-m="\mathfrak m\subseteq\ker\mathrm{ev}_a"></span>。由极大性知二者相等。反过来，真理想包含于某个极大理想，后者对应的点也是前者的零点。</p>
+        </details>
+      </div>
+      <figure class="visual theorem-visual">
+        <div class="plot-title">复数 <span data-m="x"></span> 平面<span id="weak-parameter"></span></div>
+        <canvas data-plot="weak" role="img" aria-label="根随参数变化。横轴是 x 的实部，纵轴是 x 的虚部。实际零点为 (x,c)。"></canvas>
+        <figcaption>图中只画 <span data-m="x"></span> 坐标，原系统的零点是 <span data-m="(x,c)\in\mathbb C^2"></span>。</figcaption>
+      </figure>
+    </div>
+    <div class="sequence-footer">
+      <button type="button" data-play="weak" aria-pressed="false">▶ 播放演示</button>
+      <span>空格或 → 逐步演示</span>
+    </div>
+    <template class="speaker">把这页接在实平面图之后：左边保持同一组方程，右边只画 x 的复数平面。c 从 1 降到 0，两根合并为一个不同零点，代数重数为二。c 再降到 −1，两根沿虚轴离开原点。最后查看两点的极大理想。强调这组方程是定理的例子，普遍情形的证明要用 Zariski 引理。若有同学问实数情形，下一页正好给出反例。</template>
+  </section>
+
+  <section class="scene theorem-scene" id="nullstellensatz-strong" data-title="希尔伯特零点定理 · 强形式" data-sequence="strong">
+    <p class="chapter">§6　希尔伯特零点定理</p>
+    <h2>强形式 · 从零点能找回什么？</h2>
+    <div class="split">
+      <div class="copy">
+        <p class="theorem-statement">在代数闭域 <span data-m="k"></span> 上，设 <span data-m="I\subseteq k[x_1,\ldots,x_n]"></span> 为理想，记 <span data-m="\mathcal I(X)"></span> 为在 <span data-m="X"></span> 上处处消失的多项式组成的理想。</p>
+        <div class="formula lecture-formula" data-m="\mathcal I(V_k(I))=\sqrt I=\{f:\ \exists m\ge1,\ f^m\in I\}"></div>
+        <div class="demo-label">例 · 相切留下的重根</div>
+        <div class="choices demo-controls" data-control="strong" aria-label="强零点定理演示步骤">
+          <button type="button" data-value="0" aria-pressed="true">给定理想</button>
+          <button type="button" data-value="1" aria-pressed="false">取零点</button>
+          <button type="button" data-value="2" aria-pressed="false">找消失函数</button>
+          <button type="button" data-value="3" aria-pressed="false">取根理想</button>
+        </div>
+        <div class="demo-readout" aria-live="polite">
+          <div class="formula" id="strong-formula" data-result></div>
+          <p id="strong-text" data-result></p>
+        </div>
+        <details><summary>在这个例子里核对等式</summary>
+          <p><span data-m="x^2,y\in J"></span>，所以 <span data-m="(x,y)\subseteq\sqrt J"></span>。又 <span data-m="J\subseteq(x,y)"></span>，而 <span data-m="(x,y)"></span> 是极大理想，因而是根理想。故 <span data-m="\sqrt J\subseteq(x,y)"></span>。原点代入的核也是 <span data-m="(x,y)"></span>。</p>
+        </details>
+      </div>
+      <figure class="visual theorem-visual">
+        <div class="plot-title">零点与商环</div>
+        <canvas data-plot="strong" role="img" aria-label="上方显示原点，下方显示商环中的余式。取根理想时，零点不动，余式的一次项消失。"></canvas>
+        <figcaption><span data-m="A=\mathbb C[x,y]"></span>。<span id="strong-caption" data-result aria-live="polite"></span></figcaption>
+      </figure>
+    </div>
+    <div class="sequence-footer">
+      <button type="button" data-play="strong" aria-pressed="false">▶ 播放演示</button>
+      <span>空格或 → 逐步演示</span>
+    </div>
+    <template class="speaker">取 J=(x²,y)⊂ℂ[x,y]。先问共同零点只有原点时，能否直接写 J=(x,y)？让学生算 x 在原商环的像，再算它的平方。图形用实截面示意原点，但代数结论是在 ℂ²。图中的原点一直不分裂、不膨胀，右下方的代数余式才记录一次项。取根理想后零点保持，幂零元被模掉。零点集合对应根理想，需要重数时则保留原来的商环。</template>
+  </section>
+
+  <section class="scene" id="nullstellensatz-proof" data-title="零点定理 · 底域条件与证明">
+    <p class="chapter">§6　希尔伯特零点定理</p>
+    <h2>代数闭域的条件用在哪里？</h2>
+    <div class="columns">
+      <div>
+        <h3>对照实数与复数</h3>
+        <div class="formula" data-m="V_{\mathbb R}(x^2+1)=\varnothing,\qquad V_{\mathbb C}(x^2+1)=\{i,-i\}"></div>
+        <p><span data-m="(x^2+1)"></span> 在 <span data-m="\mathbb R[x]"></span> 中是极大理想，因为商环是 <span data-m="\mathbb C"></span>。因此它是真理想，却没有实零点。</p>
+        <p>在复多项式环里，同一多项式分解为 <span data-m="(x-i)(x+i)"></span>，对应两个复数点。</p>
+      </div>
+      <div>
+        <h3>证明强形式的思路</h3>
+        <p>若 <span data-m="f"></span> 在共同零点上处处消失，加入变量 <span data-m="t"></span> 和条件 <span data-m="1-tf=0"></span>。这要求 <span data-m="f\ne0"></span>，所以扩大后的方程组没有共同零点。</p>
+        <details><summary>展开从弱形式到强形式的推导</summary>
+          <p>若 <span data-m="f=0"></span>，结论显然。否则由弱形式，<span data-m="(I,1-tf)"></span> 是扩张多项式环中的单位理想。故有有限和</p>
+          <div class="formula" data-m="1=\sum_j h_j(x,t)g_j(x)+u(x,t)(1-tf(x)),\quad g_j\in I"></div>
+          <p>在允许 <span data-m="f"></span> 做分母的环里代入 <span data-m="t=1/f"></span>。乘上足够高次的 <span data-m="f"></span> 消去分母，得到 <span data-m="f^m\in I"></span>。反方向直接在共同零点处对 <span data-m="f^m"></span> 取值即可。</p>
+        </details>
+      </div>
+    </div>
+    <p class="references"><a href="https://stacks.math.columbia.edu/tag/00FV">Stacks Project · Hilbert 零点定理</a></p>
+    <template class="speaker">可选证明页。先让学生解释为什么可用实数反例否定不加代数闭条件的弱形式。它同样否定强形式：空集的消失理想是全环，而这个极大理想是根理想。Rabinowitsch 技巧的要点是把不等式 f≠0 翻译成方程 1−tf=0。弱形式可由 Zariski 引理推出：有限生成的域 k-代数是 k 的有限代数扩张。</template>
   </section>
 
   <section class="scene" id="spectrum" data-title="可选展望：为什么让素理想成为点">

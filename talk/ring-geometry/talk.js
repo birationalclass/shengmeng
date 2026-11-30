@@ -8,6 +8,12 @@ const fullscreen = get("fullscreen");
 const state = { pointX: 1, pointY: 1, parameter: 1, containment: 0, axes: 0, intersection: 1 };
 let current = 0;
 
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+let motionFrame = 0;
+let playbackTimer = 0;
+let playing = null;
+let visual;
+
 function math(element, tex, displayMode = false) {
   if (!window.katex) {
     element.textContent = tex;
@@ -38,151 +44,282 @@ const lineCases = {
   "-1": { formula: "\\mathbb R[x]/(x^2+1)\\cong\\mathbb C", caption: "实坐标平面没有交点。", text: "令 x 取复数 i，代入同态的像是 C，核是 (x²+1)。这个理想在 R[x] 中是极大的。" }
 };
 
+const weakCases = [
+  {
+    height: 1, detail: 0,
+    formula: String.raw`V_{\mathbb C}(I_1)=\{(-1,1),(1,1)\}`,
+    text: "两个根在实轴上，同时也是复数根。"
+  },
+  {
+    height: 0, detail: 0,
+    formula: String.raw`V_{\mathbb C}(I_0)=\{(0,0)\},\qquad x^2=0`,
+    text: "只有一个不同的零点。消元得到的多项式 x² 在此有二重根。"
+  },
+  {
+    height: -1, detail: 0,
+    formula: String.raw`V_{\mathbb C}(I_{-1})=\{(i,-1),(-i,-1)\}`,
+    text: "两根沿虚轴分开。实数零点集为空，复数零点集有两点。"
+  },
+  {
+    height: -1, detail: 1,
+    formula: String.raw`\mathfrak m_+=(x-i,y+1),\qquad \mathfrak m_-=(x+i,y+1)`,
+    text: "在两个点分别取值，得到两个满同态到 ℂ。两个核都是包含 I₋₁ 的极大理想。"
+  }
+];
+
+const strongCases = [
+  {
+    formula: String.raw`J=(x^2,y)\subseteq\mathbb C[x,y]`,
+    text: "在抛物线与 y=0 相切时，消元给出两个关系 x²=0 和 y=0。",
+    caption: "从相切的两个方程得到理想 J。"
+  },
+  {
+    formula: String.raw`V_{\mathbb C}(J)=\{(0,0)\}`,
+    text: "对复数坐标，x²=0 迫使 x=0，所以只有原点。",
+    caption: "原点是唯一的不同零点。"
+  },
+  {
+    formula: String.raw`x\in\mathcal I(V_{\mathbb C}(J)),\qquad x\notin J,\qquad x^2\in J`,
+    text: "x 在原点消失，但其类在原商环中非零。原点评价在商环中只取余式的常数项。",
+    caption: "商环中的一次项非零，平方为零。"
+  },
+  {
+    formula: String.raw`\mathcal I(V_{\mathbb C}(J))=(x,y)=\sqrt J`,
+    text: "零点仍是原点。把 x 也模掉，商环只剩常数项。",
+    caption: "零点保持。由原商环到约化后的商环，一次项被送到零。"
+  }
+];
+
+const sequences = { weak: weakCases, strong: strongCases };
+state.weak = 0;
+state.strong = 0;
+
 function coordinateTerm(variable, value) {
   if (value === 0) return variable;
   return value > 0 ? `${variable}-${value}` : `${variable}+${-value}`;
 }
 
-function updateReadouts() {
-  get("point-x-value").value = state.pointX;
-  get("point-y-value").value = state.pointY;
-  get("point-caption").textContent = `在 (${state.pointX}, ${state.pointY}) 取值。`;
-  math(get("point-kernel"), String.raw`\ker\mathrm{ev}_{(${state.pointX},${state.pointY})}=(${coordinateTerm("x", state.pointX)},\ ${coordinateTerm("y", state.pointY)})`, true);
-  get("parameter-value").value = state.parameter;
-  get("parameter-caption").textContent = `参数 t = ${state.parameter} 给出点 (${state.parameter}, ${state.parameter ** 2})。`;
+function updateReadouts(key) {
+  if (!key || key === "pointX" || key === "pointY") {
+    get("point-x-value").value = state.pointX;
+    get("point-y-value").value = state.pointY;
+    get("point-caption").textContent = '在 (' + state.pointX + ', ' + state.pointY + ') 取值。';
+    const x = coordinateTerm("x", state.pointX);
+    const y = coordinateTerm("y", state.pointY);
+    const point = '(' + state.pointX + ',' + state.pointY + ')';
+    math(get("point-kernel"), "\\ker\\mathrm{ev}_{" + point + "}=(" + x + ",\\ " + y + ")", true);
+  }
+  if (!key || key === "parameter") {
+    get("parameter-value").value = state.parameter;
+    get("parameter-caption").textContent = '参数 t = ' + state.parameter + ' 给出点 (' + state.parameter + ', ' + (state.parameter ** 2) + ')。';
+  }
 
   for (const [id, selection] of [
     ["containment", idealCases[state.containment]],
     ["axes", axisCases[state.axes]],
-    ["intersection", lineCases[state.intersection]]
+    ["intersection", lineCases[state.intersection]],
+    ["weak", weakCases[state.weak]],
+    ["strong", strongCases[state.strong]]
   ]) {
-    get(`${id}-caption`).textContent = selection.caption;
-    get(`${id}-text`).textContent = selection.text;
-    math(get(`${id}-formula`), selection.formula, true);
+    if (key && key !== id) continue;
+    if (selection.caption) get(id + "-caption").textContent = selection.caption;
+    get(id + "-text").textContent = selection.text;
+    math(get(id + "-formula"), selection.formula, true);
+    const group = document.querySelector('[data-control="' + id + '"]');
+    for (const button of group.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.value) === state[id]));
+    }
   }
 }
 
-const colors = { grid: "#dedcd3", axis: "#758392", blue: "#102a47", green: "#21665c", rust: "#a4502b" };
+function targetVisual() {
+  return {
+    pointX: state.pointX,
+    pointY: state.pointY,
+    parameter: state.parameter,
+    intersection: state.intersection,
+    planeOpacity: state.containment === 0 ? 1 : 0,
+    curveOpacity: state.containment === 1 ? 1 : state.containment === 2 ? .16 : 0,
+    containmentPointOpacity: state.containment === 2 ? 1 : 0,
+    verticalOpacity: state.axes !== 2 ? 1 : 0,
+    horizontalOpacity: state.axes !== 1 ? 1 : 0,
+    height: weakCases[state.weak].height,
+    detail: weakCases[state.weak].detail,
+    phase: state.strong
+  };
+}
 
-function drawPlot(canvas) {
-  const { width, height } = canvas.getBoundingClientRect();
-  if (!width || !height) return;
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  const kind = canvas.dataset.plot;
-  const wideY = kind === "parabola";
-  const symmetric = kind === "point" || kind === "axes";
-  const bounds = { left: -2.6, right: 2.6, bottom: symmetric ? -2.6 : -1.5, top: symmetric ? 2.6 : wideY ? 4.7 : 3 };
-  const scale = Math.min((width - 18) / (bounds.right - bounds.left), (height - 18) / (bounds.top - bounds.bottom));
-  const ox = width / 2;
-  const oy = height / 2 + scale * (bounds.top + bounds.bottom) / 2;
-  const px = x => ox + x * scale;
-  const py = y => oy - y * scale;
-
-  function line(x1, y1, x2, y2, color, weight = 1) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = weight;
-    ctx.beginPath();
-    ctx.moveTo(px(x1), py(y1));
-    ctx.lineTo(px(x2), py(y2));
-    ctx.stroke();
-  }
-  function label(text, x, y, color, shiftX = 7, shiftY = -9) {
-    ctx.font = "14px system-ui";
-    ctx.fillStyle = color;
-    ctx.fillText(text, px(x) + shiftX, py(y) + shiftY);
-  }
-  function point(x, y, text = "") {
-    ctx.fillStyle = colors.rust;
-    ctx.beginPath();
-    ctx.arc(px(x), py(y), 5.5, 0, 2 * Math.PI);
-    ctx.fill();
-    if (text) label(text, x, y, colors.rust);
-  }
-  function parabola(color = colors.green, weight = 3) {
-    ctx.beginPath();
-    const end = Math.sqrt(bounds.top);
-    for (let step = 0; step <= 180; step++) {
-      const t = -end + (2 * end * step) / 180;
-      if (step === 0) ctx.moveTo(px(t), py(t * t));
-      else ctx.lineTo(px(t), py(t * t));
-    }
-    ctx.strokeStyle = color;
-    ctx.lineWidth = weight;
-    ctx.stroke();
-  }
-  function intersection(c) {
-    parabola();
-    line(bounds.left, c, bounds.right, c, colors.blue, 2);
-    if (c > 0) {
-      point(-Math.sqrt(c), c, "(−1, 1)");
-      point(Math.sqrt(c), c, "(1, 1)");
-    } else if (c === 0) {
-      point(0, 0, "(0, 0)");
-    }
-  }
-  if (kind === "containment" && state.containment === 0) {
-    ctx.fillStyle = "#e0eae0";
-    ctx.fillRect(px(bounds.left), py(bounds.top), (bounds.right - bounds.left) * scale, (bounds.top - bounds.bottom) * scale);
-  }
-  for (let x = -2; x <= 2; x++) line(x, bounds.bottom, x, bounds.top, colors.grid);
-  for (let y = Math.ceil(bounds.bottom); y <= bounds.top; y++) line(bounds.left, y, bounds.right, y, colors.grid);
-  line(bounds.left, 0, bounds.right, 0, colors.axis);
-  line(0, bounds.bottom, 0, bounds.top, colors.axis);
-  label("x", bounds.right, 0, colors.axis, -10);
-  label("y", 0, bounds.top, colors.axis, 8, 8);
-
-  if (kind === "cover") intersection(1);
-  if (kind === "intersection") intersection(state.intersection);
-  if (kind === "point") {
-    line(state.pointX, 0, state.pointX, state.pointY, colors.rust);
-    line(0, state.pointY, state.pointX, state.pointY, colors.rust);
-    const pointLabel = `(${state.pointX}, ${state.pointY})`;
-    point(state.pointX, state.pointY);
-    label(pointLabel, state.pointX, state.pointY, colors.rust, state.pointX > 1 ? -59 : 8);
-  }
-  if (kind === "parabola") {
-    parabola();
-    point(state.parameter, state.parameter ** 2);
-  }
-  if (kind === "containment") {
-    if (state.containment === 1) parabola();
-    if (state.containment === 2) {
-      parabola(colors.grid, 2);
-      point(1, 1, "(1, 1)");
-    }
-  }
-  if (kind === "axes") {
-    if (state.axes !== 2) line(0, bounds.bottom, 0, bounds.top, colors.green, 4);
-    if (state.axes !== 1) line(bounds.left, 0, bounds.right, 0, colors.blue, 4);
-  }
+function parameterLabel(value, exact) {
+  if (exact) return 'c = ' + String(value).replace("-", "−");
+  if (value === 0) return "c = 0";
+  const display = Math.abs(value) < .005 ? value.toExponential(1) : value.toFixed(2);
+  return 'c ≈ ' + display.replaceAll("-", "−");
 }
 
 function drawCurrent() {
-  for (const canvas of slides[current].querySelectorAll("canvas")) drawPlot(canvas);
+  const slide = slides[current];
+  for (const canvas of slide.querySelectorAll("canvas")) {
+    const kind = canvas.dataset.plot;
+    if (kind === "weak" || kind === "strong") window.NullstellensatzPlot?.draw(canvas, kind, visual);
+    else window.RealPlots?.draw(canvas, kind, visual);
+  }
+  if (slide.id === "intersection") {
+    get("intersection-parameter").textContent = parameterLabel(visual.intersection, visual.intersection === state.intersection);
+  }
+  if (slide.dataset.sequence === "weak") {
+    get("weak-parameter").textContent = parameterLabel(visual.height, visual.height === weakCases[state.weak].height);
+  }
+}
+
+function smoothStep(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function interpolateRootHeight(start, end, t) {
+  const from = Math.sign(start) * Math.sqrt(Math.abs(start));
+  const to = Math.sign(end) * Math.sqrt(Math.abs(end));
+  let radius;
+  if (from * to < 0) {
+    // Stop at the origin before changing axes. The signed square remains c.
+    const meet = Math.abs(from) / (Math.abs(from) + Math.abs(to));
+    radius = t <= meet
+      ? from * (1 - smoothStep(t / meet))
+      : to * smoothStep((t - meet) / (1 - meet));
+  } else {
+    radius = from + (to - from) * smoothStep(t);
+  }
+  return Math.sign(radius) * radius * radius;
+}
+
+function animateChange(key) {
+  cancelAnimationFrame(motionFrame);
+  const slide = slides[current];
+  const from = visual;
+  const to = targetVisual();
+  const duration = ["pointX", "pointY", "parameter"].includes(key) ? 180 : 760;
+  const fromTime = performance.now();
+  const finish = () => {
+    visual = to;
+    slide.classList.remove("is-transitioning");
+    updateReadouts(key);
+    drawCurrent();
+    updateNavigation();
+  };
+
+  updateNavigation();
+  const group = slide.querySelector("[data-control]");
+  if (group) {
+    for (const button of group.querySelectorAll("button")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.value) === state[group.dataset.control]));
+    }
+  }
+  if (motionPreference.matches) {
+    finish();
+    return;
+  }
+
+  slide.classList.add("is-transitioning");
+  const frame = (now) => {
+    if (now - fromTime >= duration) {
+      finish();
+      return;
+    }
+    const t = Math.max(0, (now - fromTime) / duration);
+    const progress = smoothStep(t);
+    visual = Object.fromEntries(Object.entries(to).map(([name, end]) => [
+      name, from[name] + (end - from[name]) * progress
+    ]));
+    visual.intersection = interpolateRootHeight(from.intersection, to.intersection, t);
+    visual.height = interpolateRootHeight(from.height, to.height, t);
+    drawCurrent();
+    motionFrame = requestAnimationFrame(frame);
+  };
+  motionFrame = requestAnimationFrame(frame);
+}
+
+function setCase(key, value) {
+  if (state[key] === value) return;
+  state[key] = value;
+  animateChange(key);
+}
+
+function stopPlayback() {
+  clearTimeout(playbackTimer);
+  playbackTimer = 0;
+  if (!playing) return;
+  const button = document.querySelector('[data-play="' + playing + '"]');
+  button.setAttribute("aria-pressed", "false");
+  button.textContent = "▶ 播放演示";
+  playing = null;
+}
+
+function scheduleNextStep(name) {
+  playbackTimer = setTimeout(() => {
+    if (playing !== name) return;
+    const next = state[name] + 1;
+    if (next >= sequences[name].length) {
+      stopPlayback();
+      return;
+    }
+    setCase(name, next);
+    scheduleNextStep(name);
+  }, 3000);
 }
 
 for (const [id, key] of [["point-x", "pointX"], ["point-y", "pointY"], ["parameter", "parameter"]]) {
-  get(id).addEventListener("input", (event) => {
-    state[key] = Number(event.target.value);
-    updateReadouts();
-    drawCurrent();
-  });
+  get(id).addEventListener("input", (event) => setCase(key, Number(event.target.value)));
 }
 for (const group of document.querySelectorAll("[data-control]")) {
   group.addEventListener("click", (event) => {
-    const target = event.target.closest("button[data-value]");
-    if (!target) return;
-    state[group.dataset.control] = Number(target.dataset.value);
-    for (const button of group.querySelectorAll("button")) {
-      button.setAttribute("aria-pressed", String(button === target));
-    }
-    updateReadouts();
-    drawCurrent();
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    stopPlayback();
+    setCase(group.dataset.control, Number(button.dataset.value));
   });
+}
+for (const button of document.querySelectorAll("[data-play]")) {
+  button.addEventListener("click", () => {
+    if (playing) {
+      stopPlayback();
+      return;
+    }
+    const name = button.dataset.play;
+    playing = name;
+    button.setAttribute("aria-pressed", "true");
+    button.textContent = "Ⅱ 暂停演示";
+    if (state[name] === sequences[name].length - 1) setCase(name, 0);
+    scheduleNextStep(name);
+  });
+}
+
+function updateNavigation() {
+  const slide = slides[current];
+  const name = slide.dataset.sequence;
+  const canStepBack = name && state[name] > 0;
+  const canStepAhead = name && state[name] < sequences[name].length - 1;
+  const buttons = [
+    [get("previous"), canStepBack ? "上一步" : "上一页", current === 0 && !canStepBack],
+    [get("next"), canStepAhead ? "下一步" : "下一页", current === slides.length - 1 && !canStepAhead]
+  ];
+  for (const [button, label, disabled] of buttons) {
+    button.disabled = disabled;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  get("folio").textContent = (current + 1) + " / " + slides.length;
+}
+
+function advance(direction, skipSteps = false) {
+  stopPlayback();
+  const name = slides[current].dataset.sequence;
+  if (name && !skipSteps) {
+    const step = state[name] + direction;
+    if (step >= 0 && step < sequences[name].length) {
+      setCase(name, step);
+      return;
+    }
+  }
+  show(current + direction);
 }
 
 const outlineButtons = slides.map((slide, index) => {
@@ -200,6 +337,11 @@ const outlineButtons = slides.map((slide, index) => {
 });
 
 function show(index, { updateHash = true, focus = true } = {}) {
+  stopPlayback();
+  cancelAnimationFrame(motionFrame);
+  slides[current].classList.remove("is-transitioning");
+  visual = targetVisual();
+  updateReadouts();
   const next = Math.max(0, Math.min(slides.length - 1, index));
   slides[current].hidden = next !== current;
   outlineButtons[current].removeAttribute("aria-current");
@@ -207,9 +349,7 @@ function show(index, { updateHash = true, focus = true } = {}) {
   const slide = slides[current];
   slide.hidden = false;
   outlineButtons[current].setAttribute("aria-current", "step");
-  get("previous").disabled = current === 0;
-  get("next").disabled = current === slides.length - 1;
-  get("folio").textContent = `${current + 1} / ${slides.length}`;
+  updateNavigation();
   get("page-title").textContent = slide.dataset.title;
   get("notes-text").textContent = slide.querySelector("template.speaker").content.textContent.trim();
   if (updateHash) history.replaceState(null, "", `#${slide.id}`);
@@ -254,8 +394,8 @@ document.addEventListener("fullscreenchange", () => {
 });
 fullscreen.hidden = !document.fullscreenEnabled;
 fullscreen.addEventListener("click", toggleFullscreen);
-get("previous").addEventListener("click", () => show(current - 1));
-get("next").addEventListener("click", () => show(current + 1));
+get("previous").addEventListener("click", () => advance(-1));
+get("next").addEventListener("click", () => advance(1));
 get("outline-button").addEventListener("click", showOutline);
 get("notes-button").addEventListener("click", () => toggleNotes());
 get("close-notes").addEventListener("click", () => {
@@ -271,17 +411,17 @@ document.addEventListener("keydown", (event) => {
   const interactive = target instanceof HTMLElement && Boolean(target.closest("button,summary,a"));
   if (["ArrowRight", "PageDown"].includes(event.key) || (!interactive && event.key === " ")) {
     event.preventDefault();
-    show(current + 1);
+    advance(1, event.key === "PageDown");
   }
   if (["ArrowLeft", "PageUp"].includes(event.key)) {
     event.preventDefault();
-    show(current - 1);
+    advance(-1, event.key === "PageUp");
   }
+  if (event.key === "Escape") stopPlayback();
   if (event.key.toLowerCase() === "n") toggleNotes();
   if (event.key.toLowerCase() === "o") showOutline();
   if (event.key.toLowerCase() === "f" && !fullscreen.hidden) toggleFullscreen();
 });
 
 for (const slide of slides) slide.hidden = true;
-updateReadouts();
 showHash();
