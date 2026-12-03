@@ -759,6 +759,11 @@ window.GroupSections={
         "Krull dimension: counting strict inclusions"
       ],
       [
+        "geometric-dimension",
+        "从多项式方程组到几何维数",
+        "From polynomial equations to geometric dimension"
+      ],
+      [
         "maximal",
         "极大不等于最大",
         "Maximal does not mean greatest"

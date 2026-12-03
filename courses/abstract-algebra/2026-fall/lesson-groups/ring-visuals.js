@@ -77,6 +77,42 @@ function krullDimension(root){
  next.onclick=()=>{dimensionStep++;draw();};
  draw();
 }
-const demos={'krull-dimension':krullDimension,motivation,residues,matrices,classification,quaternion,ideals:r=>ideals(r,false),'ideal-sum':idealSum,quotient,homomorphism,evaluation,'prime-ideal':r=>ideals(r,true),'poly-quotient':polyQuotient,characteristic,frobenius,polynomial,fractions,gaussian,norm,factorization,euclid,'poly-division':polyDivision,content,hierarchy,irreducibility};
+let geometryCase=0;
+function geometricDimension(root){
+ const line={dimension:1,ideal:'(x)',coordinateRing:'k[y]',equations:'x=0'};
+ const examples=[
+  {label:t('整个平面','Entire plane'),dimension:2,ideal:'(0)',coordinateRing:'k[x,y]',equations:'0=0'},
+  {label:t('直线 x=0','Line x=0'),...line},
+  {label:t('点 (0,0)','Point (0,0)'),dimension:0,ideal:'(x,y)',coordinateRing:'k',equations:'x=0,\\quad y=0'},
+  {label:t('直线多写一个方程','Line with a redundant equation'),...line,equations:'x=0,\\quad x^2=0',redundant:true}
+ ];
+ const ideals=['(0)','(x)','(x,y)'];
+ const [stage,readout]=shell(root,select('dimension-equations',t('选择方程组','Choose equations'),
+  examples.map((example,index)=>[index,example.label]),geometryCase));
+ const marks=[
+  '<circle cx="200" cy="105" r="7" fill="var(--pine)"/>',
+  '<path d="M200 19V191" stroke="var(--pine)" stroke-width="4" stroke-linecap="round"/>'
+ ];
+ function draw(){
+  const {label,dimension,ideal,coordinateRing,equations,redundant}=examples[geometryCase];
+  const planeFill=dimension===2?'<rect x="30" y="17" width="340" height="176" rx="4" fill="var(--pine)" opacity=".15"/>':'';
+  const grid='M72 17V193M114 17V193M157 17V193M243 17V193M286 17V193M328 17V193M30 47H370M30 76H370M30 134H370M30 163H370';
+  stage.innerHTML=math(equations)+`<svg class="ring-lattice" viewBox="0 0 400 210" role="img" aria-label="${esc(label)}">
+   ${planeFill}
+   <path d="${grid}" stroke="var(--line)" fill="none"/>
+   <path d="M30 105H370m-7-4 7 4-7 4M200 193V17m-4 7 4-7 4 7" stroke="var(--muted)" fill="none"/>
+   ${marks[dimension]||''}
+   <g fill="var(--muted)" font-size="15"><text x="376" y="110">x</text><text x="210" y="28">y</text></g>
+  </svg>`+note('实坐标示意图','Real-coordinate sketch');
+  readout.innerHTML=math(`I(X)=${ideal},\\quad k[X]\\cong ${coordinateRing}`)
+   +note('R 中从 I(X) 出发的一条最长素理想链','A longest prime chain in R starting at I(X)')
+   +math(ideals.slice(2-dimension).join('\\subsetneq '))
+   +`<div class="ring-metrics">${metric(dimension,t('严格包含次数 · 几何维数','Strict inclusions · geometric dimension'))}</div>`
+   +(redundant?math('(x,x^2)=(x)'):'');
+ }
+ wire(root,'dimension-equations',value=>{geometryCase=Number(value);draw();});
+ draw();
+}
+const demos={'krull-dimension':krullDimension,'geometric-dimension':geometricDimension,motivation,residues,matrices,classification,quaternion,ideals:r=>ideals(r,false),'ideal-sum':idealSum,quotient,homomorphism,evaluation,'prime-ideal':r=>ideals(r,true),'poly-quotient':polyQuotient,characteristic,frobenius,polynomial,fractions,gaussian,norm,factorization,euclid,'poly-division':polyDivision,content,hierarchy,irreducibility};
 window.RingVisuals={render(root,spec){const fn=demos[spec.kind.replace(/^ring-/,'')];if(!fn)throw Error('Unknown ring demo '+spec.kind);fn(root,spec);}};
 })();
