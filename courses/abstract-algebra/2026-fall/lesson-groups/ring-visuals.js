@@ -46,6 +46,37 @@ function polyDivision(root){let p=5,step=0,index=0;const examples=[[[1,0,0,1],[1
 function content(root,cfg){let idx=0;const pairs=[[[3,2],[2,3]],[[0,9,6],[6,4]],[[2,2],[1,1]],[[5,3,2],[3,2]]];const[s,o]=shell(root,select('content-case',t('系数在 ℤ 中','Integer coefficients'),pairs.map(([f,g],i)=>[i,`${plainPoly(f)} ; ${plainPoly(g)}`]),idx));function draw(){const[f,g]=pairs[idx],h=M.polyMul(f,g),cf=M.content(f),cg=M.content(g);s.innerHTML=math(String.raw`f=${cf}(${poly(f.map(x=>x/cf))})`)+math(String.raw`g=${cg}(${poly(g.map(x=>x/cg))})`)+math(String.raw`fg=${poly(h)}`)+`<div class="ring-coefficients">${h.map((a,i)=>`<div><small>x^${i}</small><strong>${a}</strong></div>`).join('')}</div>`;o.innerHTML=math(String.raw`c(fg)=${M.content(h)}=${cf}\cdot${cg}=c(f)c(g)`)+note('整数多项式的内容取正 gcd。本原部分的乘积仍然本原。','Contents are positive gcds for integer polynomials. The product of the primitive parts is still primitive.');}wire(root,'content-case',v=>{idx=+v;draw();});draw();}
 function hierarchy(root){const rows=[['ℤ','ED'],['F[x]','ED'],['ℤ[i]','ED'],['ℤ[x]','UFD'],['F[x,y]','UFD'],['ℤ[√−3]','domain']];const[s,o]=shell(root,select('hierarchy-ring',t('选择整环','Choose a domain'),rows.map((r,i)=>[i,r[0]]),0));function draw(i){const rank={ED:0,PID:1,UFD:2,domain:3}[rows[i][1]],labels=['ED','PID','UFD',t('整环','Domain')];s.innerHTML=`<div class="ring-hierarchy">${labels.map((x,i)=>`<div class="${i>=rank?'yes':'no'}"><b>${x}</b><span>${i>=rank?'✓':'×'}</span></div>${i<3?'<i>⇒</i>':''}`).join('')}</div>`;o.innerHTML=note(rank===0?`${rows[i][0]} 支持欧几里得算法，因此后面的性质全部成立。`:rank===2?`${rows[i][0]} 有唯一分解，但存在非主理想；所以不是 PID，也不是 ED。`:'ℤ[√−3] 中 4 有两种不相伴的不可约分解，故不满足 UFD。',rank===0?`${rows[i][0]} supports Euclidean division, so all subsequent properties follow.`:rank===2?`${rows[i][0]} has unique factorization but a nonprincipal ideal, so it is neither PID nor ED.`:'In ℤ[√−3], 4 has two nonassociate irreducible factorizations, so it is not a UFD.');}wire(root,'hierarchy-ring',v=>draw(+v));draw(0);}
 function irreducibility(root){let idx=0,p=2;const polys=[[1,1,1],[1,0,1],[1,1,0,1],[-2,0,1],[1,0,1,0,1]];const[s,o]=shell(root,select('irred-f','f ∈ ℤ[x]',polys.map((f,i)=>[i,plainPoly(f)]),idx)+select('irred-p','p',options([2,3,5,7]),p));function draw(){const f=polys[idx],bar=M.normalize(f,p),deg=M.degree(bar),roots=M.range(p).filter(x=>M.polyEval(bar,x,p)===0),same=deg===M.degree(f),eligible=same&&(deg===2||deg===3);s.innerHTML=math(String.raw`\bar f=${poly(bar)}\quad\text{in }\mathbb F_${p}[x]`)+`<div class="ring-map-grid">${M.range(p).map(x=>`<div class="${roots.includes(x)?'is-kernel':''}"><span>${x}</span><i>↓ f</i><strong>${M.polyEval(bar,x,p)}</strong></div>`).join('')}</div>`;o.innerHTML=!same?note('模 p 后次数下降，不能使用这条判别法。','The degree drops modulo p; this criterion does not apply.'):!eligible?note('这是四次多项式。无根也不能断定不可约：还可能分成两个二次因子。','This is quartic. Having no roots does not exclude a product of two quadratics.'):roots.length?note(`模 ${p} 有根 ${values(roots)}，模 p 可约；对 ℚ 上不可约性暂不作结论。`,`Roots ${values(roots)} make the reduction reducible; this gives no conclusion over ℚ.`):note(`次数 ${deg} 保持且在 𝔽${p} 中无根，所以模 p 不可约，由判别法得 f 在 ℚ[x] 中不可约。`,`Degree ${deg} is preserved and there are no roots in 𝔽${p}, so the reduction is irreducible and f is irreducible over ℚ.`);}wire(root,'irred-f',v=>{idx=+v;draw();});wire(root,'irred-p',v=>{p=+v;draw();});draw();}
-const demos={motivation,residues,matrices,classification,quaternion,ideals:r=>ideals(r,false),'ideal-sum':idealSum,quotient,homomorphism,evaluation,'prime-ideal':r=>ideals(r,true),'poly-quotient':polyQuotient,characteristic,frobenius,polynomial,fractions,gaussian,norm,factorization,euclid,'poly-division':polyDivision,content,hierarchy,irreducibility};
+let dimensionExample=1,dimensionStep=0;
+function krullDimension(root){
+ const examples=[
+  {label:t('域 k','Field k'),ring:'k',ideals:['(0)'],quotients:['k']},
+  {label:t('整数环 ℤ','Integers ℤ'),ring:'\\mathbb Z',ideals:['(0)','(2)'],quotients:['\\mathbb Z','\\mathbb F_2']},
+  {label:t('二元多项式环 k[x,y]','Polynomial ring k[x,y]'),ring:'k[x,y]',ideals:['(0)','(x)','(x,y)'],quotients:['k[x,y]','k[y]','k']}
+ ];
+ const [stage,readout]=shell(root,
+  select('krull-ring',t('选择一个交换环','Choose a ring'),examples.map((example,index)=>[index,example.label]),dimensionExample)
+  +button('krull-back','退一步','Back one step')
+  +button('krull-next','加入下一个素理想','Add the next prime ideal'));
+ const back=root.querySelector('#krull-back'),next=root.querySelector('#krull-next');
+ function draw(){
+  const {ring,ideals,quotients}=examples[dimensionExample];
+  const length=dimensionStep;
+  stage.innerHTML=math(ideals.slice(0,length+1).join('\\subsetneq '))
+   +math('R='+ring+',\\quad R/'+ideals[length]+'\\cong '+quotients[length])
+   +note('当前这一项的商环是整环，因此它是素理想。','The current quotient is a domain, so the current ideal is prime.');
+  readout.innerHTML=metric(length+1,t('链上的素理想数','Prime ideals in the chain'))
+   +metric(length,t('严格包含次数（链长）','Strict inclusions (chain length)'))
+   +math('\\dim R\\ge '+length)
+   +note('这条链给出维数的下界。展开下面的「下界和上界」看怎样证明等号。','The chain gives a lower bound. Open “lower and upper bounds” below to see what proves equality.');
+  back.disabled=length===0;
+  next.disabled=length===ideals.length-1;
+  refresh();
+ }
+ wire(root,'krull-ring',value=>{dimensionExample=Number(value);dimensionStep=0;draw();});
+ back.onclick=()=>{dimensionStep--;draw();};
+ next.onclick=()=>{dimensionStep++;draw();};
+ draw();
+}
+const demos={'krull-dimension':krullDimension,motivation,residues,matrices,classification,quaternion,ideals:r=>ideals(r,false),'ideal-sum':idealSum,quotient,homomorphism,evaluation,'prime-ideal':r=>ideals(r,true),'poly-quotient':polyQuotient,characteristic,frobenius,polynomial,fractions,gaussian,norm,factorization,euclid,'poly-division':polyDivision,content,hierarchy,irreducibility};
 window.RingVisuals={render(root,spec){const fn=demos[spec.kind.replace(/^ring-/,'')];if(!fn)throw Error('Unknown ring demo '+spec.kind);fn(root,spec);}};
 })();

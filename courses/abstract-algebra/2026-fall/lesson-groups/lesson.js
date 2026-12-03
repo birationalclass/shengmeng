@@ -88,7 +88,10 @@ $('section-title').textContent=t(e.title);$('experiment-label').textContent=`${e
 scene.dataset.lessonScene=e.id;const u=new URL(location.href);u.hash=e.id;history.replaceState(null,'',u);
 if(e.id==='check')quiz(scene);else{
 scene.innerHTML=`<div class="notebook-visual">${e.visual?'<div class="group-demo"></div>':`<div class="group-focus">${formula(en()&&e.texEn?e.texEn:e.tex)}<p>${t(e.title)}</p></div>`}</div><section class="notebook-exposition">${e.proof?'<div class="group-proof"></div>':''}${e.example?`<article class="group-example"><h3>${t(['例子与应用','Example and application'])}</h3><p>${html(e.example)}</p></article>`:''}${e.extraProof?`<details class="group-detail"><summary>${t(['补充论证','Supporting argument'])}</summary>${e.extraProof.map(s=>`<p>${html(s)}</p>`).join('')}</details>`:''}${e.warning?`<aside class="group-warning"><h3>${t(['注意条件','Check the hypotheses'])}</h3><p>${html(e.warning)}</p></aside>`:''}<p class="group-recap">${t(['课堂任务：用自己的话解释左侧结论；指出一个关键条件，并举例说明。','Class task: explain the statement in your own words, identify a key hypothesis, and give an example.'])}</p></section>`;
-if(e.extension){scene.querySelector('.notebook-visual').replaceChildren();scene.querySelector('.notebook-visual').style.display='none';extensionPanel(scene.querySelector('.notebook-exposition'),e.extension);}
+if(e.extension){
+ if(!e.visual){const visual=scene.querySelector('.notebook-visual');visual.replaceChildren();visual.style.display='none';}
+ extensionPanel(scene.querySelector('.notebook-exposition'),e.extension);
+}
 if(e.visual)(e.visual.kind.startsWith('ring-')?window.RingVisuals:window.GroupVisuals).render(scene.querySelector('.group-demo'),e.visual);
 if(e.proof)proofPanel(scene.querySelector('.group-proof'),e.proof);
 }

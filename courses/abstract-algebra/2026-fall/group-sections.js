@@ -754,6 +754,11 @@ window.GroupSections={
         "Prime ideal ⇔ domain quotient"
       ],
       [
+        "krull-dimension",
+        "交换环的维数：数素理想链的长度",
+        "Krull dimension: counting strict inclusions"
+      ],
+      [
         "maximal",
         "极大不等于最大",
         "Maximal does not mean greatest"
