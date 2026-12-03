@@ -1,0 +1,83 @@
+#ideal-geometry { --ideal-gap: clamp(18px, 4vw, 64px); }
+#ideal-geometry h2 { font-size: clamp(24px, 3.1vw, 55px); }
+.ideal-layout {
+  container-type: inline-size;
+  width: min(100%, 1300px);
+  margin-inline: auto;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ideal-gap);
+  align-items: center;
+  padding-bottom: clamp(25px, 14vh, 152px);
+}
+.ideal-math {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  text-align: center;
+  font-size: clamp(18px, 2vw, 32px);
+  transition: transform .6s cubic-bezier(.22,.74,.26,1);
+}
+#ideal-geometry.ideal-split .ideal-math {
+  width: calc((100% - var(--ideal-gap)) / 2);
+  transform: translateX(calc(25cqw + var(--ideal-gap) / 4));
+  font-size: clamp(16px, 1.58vw, 25px);
+}
+.ideal-stage, .ideal-entry, .ideal-chain { display: grid; justify-items: center; gap: .66em; }
+.ideal-math p { margin: 0; line-height: 1.55; text-wrap: pretty; }
+.ideal-primary { color: var(--green); font-size: 1.13em; }
+.ideal-chain { color: var(--green); gap: .16em; font-size: 1.14em; margin-bottom: .6em; }
+.ideal-entry .ideal-general { max-width: 26em; font-size: .85em; color: var(--muted); margin-top: .85em; }
+.ideal-plot {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s ease, visibility 0s .25s;
+}
+#ideal-geometry.ideal-split .ideal-plot {
+  visibility: visible; opacity: 1;
+  transition: opacity .42s ease .18s, visibility 0s;
+}
+#ideal-plane {
+  display: block; width: 100%; height: clamp(170px, 41vh, 445px);
+  border: none; background: transparent;
+}
+.ideal-plot figcaption { color: var(--muted); text-align: center; font: 400 clamp(12px, 1vw, 16px)/1.5 var(--sans); padding: .35em 0 0; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .ideal-layout { grid-template-columns: 1fr; gap: 9px; align-content: center; padding-bottom: 13vh; }
+  .ideal-math { font-size: clamp(14px, 4vw, 23px); }
+  .ideal-plot { display: none; }
+  #ideal-geometry.ideal-split .ideal-plot { display: block; grid-area: 1 / 1; }
+  #ideal-geometry.ideal-split .ideal-math { grid-area: 2 / 1; width: 100%; transform: none; font-size: clamp(14px, 3.9vw, 20px); }
+  #ideal-plane { height: clamp(135px, 24svh, 250px); }
+  .ideal-plot figcaption { font-size: 11px; }
+  .ideal-stage, .ideal-entry { gap: .4em; }
+  .ideal-chain { margin-bottom: .15em; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #ideal-geometry { padding-block: 4px; gap: 4px; }
+  #ideal-geometry .chapter { display: none; }
+  #ideal-geometry h2 { font-size: 21px; }
+  .ideal-layout { padding-bottom: clamp(8px, 7vh, 32px); gap: 10px; }
+  .ideal-math { font-size: 16px; }
+  #ideal-geometry.ideal-split .ideal-math { font-size: 13px; }
+  #ideal-plane { height: clamp(109px, 35svh, 170px); }
+  .ideal-stage, .ideal-entry { gap: .24em; }
+  .ideal-plot figcaption { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ideal-geometry .ideal-math, #ideal-geometry.ideal-split .ideal-plot, #ideal-geometry .ideal-plot { transition: none; }
+}
+@media (max-height: 650px) and (max-width: 420px) and (orientation: portrait) {
+  #ideal-geometry { padding-block: 6px; gap: 5px; }
+  #ideal-geometry .chapter { display: none; }
+  #ideal-geometry h2 { font-size: clamp(17px, 5.2vw, 21px); }
+  .ideal-layout { padding-bottom: 14vh; gap: 4px; }
+  #ideal-plane { height: clamp(92px, 19vh, 122px); }
+  .ideal-entry .ideal-general { margin-top: .2em; }
+}

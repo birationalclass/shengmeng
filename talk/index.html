@@ -214,16 +214,17 @@
     }
 
     .talk + .talk { margin-top: 26px; }
-    .geometry-preview {
+    .figure.ring-preview {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       justify-content: center;
-      align-items: center;
-      gap: .38em;
-      font-family: Georgia, serif;
-      font-size: clamp(30px, 4vw, 65px);
+      background: #fbf8f1;
+      border-left: 1px solid #d7c9ae;
+      padding: clamp(14px, 2vw, 30px);
     }
-    .geometry-preview span:nth-child(even) { font-size: .58em; color: var(--muted); }
+    .ring-preview canvas { display: block; width: 100%; height: clamp(215px, 26vw, 350px); }
+    .figure.ring-preview figcaption { margin: 0; color: #526474; }
+
 
     .site-footer { margin-top: 45px; border-top: 1px solid var(--line); }
     .site-footer .shell { padding-block: 22px; color: var(--muted); font-size: 13px; }
@@ -232,6 +233,7 @@
       .shell { width: calc(100% - 48px); }
       .talk { grid-template-columns: 1fr; }
       .figure { min-height: 295px; }
+      .figure.ring-preview { border-left: 0; border-top: 1px solid #d7c9ae; }
     }
     @media (max-width: 450px) {
       .shell { width: calc(100% - 32px); }
@@ -262,25 +264,20 @@
 
     <article class="talk" aria-labelledby="ring-geometry-title">
       <div class="talk-details">
-        <p class="event"><span data-zh="代数学 I · 课堂专题">Abstract Algebra I · Classroom talk</span></p>
-        <h2 id="ring-geometry-title" data-zh="从方程到图形，再从图形到环">From Equations to Shapes and Back to Rings</h2>
-        <p class="subtitle" data-zh="从代数几何与交换代数看数形结合">A first look at geometry through commutative algebra</p>
+        <p class="event">
+          <span data-zh="代数学 Ⅰ · 第 18 次课">Abstract Algebra I · Class 18</span>
+          <time datetime="2026-12-03" data-zh="12 月 3 日 · 第 7—8 节">Dec 3 · Periods 7–8</time>
+        </p>
+        <h2 id="ring-geometry-title" data-zh="环与几何">Rings and Geometry</h2>
         <p class="speaker" data-zh="孟晟">Sheng Meng</p>
-        <p class="summary" data-zh="从抛物线的交点出发，用环同态、理想与商环描述图形。移动直线，观察商环如何记录相切，再用复数零点和根理想演示希尔伯特零点定理。">Begin with the intersections of a parabola and a line. See how quotient rings record tangency, then explore Hilbert’s Nullstellensatz through animated complex roots and a radical ideal.</p>
         <a class="open-talk" href="./ring-geometry/">
           <span data-zh="打开交互演示">Open interactive talk</span>
           <span aria-hidden="true">↗</span>
         </a>
       </div>
-      <figure class="figure">
-        <div class="geometry-preview" aria-hidden="true">
-          <span>ℝ[x, y]</span>
-          <span>↘</span>
-          <span>ℝ[t]</span>
-          <span>↘</span>
-          <span>ℝ</span>
-        </div>
-        <figcaption data-zh="平面上的函数，先限制到抛物线，再在曲线上一点取值。">Restrict functions from the plane to the parabola, then evaluate at a point.</figcaption>
+      <figure class="figure ring-preview">
+        <canvas id="ring-poster" role="img" aria-label="y = x², y = 1, x = ±1"></canvas>
+        <figcaption data-zh="y = x² 与 y = 1 的两个交点">Two intersections of y = x² and y = 1</figcaption>
       </figure>
     </article>
 
@@ -320,7 +317,13 @@
   <footer class="site-footer">
     <div class="shell" data-zh="© 2026 孟晟">© 2026 Sheng Meng</div>
   </footer>
+  <script src="ring-geometry/real-plots.js?v=20261202-ivory"></script>
   <script>
+    const poster = document.getElementById("ring-poster");
+    const drawPoster = () => window.RealPlots?.draw(poster, "intersection", { intersection: 1 });
+    drawPoster();
+    if (window.ResizeObserver) new ResizeObserver(drawPoster).observe(poster);
+    else window.addEventListener("resize", drawPoster);
     const languageButton = document.querySelector(".language-button");
     const localizedText = Array.from(document.querySelectorAll("[data-zh]"), (element) => ({
       element,

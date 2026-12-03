@@ -1,0 +1,106 @@
+#linear-system { --linear-gap: clamp(16px, 3.3vw, 62px); }
+#linear-system h2 { font-size: clamp(27px, 3.1vw, 57px); }
+#linear-system .linear-layout {
+  width: min(100%, 1350px);
+  margin-inline: auto;
+  flex: 1;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--linear-gap);
+  align-items: center;
+  padding-block: clamp(6px, 2vh, 28px) clamp(16px, 6vh, 64px);
+}
+#linear-system .linear-algebra {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  color: var(--ink);
+  transition: transform 680ms cubic-bezier(.2,.72,.25,1);
+}
+#linear-system.linear-split .linear-algebra {
+  width: calc((100% - var(--linear-gap)) / 2);
+  transform: translateX(calc(25cqw + var(--linear-gap) / 4));
+}
+#linear-system .linear-derivation { display: grid; justify-items: center; gap: clamp(6px, 1.2vh, 14px); }
+#linear-system .linear-derivation p { margin: 0; max-width: 34em; text-wrap: pretty; line-height: 1.5; }
+#linear-system .linear-proof { display: grid; justify-items: center; gap: .15em; }
+#linear-system .linear-proof p { font-size: .88em; }
+#linear-system .linear-system-math { font-size: clamp(20px, 2.45vw, 43px); }
+#linear-system [data-linear-from="1"] { margin-top: .8em; }
+#linear-system .linear-ideal { font-size: clamp(16px, 1.55vw, 29px); text-align: left; }
+#linear-system .linear-ideal .linear-answer { margin-top: .55em; }
+#linear-system .linear-answer { font-size: 1.16em; color: #79572a; }
+#linear-system .linear-eval { color: var(--muted); font-size: .85em; }
+#linear-system .linear-geometry {
+  grid-area: 1 / 1;
+  min-width: 0; margin: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity .42s ease, visibility 0s .42s;
+}
+#linear-system.linear-split .linear-geometry {
+  opacity: 1; visibility: visible;
+  transition: opacity .5s ease .24s, visibility 0s;
+}
+#linear-planes {
+  display: block; width: 100%; height: clamp(190px, 48vh, 520px);
+  border: 0; border-radius: 0; background: transparent;
+  cursor: grab; touch-action: none;
+}
+#linear-planes:active { cursor: grabbing; }
+#linear-planes:focus-visible { outline: 2px solid #906d35; outline-offset: 2px; }
+#linear-geometry-caption { padding: .4em 0 0; line-height: 1.45; color: var(--ink); }
+@media (max-width: 900px) {
+  #linear-system { --linear-gap: clamp(10px, 2vw, 16px); }
+  #linear-system .linear-algebra { font-size: clamp(14px, 2vw, 18px); }
+  #linear-system .linear-system-math { font-size: clamp(18px, 3.3vw, 30px); }
+  #linear-system.linear-split .linear-system-math { font-size: clamp(16px, 3vw, 23px); }
+  #linear-system .linear-ideal { font-size: clamp(15px, 1.9vw, 19px); }
+  #linear-planes { height: clamp(195px, 36vh, 315px); }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  #linear-system .linear-layout { padding-block: 2px; }
+  #linear-system:not(.linear-split) .linear-geometry { height: 0; overflow: hidden; }
+  #linear-system.linear-split .linear-layout {
+    grid-template-columns: minmax(0, 1fr); gap: clamp(9px, 1.5vh, 16px);
+    align-content: center;
+  }
+  #linear-system.linear-split .linear-geometry { grid-area: 1 / 1; }
+  #linear-system.linear-split .linear-algebra { grid-area: 2 / 1; width: 100%; transform: none; }
+  #linear-system.linear-split .linear-derivation { gap: 5px; }
+  #linear-system.linear-split .linear-system-math { font-size: 16px; }
+  #linear-system .linear-ideal { font-size: clamp(14px, 3.8vw, 18px); }
+  #linear-planes { height: clamp(140px, 26vh, 240px); }
+  #linear-geometry-caption { min-height: 0; font-size: .8em; }
+}
+@media (max-height: 540px) {
+  #linear-system { gap: 7px; padding-block: 8px; }
+  #linear-system h2 { font-size: clamp(21px, 3.2vw, 32px); }
+  #linear-system .linear-layout { padding-block: 2px; }
+  #linear-system .linear-derivation { gap: 3px; }
+  #linear-system .linear-proof, #linear-system .linear-ideal { font-size: 14px; }
+  #linear-planes { height: clamp(120px, 36vh, 196px); }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  #linear-system { padding-block: 8px; gap: 7px; }
+  #linear-system h2 { font-size: 19px; }
+  #linear-system .linear-proof { font-size: 13px; }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #linear-system { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 20px; align-items: center; }
+  #linear-system .chapter::after { display: none; }
+  #linear-system .linear-layout { grid-column: 1 / -1; }
+  #linear-system h2 { font-size: 22px; }
+  #linear-geometry-caption { min-height: 0; }
+}
+@media (min-width: 901px) and (min-height: 700px) {
+  #linear-system.linear-split .linear-layout { padding-block-end: clamp(60px, 22vh, 210px); }
+  #linear-system #linear-planes { height: clamp(210px, 40vh, 460px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #linear-system .linear-algebra,
+  #linear-system .linear-geometry,
+  #linear-system.linear-split .linear-geometry { transition: none; }
+}

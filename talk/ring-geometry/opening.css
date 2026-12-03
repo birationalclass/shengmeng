@@ -1,0 +1,560 @@
+#opening-experiment {
+  width: min(100%, 628px);
+  min-width: 0;
+  color: var(--body);
+  text-align: left;
+  font: 400 clamp(14px, 1.03vw, 18px)/1.55 var(--sans, system-ui);
+}
+#opening-experiment .opening-figure { margin: 0; }
+.opening-graph {
+  display: block;
+  width: 100%;
+  height: clamp(155px, 27vh, 255px);
+  background: var(--paper);
+}
+#opening-experiment figcaption {
+  min-height: 0;
+  margin: 0;
+  padding: .35rem .6rem 0;
+  color: var(--muted);
+  font-size: 1em;
+}
+#opening-experiment .opening-controls {
+  display: grid;
+  grid-template-columns: max-content minmax(50px, 1fr) max-content;
+  align-items: center;
+  gap: .7em;
+  padding: .42rem .6rem .54rem;
+}
+#opening-experiment label { color: var(--body); }
+#opening-experiment output {
+  display: block;
+  color: var(--rust);
+  font: italic 1em/1.1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  min-width: 5.4ch;
+}
+#opening-experiment input[type="range"] {
+  width: 100%;
+  min-height: 40px;
+  accent-color: var(--rust);
+}
+#opening-experiment button {
+  min-height: 40px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  padding: .3em .7em;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+}
+#opening-experiment button:hover, #opening-experiment button[aria-pressed="true"] {
+  background: #e8eee5;
+  border-color: var(--green);
+  color: var(--green);
+}
+#opening-experiment :focus-visible { outline: 2px solid var(--rust); outline-offset: 2px; }
+#opening-prediction {
+  margin: 0 .6rem;
+  padding: .7em 0 .85em;
+  border-top: 1px solid var(--edge);
+}
+#opening-mask { margin-bottom: .7em; }
+#opening-prediction p { margin: 0 0 .45em; font-weight: 550; }
+#opening-experiment .opening-answers { display: flex; flex-wrap: wrap; gap: .45em; }
+#opening-experiment .opening-response {
+  margin: 0;
+  padding: 0 .6rem .65em;
+  color: var(--green);
+}
+#opening-experiment .opening-response:empty { padding: 0; }
+@media (max-width: 420px) {
+  #opening-experiment .opening-controls { gap: .45em; }
+}
+
+.cover .cover-ring {
+  width: min(100%, 1250px);
+  align-items: center;
+  gap: clamp(28px, 5vw, 84px);
+  text-align: left;
+}
+.cover-ring > .visual, .cover-ring > .copy {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+.cover-ring .cover-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 1.8vh, 22px);
+}
+/* Ma Shan Zheng, SIL OFL 1.1. The site license is in study/spectral/fonts/MaShanZheng-OFL.txt. */
+@font-face {
+  font-family: "Ring Cover Ma Shan Zheng";
+  src: url("ring-title.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+4E0E, U+4F55, U+51E0, U+73AF;
+}
+.cover-copy {
+  --cover-meta-font: "STHeiti", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+.cover-ring .cover-copy .chapter {
+  justify-content: flex-start;
+  color: var(--muted);
+  font: 500 clamp(12px, 1vw, 16px)/1.5 var(--cover-meta-font);
+  letter-spacing: .14em;
+}
+.cover-ring .cover-copy h1 {
+  color: var(--ink);
+  font: 400 clamp(50px, min(6vw, 10vh), 110px)/1.16 "Ring Cover Ma Shan Zheng", var(--serif);
+  letter-spacing: .03em;
+  font-synthesis: none;
+}
+.cover-ring .cover-copy .lead {
+  max-width: 28em;
+  margin: 0;
+  color: var(--body);
+  font: 400 clamp(15px, 1.32vw, 21px)/1.55 var(--cover-meta-font);
+  letter-spacing: .07em;
+}
+.cover-ring .cover-copy .signature {
+  width: min(100%, 23em);
+  font: 400 clamp(15px, 1.4vw, 21px)/1.5 var(--cover-meta-font);
+  letter-spacing: .18em;
+  margin-top: .35em;
+  padding-top: .7em;
+}
+.cover-ring-visual .cover-ring-caption { padding: 0; text-align: center; color: var(--body); }
+#ring-verse {
+  display: grid;
+  align-items: center;
+  margin: .3em 0 .6em;
+  color: var(--ink);
+  font: 400 clamp(16px, 1.38vw, 23px)/1.6 var(--serif);
+}
+#ring-verse .ring-verse-text {
+  grid-area: 1 / 1;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 620ms ease-in-out 440ms, transform 620ms ease-out 440ms;
+}
+#ring-verse .ring-verse-text[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 470ms ease-out, transform 470ms ease-in;
+  pointer-events: none;
+  user-select: none;
+}
+@font-face {
+  font-family: "Opening Copperplate";
+  src: url("../../courses/abstract-algebra/2026-fall/fonts/PinyonScript-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+#ring-verse [data-lang="en"] {
+  font-family: "Opening Copperplate", Georgia, serif;
+  font-size: 1.28em;
+  line-height: 1.28;
+}
+#ring-verse [data-lang="zh"] { letter-spacing: .045em; }
+#ring-verse p { margin: .06em 0; }
+@media (max-width: 780px) {
+  .cover .cover-ring { row-gap: clamp(16px, 2.7vh, 30px); }
+  .cover-ring .cover-copy { gap: 8px; }
+  .cover-ring .cover-copy h1 { font-size: clamp(39px, 9.8vw, 58px); }
+  .cover-ring .cover-copy .signature { font-size: 15px; margin-top: 0; }
+  #ring-verse { font-size: clamp(15px, 3.9vw, 18px); line-height: 1.4; margin-block: 0 .23em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ring-verse .ring-verse-text, #ring-verse .ring-verse-text[aria-hidden="true"] {
+    transition: none;
+    transform: none;
+  }
+}
+#cover { position: relative; isolation: isolate; width: 100%; max-width: none; }
+#sand-terrain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+#cover > .cover-ring-background, #sand-intro-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+#cover > .cover-ring-background { background: transparent; }
+.cover .cover-ring { position: relative; z-index: 1; flex: 1; }
+.cover-ring > .cover-ring-visual { align-self: end; padding: 0 0 clamp(10px, 3.8vh, 54px) 15%; }
+@media (max-width: 780px) {
+  .cover-ring > .cover-ring-visual { align-self: auto; padding: 0; }
+}
+@media (min-width: 781px) and (max-height: 600px) {
+  .cover-ring > .cover-ring-visual { align-self: end; width: 23.5vw; padding: 0; }
+  .cover-ring .cover-ring-caption { text-align: left; }
+  #ring-verse { font-size: 14px; margin-bottom: .15em; }
+}
+.sand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  isolation: isolate;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+body:has(#sand-intro:not([hidden])) .topbar {
+  position: relative;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+body:has(#sand-intro:not([hidden])) .topbar .toolbar-icon {
+  visibility: visible;
+  pointer-events: auto;
+}
+body:has(#sand-intro:not([hidden])) .footer { visibility: hidden; }
+#stage.is-sand-forming { position: relative; }
+#stage.is-sand-forming #sand-intro { cursor: default; }
+#stage.is-sand-forming #cover > .cover-ring { visibility: hidden; }
+#stage.is-sand-forming #cover > .cover-ring-background { opacity: var(--ring-arrival, 0); }
+
+/* Spectral notebook, golden sandstone cover. Keep these material tokens local
+   to the waiting screen and cover; the lecture has its own paper palette. */
+body:has(#sand-intro:not([hidden]), #cover:not([hidden])) {
+  --spectral-ink: #ece4d4;
+  --spectral-muted: #b2a896;
+  --spectral-gold: #d8bd86;
+  --toolbar-icon-idle: var(--spectral-muted);
+  --toolbar-icon-ink: #f9e7bb;
+  --toolbar-icon-edge: #af8a52;
+  --toolbar-icon-hover: #ca9a5230;
+  --toolbar-icon-pressed: #ca9a5259;
+  color: var(--spectral-ink);
+}
+
+body {
+  isolation: isolate;
+  background: linear-gradient(180deg, #e4eff3, #f7f8f4 48%, var(--paper) 78%) fixed;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  --spectral-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 .78 0 0 0 0 .69 0 0 0 0 .51 0 0 0 .075 0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+  background:
+    radial-gradient(ellipse at 75% 14%, #b58b4118, transparent 65%),
+    var(--spectral-noise), #11100d;
+}
+body:has(#sand-intro:not([hidden]), #cover:not([hidden]))::before { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(:has(#sand-intro:not([hidden]), #cover:not([hidden])))::before {
+    transition: opacity 1.6s cubic-bezier(.25,.64,.35,1);
+  }
+  #stage.is-daybreak > .scene:not(.cover) { animation: daylight-copy .55s ease-out .4s both; }
+  @keyframes daylight-copy { from { opacity: 0; } to { opacity: 1; } }
+}
+
+.topbar, .footer { background: transparent; }
+.footer {
+  color: #fff2d6;
+  text-shadow: 0 1px 3px #38250f;
+}
+.footer :is(#page-title, #folio, #previous, #next) { color: inherit; }
+.footer :is(#previous, #next):enabled:is(:hover, :focus-visible) {
+  color: #583a1e;
+  background: #f0e9db;
+  text-shadow: none;
+}
+.footer #folio::after { border-color: #e2cba2a0; }
+.footer nav { min-height: 40px; }
+body:has(#cover:not([hidden])) .footer :is(#previous, #next) { display: none; }
+
+.footer #cover-advance {
+  position: absolute;
+  inset: -.25em -.55em;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  pointer-events: auto;
+}
+.footer #cover-advance:focus-visible { outline-color: #fff2d6; }
+body:has(#cover:not([hidden])) #folio:has(#cover-advance:hover) { color: #fff2d6; }
+body:has(#sand-intro:not([hidden]), #cover:not([hidden])) :is(.topbar, .footer) { background: transparent; color: var(--spectral-muted); }
+body:has(#sand-intro:not([hidden]), #cover:not([hidden])) :is(.topbar, .footer) :is(button, a, #page-title, #folio):not(.toolbar-icon) {
+  color: var(--spectral-muted);
+  background: transparent;
+  border-color: transparent;
+}
+body:has(#sand-intro:not([hidden]), #cover:not([hidden])) :is(.topbar, .footer) :is(button, a):not(.toolbar-icon):hover { color: var(--spectral-ink); background: #c6ae7c0a; }
+#cover .cover-copy {
+  align-items: center;
+  text-align: center;
+  container-type: inline-size;
+}
+#cover .loader-eyebrow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  color: var(--spectral-muted);
+  font: 400 10px/1.5 system-ui, sans-serif;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+}
+#cover .loader-eyebrow::before, #cover .loader-eyebrow::after {
+  content: "";
+  width: clamp(24px, 3vw, 42px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #9caeaa55);
+}
+#cover .loader-eyebrow::after { transform: scaleX(-1); }
+#cover .loader-title {
+  position: relative;
+  display: inline-grid;
+  isolation: isolate;
+  margin: 0;
+  padding: .08em .1em .14em;
+  color: var(--spectral-ink);
+  font: 400 clamp(44px, min(9.6vw, 13vh, 21cqi), 140px)/1.25 "Ring Cover Ma Shan Zheng", var(--serif);
+  font-kerning: normal;
+  font-synthesis: none;
+  letter-spacing: .03em;
+  text-indent: .03em;
+  word-spacing: 0;
+  white-space: nowrap;
+}
+.loader-title-depth, .loader-title-face { display: block; grid-area: 1/1; }
+.loader-title-depth {
+  color: #c6ae7c;
+  text-shadow: -.003em -.005em 0 #fff2d533, .004em .010em 0 #78623d,
+    .008em .019em .009em #211c13, .012em .040em .045em #00000045;
+  user-select: none;
+  pointer-events: none;
+}
+.loader-title-face { position: relative; color: var(--spectral-ink); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .loader-title-face {
+    background-image: linear-gradient(112deg, transparent 43%, #fff2c00a 46%, #fff2c030 48%, #fff6d8b8 49.5%, #fff5d0cc 50%, #edce8d50 51%, transparent 54%),
+      linear-gradient(173deg, #f7ebcd 6%, #dfc797 37%, #ac8c53 54%, #ead6ab 76%, #bc9f6b 100%);
+    background-size: 260% 100%, 100% 100%;
+    background-position: 120% 0, 0 0;
+    background-repeat: no-repeat;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: cover-metal-sweep 12s cubic-bezier(.32, 0, .22, 1) infinite;
+  }
+}
+@keyframes cover-metal-sweep {
+  0% { background-position: 120% 0, 0 0; }
+  82%, 100% { background-position: -25% 0, 0 0; }
+}
+.loader-title-letter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  padding: inherit;
+  white-space: inherit;
+  text-indent: inherit;
+  pointer-events: none;
+}
+.loader-title-letter > .loader-title-face { animation: none; }
+.loader-title:is(.is-assembling, .is-assembled) > :is(.loader-title-depth, .loader-title-face) { opacity: 0; animation: none; }
+.loader-title.is-assembled .loader-title-letter > .loader-title-face { animation: cover-metal-sweep 12s cubic-bezier(.32, 0, .22, 1) infinite; }
+#cover .cover-copy .lead, #cover .loader-author { color: var(--spectral-muted); }
+#cover #ring-verse { color: var(--spectral-ink); }
+#cover :is(#ring-verse, .lead, .loader-author, .cover-shape-caption) {
+  text-shadow: 0 1px 3px #160f08, 0 1px 9px #160f08a6;
+}
+#cover :is(.cover-copy .lead, .loader-author) { color: #e7d9bf; }
+body:has(#cover:not([hidden])) .footer {
+  --spectral-muted: #f2e5cb;
+  text-shadow: 0 1px 3px #130d07;
+}
+
+#cover .cover-copy .signature {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: 300 clamp(16px, 1.4vw, 20px)/1.4 "STHeiti", "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: .25em;
+  text-indent: .25em;
+}
+#cover :is(.loader-eyebrow, .loader-author, .cover-copy .lead) {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .65s ease, transform .8s cubic-bezier(.22, 1, .36, 1);
+}
+#cover .loader-eyebrow { transition-delay: .08s; }
+#cover :is(.loader-author, .cover-copy .lead) { transition-delay: .2s; }
+#cover.cover-intro :is(.loader-eyebrow, .loader-author, .cover-copy .lead) {
+  opacity: 0;
+  transform: translateY(7px);
+  pointer-events: none;
+  transition: none;
+}
+@media (max-width: 480px) {
+  #cover .loader-eyebrow { font-size: 9px; gap: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-title-face, .loader-title.is-assembled .loader-title-letter > .loader-title-face { animation: none; }
+  #cover :is(.loader-eyebrow, .loader-author, .cover-copy .lead) { transition: none; }
+}
+@media (forced-colors: active) {
+  .loader-title-depth { display: none; }
+  .loader-title-face { background: none; color: CanvasText; -webkit-text-fill-color: CanvasText; animation: none; }
+}
+
+.cover-ring-visual .cover-ring-caption { position: relative; }
+.cover-shape-caption {
+  position: absolute;
+  top: var(--cover-caption-y, 65%);
+  left: var(--cover-figure-x, 50%);
+  width: min(52vw, 32rem);
+  block-size: clamp(42px, 3.7vw, 55px);
+  transform: translateX(-50%);
+  color: var(--spectral-ink);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity .36s ease;
+}
+.cover-shape-caption.is-forming { opacity: 0; }
+.cover-shape-name {
+  display: block;
+  color: var(--spectral-gold);
+  font: 500 clamp(12px, 1.13vw, 16px)/1.4 var(--sans);
+  letter-spacing: .16em;
+}
+.cover-shape-ring { display: block; margin-top: 3px; font-size: clamp(11px, 1.2vw, 17px); }
+@media (max-width: 370px) {
+  .cover-shape-caption { block-size: 55px; }
+  .cover-shape-ring { font-size: 10px; }
+}
+@media (min-width: 781px) and (max-height: 600px) {
+  .cover-shape-caption { width: min(52vw, 28rem); }
+  .cover-ring > .cover-ring-visual, .cover-ring-visual .cover-ring-caption { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-shape-caption { transition: none; }
+}
+
+/* The equation belongs to the figure. The inscription sits on the actual
+   viewport-anchored dune, independently of the equation and the slide footer. */
+.cover-particle-field { display: none; }
+.cover-ring > .cover-ring-visual {
+  position: relative;
+  align-self: stretch;
+  padding: 0;
+}
+.cover-ring-visual .cover-ring-caption { position: static; }
+#cover #ring-verse {
+  position: fixed;
+  z-index: 1;
+  left: 47%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 60vw;
+  margin: 0;
+  translate: -50% 0;
+  text-align: center;
+  font-size: clamp(15px, 1.24vw, 20px);
+  line-height: 1.18;
+  color: #2b1b10;
+  text-shadow: 0 1px 1px #f8d7a693;
+  pointer-events: none;
+}
+#ring-verse [data-lang="en"] { font-size: 1.3em; line-height: 1.09; -webkit-text-stroke: .18px currentColor; }
+#ring-verse p { margin: 0; }
+#stage:has(#sand-intro:not([hidden])) #ring-verse {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cover.is-cover-arriving #ring-verse {
+    animation: dune-verse-entrance 1.15s cubic-bezier(.22,.8,.24,1) .18s both;
+  }
+  @keyframes dune-verse-entrance {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (min-width: 781px) and (max-height: 600px) {
+  .cover-ring > .cover-ring-visual { position: static; }
+  #cover #ring-verse {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 46%;
+    font-size: clamp(11px, 3.15vh, 15px);
+    max-width: 48vw;
+  }
+}
+@media (max-width: 780px) {
+  #cover { padding-block: clamp(6px, 1.7svh, 18px) clamp(8px, 2svh, 20px); }
+  .cover .cover-ring {
+    grid-template-areas: "heading" "figure";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr);
+    align-content: stretch;
+    align-items: start;
+    gap: clamp(3px, 1.3svh, 14px);
+    padding: 0 0 clamp(54px, 10svh, 98px);
+  }
+  .cover-ring > .cover-copy { grid-area: heading; }
+  #cover .cover-copy { gap: clamp(3px, .72svh, 8px); }
+  #cover .cover-copy .signature { font-size: clamp(13px, 2.95vw, 16px); }
+  .cover-ring > .cover-ring-visual {
+    grid-area: figure;
+    display: grid;
+    grid-template-rows: minmax(clamp(100px, 18svh, 160px), min(42svh, 86vw, 400px)) auto;
+    align-content: start;
+    row-gap: clamp(3px, .9svh, 10px);
+    width: 100%;
+    min-height: 0;
+  }
+  .cover-particle-field { display: block; align-self: stretch; min-width: 0; }
+  .cover-ring-visual .cover-ring-caption { grid-row: 2; position: static; }
+  .cover-shape-caption {
+    position: static;
+    width: 100%;
+    margin-inline: auto;
+    transform: translateY(var(--cover-caption-y, 0px));
+  }
+  #cover #ring-verse {
+    left: 42%;
+    bottom: max(47px, calc(34px + env(safe-area-inset-bottom)));
+    font-size: clamp(13px, 3.5vw, 17px);
+    max-width: 75vw;
+  }
+  #ring-verse [data-lang="en"] { font-size: 1.23em; line-height: 1.05; }
+}
+@media (max-width: 780px) and (max-height: 490px) {
+  #cover .loader-title { font-size: 40px; }
+  #cover .cover-copy .lead, #cover .cover-copy .signature { font-size: 12px; }
+  .cover .cover-ring { padding-bottom: 18px; }
+  .cover-ring > .cover-ring-visual { grid-template-rows: minmax(68px, 1fr) auto; }
+  #cover #ring-verse { bottom: 4px; left: 48%; font-size: 11px; }
+}
