@@ -9,7 +9,8 @@
   const toggle = select('#showPapers');
   const title = select('#researchTitle span');
   const subtitle = select('#researchTitle em');
-  const shortList = 3;
+  const edition = document.documentElement.dataset.homeStyle;
+  const shortList = edition === 'ink' ? 3 : 2;
   let expanded = false;
   let language = 'zh';
   let saved;
@@ -171,6 +172,7 @@
       wait+=75;
     }
   }
+  if (edition !== 'ink') return;
   writeQuote().catch(()=>{ /* The static text is also the offline and reduced-motion version. */ });
 
   // Seeded pen marks keep the same composition when a window changes size.

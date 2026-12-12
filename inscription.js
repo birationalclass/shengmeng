@@ -42,8 +42,11 @@
     if(completed)return;
     if(event.type==="keydown"&&(event.key!=="Enter"||event.isComposing||event.altKey||event.ctrlKey||event.metaKey))return;
     if(event.type==="click"&&event.button!==0)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    // The homepage toolbar stays visible while the calligraphy is being drawn.
+    if(!event.target.closest?.("[data-home-toolbar]")){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
     root.classList.add("inscription-skipped");
     abortIntro();
   };

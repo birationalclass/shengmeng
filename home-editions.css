@@ -1,0 +1,262 @@
+/* Layouts for the two illustrated editions. The ink edition is the base. */
+html[data-home-style="journal"] {
+  --tone:#a12c20; --paper:#fffefa; --ink:#211f1b; --quiet:#625f5b; --hair:#ceccc5;
+  --width:min(90%,1220px);
+}
+html[data-home-style="night"] {
+  --tone:#f1cd89; --paper:#0c1f35; --ink:#fff7e3; --quiet:#c0cfda; --hair:#436077;
+  color-scheme:dark;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) :is(#mountains,.seal) { display:none }
+html:is([data-home-style="journal"],[data-home-style="night"]) .inscription {
+  height:auto; color:var(--quiet); font:400 clamp(18px,2.1vw,26px)/1.3 var(--pen);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) #quote {
+  flex-direction:row; gap:1em; align-items:baseline;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) #quote>span {
+  writing-mode:horizontal-tb; margin:0; font-size:inherit;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) #mainNav {
+  position:relative; font-family:var(--song);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .directory {
+  top:100%; right:0; z-index:3; max-width:min(89vw,375px); color:var(--ink);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .directory a { min-width:0; white-space:nowrap }
+html:is([data-home-style="journal"],[data-home-style="night"]) .publication-row {
+  grid-template-columns:minmax(0,1fr); gap:5px; align-content:start;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .publication-row[hidden] {
+  padding:0; border:0; gap:0;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .paper-year {
+  font:400 13px/1.35 var(--sans); letter-spacing:.1em;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .paper-content h3 {
+  font-size:clamp(18px,2.05vw,24px); line-height:1.24;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .paper-content p {
+  font-size:clamp(13px,1.33vw,15px); line-height:1.42;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .paper-links {
+  justify-content:start; grid-column:1; max-width:none; gap:0 17px;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .paper-link {
+  font-size:15px; flex-basis:auto; text-align:left;
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .heading {
+  border-bottom-color:var(--hair); padding-bottom:clamp(8px,1vw,14px);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .heading h2 {
+  font-size:clamp(21px,2.55vw,31px);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) .heading h2 em {
+  font-size:clamp(15px,1.65vw,19px);
+}
+html:is([data-home-style="journal"],[data-home-style="night"]) #showPapers {
+  white-space:nowrap; font-size:14px;
+}
+.edition-conic { display:block; width:100%; pointer-events:none }
+.edition-turn {
+  display:inline-flex; align-items:center; gap:8px; white-space:nowrap; min-height:40px;
+  font:400 13px/1.3 var(--sans); color:var(--quiet);
+}
+.edition-turn:hover,.edition-turn:focus-visible { color:var(--tone) }
+.edition-turn:active svg { transform:rotate(45deg) }
+
+/* Journal masthead. The actual navigation, papers and contact links are reused. */
+html[data-home-style="journal"] .mast {
+  height:auto; display:block; padding-top:clamp(27px,3.4vw,48px); border:0;
+}
+html[data-home-style="journal"] .affiliation {
+  justify-content:start; gap:1.3vw; width:fit-content; color:var(--tone);
+  font:400 clamp(14px,1.43vw,17px)/1.3 var(--song); letter-spacing:.065em;
+}
+html[data-home-style="journal"]:lang(en) .affiliation {
+  font-family:var(--roman); font-size:clamp(15px,1.55vw,19px); letter-spacing:0;
+}
+html[data-home-style="journal"] .affiliation span+span {
+  display:inline; padding:0; border:0; font-size:inherit; color:inherit; letter-spacing:inherit;
+}
+html[data-home-style="journal"] .affiliation span+span::before { content:"／"; margin-right:1.3vw }
+html[data-home-style="journal"] .landscape {
+  height:auto; margin:clamp(13px,1.65vw,22px) 0 clamp(16px,2vw,30px);
+}
+html[data-home-style="journal"] .horizon { width:100% }
+html[data-home-style="journal"] .signature {
+  position:static; display:grid; grid-template-columns:1fr auto; align-items:end; gap:0 18px;
+}
+html[data-home-style="journal"] .signature h1 {
+  grid-row:1/3; font:400 clamp(50px,9.2vw,122px)/.96 var(--roman);
+  display:flex; gap:.25em; white-space:nowrap; align-self:end; margin-left:-.045em;
+}
+html[data-home-style="journal"] .signature h1 em {
+  font:inherit; letter-spacing:-.058em; margin:0;
+}
+html[data-home-style="journal"] .signature h1 span {
+  font:400 .43em/1 var(--song); letter-spacing:.085em;
+}
+html[data-home-style="journal"] .signature p {
+  margin:0; text-align:right; max-width:none; letter-spacing:.04em; font-size:clamp(15px,1.65vw,20px);
+}
+html[data-home-style="journal"]:lang(en) .signature p { letter-spacing:0; font-size:clamp(15px,1.65vw,21px) }
+html[data-home-style="journal"] .signature a {
+  justify-self:end; align-self:start; font-size:clamp(15px,1.48vw,19px);
+}
+html[data-home-style="journal"] #mainNav {
+  border-top:3px double var(--ink); border-bottom:1px solid var(--ink); padding:4px 0;
+  justify-content:start; gap:min(4vw,56px); font-size:clamp(15px,1.65vw,18px);
+}
+html[data-home-style="journal"] #languageButton { margin-left:auto; padding:0 }
+html[data-home-style="journal"] .papers {
+  display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); column-gap:min(3.6vw,49px);
+  margin-top:clamp(26px,3.5vw,49px); padding-bottom:0;
+}
+html[data-home-style="journal"] .papers .heading { padding-top:0; align-self:start }
+html[data-home-style="journal"] .publication-list { grid-column:1 }
+html[data-home-style="journal"] .publication-row { padding-block:clamp(14px,1.5vw,21px) }
+html[data-home-style="journal"] .paper-actions { grid-column:1/-1; padding:18px 0 0 }
+.edition-plate {
+  grid-column:2; grid-row:1/3; align-self:stretch; margin:0; border-left:1px solid var(--hair);
+  padding-left:min(3.3vw,45px); display:flex; flex-direction:column; justify-content:center;
+}
+.edition-plate canvas { height:clamp(200px,24.4vw,332px) }
+.edition-plate figcaption {
+  border-top:1px solid var(--hair); margin-top:1.3vw; padding-top:5px; display:flex;
+  justify-content:space-between; gap:10px; align-items:center; font-size:clamp(14px,1.32vw,17px);
+}
+.edition-plate em { color:var(--tone); margin-right:.7vw; font-family:var(--roman) }
+html[data-home-style="journal"] .papers:has(#showPapers[aria-expanded=true]) {
+  grid-template-rows:auto 1fr auto;
+}
+html[data-home-style="journal"] .papers:has(#showPapers[aria-expanded=true]) .edition-plate {
+  position:sticky; top:10vh; align-self:start;
+}
+html[data-home-style="journal"] .inscription {
+  position:static; border-top:1px solid var(--ink); width:var(--width);
+  padding:clamp(18px,1.9vw,28px) 0; margin:clamp(24px,2.8vw,40px) auto 0;
+}
+html[data-home-style="journal"] #quote { justify-content:center }
+
+/* Indigo atlas. The constellation is painted only on a resize or button press. */
+html[data-home-style="night"] body {
+  background:radial-gradient(ellipse 69% 540px at 72% 210px,#1c4262,transparent 88%) no-repeat;
+}
+html[data-home-style="night"] .mast { height:clamp(68px,7.9vw,93px) }
+html[data-home-style="night"] .affiliation {
+  font:400 clamp(22px,2.7vw,32px)/1 var(--song); letter-spacing:.08em; white-space:nowrap;
+}
+html[data-home-style="night"] .affiliation span:nth-child(2) {
+  display:block; font:400 clamp(13px,1.32vw,16px)/1.4 var(--song); letter-spacing:.04em;
+}
+html[data-home-style="night"]:lang(en) .affiliation span:nth-child(2) {
+  font-family:var(--roman); letter-spacing:0;
+}
+html[data-home-style="night"] .affiliation span:nth-child(3) { display:none }
+html[data-home-style="night"] .landscape { height:clamp(345px,39.5vw,487px); max-width:1440px }
+html[data-home-style="night"] .edition-conic { position:absolute; inset:0; height:100% }
+html[data-home-style="night"] .signature { top:12% }
+html[data-home-style="night"] .signature h1 {
+  font:400 clamp(59px,8.6vw,112px)/.91 var(--roman); letter-spacing:-.034em; display:block;
+}
+html[data-home-style="night"] .signature h1 em {
+  display:block; font:italic 1em/.91 var(--roman); letter-spacing:-.045em; margin:0;
+}
+html[data-home-style="night"] .signature p {
+  margin:clamp(18px,2.65vw,36px) 0 3px; font-size:clamp(16px,1.85vw,23px); letter-spacing:.15em;
+}
+html[data-home-style="night"]:lang(en) .signature p { letter-spacing:0; max-width:none }
+html[data-home-style="night"] .inscription { bottom:5%; left:0; top:auto; right:auto; color:var(--tone) }
+html[data-home-style="night"] #quote>span { letter-spacing:.13em }
+html[data-home-style="night"] .edition-turn { position:absolute; right:0; bottom:2% }
+html[data-home-style="night"] .papers { border-top:1px solid var(--hair) }
+html[data-home-style="night"] .papers .heading { border:0 }
+html[data-home-style="night"] .publication-list {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:min(4vw,60px);
+}
+html[data-home-style="night"] .publication-row {
+  padding:clamp(8px,1vw,15px) 0 clamp(16px,1.8vw,24px); border-color:var(--hair);
+}
+html[data-home-style="night"] .publication-row:target { background:#1c4262; box-shadow:0 0 0 8px #1c4262 }
+html[data-home-style="night"] .paper-content .paper-erratum { color:#ffcd9c }
+html[data-home-style="night"] #pascalHero { filter:none; mix-blend-mode:screen }
+
+@media(max-width:950px) {
+  html[data-home-style="night"] #mainNav { gap:1.65vw; font-size:14px }
+  html[data-home-style="night"]:lang(en) .affiliation span:nth-child(2) { display:none }
+  html[data-home-style="journal"] .papers { column-gap:2.2vw }
+  .edition-plate { padding-left:2.2vw }
+  html[data-home-style="journal"] .heading h2 em { display:none }
+  .edition-plate figcaption { font-size:14px }
+}
+@media(max-width:760px) {
+  html[data-home-style="night"] #mainNav { gap:1.3vw; font-size:13px }
+  html[data-home-style="night"] .affiliation span:nth-child(2) { display:none }
+  html[data-home-style="journal"] .signature h1 { font-size:8.1vw }
+}
+@media(max-width:660px) {
+  html:is([data-home-style="journal"],[data-home-style="night"]) { --width:90% }
+  html:is([data-home-style="journal"],[data-home-style="night"]) #mainNav {
+    width:100%; margin-top:9px; gap:4px; justify-content:space-between; font-size:14px; padding:0;
+  }
+  html:is([data-home-style="journal"],[data-home-style="night"]) #languageButton { margin:0 }
+  html:is([data-home-style="journal"],[data-home-style="night"]) .directory {
+    width:min(100%,342px); max-width:none; gap:0 12px; padding:8px 14px;
+  }
+  html:is([data-home-style="journal"],[data-home-style="night"]) .paper-content h3 { font-size:18px }
+  html:is([data-home-style="journal"],[data-home-style="night"]) .publication-row { padding:14px 0 9px }
+  html:is([data-home-style="journal"],[data-home-style="night"]) .publication-row[hidden] { padding:0 }
+  html:is([data-home-style="journal"],[data-home-style="night"]) #showPapers { font-size:13px }
+  html:is([data-home-style="journal"],[data-home-style="night"]):where(:lang(zh)) .heading h2 em { display:inline }
+  html[data-home-style="journal"] .mast { padding-top:23px }
+  html[data-home-style="journal"]:lang(en) .affiliation { flex-wrap:wrap; gap:4px 8px; font-size:14px }
+  html[data-home-style="journal"]:lang(en) .affiliation span+span::before { content:none }
+  html[data-home-style="journal"] .landscape { margin:10px 0 }
+  html[data-home-style="journal"] .signature { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px }
+  html[data-home-style="journal"] .signature h1 { width:100%; line-height:1.18; font-size:12.7vw; margin-bottom:5px }
+  html[data-home-style="journal"] .signature p,
+  html[data-home-style="journal"]:lang(en) .signature p { font-size:14px; text-align:left; letter-spacing:0 }
+  html[data-home-style="journal"] .signature a { font-size:14px }
+  html[data-home-style="journal"] .papers { display:flex; flex-direction:column; margin-top:12px }
+  html[data-home-style="journal"] .papers .heading { width:100%; padding-top:10px }
+  html[data-home-style="journal"] .papers:has(#showPapers[aria-expanded=true]) .edition-plate,
+  .edition-plate { order:-1; position:static; align-self:stretch; border:0; padding:0 }
+  .edition-plate canvas { height:clamp(175px,47vw,230px) }
+  .edition-plate figcaption { padding-top:0; margin-top:3px }
+  html[data-home-style="journal"] .inscription { margin-top:18px }
+  html[data-home-style="night"] .mast { height:auto; padding-top:19px }
+  html[data-home-style="night"] .affiliation span:nth-child(2),
+  html[data-home-style="night"]:lang(en) .affiliation span:nth-child(2) { display:block }
+  html[data-home-style="night"] .landscape { height:373px }
+  html[data-home-style="night"] .signature { top:6.4% }
+  html[data-home-style="night"] .signature h1 { font-size:clamp(43px,11.2vw,58px) }
+  html[data-home-style="night"] .signature h1 em { display:inline }
+  html[data-home-style="night"] .signature p { margin-top:13px; font-size:15px; letter-spacing:.07em }
+  html[data-home-style="night"] .signature a { font-size:14px }
+  html[data-home-style="night"] .inscription { bottom:12px; font-size:16px }
+  html[data-home-style="night"] #quote { gap:.55em }
+  html[data-home-style="night"] #quote>span { letter-spacing:.02em }
+  html[data-home-style="night"] .edition-turn { bottom:0; gap:5px; font-size:12px }
+  html[data-home-style="night"] .publication-list { display:block }
+  html[data-home-style="night"] .papers .heading { border-bottom:1px solid var(--hair) }
+}
+@media(max-width:440px) {
+  html:is([data-home-style="journal"],[data-home-style="night"]):lang(en) #mainNav { font-size:12px }
+  html:is([data-home-style="journal"],[data-home-style="night"]) #mainNav { font-size:13px }
+  html[data-home-style="night"] .inscription { font-size:15px }
+}
+@media(max-width:360px) {
+  html:is([data-home-style="journal"],[data-home-style="night"]) .heading h2 em { display:none }
+  html:is([data-home-style="journal"],[data-home-style="night"]) #mainNav { gap:3px; font-size:12px }
+  html:is([data-home-style="journal"],[data-home-style="night"]):lang(en) #mainNav { font-size:11px }
+  html[data-home-style="night"] .inscription { font-size:14px }
+}
+@media print {
+  html[data-home-style="night"] { --ink:#182634; --quiet:#32455c; --paper:#fff; --tone:#7e3021; color-scheme:light }
+  html[data-home-style="night"] body { background:white }
+  html[data-home-style="night"] .landscape { height:180px }
+  html[data-home-style="night"] .signature h1 { font-size:42px }
+  .edition-turn,.edition-conic,.edition-plate { display:none }
+  html[data-home-style="journal"] .papers,html[data-home-style="night"] .publication-list { display:block }
+}
