@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a101c">
+  <meta name="description" content="孟晟的 AI4Games 浏览器游戏库，收录数字射击、无尽、疆域争锋、群数独、生成元与魔方。">
+  <title>AI4Games · 游戏库</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="arcade.css?v=20261212-1">
+  <script defer src="arcade.js?v=20261212-1"></script>
+</head>
+<body>
+  <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M20.79 4.95a5.65 5.65 0 0 0-8 0l-.79.82-.79-.82a5.65 5.65 0 0 0-8 8L12 21.5l8.79-8.55a5.65 5.65 0 0 0 0-8Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9.2 9.2 0 1 1 2.3 7.2M3 5.8V11h5.3M12 7v5l3 2"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m2 10 10-8 10 8M5 8v13h5v-7h4v7h5V8"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4a2 2 0 0 1 3-1.7l13 8a2 2 0 0 1 0 3.4l-13 8A2 2 0 0 1 5 20Z"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M9 1h11l-6 8h7L6 24l4-11H3Z"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html" aria-label="AI4Games"><img width="42" height="37" src="mark.svg" alt=""><span>AI<span>4</span>GAMES</span></a>
+      <nav class="tabs" aria-label="游戏库" data-label="library">
+        <button data-tab="discover" aria-pressed="true"><svg><use href="#grid"/></svg><span data-i="discover">发现</span></button>
+        <button data-tab="favorites" aria-pressed="false"><svg><use href="#heart"/></svg><span data-i="favorites">我的收藏</span></button>
+        <button data-tab="recent" aria-pressed="false"><svg><use href="#clock"/></svg><span data-i="recent">最近玩过</span></button>
+      </nav>
+      <div class="tools">
+        <div class="search">
+          <svg><use href="#search"/></svg>
+          <input id="query" type="search" autocomplete="off" aria-label="搜索游戏" placeholder="搜索游戏" data-label="search">
+          <button id="clear" hidden data-label="clear" aria-label="清空搜索"><svg><use href="#close"/></svg></button>
+          <kbd>/</kbd>
+        </div>
+        <button id="lang" type="button" lang="en" aria-label="English">EN</button>
+        <a id="home-link" href="../index.html" data-label="home" aria-label="返回个人主页"><svg><use href="#home"/></svg><span data-i="homepage">主页</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-label="精选游戏" data-label="spotlight" aria-roledescription="轮播">
+      <a id="poster" class="poster" tabindex="-1" aria-hidden="true" href="../数字射击/index.html">
+        <img id="feature-image" alt="" src="covers/rush.webp" fetchpriority="high">
+      </a>
+      <div class="hero-content" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow"><svg><use href="#bolt"/></svg><span id="ribbon">精选新作</span><i></i></div>
+        <h1 id="title">数字射击</h1>
+        <p class="subtitle" id="subtitle" lang="en">NUMBER RUSH</p>
+        <p class="pitch" id="pitch"></p>
+        <div class="hero-actions">
+          <a id="feature-play" class="launch" href="../数字射击/index.html"><svg><use href="#play"/></svg><span data-i="play">立即开玩</span></a>
+          <button id="feature-heart" class="favorite"><svg><use href="#heart"/></svg></button>
+        </div>
+      </div>
+      <div class="slider">
+        <button id="prev" data-label="previous" aria-label="上一款"><svg><use href="#left"/></svg></button>
+        <div class="positions"></div>
+        <button id="next" data-label="next" aria-label="下一款"><svg><use href="#right"/></svg></button>
+      </div>
+    </section>
+    <section class="catalog" aria-labelledby="heading">
+      <div class="catalog-bar">
+        <h2><span id="heading">游戏库</span><span id="count" aria-live="polite"></span></h2>
+        <div class="filters" role="group" aria-label="游戏类型" data-label="category"></div>
+      </div>
+      <div class="cards"></div>
+      <div class="empty" hidden>
+        <svg><use href="#search"/></svg>
+        <h3></h3>
+        <p></p>
+        <button class="launch" type="button"></button>
+      </div>
+    </section>
+    <noscript>
+      <p>选择游戏 · Choose a game</p>
+      <a href="../数字射击/index.html">数字射击</a> · <a href="../endless/">无尽</a> · <a href="../game/">疆域争锋</a> ·
+      <a href="../visuals/group-sudoku/">群数独</a> · <a href="../courses/abstract-algebra/generators/">生成元</a> · <a href="../courses/abstract-algebra/rubik/play/">魔方</a>
+    </noscript>
+  </main>
+  <footer class="wrap"><span>AI4GAMES</span><a href="../index.html" data-i="author">孟晟 ↗</a></footer>
+</body>
+</html>
