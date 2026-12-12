@@ -1,94 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sheng Meng — Research Fellow at East China Normal University. Algebraic geometry, dynamical systems, AI4Math and AI4Games.">
-  <meta name="theme-color" content="#09171e">
+  <meta name="description" content="孟晟 Sheng Meng · 华东师范大学数学科学学院。代数几何与动力系统。Research papers, courses and talks in algebraic geometry and dynamics.">
+  <meta name="theme-color" content="#f7f5ed">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Sheng Meng">
-  <meta property="og:description" content="Research in algebraic geometry, dynamical systems, AI4Math and AI4Games.">
+  <meta property="og:title" content="孟晟 · Sheng Meng">
+  <meta property="og:description" content="Algebraic geometry and dynamics · East China Normal University">
   <meta property="og:url" content="https://birationalclass.github.io/shengmeng/">
   <meta property="og:image" content="https://birationalclass.github.io/shengmeng/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Sheng Meng</title>
+  <title>孟晟 · Sheng Meng</title>
   <link rel="canonical" href="https://birationalclass.github.io/shengmeng/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/ZhiMangXing-Title.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20260920-homepage-v1">
-  <link rel="stylesheet" href="art/entry.css?v=20261008-art-1">
-  <script>document.documentElement.classList.add("inscription-intro")</script>
-  <noscript><style>.site-header,.hero-copy,.hero-math,.algebraic-background,.signal-strip{opacity:1!important;transform:none!important}body{overflow:auto!important}</style></noscript>
-  <link rel="stylesheet" href="visuals/test-module/entry.css?v=20260920e">
-  <link rel="stylesheet" href="visuals/ocean/entry.css?v=20260925-ocean-5">
-  <link rel="stylesheet" href="formalization/entry.css?v=20261004-formal-42">
-  <link rel="stylesheet" href="home.css?v=20261212-ai4games">
+  <link rel="stylesheet" href="home-ink.css?v=20261212-ink1">
+  <script defer src="pascal-hero.js?v=20260827-pascal-screen-centred"></script>
+  <script defer src="home-ink.js?v=20261212-ink1"></script>
 </head>
-<body class="home">
-  <div class="page-grid" aria-hidden="true"></div>
-  <header class="site-header" id="top">
-    <a class="brand brand-word" href="#top" aria-label="Sheng Meng home" data-i18n="brandName">Sheng Meng</a>
-    <button class="menu-button" id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button>
-    <nav id="mainNav" aria-label="Primary navigation">
-      <a href="#research" data-i18n="navResearch">Academic work</a>
-      <a href="talk/" data-i18n="navTalk">Talk</a>
-      <a href="#ai4math">AI4Math</a>
-      <a href="formalization/" data-i18n="navFormalization">Formalization</a>
-      <a href="visuals/" data-i18n="navVisuals">Visual Lab</a>
-      <a href="ai4games/index.html?lang=en" target="_blank" rel="noopener" data-game-library>AI4Games <span aria-hidden="true">↗</span></a>
-      <a href="study/">Study</a>
-      <a href="art/">Art</a>
-      <a href="courses/" data-i18n="navCourses">Courses</a>
-      <a href="#tools" data-i18n="navTools">Tools</a>
-      <a href="#contact" data-i18n="navContact">Contact</a>
-    </nav>
-    <button class="language-button" id="languageButton" type="button" aria-label="Switch language">中文</button>
-  </header>
-
-  <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <canvas id="pascalHero" class="algebraic-background pascal-hero-background" aria-hidden="true"></canvas>
-      <p class="sr-only">Six points A through F lie on one fixed non-degenerate ellipse. The opposite-side intersections G equals AB intersect DE, K equals BC intersect EF, and H equals CD intersect FA remain on the Pascal line while one point moves at a time.</p>
-      <div class="hero-layout section-shell">
-        <div class="hero-copy reveal">
-          <p class="kicker"><span></span><span data-i18n="heroKicker">Research Fellow, East China Normal University</span></p>
-          <div class="hero-inscription">
-            <h1 id="heroTitle" class="hero-quote" aria-label="天之道 损有余而补不足">
-              <span class="quote-line quote-opening" aria-hidden="true"><span class="carved-glyph"><span class="glyph-ink" data-char="天">天</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="之">之</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="道">道</span></span></span>
-              <span class="quote-line quote-answer" aria-hidden="true"><span class="carved-glyph"><span class="glyph-ink" data-char="损">损</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="有">有</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="余">余</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="而">而</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="补">补</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="不">不</span></span><span class="carved-glyph"><span class="glyph-ink" data-char="足">足</span></span></span>
-            </h1>
-          </div>
-          <div class="hero-support">
-            <p class="hero-intro" data-i18n="heroIntro">I study algebraic geometry and dynamical systems, with a growing interest in how artificial intelligence can support mathematical reasoning and create richer strategic worlds.</p>
-            <div class="hero-actions">
-              <a class="button primary" href="#research"><span data-i18n="exploreResearch">Explore research</span><i>↘</i></a>
-              <a class="button ghost" href="ai4games/index.html?lang=en" target="_blank" rel="noopener" data-game-library><span data-i18n="playGame">Game library</span><i aria-hidden="true">↗</i></a>
-              <a class="button ghost pascal-hero-link" href="visuals/pascal/" data-i18n="openPascal">Explore Pascal</a>
-            </div>
-            <div class="hero-fields" aria-label="Research fields">
-              <span>Algebraic Geometry</span><span>Birational Geometry</span><span>Dynamical Systems</span>
-            </div>
-          </div>
+<body id="top">
+  <a class="skip" href="#research" data-en="Skip to papers">跳至论文</a>
+  <header class="mast page">
+    <a class="affiliation" href="#top"><span data-en="East China Normal University">华东师范大学</span><span data-en="School of Mathematical Sciences">数学科学学院</span></a>
+    <nav id="mainNav" aria-label="主导航">
+      <a class="current" href="#research" data-en="Papers">论文</a>
+      <a href="courses/" data-en="Courses">课程</a>
+      <a href="talk/" data-en="Talks">报告</a>
+      <a href="ai4games/index.html?lang=zh" target="_blank" rel="noopener" data-game-library>AI4Games</a>
+      <details class="more">
+        <summary id="menuButton" data-en="More">更多</summary>
+        <div class="directory">
+          <a href="#journey" data-en="Positions">学术经历</a>
+          <a href="#contact" data-en="Contact">联系方式</a>
+          <a href="#ai4math">AI4Math</a>
+          <a href="formalization/" data-en="Formalization">形式化验证</a>
+          <a href="visuals/" data-en="Visual Lab">可视化实验室</a>
+          <a href="study/" data-en="Study">研习</a>
+          <a href="art/" data-en="Art">艺术</a>
+          <a href="#tools" data-en="Tools">软件工具</a>
         </div>
-
+      </details>
+      <button type="button" id="languageButton" lang="en" aria-label="Switch to English" hidden>EN</button>
+    </nav>
+  </header>
+  <main>
+    <section class="landscape" aria-labelledby="heroTitle">
+      <canvas id="mountains" aria-hidden="true"></canvas>
+      <div class="page horizon">
+        <div class="signature">
+          <h1 id="heroTitle"><span lang="zh-CN">孟晟</span> <em lang="en">Sheng Meng</em></h1>
+          <p data-en="Algebraic geometry and dynamics">代数几何与动力系统</p>
+          <a href="mailto:smeng@math.ecnu.edu.cn">smeng@math.ecnu.edu.cn</a>
+        </div>
+        <div class="inscription" lang="zh-CN">
+          <p id="quote"><span>天之道</span><span>损有余而补不足</span></p>
+          <i class="seal" aria-hidden="true">孟晟</i>
+        </div>
       </div>
     </section>
-
-    <section class="signal-strip" aria-label="Profile highlights">
-      <div><b id="paperCount">25</b><span data-i18n="coreFields">Papers &amp; preprints</span></div>
-      <div><b>2018</b><span data-i18n="phdYear">PhD, National University of Singapore</span></div>
-      <div><b>∞</b><span data-i18n="openQuestions">Open questions, rigorous methods</span></div>
-      <div><b>AI</b><span data-i18n="newFrontiers">New frontiers in math and games</span></div>
-    </section>
-
-    <section class="publications-section research-section" id="research" aria-labelledby="researchTitle">
-      <div class="section-shell">
-        <div class="section-heading reveal">
-          <p class="section-index">01 / ACADEMIC WORK</p>
-          <h2 id="researchTitle" data-i18n="researchTitle">Publications &amp; preprints.</h2>
-          <p data-i18n="researchLead">Algebraic geometry and dynamics. Ordered by publication year, or first preprint year; each entry links to a public version.</p>
-        </div>
-        <!-- publications:start -->
+    <section class="papers page" id="research" aria-labelledby="researchTitle">
+      <div class="heading">
+        <h2 id="researchTitle"><span data-en="Recent papers">近期论文</span> <em lang="en">Recent papers</em></h2>
+        <button id="showPapers" type="button" hidden aria-expanded="false">更多论文</button>
+      </div>
+      <!-- publications:start -->
         <ol class="publication-list complete-paper-list">
           <li class="publication-row" id="paper-2608.02114">
             <span class="paper-year">2026</span>
@@ -217,207 +193,103 @@
           </li>
         </ol>
         <!-- publications:end -->
-        <div class="publication-actions">
-          <a class="button ghost" href="https://math.ecnu.edu.cn/~smeng/CV.pdf" target="_blank" rel="noreferrer" data-i18n="downloadCV">Download CV</a>
-          <a class="text-link" href="https://arxiv.org/search/?query=Sheng+Meng&amp;searchtype=author" target="_blank" rel="noreferrer"><span data-i18n="viewArxiv">View author results on arXiv</span> ↗</a>
-        </div>
+      <div class="paper-actions">
+        <span class="count"><b id="paperCount">25</b> <span data-en="papers and preprints">篇论文与预印本</span></span>
+        <a href="https://arxiv.org/search/?query=Sheng+Meng&amp;searchtype=author" target="_blank" rel="noreferrer" data-en="Author search on arXiv ↗">arXiv 作者检索 ↗</a>
+        <a href="https://math.ecnu.edu.cn/~smeng/CV.pdf" target="_blank" rel="noreferrer" data-en="Curriculum vitae ↗">个人简历 ↗</a>
       </div>
     </section>
 
-    <section class="ai-section" id="ai4math" aria-labelledby="aiMathTitle">
-      <div class="section-shell ai-layout">
-        <div class="ai-title reveal">
-          <p class="section-index">02 / AI4MATH</p>
-          <span class="explore-badge" data-i18n="exploratory">Exploratory direction</span>
-          <h2 id="aiMathTitle" data-i18n="aiMathTitle">AI as a partner for mathematical exploration.</h2>
-          <p data-i18n="aiMathLead">Investigating workflows where machine intelligence supports—rather than replaces—formal reasoning, conjecture formation, literature navigation, and mathematical communication.</p>
-        </div>
-        <div class="ai-modules">
-          <article class="ai-module reveal">
-            <b>01</b><div><h3 data-i18n="formalReasoning">Formal reasoning</h3><p data-i18n="formalText">Proof assistance, verification loops, and interpretable chains of mathematical argument.</p></div><span>↗</span>
-          </article>
-          <article class="ai-module reveal delay-1">
-            <b>02</b><div><h3 data-i18n="conjectureDiscovery">Conjecture discovery</h3><p data-i18n="conjectureText">Computational experiments that surface patterns worth proving and counterexamples worth understanding.</p></div><span>↗</span>
-          </article>
-          <article class="ai-module reveal delay-2">
-            <b>03</b><div><h3 data-i18n="knowledgeSystems">Mathematical knowledge systems</h3><p data-i18n="knowledgeText">Structured access to definitions, theorems, examples, and their dependency graphs.</p></div><span>↗</span>
-          </article>
-          <a class="ai-module reveal delay-3" href="msreader.html" aria-label="Open the msreader project page">
-            <b>04</b><div><h3>msreader</h3><p data-i18n="msreaderText">A native macOS reader that turns TeX and arXiv papers into interactive theorem cards, proof links, and a navigable knowledge graph.</p></div><span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="formal-home" id="formalization" aria-labelledby="formalHomeTitle">
-      <div class="section-shell formal-home-layout">
-        <div><p class="section-index">FORMALIZATION / LEAN</p><h2 id="formalHomeTitle" data-i18n="formalHomeTitle">See what a proof rests on.</h2><p data-i18n="formalHomeLead">Explore verified results, explicit assumptions, and the steps still ahead. Follow each dependency back to its mathematical argument and Lean source.</p><a class="button ghost" href="formalization/" data-i18n="formalHomeOpen">Explore formalization →</a></div>
-        <div class="formal-home-projects">
-        <a class="formal-home-project" href="formalization/negativity/"><small>01 / BIRATIONAL GEOMETRY</small><h3>Negativity lemma</h3><p data-i18n="formalHomeProject">Both conclusions of the negativity lemma are verified in Lean over an algebraically closed field of arbitrary characteristic. Read the full hypotheses, proof and source.</p><div class="formal-home-legend"><span class="checked" data-i18n="formalHomeChecked">✓ Complete theorem verified</span><span class="assumed" data-i18n="formalHomeAssumed">◐ Auxiliary results with explicit hypotheses</span></div><strong data-i18n="formalHomeMap">Open the interactive proof map ↗</strong></a>
-        <a class="formal-home-project" href="formalization/jordan-size/"><small>02 / LINEAR ALGEBRA</small><h3>Jordan Size</h3><p data-i18n="formalHomeJordanText">Lemmas 1.1–1.3 and Corollary 1.4 are verified in Lean: logarithms, products of three chains, perfect pairing transport and maximal-endpoint vanishing. Inspect the independent proof modules and source.</p><div class="formal-home-legend"><span class="checked" data-i18n="formalHomeJordanStatus">✓ Lemmas 1.1–1.3 and Corollary 1.4 verified</span></div><strong data-i18n="formalHomeJordanOpen">Open the Jordan chain cards ↗</strong></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="visual-lab-section" id="visual-lab" aria-labelledby="visualLabTitle">
-      <div class="section-shell">
-        <div class="section-heading reveal">
-          <p class="section-index">03 / VISUAL LAB</p>
-          <span class="explore-badge" data-i18n="visualBadge">Interactive projects</span>
-          <h2 id="visualLabTitle" data-i18n="visualTitle">Let mathematical structure move on screen.</h2>
-          <p data-i18n="visualLead">Browser editions of original experiments from the local visualization archive: complex dynamics, chaotic flows, ruled surfaces, and projective incidence geometry.</p>
-        </div>
-        <div class="visual-project-grid">
-          <a class="visual-project-card ocean-home-card reveal" href="visuals/ocean/">
-            <div class="visual-card-art" aria-hidden="true"></div>
-            <p>NEW / OCEAN STUDY</p><h3>潮汐之间 · Between tides</h3>
-            <span>走进实时生成的海，亲手调节涌浪、风力与夕照。<br>A living seascape of waves, foam and golden light.</span>
-            <strong>走向海岸 / Explore the ocean ↗</strong>
-          </a>
-          <a class="visual-project-card reveal" href="visuals/real3d/">
-            <div class="visual-card-art" aria-hidden="true" style="background:url('visuals/real3d/assets/cover.webp') center/cover"></div>
-            <p>REAL3D / SPACE &amp; LIGHT</p>
-            <h3>Real3D · 水庭</h3>
-            <span>旋转真实三维庭院，探索建筑、树影与水面。从池畔到全景，自由切换视角。</span>
-            <strong>进入三维场景 ↗</strong>
-          </a>
-          <a class="visual-project-card atlas-card reveal" href="visuals/test-module/">
-            <div class="visual-card-art" aria-hidden="true"></div>
-            <p>NEW / THE GRAMMAR OF BECOMING</p>
-            <h3>测试模块</h3>
-            <span>运算，生成万象。六幕文明、木塔营造与开合吊桥，展开为一张黄铜机械地图。<br>Words · Congruence · Action · Symmetry</span>
-            <strong>观看序曲 / Watch the overture ↗</strong>
-          </a>
-          <a class="visual-project-card julia-card reveal" href="visuals/julia/">
-            <div class="visual-card-art" aria-hidden="true"><span></span><i></i><b></b></div>
-            <p>01 / COMPLEX DYNAMICS</p>
-            <h3 data-i18n="visualJuliaTitle">Julia Set Explorer</h3>
-            <span data-i18n="visualJuliaText">Zoom, pan, and follow a living boundary generated directly in WebGL.</span>
-            <strong><span data-i18n="openVisual">Open experiment</span> ↗</strong>
-          </a>
-          <a class="visual-project-card chaos-card reveal delay-1" href="visuals/chaos/">
-            <div class="visual-card-art" aria-hidden="true"><span></span><i></i><b></b></div>
-            <p>02 / NONLINEAR FLOWS</p>
-            <h3 data-i18n="visualChaosTitle">Chaotic Attractor Gallery</h3>
-            <span data-i18n="visualChaosText">Six dynamical systems traced as luminous, rotatable trajectories.</span>
-            <strong><span data-i18n="openVisual">Open experiment</span> ↗</strong>
-          </a>
-          <a class="visual-project-card bundle-card reveal delay-2" href="visuals/vector-bundle/">
-            <div class="visual-card-art" aria-hidden="true"><span></span><i></i><b></b></div>
-            <p>03 / ALGEBRAIC GEOMETRY</p>
-            <h3 data-i18n="visualBundleTitle">Ruled Surface Gluing</h3>
-            <span data-i18n="visualBundleText">Vary the Hirzebruch index and watch a local frame acquire its twist.</span>
-            <strong><span data-i18n="openVisual">Open experiment</span> ↗</strong>
-          </a>
-          <a class="visual-project-card pascal-card reveal delay-3" href="visuals/pascal/">
-            <div class="visual-card-art" aria-hidden="true">
-              <span class="pascal-card-conic"></span>
-              <i class="pascal-card-chords"></i>
-              <b class="pascal-card-line"></b>
-              <em class="pascal-card-label">A · B · C · D · E · F</em>
+    <section class="folio page" id="ai4math" aria-labelledby="aiMathTitle">
+      <header>
+        <h2 id="aiMathTitle">AI4Math</h2>
+        <p data-en="I use computation to test conjectures and Lean to check proofs.">我用计算实验检验猜想，用 Lean 逐步核对证明。</p>
+      </header>
+      <div class="entries">
+        <section id="formalization" aria-label="Lean">
+          <h3><a href="formalization/" data-en="Formalization in Lean">Lean 形式化</a></h3>
+          <p data-en="Each proof map distinguishes verified statements from assumptions and links to the Lean source.">在证明图中查看已验证的命题和仍依赖的假设，并对照 Lean 源码。</p>
+          <dl class="projects">
+            <div>
+              <dt><a href="formalization/negativity/" data-en="Negativity lemma">负性引理</a></dt>
+              <dd data-en="Both conclusions are verified over an algebraically closed field of arbitrary characteristic, under the stated hypotheses.">在所列假设下，任意特征代数闭域上的两条结论均已验证。</dd>
             </div>
-            <p>04 / PROJECTIVE GEOMETRY</p>
-            <h3 data-i18n="visualPascalTitle">Pascal Line Explorer</h3>
-            <span data-i18n="visualPascalText">Move six points on a conic and watch three opposite-side intersections remain collinear.</span>
-            <strong><span data-i18n="openVisual">Open experiment</span> ↗</strong>
-          </a>
-        </div>
-        <a class="button primary visual-lab-link reveal" href="visuals/"><span data-i18n="enterVisualLab">Enter Visual Lab</span><i>↗</i></a>
-      </div>
-    </section>
-
-    <section class="section-shell games-section" id="ai4games" aria-labelledby="aiGamesTitle">
-      <a class="game-library" href="ai4games/index.html?lang=en" target="_blank" rel="noopener" data-game-library>
+            <div>
+              <dt><a href="formalization/jordan-size/" data-en="Jordan Size">Jordan 链</a></dt>
+              <dd data-en="Lemmas 1.1–1.3 and Corollary 1.4 are verified. Topics include logarithms, products of three chains and perfect pairings.">引理 1.1–1.3 与推论 1.4 已验证，涉及对数、三条链的乘积与完美配对。</dd>
+            </div>
+          </dl>
+        </section>
         <div>
-          <p class="section-index">04 / AI4GAMES</p>
-          <h2 id="aiGamesTitle" data-i18n="aiGamesTitle">Game library</h2>
-          <p class="game-library-lead" data-i18n="aiGamesLead">Lead a mech squad across the sea, defend an outpost, or solve a group theory puzzle.</p>
-          <span class="button primary"><span data-i18n="openGameLibrary">Browse all games</span><i aria-hidden="true">↗</i></span>
-        </div>
-        <div class="game-library-covers" aria-hidden="true">
-          <img src="ai4games/covers/frontier.svg" loading="lazy" alt="">
-          <img src="ai4games/covers/endless.svg" loading="lazy" alt="">
-          <img src="ai4games/covers/rush.webp" loading="lazy" alt="">
-        </div>
-      </a>
-    </section>
-
-    <section class="home-art" id="art" aria-labelledby="artTitle">
-      <div class="section-shell">
-        <div class="reveal"><p class="section-index">ART / MOVING IMAGES &amp; MUSIC</p><h2 id="artTitle">Art.</h2><p class="art-lead" data-i18n="artLead">Films, music, and experiments in motion.</p><a class="art-open" href="art/"><span data-i18n="artOpen">Enter Art</span> ↗</a></div>
-        <a class="art-entry reveal" href="art/" aria-label="Enter Art"><span class="art-paper" aria-hidden="true"></span><i class="art-tag" aria-hidden="true"></i><span class="art-lock" data-i18n="artAccess">PASSWORD REQUIRED</span></a>
-      </div>
-    </section>
-
-    <section class="tools-section" id="tools" aria-labelledby="toolsTitle">
-      <div class="section-shell">
-        <div class="section-heading reveal">
-          <p class="section-index">05 / TOOLS</p>
-          <h2 id="toolsTitle" data-i18n="toolsTitle">Useful software, ready to download.</h2>
-          <p data-i18n="toolsLead">A growing collection of focused desktop tools and experiments, packaged for direct use.</p>
-        </div>
-        <div class="tools-grid">
-          <article class="tool-card reveal">
-            <div class="tool-card-top">
-              <div class="tool-mark" aria-hidden="true"><span>dls</span></div>
-              <div class="tool-release"><span>WINDOWS 64-BIT</span><b>v2.4.0</b></div>
-            </div>
-            <p class="project-type">REAL-TIME P2P COMMUNICATION · 2026</p>
-            <h3>dlsgraph</h3>
-            <p class="tool-description" data-i18n="dlsgraphText">A real-time room for up to five people. Other computers can browse available rooms and join with the creator's four-digit PIN—no long invitation to copy.</p>
-            <ul class="tool-points">
-              <li data-i18n="dlsgraphFeature1">Short-lived available-room lobby</li>
-              <li data-i18n="dlsgraphFeature2">Four-digit access PIN and AES-256-GCM encryption</li>
-              <li data-i18n="dlsgraphFeature3">Direct/TURN route status and live RTT</li>
-            </ul>
-            <div class="tool-actions">
-              <a class="button primary" href="downloads/dlsgraph/dlsgraph-p2p-2.4.0.zip" download="dlsgraph-p2p-2.4.0.zip"><span data-i18n="downloadWindows">Download for Windows</span><i>↓</i></a>
-              <span>ZIP · 1.93 MB</span>
-            </div>
-            <code class="tool-checksum" title="SHA-256">SHA-256 · C765D0C4…256E2E81</code>
-          </article>
+          <h3><a href="msreader.html">msreader</a></h3>
+          <p data-en="A macOS reader for TeX and arXiv papers. Follow links between a theorem, its proof and the results it uses.">在 macOS 上阅读 TeX 与 arXiv 论文，沿定理、证明和所引结果之间的链接查阅原文。</p>
         </div>
       </div>
     </section>
 
-    <section class="section-shell journey-section" aria-labelledby="journeyTitle">
-      <div class="section-heading reveal">
-        <p class="section-index">06 / JOURNEY</p>
-        <h2 id="journeyTitle" data-i18n="journeyTitle">Academic journey.</h2>
-      </div>
-      <div class="timeline">
-        <article class="reveal"><span>2022 — NOW</span><h3>East China Normal University</h3><p data-i18n="ecnuRole">Professor / Research Fellow, School of Mathematical Sciences</p></article>
-        <article class="reveal"><span>2019 — 2022</span><h3>Korea Institute for Advanced Study</h3><p data-i18n="kiasRole">Research Fellow</p></article>
-        <article class="reveal"><span>2018 — 2019</span><h3>Max Planck Institute for Mathematics</h3><p data-i18n="mpiRole">Postdoctoral Researcher</p></article>
-        <article class="reveal"><span>2013 — 2018</span><h3>National University of Singapore</h3><p data-i18n="nusRole">PhD in Mathematics · Advisor: De-Qi Zhang</p></article>
+    <section class="folio page" id="visual-lab" aria-labelledby="visualLabTitle">
+      <header>
+        <h2 id="visualLabTitle"><span data-en="Visual Lab">数学可视化</span> <em lang="en">Visual Lab</em></h2>
+        <p data-en="Six points move along a conic. The three intersections of opposite sides of the hexagon stay on a single line.">六个点沿圆锥曲线移动，内接六边形的三组对边所在直线的交点始终共线。</p>
+        <a href="visuals/" class="text-link" data-en="All visualizations →">全部可视化作品 →</a>
+      </header>
+      <div>
+        <a class="pascal" href="visuals/pascal/">
+          <canvas id="pascalHero" aria-hidden="true"></canvas>
+          <span data-en="Explore Pascal’s theorem →">动手探索帕斯卡定理 →</span>
+        </a>
+        <div class="index-links">
+          <a href="visuals/julia/" data-en="Julia set">Julia 集</a>
+          <a href="visuals/chaos/" data-en="Chaotic attractors">混沌吸引子</a>
+          <a href="visuals/vector-bundle/" data-en="Ruled surface gluing">直纹曲面粘合</a>
+          <a href="visuals/ocean/" data-en="Between tides">潮汐之间</a>
+          <a href="visuals/real3d/" data-en="Real3D · Water court">水庭</a>
+          <a href="visuals/test-module/" data-en="The grammar of becoming">运算，生成万象</a>
+        </div>
       </div>
     </section>
 
-    <section class="contact-section" id="contact" aria-labelledby="contactTitle">
-      <div class="section-shell contact-layout">
-        <div class="reveal">
-          <p class="section-index">07 / CONTACT</p>
-          <h2 id="contactTitle" data-i18n="contactTitle">Let’s explore a difficult question.</h2>
-          <p data-i18n="contactLead">For research discussions, student inquiries, or interdisciplinary ideas across mathematics, AI, and games.</p>
-          <a class="email-link" href="mailto:smeng@math.ecnu.edu.cn">smeng@math.ecnu.edu.cn <span>↗</span></a>
-        </div>
-        <address class="contact-card reveal delay-1">
-          <div><span data-i18n="office">Office</span><b>Room 115, Statistics Building</b></div>
-          <div><span data-i18n="institution">Institution</span><b>East China Normal University</b></div>
-          <div><span data-i18n="address">Address</span><b>500 Dongchuan Road, Shanghai 200241</b></div>
-          <div><span>ORCID</span><b><a href="https://orcid.org/0000-0003-4500-7241" target="_blank" rel="noreferrer">0000-0003-4500-7241</a></b></div>
-        </address>
+    <div class="folio page projects-row">
+      <header><h2><span data-en="Other work">其他作品</span> <em lang="en">Other work</em></h2></header>
+      <div class="entries">
+        <section id="ai4games" aria-labelledby="aiGamesTitle">
+          <h3 id="aiGamesTitle"><a href="ai4games/index.html?lang=zh" target="_blank" rel="noopener" data-game-library>AI4Games ↗</a></h3>
+          <p data-en="Browser games, from number gates and tower defense to puzzles about finite groups.">从数字门、卡组塔防，到用有限群解谜的网页游戏。</p>
+          <a class="text-link" href="ai4games/index.html?lang=zh" target="_blank" rel="noopener" data-game-library data-en="Browse the game library ↗">浏览游戏库 ↗</a>
+        </section>
+        <section id="art" aria-labelledby="artTitle">
+          <h3 id="artTitle"><a href="art/" data-en="Art">艺术</a></h3>
+          <p data-en="Film, music and moving images. Password required.">影像、音乐与动态画面。访问需密码。</p>
+        </section>
+        <section id="tools" aria-labelledby="toolsTitle">
+          <h3 id="toolsTitle"><span data-en="Software">软件工具</span> · dlsgraph</h3>
+          <p data-en="A direct connection for up to five people. Join a room with a four-digit PIN.">最多五人实时通信，输入四位口令加入房间。</p>
+          <a class="text-link" href="downloads/dlsgraph/dlsgraph-p2p-2.4.0.zip" download="dlsgraph-p2p-2.4.0.zip" data-en="Download for Windows ↧">下载 Windows 版 ↓</a>
+          <small>v2.4.0 · 64-bit · ZIP 1.93 MB · SHA-256 C765D0C4…256E2E81</small>
+        </section>
       </div>
+    </div>
+
+    <section class="folio page" id="journey" aria-labelledby="journeyTitle">
+      <header><h2 id="journeyTitle"><span data-en="Academic positions">学术经历</span> <em lang="en">Academic positions</em></h2></header>
+      <dl class="timeline">
+        <div><dt>2022 — <span data-en="present">至今</span></dt><dd><b data-en="East China Normal University">华东师范大学</b><span data-en="Professor / Research Fellow, School of Mathematical Sciences">数学科学学院教授 / 青年研究员</span></dd></div>
+        <div><dt>2019 — 2022</dt><dd><b data-en="Korea Institute for Advanced Study">韩国高等科学院</b><span data-en="Research Fellow">研究员</span></dd></div>
+        <div><dt>2018 — 2019</dt><dd><b data-en="Max Planck Institute for Mathematics">马克斯·普朗克数学研究所</b><span data-en="Postdoctoral Researcher">博士后研究员</span></dd></div>
+        <div><dt>2013 — 2018</dt><dd><b data-en="National University of Singapore">新加坡国立大学</b><span data-en="PhD in Mathematics · Advisor: De-Qi Zhang">数学博士 · 导师 De-Qi Zhang</span></dd></div>
+      </dl>
+    </section>
+    <section class="folio page" id="contact" aria-labelledby="contactTitle">
+      <header><h2 id="contactTitle"><span data-en="Contact">联系方式</span> <em lang="en">Contact</em></h2></header>
+      <address>
+        <a href="mailto:smeng@math.ecnu.edu.cn">smeng@math.ecnu.edu.cn</a>
+        <p>华东师范大学统计楼 115 室</p>
+        <p>上海市东川路 500 号，200241</p>
+        <p class="postal" lang="en">Room 115, Statistics Building, East China Normal University<br>500 Dongchuan Road, Shanghai 200241</p>
+        <a class="text-link" href="https://orcid.org/0000-0003-4500-7241" target="_blank" rel="noreferrer">ORCID　0000-0003-4500-7241 ↗</a>
+      </address>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <span>© <span id="currentYear"></span> Sheng Meng</span>
-    <span data-i18n="footerText">Mathematics · Artificial Intelligence · Play</span>
-    <a href="#top">Back to top ↑</a>
-  </footer>
-  <script src="inscription.js?v=20260920-homepage-v1"></script>
-  <script src="pascal-hero.js?v=20260827-pascal-screen-centred"></script>
-  <script src="script.js?v=20261212-ai4games"></script>
+  <footer class="page"><span>© <span id="currentYear">2026</span> Sheng Meng</span><span class="coda" lang="zh-CN">天之道　损有余而补不足</span><a href="#top" data-en="Back to top ↑">回到页首 ↑</a></footer>
 </body>
 </html>
