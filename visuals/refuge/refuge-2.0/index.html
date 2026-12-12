@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#243e50">
+<title>数学庇护所 2.0 · 岬湾</title>
+<link rel="icon" href="../../../assets/favicon.svg">
+<link rel="modulepreload" href="./cape.js">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#203845;color:#fffbf0;font:14px system-ui,'Microsoft Yahei',sans-serif}
+body{--margin:clamp(22px,3.7vw,72px);--gold:#f6d59e;user-select:none}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+a,button{color:inherit;cursor:pointer;text-decoration:none;border:none;letter-spacing:.085em;background:none;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;gap:7px}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--gold)}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#overlay{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#101b2b75,transparent 18%,transparent 67%,#05162625 75%,#05131fd9);transition:opacity .48s;text-shadow:0 2px 9px #041220ad}
+#overlay>*{pointer-events:auto}body.bare #overlay{opacity:0}body.bare #overlay *{pointer-events:none}
+header,footer{position:absolute;left:var(--margin);right:var(--margin);display:flex;justify-content:space-between;align-items:center}
+header{top:max(24px,env(safe-area-inset-top))}footer{bottom:max(33px,env(safe-area-inset-bottom));align-items:end}
+svg{display:block;width:21px;height:21px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.brand{display:flex;align-items:center;gap:15px}.brand svg{width:50px;height:50px;stroke-width:1.6}.brand b{font:600 21px/1.4 SimSun,'Songti SC',serif;letter-spacing:.22em}.brand span{display:block;font:10px/1.7 Georgia,serif;letter-spacing:.235em}
+#tools{display:flex;align-items:center;gap:7px}#campus{display:flex;align-items:center;gap:12px;border:1px solid #fff9;border-radius:50px;padding:11px 19px;margin-left:17px;background:#14262b26;backdrop-filter:blur(14px);font-size:13px;letter-spacing:.13em}
+#campus:hover{background:#13283866}#campus svg{width:17px;height:17px}
+#scene{display:flex;align-items:center;gap:20px}#scene h1{font:400 clamp(25px,2.5vw,41px)/1.4 SimSun,'Songti SC',serif;letter-spacing:.16em;margin:0 0 4px}
+#place{font:11px/1.5 Georgia,serif;color:#edead9;letter-spacing:.22em;text-transform:uppercase}
+#run{width:50px;height:50px;position:relative;border-radius:50%;border:1px solid #fff6}
+#run svg{width:22px;height:22px}#run svg.dial{position:absolute;inset:-1px;width:50px;height:50px;transform:rotate(-90deg);stroke:var(--gold);stroke-width:1.6}
+#run[aria-pressed=false] .pause,#run[aria-pressed=true] .play{display:none}
+nav{display:flex;align-items:end;gap:clamp(15px,2.3vw,43px);padding-bottom:4px}nav button{position:relative;display:flex;flex-direction:column;gap:8px;align-items:start;font-size:14px;letter-spacing:.12em;padding:0 0 13px;white-space:nowrap}
+nav button:after{position:absolute;bottom:0;left:0;content:'';height:1px;width:100%;background:#fff5}
+nav button[aria-pressed=true]:after,nav button:hover:after{background:var(--gold);height:2px}
+nav i{font:italic 14px/1 Georgia,serif;color:#f4eadeb5}nav button[aria-pressed=true] i{color:inherit}
+#load{position:absolute;top:0;left:0;background:var(--gold);height:2px;transition:width .35s,opacity .8s;width:4%}
+#panel{position:absolute;top:87px;right:var(--margin);background:#102433d9;border:1px solid #fff3;border-radius:15px;backdrop-filter:blur(18px);padding:21px 24px;width:min(285px,90vw);box-shadow:0 16px 44px #0002}
+#panel label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;letter-spacing:.1em}
+#panel output{font:italic 15px Georgia,serif;color:#efd7b5}
+input{width:100%;margin:14px 0 19px;height:4px;accent-color:var(--gold);cursor:pointer}
+#panel small{color:#d3dde5;line-height:2.1;display:block}#panel div{border-top:1px solid #ffffff30;display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-top:9px;padding-top:5px}
+#error{position:absolute;inset:38% 8% auto;background:#18303eec;text-align:center;padding:30px;border-radius:10px}#error a{color:var(--gold)}
+@media(max-width:850px){header{top:max(16px,env(safe-area-inset-top))}.brand{gap:8px}.brand svg{width:34px;height:34px}.brand b{font-size:16px}.brand span{font-size:8px;letter-spacing:.18em}#tools{gap:0}#tools button{min-width:34px}
+#campus{padding:8px 12px;margin-left:6px;gap:5px;font-size:12px}
+footer{flex-direction:column;align-items:start;gap:26px;bottom:max(22px,env(safe-area-inset-bottom))}nav{width:100%;justify-content:space-between;gap:8px}nav button{font-size:12px;letter-spacing:.04em}#scene{gap:14px}#place{font-size:10px}#overlay{background:linear-gradient(#06132099,transparent 18%,transparent 57%,#05131fe6)}}
+@media(max-width:540px){body{--margin:16px}#fs{display:none}.brand b{letter-spacing:.13em}#campus{padding:8px 9px;letter-spacing:.04em}#campus svg{width:13px}#panel{top:68px}}
+@media(max-width:370px){.brand svg{display:none}nav button{font-size:11px}#campus svg{display:none}}
+@media(max-height:490px){header{top:10px}#panel{top:57px;max-height:calc(100% - 62px);overflow:auto}footer{gap:12px;bottom:10px}#scene{display:none}nav{width:100%;justify-content:space-between}}
+</style></head>
+<body>
+<canvas id="c" aria-label="实时三维岬湾，可拖动环视，滚轮或双指缩放"></canvas>
+<div id="poster" style="position:absolute;inset:0;pointer-events:none;transition:opacity .7s;background:url('./promenade.jpg') 60% center/cover"></div>
+<div id="overlay">
+<header>
+<a class="brand" href="../" title="选择版本"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25"/><path d="M9 33h36M12 28l15-17 15 17M17 28l10-11 10 11M16 38q5-2 11 0t11 0M21 42h12M27 18v10"/></svg><div><b>数学庇护所</b><span>MATH REFUGE · 2.0</span></div></a>
+<div id="tools">
+<button id="weather" aria-label="光线与潮汐" aria-expanded="false" aria-controls="panel" title="光线与潮汐"><svg viewBox="0 0 24 24"><path d="M6 15a6 6 0 0 1 12 0M12 2v3M4 6l2 2m14-2-2 2M2 13h1m18 0h1M2 17h20M6 21h12"/></svg></button>
+<button id="hide" aria-label="隐藏界面，单击画面恢复" title="隐藏界面 · H"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></button>
+<button id="fs" aria-label="切换全屏" title="全屏 · F"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+<a id="campus" href="campus.html">进入校园<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+</div>
+</header>
+<footer>
+<div id="scene">
+<button id="run" aria-label="沿岸巡游" title="沿岸巡游 · 空格" aria-pressed="false"><svg class="dial" viewBox="0 0 50 50"><circle id="progress" cx="25" cy="25" r="24" pathLength="100" stroke-dasharray="0 100"/></svg><svg viewBox="0 0 24 24"><path class="play" d="M7 4v16l13-8z"/><path class="pause" d="M8 5v14m8-14v14"/></svg></button>
+<div aria-live="polite"><h1>冬园海岸</h1><div id="place">Winter Garden</div></div>
+</div>
+<nav aria-label="海岸取景"><button aria-pressed="true"><i>01</i>冬园海岸</button><button><i>02</i>浪涌礁石</button><button><i>03</i>临海学院</button><button><i>04</i>海上栈道</button><button><i>05</i>群岛全景</button></nav>
+</footer>
+<section id="panel" hidden>
+<label>日照<output id="hour">落日</output><input id="light" type="range" min="0" max="100" value="45"></label>
+<label>海面起伏<output id="swell">100%</output><input id="wind" type="range" min="0" max="160" value="100"></label>
+<label>潮位<output id="mark">0.0 m</output><input id="tide" type="range" min="-2" max="0.95" value="0" step=".05"></label>
+<small>拖动环视 · 滚轮或双指缩放<br>方向键切换视角 · 单击画面恢复界面</small>
+<div><a href="../refuge-1.0/">回到 1.0 ↗</a><button id="reset">恢复初始设置</button></div>
+</section>
+</div><div id="load"></div>
+<div id="error" hidden>三维场景未能启动，请启用浏览器硬件加速后再试。<br><br><a href="../refuge-1.0/">前往数学庇护所 1.0 →</a></div>
+<script type="module">import('./cape.js').catch(e=>{document.querySelector('#error').hidden=false;console.error(e)})</script>
+</body></html>

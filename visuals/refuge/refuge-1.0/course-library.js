@@ -1,0 +1,20 @@
+import {CourseDirectory} from './course-directory.js';
+const icons={classroom:'<rect x="3" y="3" width="18" height="13" rx="1"/><path d="M8 21h8m-4-5v5M7 7h10M7 11h6"/>',reports:'<path d="M12 5C8 2 4 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-2-10 1Zm0 0v16"/>'};
+const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+export function createCourseLibrary({getLecture,onSelect,classroomOnly=false}){
+ const dialog=document.createElement('dialog');dialog.className='course-library';dialog.setAttribute('aria-labelledby','courseLibraryHeading');
+ const title=classroomOnly?'课堂':'课堂与报告';
+ dialog.innerHTML=`<header><div><small>庇护所 · 智慧屏</small><h2 id="courseLibraryHeading">${title}</h2></div><button type="button" data-close aria-label="关闭${title}">×</button></header><nav aria-label="智慧屏模块"><button type="button" data-tab="classroom">${icon('classroom')}课堂</button>${classroomOnly?'':'<button type="button" data-tab="reports">'+icon('reports')+'报告</button>'}</nav><div class="course-library-body"></div><p class="course-library-status" role="status"></p>`;document.body.append(dialog);
+ const body=dialog.querySelector('.course-library-body'),status=dialog.querySelector('[role=status]'),directory=new CourseDirectory();let tab='classroom',job=null,epoch=0,selecting=false;
+ const button=(text,run,description)=>{const b=document.createElement('button');b.type='button';const title=document.createElement('strong');title.textContent=text;b.append(title);if(description){const p=document.createElement('span');p.textContent=description;b.append(p);}b.onclick=run;return b;};
+ async function select(id){if(selecting)return;selecting=true;status.textContent='正在加载课程…';body.querySelectorAll('button').forEach(b=>b.disabled=true);try{if(await onSelect(id,{period:1,autoplay:true})){dialog.close();status.textContent='';}else status.textContent='未能加载，请重试。';}catch(e){status.textContent=e.message;}finally{selecting=false;body.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+ async function paint(){const mine=++epoch;body.replaceChildren();status.textContent='';dialog.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));getLecture()?.screenAction('program:'+tab);
+  if(tab==='reports'){for(const r of getLecture()?.reports.filter(r=>r.kind!=='classroom')||[])body.append(button(r.label||r.speaker,()=>select(r.id),r.topic));return;}
+  const crumb=document.createElement('div');crumb.className='course-breadcrumb';const links=[['课堂',()=>{directory.course=null;directory.chapter=null;directory.page=0;void paint();}],['代数学 I',()=>{directory.enter('algebra-i');void paint();}]];
+  for(const [i,label]of directory.breadcrumbs.entries()){if(i)crumb.append(document.createTextNode(' / '));const b=document.createElement('button');b.textContent=label;b.onclick=links[i]?.[1]||(()=>{});b.disabled=i===directory.breadcrumbs.length-1;crumb.append(b);}body.append(crumb);
+  if(directory.course&&!directory.sections.length){status.textContent='加载小节目录…';try{job||=fetch('./assets/courses/algebra-i-sections.json').then(r=>{if(!r.ok)throw Error('目录加载失败');return r.json();}).catch(e=>{job=null;throw e;});directory.sections=(await job).sections;}catch(e){status.textContent=e.message;return;}if(mine!==epoch)return;status.textContent='';}
+  for(const e of directory.entries()){const b=button(e.title,()=>{if(e.branch){directory.enter(e.key);getLecture()?.screenAction('course:navigate:'+e.key);void paint();}else if(e.program)void select(e.program);else window.open(e.url,'_blank','noopener');},e.description);b.dataset.directoryKey=e.key;if(e.program)b.dataset.program=e.program;body.append(b);}
+ }
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;void paint();});dialog.addEventListener('close',()=>{epoch++;});
+ return{open(value='classroom'){tab=!classroomOnly&&value==='reports'?'reports':'classroom';dialog.showModal();void paint();},dispose(){dialog.remove();}};
+}
