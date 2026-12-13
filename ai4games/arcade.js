@@ -5,12 +5,12 @@
   // Descriptions, genres and titles are [Chinese, English] pairs.
   const games = [
     {
-      id: "rush", title: ["数字射击", "Number Rush"], image: "rush.webp",
-      path: "数字射击/index.html", local: true, accent: "#11355c", fresh: true,
-      categories: ["action"], genre: ["动作射击", "Arcade shooter"],
-      pitch: ["带领蓝色机甲穿过数字门，壮大小队，迎战海上巨兽。跨越四片海域，挑战 12 道关卡。",
-        "Lead a mech squad through number gates and take on sea monsters across 12 stages in four seas."],
-      keys: "数字门 海上大桥 红色巨兽 三选一 永久强化 拖动 方向键 跑酷 小队 mechs runner gates"
+      id: "rush", title: ["代数射击", "Algebra Rush"], image: "rush.webp?v=20261213-ring1",
+      path: "代数射击/index.html", local: true, accent: "#11355c", fresh: true,
+      categories: ["action", "math"], genre: ["环论闯关", "Ring theory"],
+      pitch: ["代数学 I §3.1–4.5，共 12 关。从三扇门中选出正确答案，用金币建塔迎战零因子和单位，闯关后复习错题。",
+        "Algebra I §§3.1–4.5 in 12 stages. Pick one of three gates, spend coins on towers to battle zero divisors and units, then review missed questions."],
+      keys: "三选一 环论门 湮灭塔 商环塔 中国剩余塔 中国剩余定理 模运算 理想 商环 塔防 射击 错题复习 机甲 海上大桥 ring theory quiz annihilator quotient ring Chinese remainder theorem CRT math shooter gates review"
     },
     {
       id: "endless", title: ["无尽", "Endless"], image: "endless.svg",

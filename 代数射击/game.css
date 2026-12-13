@@ -154,3 +154,140 @@ h1 span+span{color:#ffdf34;text-shadow:0 .058em 0 #ff9114}
 @media(min-aspect-ratio:3/5) and (max-aspect-ratio:112/100){
   .wordmark{top:calc(var(--top) + 6.3vh);font-size:7.2vh}
 }
+
+/* Algebra I · ring field and notebook */
+.notebook{min-height:37px;font-size:clamp(13px,1.06vw,18px);padding:5px 15px;border-radius:25px;color:#e0fcff;background:#042d5fe6;border:1px solid #93dfff81;box-shadow:0 2px 7px #05284b55}
+.notebook b{color:#ffdf67;font-size:.92em}.notebook b:empty{display:none}
+#quiz,#recap{position:absolute;top:calc(var(--top) + 58px);left:50%;transform:translateX(-50%);width:min(588px,94vw);background:linear-gradient(130deg,#062752f5,#084682f5);box-shadow:0 6px 16px #04285236,inset 0 0 0 1px #042752;border:2px solid #b3f2ff;border-radius:18px;padding:11px 15px;color:white}
+.qbar{font-size:13px;display:flex;align-items:center;justify-content:space-between;color:#bdecff;gap:4px}
+.qbar strong{color:#ffe466}.qbar span:last-child{color:#abfcd8}
+#problem{font-size:clamp(17px,2.5vh,23px);line-height:1.28;text-wrap:pretty;padding:7px 0 9px;overflow-wrap:anywhere}
+#answers,.bossLanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#answers button,.bossLanes button{border:2px solid #71b9ff;color:#fff;background:linear-gradient(#188ff7,#005ed5);border-radius:11px;font-weight:850;min-height:46px;font-size:clamp(16px,2.2vh,22px);padding:4px 6px;line-height:1.2;text-shadow:0 2px #034686;box-shadow:0 3px #041d46;gap:6px;overflow-wrap:anywhere}
+#answers button span{min-width:0}
+#answers button small{color:#bcefff;font-size:12px;border-radius:6px;background:#084da9;padding:4px 6px}
+#answers button.aim{border-color:#fff5a6}
+#answers button.locked{background:linear-gradient(#fff59a,#ffc31d);border-color:#ffef78;color:#542e04;text-shadow:none}
+#instructions{font-size:13px;color:#d4efff;margin-top:10px}
+#recap{line-height:1.55;font-size:16px;border-color:#b3ffe3;background:#073755eb}
+#recap strong{color:#73ffce}
+#hint{max-width:96vw;bottom:calc(var(--bottom) + 64px);font-size:14px}
+#notice{top:34%;font-size:clamp(16px,2.6vh,26px)}
+.dock{position:absolute;bottom:var(--bottom);border-radius:16px;border:2px solid #cff7ff;height:52px;background:linear-gradient(#0c5191,#052958);padding:0 16px;box-shadow:0 4px #05254b;font-size:17px}
+.dock i{color:#aff8ff;font-size:1.12em}
+#construct{left:var(--side)}#fieldBook{right:var(--side)}
+#construct.canBuild{color:#ffee8d;border-color:#ffe456;background:linear-gradient(#10477c,#102f63);box-shadow:0 3px #08274f,0 0 16px #ffe34150}
+#construct.canBuild i{color:#ffdc46}
+#towerCount{font-size:12px}#towerCount:empty{display:none}
+#buffs{bottom:calc(var(--bottom) + 64px);left:var(--side);gap:3px}#buffs i{width:30px;height:30px;padding:5px}
+#danger{animation:none;top:calc(var(--top) + 122px);border:2px solid #92d5ff;background:#08264fe8;width:min(390px,90vw);font-size:15px;padding:8px 12px 12px}
+.bossLanes{margin-top:6px}.bossLanes button{min-height:37px}
+.bossLanes button.safe{background:#04725e;border-color:#87ffbf}
+.bossLanes button.dangerous{background:#b3183b;border-color:#f8817d}
+.bossLanes button.activeLane{box-shadow:inset 0 0 0 2px #fff566}
+#dialog{overflow-wrap:anywhere}
+#dialog button:focus-visible,#dialog .read:focus-visible{outline:3px solid #006ffe;outline-offset:1px}
+#dialog .stem{font-size:19px;color:#082750}
+#dialog .lesson{margin:14px auto;background:#fff;text-align:left;border:1px solid #aecfed;padding:13px 15px;border-radius:14px;color:#0e4881}
+.lesson div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lesson small{display:block;color:#b83353;margin-bottom:7px;font-size:14px}
+#dialog .lesson p,#dialog .record p{margin:5px 0 0;font-size:15px;font-weight:500}
+.reviewLink,.read{font-size:14px;color:#075fb4;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.reviewLink{margin:8px auto 0;padding:6px}
+.tile{min-width:0;font-size:13px;line-height:1.35}
+.tile small{font-size:11px;letter-spacing:.02em}
+.tile.locked:not(.chosen){border-color:#a6b8cc;color:#476387;background:#f0f6fd}
+.tile.locked small:last-child{font-weight:400}
+.tech.tower{padding:12px;gap:11px}
+.tech.tower strong{display:grid;place-items:center;color:white;min-width:56px;height:56px;font:700 19px Georgia,serif;border-radius:15px;background:var(--tower)}
+.tech.tower button{font-size:14px;padding:7px;gap:2px}
+.tech.tower small{font-size:14px;font-weight:500}
+.bookGrid,.quizOptions{display:grid;gap:7px;grid-template-columns:1fr 1fr;margin:16px 0}
+.entry,.quizOptions button{color:#164b8d;padding:10px 12px;justify-content:flex-start;min-height:46px;text-align:left;background:#fff;border:1px solid #b9d6f1;border-radius:11px;font-size:14px}
+.entry b{color:#3179c5;min-width:39px}
+.entry.chosen{background:#0068de;color:white;border-color:#005ede}.entry.chosen b{color:#abf5ff}
+.quizOptions{grid-template-columns:1fr}
+.quizOptions button{font-size:18px;min-height:51px}
+.quizOptions button.yes{background:#c2fae7;color:#065f4d;border-color:#5ddda3}
+.quizOptions button.no{background:#ffe9eb;color:#ac1b3d;border-color:#f39eac}
+.record{text-align:left;background:#fff;border-radius:13px;padding:12px 16px;margin-bottom:10px}
+.record small{display:block;margin:6px 0 0;color:#1069b0;font-size:14px}
+.logRecords{max-height:42vh;overflow:auto;overscroll-behavior:contain}
+@media(max-aspect-ratio:112/100){
+  .notebook{font-size:13px;min-height:34px;padding:4px 12px}
+  #menu{gap:clamp(6px,1.1vh,14px)}
+}
+@media(max-width:720px),(max-height:600px){
+  #hud{--top:max(env(safe-area-inset-top),10px);--bottom:max(env(safe-area-inset-bottom),12px)}
+  #level{font-size:12px;padding:0 8px}
+  #quiz,#recap{top:calc(var(--top) + 46px);padding:8px 9px;border-radius:15px}
+  #problem{font-size:16px;padding:5px 0 7px}#recap{font-size:14px}
+  #instructions,.qbar{font-size:11px}
+  #instructions{margin-top:8px}
+  #answers{gap:5px}#answers button{min-height:41px;font-size:15px;padding:4px;gap:2px}
+  #answers button small{display:none}
+  .dock{font-size:14px;height:45px;padding:0 10px;border-radius:13px}
+  #construct{left:10px}#fieldBook{right:10px}
+  #construct span{font-size:0}#construct span:before{content:'建塔';font-size:14px}
+  #fieldBook span,#towerCount{display:none}
+  #burst{min-width:0;width:40vw;font-size:15px;gap:5px;height:44px}
+  #burst b{font-size:12px;min-width:32px}
+  #buffs{bottom:calc(var(--bottom) + 55px);left:10px}
+  #hint{font-size:12px;bottom:calc(var(--bottom) + 54px);padding:6px 11px}
+  #hint:not([hidden])~#buffs{display:none}
+  #boss{top:calc(var(--top) + 47px);padding:5px 10px;font-size:14px}
+  #danger{top:calc(var(--top) + 100px);padding:5px 10px 9px;font-size:13px}
+  #notice{top:35%;font-size:17px}
+  .tech.tower{padding:9px 8px;gap:7px;align-items:start;display:grid;grid-template-columns:auto 1fr auto}
+  .tech.tower strong{min-width:42px;height:39px;border-radius:12px;font-size:14px}
+  .tech.tower div{display:contents}.tech.tower small{grid-column:1/-1;grid-row:2;font-size:13px;margin:0}
+  .tech.tower button{height:37px;min-width:68px;font-size:12px;grid-column:3;grid-row:1}
+  .bookGrid{gap:5px}.entry{display:block;padding:5px 6px;font-size:12px}.entry b{display:block;color:#19609c;margin-bottom:2px}
+  .tile{font-size:12px}
+  #dialog .lesson p{font-size:14px}.lesson div{gap:6px}
+  #dialog .lesson{padding:10px;margin:10px 0}
+  #dialog .buttons button{font-size:15px}
+}
+@media(max-width:390px){
+  #burst{font-size:14px;width:38vw}#burst i{display:none}
+  #construct{padding:0 7px;gap:4px}
+  .qbar{font-size:10px}#problem{font-size:15px}
+  #answers button{font-size:14px}
+  .notebook{font-size:12px}.buttons{gap:7px}
+}
+@media(max-height:600px) and (min-aspect-ratio:113/100){
+  #hud{--top:7px;--bottom:8px}
+  .status{left:12px;right:12px;max-width:none}
+  .status #course{max-width:25vw}
+  .status .wallet{margin-left:auto}
+  #quiz,#recap{top:6px;width:min(49vw,490px);padding:6px 8px}
+  #problem{font-size:14px;padding:3px 0 5px}#instructions{display:none}
+  #answers button{min-height:32px;font-size:14px}
+  .qbar{font-size:10px}
+  #burst{right:auto;left:50%;transform:translateX(-50%);width:170px;height:38px}
+  .dock{height:38px}#hint{display:none}
+  #boss{top:7px}#danger{top:62px;width:285px}
+  #menu{gap:7px}.notebook{min-height:26px;font-size:12px}
+  #notice{top:39%}
+}
+@media(max-height:600px) and (min-aspect-ratio:113/100) and (max-width:999px){
+  .status #course{display:none}
+  #level{font-size:11px;padding:0 5px}
+  .status .round,.status .wallet,#level{height:34px}
+  .status{gap:4px;left:6px;right:6px}
+  .status .round{width:32px}
+}
+
+.tech.tower small em{display:block;font-style:normal;color:var(--tower);font-size:12px;margin-top:3px}
+.residues{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:15px 0}
+.residues button{border:1px solid #9bc4e8;background:white;color:#224e80;min-height:38px;border-radius:10px;padding:4px 1px;font-weight:800}
+.residues button.linked{background:#b2e9ff;color:#003d6e}
+.residues button.chosen{background:#0754b6;color:white}
+.labOutput{background:white;border-radius:14px;padding:15px;text-align:left;line-height:1.6;color:#114879}
+.calcRow{display:grid;grid-template-columns:90px 1fr;gap:8px;border-top:1px solid #ddeefa;margin-top:8px;padding-top:8px;font-size:15px}
+.calcRow span{font-weight:500}
+@media(max-width:580px){
+  .residues{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .labOutput{padding:10px;font-size:14px}
+  .calcRow{grid-template-columns:71px 1fr;gap:5px;font-size:13px}
+}

@@ -65,6 +65,24 @@
         return [x + r*Math.cos(a), y + r*Math.sin(a)];
       }), thickness, glow);
     }
+    orbit(c, x, y, z, r, width, tilt=0, glow=1, sides=24) {
+      const rings = [];
+      for (let j=0;j<4;j++) {
+        const a = j<2 ? r+width : r-width;
+        const dz = (j===0 || j===3 ? -1 : 1)*width*.68;
+        const pts = [];
+        for(let i=0;i<sides;i++) {
+          const theta=i*Math.PI*2/sides;
+          const h=a*Math.sin(theta);
+          pts.push([x+a*Math.cos(theta),y+h*Math.cos(tilt)-dz*Math.sin(tilt),z+h*Math.sin(tilt)+dz*Math.cos(tilt)]);
+        }
+        rings.push(pts);
+      }
+      for (let j=0;j<4;j++) for(let i=0;i<sides;i++){
+        const a=rings[j], b=rings[(j+1)%4], n=(i+1)%sides;
+        this.face(c,[a[i],a[n],b[n],b[i]],j===1?glow:1);
+      }
+    }
     finish() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
@@ -142,6 +160,13 @@
       }
     }
     if (type === 3) b.box(trim,0,1.083,.012,.116,.157,.447);
+    // Units have an × crest, zero has a halo, and nonzero zero divisors have split horns.
+    if(type===2) {
+      for(const s of [-1,1]) b.plate(0x5bffd2,.25,[
+        [-.116,1.121-s*.083],[-.08,1.121-s*.12],[.116,1.121+s*.083],[.08,1.121+s*.12]
+      ],.03,1.8);
+    }
+    if(type===3) b.orbit(0xffc64d,0,1.248,.03,.156,.033,-.53,1.35,10);
     return b.finish();
   }
 
@@ -186,6 +211,13 @@
     b.disc(deep,0,2.53,1.182,.421,.05);
     b.disc(energy,0,2.53,1.198,.318,.038,2.2);
     b.disc(white,0,2.53,1.203,.204,0,2.2);
+    // Shattered clockwork dial behind the guardian.
+    b.orbit(rim,0,3.37,-.91,2.44,.085,-.16,1.25,36);
+    b.orbit(deep,0,3.37,-.94,2.60,.055,-.16,1,36);
+    for(let i=0;i<12;i++) {
+      const a=i*Math.PI/6;
+      b.box(i%3 ? rim:energy,2.54*Math.sin(a),3.37+2.50*Math.cos(a),-.91-.39*Math.cos(a),.216,.215,.218,.056);
+    }
     return b.finish();
   }
 
@@ -265,6 +297,61 @@
     return b.finish();
   }
 
+  // Each sentry carries its own algebraic crest. Its coloured cap rises on upgrade.
+  const sentryTints=[
+    [0x401395,0x972bff,0xe2adff,0xffefff],
+    [0x004aa1,0x00aded,0x5bffef,0xefffff],
+    [0xaf430c,0xff9706,0xffdd32,0xffffcc]
+  ];
+  function sentryBase(i) {
+    const [dark,coat,lit] = sentryTints[i], b=new Sculpt();
+    b.shell(iron,[[0,.92,.92,.24],[.138,1.32,1.32,.38],[.27,1.32,1.32,.38],[.45,1.04,1.04,.26]]);
+    b.box(lit,0,.215,0,1.345,.085,1.345,.38);
+    b.shell(coat,[[.32,1.15,1.15,.31],[.497,1.22,1.22,.35],[.68,.94,.94,.29]]);
+    b.box(dark,0,.71,0,.94,.21,.94,.265);
+    b.box(iron,0,.83,0,1.20,.158,1.20,.348);
+    b.box(lit,0,.933,0,1.16,.063,1.16,.34);
+    b.box(coat,0,.996,0,.825,.105,.825,.246);
+    for(const s of [-1,1]){
+      b.shell(white,[[.26,.207,.48,.036,s*.48],[.65,.152,.39,.032,s*.48],[.85,.14,.26,.032,s*.44]]);
+      b.box(dark,s*.538,.52,.015,.133,.24,.218,.04);
+      if(i===1) {
+        b.shell(dark,[[.88,.28,.38,.065,s*.46],[1.28,.198,.26,.052,s*.587],[1.88,.128,.21,.045,s*.52]]);
+        b.box(lit,s*.54,1.84,0,.18,.22,.223,.04);
+      }
+    }
+    return b.finish();
+  }
+  function crown(i) {
+    const [dark,coat,lit,core]=sentryTints[i], b=new Sculpt();
+    if(i===0) {
+      // A null ring suspended between the two prongs of an annulator.
+      b.orbit(dark,0,0,0,.413,.144,-.51);
+      b.orbit(coat,0,.05,.086,.42,.091,-.51,1.35);
+      b.orbit(lit,0,.099,.16,.333,.048,-.51,2.15);
+      for(const s of [-1,1]) {
+        b.shell(coat,[[-.50,.06,.08,0,s*.323],[-.03,.21,.255,0,s*.584],[.575,.033,.041,0,s*.479]]);
+        b.box(core,s*.603,0,.035,.136,.125,.18,.022);
+      }
+    } else if(i===1) {
+      // The canonical projection π.
+      b.shell(coat,[[-.52,.12,.148,0],[-.07,.981,.655,.01],[.302,.814,.456,.01],[.56,.19,.155,0.01]]);
+      b.orbit(lit,0,.027,.063,.504,.047,-.50,2);
+      b.disc(dark,0,0,.322,.365,.285);
+      b.box(lit,0,.139,.34,.535,.108,.114,.026);
+      for(const s of [-1,1]) b.box(core,s*.12,-.03,.355,.105,.331,.12,.022);
+    } else {
+      // Relatively prime factors meet in a glowing common centre.
+      for(const s of [-1,1]) {
+        b.orbit(s>0?0xffa209:0xffce24,s*.228,.027,s*.067,.357,.081,-.38,1.5);
+        b.box(core,s*.582,.027,s*.067,.136,.116,.135,.032);
+      }
+      b.shell(lit,[[-.483,.016,.033,0,0,.14],[0,.43,.294,0,0,.14],[.606,.021,.023,0,0,.14]]);
+      b.plate(core,.313,[[0,.34],[.108,.024],[0,-.179],[-.108,.024]],.056,2.1);
+    }
+    return b.finish();
+  }
+
   function shadowMaterial() {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 64;
@@ -298,6 +385,12 @@
     const caps = [128,256,256,256];
     const bodies = caps.map((cap,i) => batch(i ? invader(i) : pilot(),cap));
     const legs = batch(smallLeg(),768), arms = batch(smallArm(),512);
+    const turrets = sentryTints.map((p,i)=>({
+      base:batch(sentryBase(i),1), crown:batch(crown(i),1),
+      ring:batch(new THREE.TorusGeometry(.74,.027,5,24).rotateX(-Math.PI/2),2,
+        new THREE.MeshBasicMaterial({color:p[2]}))
+    }));
+    const rank=batch(new THREE.OctahedronGeometry(.117),9,new THREE.MeshBasicMaterial({color:0xfffccc}));
     const giant = giants.map((p,i) => ({
       torso:batch(giantTorso(p),1), head:batch(giantHead(p,i),1),
       left:batch(giantArm(p,-1),1), right:batch(giantArm(p,1),1), leg:batch(giantLeg(p),2)
@@ -364,7 +457,24 @@
           -.027+side*step*.23-charge*1.90,side*.023,side*(.086+charge*.282),hit);
       }
     }
-    function update(t, allies, enemies, boss) {
+    function sentry(t, tower, i) {
+      const {x,z,level,flash}=tower;
+      if(!level) return;
+      const {base,crown,ring}=turrets[i];
+      const s=tower.scale, y=.10+.052*Math.sin(2.72*t+i*2);
+      shade(x+.153,z-.094,1.89*s,1.65*s);
+      unit.position.set(x,y,z);
+      unit.scale.setScalar(s);
+      unit.rotation.set(0,0,0);
+      unit.updateMatrix();
+      put(base,unit.matrix,flash*.53);
+      const rise=1.61+(level-1)*.147+.066*Math.sin(4.21*t+i)+flash*.178;
+      limb(crown,0,rise,0,0,.22*Math.sin(2.43*t+i),.07*Math.cos(3.04*t+i),flash*.5);
+      limb(ring,0,.078,0,0,0,0,0);
+      if(level>=2) limb(ring,0,1.07,.0,.078*Math.sin(t*3),0,0,0);
+      for(let j=0;j<level;j++) limb(rank,(j-(level-1)/2)*.257,.68,.623,0,.79,0,0);
+    }
+    function update(t, allies, enemies, boss, towers) {
       for (const mesh of draws) mesh.count = 0;
       for (let i=0;i<allies.length;i++) soldier(t,allies[i],0,i);
       for (let i=0;i<enemies.length;i++) {
@@ -372,6 +482,7 @@
         soldier(t,o,o.kind==='tank' ? 3 : o.kind==='runner' ? 2 : 1,i);
       }
       if (boss) titan(t,boss);
+      if (towers) for(let i=0;i<towers.length;i++) sentry(t,towers[i],i);
       for (const mesh of draws) {
         mesh.visible = mesh.count > 0;
         if (!mesh.visible) continue;
