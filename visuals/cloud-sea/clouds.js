@@ -21,6 +21,7 @@ uniform sampler2D outlines;
 uniform int formCount;
 uniform vec4 cloudPose[3],cloudShape[3];
 uniform vec3 cloudGrowth[3],convection;
+uniform float overturn;
 
 // Camera coordinates in kilometres. Ray parameter is distance along +Z.
 uniform vec3 eye,anchor,sourceDir,oldEye;
@@ -149,11 +150,51 @@ float deck(vec3 p,float lod,bool detail){
     float layer=min(height-p.y,p.y+.72-channel*.66+.21*w.x);
     layer=max(layer,-1.17-p.y+.38*w.y+.29*b.x);
     float tower=.89*c+dot(w,vec2(.31,.22))+dot(b,vec2(.39,.471));
-    float d=max(layer,tower);
+    // Moving shear fronts travel across the deck. Each independently
+    // seeded patch spins up once, breaks downwind and loses cohesion.
+    // Trace a sample back through that rotation to the rising cloud bank.
+    float wave=-2.;
+    if(p.y<1.33 && p.y>-.91 && farField<.9 && overturn>0.){
+        const vec2 flow=vec2(.96,-.28);
+        const vec2 span=vec2(.28,.96);
+        vec2 st=vec2(dot(q.xz,flow),dot(q.xz,span));
+        vec2 grid=(st-vec2(-1.592+overturn*.168,2.695))/vec2(2.48,2.66);
+        vec2 tile=floor(grid+.5);
+        vec2 local=(grid-tile)*vec2(2.48,2.66);
+        float seed=fract(dot(tile,vec2(.637,.315))+.196);
+        float strength=fract(dot(tile,vec2(.5621,.711))+.933);
+        float age=fract(overturn*(.085+.028*strength)+seed);
+        float edge=1.-smoothstep(.21,1.27,abs(local.y));
+        float life=smoothstep(.015,.318,age)*(1.-smoothstep(.596,.98,age))*smoothstep(0.,1.28,overturn);
+        // Below this threshold the cap is outside the erosion band.
+        float fade=life*edge*(1.-farField);
+        if(fade>.105){
+            float top=.065+.093*lift+.128*w.y+.165*strength;
+            float x=local.x+(.41-.62*strength)*local.y+.302*w.x+.249*b.y;
+            x+=.13*local.y*local.y;
+            float y=p.y-top;
+            float size=.502+.081*lift+.168*b.x+.175*strength;
+            float core=1.-smoothstep(.12,size,length(vec2(x+.112*b.x,(y+.138*b.y)*1.053)));
+            float theta=(1.07+3.79*smoothstep(.08,.745,age))*core*edge*(.26+.80*strength);
+            float cs=cos(theta),sn=sin(theta);
+            vec2 back=vec2(cs*x-sn*y,sn*x+cs*y);
+            float feed=.229+.212*w.x+.19*w.y+.165*b.x+.199*b.y;
+            float root=(feed-top-back.y)*.68;
+            wave=root-(1.-fade)*.68-.132*(1.-strength);
+            wave=min(wave,min(.985-abs(local.x),.81-abs(y)));
+            if(wave>-.29 && wave<.42){
+                vec3 backflow=vec3(back.x,back.y,local.y)+vec3(seed*11.,-overturn*.033,seed*7.);
+                vec2 puff=N(backflow*vec3(.358,.414,.36));
+                wave+=dot(puff,vec2(.29,.373))*smoothstep(-.29,-.14,wave)*(1.-smoothstep(.28,.42,wave));
+            }
+            wave=min(wave,1.9*fade-.49);
+        }
+    }
+    float d=max(max(layer,tower),wave);
     if(d<-.29)return d;
     // Wide eddies carry smaller curls with them. The inversion shreds
     // the tops into thin streamers while active cores keep rounded edges.
-    float billow=max(lift,smoothstep(-.4,.2,tower));
+    float billow=max(lift,smoothstep(-.4,.2,max(tower,wave)));
     q=stream;
     q.y-=convection.y;
     vec3 r=q.zxy*vec3(.36,.324,.378)+vec3(.13,.7,0.);
@@ -164,7 +205,7 @@ float deck(vec3 p,float lod,bool detail){
         q.y-=convection.z;
         vec3 swirl=vec3(roll.y,-roll.x,roll.x-roll.y)*.074;
         vec2 cotton=textureLod(volume,q*vec3(.82,1.17,.93)+swirl+vec3(.32,0.,.43),lod).rg-.5;
-        d+=dot(cotton,vec2(.101,.129))*mix(.73,1.24,billow);
+        d+=dot(cotton,vec2(.101,.129))*(mix(.73,1.24,billow)+.54*smoothstep(-.18,.07,wave));
         if(detail && d>-.096){
             vec3 u=q.yzx*vec3(3.75,2.72,2.6)-vec3(.0,.003*clock,.2)+1.64*swirl.yzx;
             vec2 tuft=textureLod(volume,u,lod).rg-.5;

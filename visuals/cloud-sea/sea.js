@@ -1,7 +1,7 @@
 import { Weather } from './weather.js?v=20261214h';
 import { forms } from './forms.js?v=20261214f';
 import { Flight, daylight } from './flight.js?v=20261214f';
-import { createRenderer } from './renderer.js?v=20261214h';
+import { createRenderer } from './renderer.js?v=20261214i';
 import { Trails } from './trails.js?v=20261214e';
 
 const $ = selector => document.querySelector(selector);
@@ -513,7 +513,7 @@ let preview;
 function loadPreview() {
   if(!preview) {
     const surface=canvas.cloneNode();
-    preview=import('./flat.js?v=20261214h').then(async({flatRenderer})=>{
+    preview=import('./flat.js?v=20261214i').then(async({flatRenderer})=>{
       if(engine)return;
       const flat=await flatRenderer(surface,()=>wake());
       if(!engine)mount(surface,flat);

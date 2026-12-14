@@ -1,5 +1,5 @@
 import { forms, formAtlas } from './forms.js?v=20261214f';
-import { quad, clouds, copy, resolve } from './clouds.js?v=20261214h';
+import { quad, clouds, copy, resolve } from './clouds.js?v=20261214i';
 
 export async function createRenderer(canvas,onVolumeReady) {
   const gl=canvas.getContext('webgl2',{
@@ -56,7 +56,7 @@ export async function createRenderer(canvas,onVolumeReady) {
       await new Promise(done=>setTimeout(done,16));
     }
   }
-  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase cloudPose[0] cloudShape[0] cloudGrowth[0] formCount convection';
+  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase cloudPose[0] cloudShape[0] cloudGrowth[0] formCount convection overturn';
   const samplers={volume:0,parcels:1,occupied:2,history:3,outlines:5};
   const scene=bindings(primary,uniforms,samplers);
   const display=bindings(screen,'source',{source:3});
@@ -179,6 +179,7 @@ export async function createRenderer(canvas,onVolumeReady) {
     if(!frame){blend=1;priorEye=eye;priorBasis=basis;}
     gl.useProgram(u.program);
     gl.uniform1f(u.clock,time);
+    gl.uniform1f(u.overturn,overturn);
     // Vertical travel in km, with a small speed difference between scales.
     gl.uniform3f(u.convection,.006*overturn,.014*overturn,.002*overturn);
     const count=formations.length;
