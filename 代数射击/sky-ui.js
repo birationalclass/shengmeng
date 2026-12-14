@@ -28,7 +28,7 @@
   document.querySelectorAll('[data-icon]').forEach(n=>n.innerHTML=svg(n.dataset.icon));
 
   const pad=n=>String(n).padStart(2,'0');
-  const clock=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60));
+  const clock=n=>{const s=Math.floor(n+1e-7);return pad(Math.floor(s/60))+':'+pad(s%60);};
   const profile={money:0,up:[0,0,0,0],stars:stages.map(()=>0),music:60,effects:66,saves:stages.map(()=>null)};
   const key='ai4games.skyway.v1';
   const levelName=id=>'第 '+pad(id+1)+' 关　'+stages[id].name;
@@ -204,7 +204,10 @@
     const el=document.createElement('span');
     el.textContent=label;el.className=color;
     const p=view.toScreen(x,2.2,.65);
-    el.style.left=clamp(p.x,55,innerWidth-55)+'px';el.style.top=clamp(p.y,100,innerHeight-55)+'px';
+    const top=clamp(p.y,100,innerHeight-55);
+    const bonus=color==='boost';
+    el.style.left=(bonus?innerWidth/2:clamp(p.x,60,innerWidth-60))+'px';
+    el.style.top=(bonus?Math.max(90,top-78):top)+'px';
     $('notices').append(el);el.onanimationend=()=>el.remove();
   }
   function events(){
