@@ -1,5 +1,5 @@
 import { forms, formAtlas } from './forms.js?v=20261214f';
-import { quad, clouds, copy, resolve } from './clouds.js?v=20261214f';
+import { quad, clouds, copy, resolve } from './clouds.js?v=20261214h';
 
 export async function createRenderer(canvas,onVolumeReady) {
   const gl=canvas.getContext('webgl2',{
@@ -56,7 +56,7 @@ export async function createRenderer(canvas,onVolumeReady) {
       await new Promise(done=>setTimeout(done,16));
     }
   }
-  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase cloudPose cloudShape cloudGrowth convection';
+  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase cloudPose[0] cloudShape[0] cloudGrowth[0] formCount convection';
   const samplers={volume:0,parcels:1,occupied:2,history:3,outlines:5};
   const scene=bindings(primary,uniforms,samplers);
   const display=bindings(screen,'source',{source:3});
@@ -156,7 +156,9 @@ export async function createRenderer(canvas,onVolumeReady) {
     gl.uniformMatrix3fv(expand.camera,false,relative);
     gl.uniform3fv(expand.translation,delta);
   }
-  function draw({time,light,mask,update,blend=.18,detail=1,eye,basis,anchor,axes,night,sun,sampling=1,formation=null,turbulence=1}){
+  const poses=new Float32Array(12),shapes=new Float32Array(12),growth=new Float32Array(9);
+  const empty=[];
+  function draw({time,light,mask,update,blend=.18,detail=1,eye,basis,anchor,axes,night,sun,sampling=1,formations=empty,turbulence=1,overturn=time*turbulence}){
     if(flightJob && gl.getProgramParameter(flightJob.program,parallel.COMPLETION_STATUS_KHR)){
       try{flightProgram=bindings(flightJob,uniforms,samplers);}
       catch{gl.deleteProgram(flightJob.program);}
@@ -177,13 +179,22 @@ export async function createRenderer(canvas,onVolumeReady) {
     if(!frame){blend=1;priorEye=eye;priorBasis=basis;}
     gl.useProgram(u.program);
     gl.uniform1f(u.clock,time);
-    gl.uniform3f(u.convection,turbulence,Math.sin(time*.54),Math.cos(time*.39));
-    if(formation){
-      const {right,center,radius,index,progress,density,points}=formation;
-      gl.uniform4f(u.cloudPose,...center,radius);
-      gl.uniform4f(u.cloudShape,right[0],right[2],index,points[0][2]);
-      gl.uniform3f(u.cloudGrowth,progress,density,1/forms.length);
-    }else gl.uniform4f(u.cloudPose,0,0,0,0);
+    // Vertical travel in km, with a small speed difference between scales.
+    gl.uniform3f(u.convection,.006*overturn,.014*overturn,.002*overturn);
+    const count=formations.length;
+    gl.uniform1i(u.formCount,count);
+    if(count){
+      for(let i=0;i<count;i++){
+        const {right,center,radius,index,progress,density,points}=formations[i];
+        const j=4*i,k=3*i;
+        poses.set(center,j);poses[j+3]=radius;
+        shapes[j]=right[0];shapes[j+1]=right[2];shapes[j+2]=index;shapes[j+3]=points[0][2];
+        growth[k]=progress;growth[k+1]=density;growth[k+2]=1/forms.length;
+      }
+      gl.uniform4fv(u['cloudPose[0]'],poses);
+      gl.uniform4fv(u['cloudShape[0]'],shapes);
+      gl.uniform3fv(u['cloudGrowth[0]'],growth);
+    }
     gl.uniform1f(u.frame,frame%4096);
     gl.uniform1f(u.detailed,detail);
     gl.uniform1f(u.blend,sparse?1:blend);

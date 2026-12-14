@@ -218,21 +218,26 @@ function flightField(field) {
   const ice=cirrus(field);
   const nearCount=(22*22+2)*10,farEnd=nearCount+2100,total=farEnd+100;
   const particles=new Float64Array(total*6);
-  const eddies=new Float32Array(nearCount*3);
-  let ptr=0;
+  const plumes=new Float32Array(nearCount*3),thermal=generator(91635);
+  let ptr=0,successors=0;
   function add(x,y,z,r,tile,ratio) {
     particles[ptr++]=x;particles[ptr++]=y;particles[ptr++]=z;
     particles[ptr++]=r;particles[ptr++]=tile;particles[ptr++]=ratio;
   }
   function cell(x,y,z,r,tall){
-    // Only locally unstable updrafts roll. The rest follow the prevailing wind.
+    // Nearby parcels rise in small groups. Leave part of each cloud in the
+    // underlying wind so the whole bank never moves as one rigid mass.
     const unstable=smooth(clamp(.24+.56*Math.sin(x*1.9+z*.75)+.37*Math.cos(z*2.31)));
+    const seed=thermal(),period=10+thermal()*9;
     for(let i=0;i<10;i++){
       const a=rand()*6.28, d=r*Math.sqrt(rand());
-      const j=ptr/2;
-      eddies[j]=unstable*(.04+d*.118);
-      eddies[j+1]=a;
-      eddies[j+2]=(.18+.26*tall+.018*i)*(i%3===0?-1:1);
+      if(unstable>.08&&i%4!==0){
+        const j=ptr/2,group=i>>2;
+        plumes[j]=unstable*(.32+.12*tall+.23*thermal());
+        plumes[j+1]=.25+.75*((seed+.37*group+.12*thermal())%1);
+        plumes[j+2]=1/(period+group*1.35+thermal()*2);
+        successors++;
+      }
       add(x+Math.sin(a)*d,y+rand()*tall*(1-.63*d/r),z+Math.cos(a)*d,
         (.44+rand()*.41)*r,rand()*8|0,rand()*.46+.67);
     }
@@ -259,8 +264,9 @@ function flightField(field) {
   }
   // Bin by depth and insert into each short list in exact back-to-front order.
   // Slots and links are reused even on frames with a different viewing angle.
-  const extra=512,heads=new Int16Array(65*16+1),next=new Int16Array(total+extra);
-  const visible=new Float64Array((total+extra)*7);
+  const maxForms=3,extra=512,banks=new Float64Array(maxForms*5);
+  const heads=new Int16Array(65*16+1),next=new Int16Array(total+successors+maxForms*extra);
+  const visible=new Float64Array(next.length*7);
   let key='',count=0;
   function queue(d,id,px,py,size,ry,alpha){
     const slot=count++,offset=slot*7;
@@ -311,7 +317,7 @@ function flightField(field) {
     g.globalAlpha=1;
   }
   const lut=new Uint8ClampedArray(256*3);
-  function render(g,w,h,eye,b,sun,night,minute,t,c,formation,turbulence,overlay){
+  function render(g,w,h,eye,b,sun,night,minute,t,c,formations,overturn,overlay){
     const east=clamp(.5+.78*dot(b,0,...sun));
     const tint=c.top.concat(c.shade).map(v=>Math.round(v/6)).join('/')+'/'+Math.round(east*24);
     if(key!==tint){
@@ -324,7 +330,8 @@ function flightField(field) {
     }
     heads.fill(-1);
     count=0;
-    if(formation)grow(w,h,eye,b,formation);
+    const forms=Math.min(maxForms,formations.length);
+    for(let i=0;i<forms;i++)grow(w,h,eye,b,formations[i]);
     if(overlay){composite(g);return 0;}
     const mid=.495*h;
     const horizon=mid+h*b[7]/Math.max(.02,b[4]);
@@ -348,52 +355,80 @@ function flightField(field) {
     let fog=0;
     // Soften only the intervening mist facing an active updraft. Retain the
     // depth order and allow dense foreground towers to hide part of a curve.
-    let bankZ=0,bankX=0,bankY=0,reach=0,clearance=0;
-    if(formation&&formation.density>0){
+    let used=0;
+    for(let i=0;i<forms;i++){
+      const formation=formations[i];
+      if(formation.density<=0)continue;
       const p=formation.center,x=p[0]-eye[0],y=p[1]-eye[1],z=p[2]-eye[2];
-      bankZ=dot(b,6,x,y,z);
+      const bankZ=dot(b,6,x,y,z);
       if(bankZ>.15){
-        bankX=w*.5+h*dot(b,0,x,y,z)/bankZ;
-        bankY=mid-h*dot(b,3,x,y,z)/bankZ;
-        reach=h*formation.radius/bankZ;
-        clearance=formation.density*smooth(clamp(formation.progress*1.4));
+        banks[used++]=bankZ;
+        banks[used++]=w*.5+h*dot(b,0,x,y,z)/bankZ;
+        banks[used++]=mid-h*dot(b,3,x,y,z)/bankZ;
+        banks[used++]=h*formation.radius/bankZ;
+        banks[used++]=formation.density*smooth(clamp(formation.progress*1.4));
       }
     }
     for(let j=0;j<particles.length;j+=6){
       const low=j>=farEnd*6,far=j>=nearCount*6,period=low?24:far?132:side;
       const dx=particles[j]+t*.014-eye[0],y=particles[j+1]-eye[1],dz=particles[j+2]-t*.008-eye[2];
-      let x=dx-period*Math.round(dx/period),z=dz-period*Math.round(dz/period),dy=y;
-      const radius=particles[j+3];
-      if(!far&&turbulence&&eddies[j/2]>.004&&x*x+z*z<144){
-        const q=j/2,angle=eddies[q+1]+eddies[q+2]*t;
-        const amplitude=eddies[q]*turbulence*smooth(clamp((144-x*x-z*z)/72));
-        const roll=amplitude*Math.cos(angle);
-        x+=roll;dy+=amplitude*Math.sin(angle);z+=roll*.36;
+      const q=j/2,lift=far?0:plumes[q];
+      let start=0,age=0,cycle=0,fade=1;
+      if(lift){
+        start=plumes[q+1];
+        const clock=start+overturn*plumes[q+2];
+        cycle=Math.floor(clock);
+        age=clock-cycle;
+        if(age<.25)fade=smooth(age*4);
       }
-      const sq=x*x+dy*dy+z*z;
-      if(low?sq>100:far?sq<225||sq>4225:sq>20.9*20.9)continue;
-      if(sq<radius*radius)fog=Math.max(fog,clamp(1.29-Math.sqrt(sq)/radius*1.7));
-      const d=dot(b,6,x,dy,z);
-      if(d<.08)continue;
-      const k=h/d, px=w*.5+k*dot(b,0,x,dy,z),size=k*radius;
-      if(px< -size||px>w+size)continue;
-      const py=mid-k*dot(b,3,x,dy,z);
-      if(py< -size||py>h+size)continue;
-      const id=particles[j+4],tile=tiles[id],ry=size*particles[j+5];
-      if(px+size*tile.right< -1||px+size*tile.left>w+1||
-         py+ry*tile.bottom< -1||py+ry*tile.top>h+1)continue;
-      const dist=Math.sqrt(sq);
-      const edge=low ? .58*smooth(clamp((10-dist)*.31))*smooth(clamp((d-1.4)*.83)):
-        far ? smooth(clamp((dist-15)*.2))*smooth(clamp((65-dist)*.063))*.53:
-        smooth(clamp((20.9-dist)*.23))*smooth(clamp(d*.95/radius));
-      let alpha=edge*(.96-.45*smooth(clamp(d*.062)));
-      if(clearance&&d<bankZ){
-        const overlap=(size+reach)**2;
-        const brush=smooth(clamp(1.3-((px-bankX)**2+(py-bankY)**2)/overlap));
-        alpha*=1-.78*clearance*brush*smooth(clamp((bankZ-d)*1.88));
+      // During the first quarter of a generation its predecessor continues
+      // climbing and thinning. Neither parcel ever retraces its path.
+      for(let old=fade<1?1:0;old>=0;old--){
+        const opacity=old?1-fade:fade;
+        if(!opacity)continue;
+        let x=dx,z=dz,dy=y,radius=particles[j+3],id=particles[j+4];
+        if(lift){
+          const a=age+old,step=(a-start)*lift;
+          // Rise quickly from the base, then flatten and shear downwind.
+          const drift=step*(.13+.28*(a+start));
+          x+=drift;z-=drift*(4/7);
+          dy+=step*(1.35-.48*(a+start));
+          radius*=1+.29*step;
+          id=(id+3*(cycle-old))&7;
+        }
+        x-=period*Math.round(x/period);z-=period*Math.round(z/period);
+        const sq=x*x+dy*dy+z*z;
+        if(low?sq>100:far?sq<225||sq>4225:sq>20.9*20.9)continue;
+        if(sq<radius*radius)fog=Math.max(fog,opacity*clamp(1.29-Math.sqrt(sq)/radius*1.7));
+        const d=dot(b,6,x,dy,z);
+        if(d<.08)continue;
+        const k=h/d,px=w*.5+k*dot(b,0,x,dy,z),size=k*radius;
+        if(px< -size||px>w+size)continue;
+        const py=mid-k*dot(b,3,x,dy,z);
+        if(py< -size||py>h+size)continue;
+        const tile=tiles[id],ry=size*particles[j+5];
+        if(px+size*tile.right< -1||px+size*tile.left>w+1||
+           py+ry*tile.bottom< -1||py+ry*tile.top>h+1)continue;
+        const dist=Math.sqrt(sq);
+        const edge=low ? .58*smooth(clamp((10-dist)*.31))*smooth(clamp((d-1.4)*.83)):
+          far ? smooth(clamp((dist-15)*.2))*smooth(clamp((65-dist)*.063))*.53:
+          smooth(clamp((20.9-dist)*.23))*smooth(clamp(d*.95/radius));
+        let alpha=opacity*edge*(.96-.45*smooth(clamp(d*.062)));
+        if(used){
+          // Use the strongest local clearing once where two outlines overlap.
+          let clearing=0;
+          for(let n=0;n<used;n+=5){
+            const bankZ=banks[n];
+            if(d>=bankZ)continue;
+            const overlap=(size+banks[n+3])**2;
+            const brush=smooth(clamp(1.3-((px-banks[n+1])**2+(py-banks[n+2])**2)/overlap));
+            clearing=Math.max(clearing,.78*banks[n+4]*brush*smooth(clamp((bankZ-d)*1.88)));
+          }
+          alpha*=1-clearing;
+        }
+        if(alpha<.00001)continue;
+        queue(d,id,px,py,size,ry,alpha);
       }
-      if(alpha<.00001)continue;
-      queue(d,id,px,py,size,ry,alpha);
     }
     composite(g);
     // Light scattered between camera and cloud, stronger toward the sun.
@@ -684,26 +719,27 @@ export async function flatRenderer(canvas,invalidate) {
     if(disposed)return;
     frame=params;
     const {light,mask,time,update,eye=home,basis=identity,anchor=eye,axes=basis,
-           night=0,sun=[.436,.127,1],dayMinute=405,formation=null,turbulence=1}=params;
+           night=0,sun=[.436,.127,1],dayMinute=405,formation=null,formations=formation?[formation]:[],turbulence=1,
+           overturn=time*turbulence}=params;
     const {width:w,height:h}=canvas;
     const travel=Math.hypot(eye[0],eye[1]-home[1],eye[2]);
     const turn=Math.hypot(basis[6],basis[7],basis[8]-1);
     const weight=smooth(clamp(travel*4+turn*9));
     // A still with no marks does not change when only wind/time advances.
-    if(!weight&&!mask&&!formation){
+    if(!weight&&!mask&&!formations.length){
       const key=revision+'/'+dayMinute+'/'+night+'/'+light+'/'+sun;
       if(staticKey===key)return;
       staticKey=key;
     }else staticKey=null;
     let fog=0;
     if(weight<1)background(w,h,light,night,sun,dayMinute);
-    if(weight>0||formation) {
+    if(weight>0||formations.length) {
       if(!puffs)puffs=billows();
       if(!fly)fly=flightField(puffs);
       const colors=palette(light,night);
-      if(weight<1&&formation)fly(ctx,w,h,eye,basis,sun,night,dayMinute,time,colors,formation,turbulence,true);
+      if(weight<1&&formations.length)fly(ctx,w,h,eye,basis,sun,night,dayMinute,time,colors,formations,overturn,true);
       if(weight>0){
-        fog=fly(air,world.width,world.height,eye,basis,sun,night,dayMinute,time,colors,formation,turbulence,false);
+        fog=fly(air,world.width,world.height,eye,basis,sun,night,dayMinute,time,colors,formations,overturn,false);
         ctx.globalAlpha=weight;
         ctx.drawImage(world,0,0,w,h);
         ctx.globalAlpha=1;

@@ -1,7 +1,7 @@
-import { Weather } from './weather.js?v=20261214f';
+import { Weather } from './weather.js?v=20261214h';
 import { forms } from './forms.js?v=20261214f';
 import { Flight, daylight } from './flight.js?v=20261214f';
-import { createRenderer } from './renderer.js?v=20261214f';
+import { createRenderer } from './renderer.js?v=20261214h';
 import { Trails } from './trails.js?v=20261214e';
 
 const $ = selector => document.querySelector(selector);
@@ -9,7 +9,7 @@ const times = [...document.querySelectorAll('[data-time]')];
 const brushes = [...document.querySelectorAll('[data-shape]')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile=matchMedia('(pointer:coarse)').matches;
-const sky={time:0, light:[1,0,0]};
+const sky={time:0, overturn:0, light:[1,0,0]};
 const ink=new Trails();
 let canvas=$('#sea'), engine, paused=reduced, wind=1, life=20;
 let dirty=false, fresh=true, settling=0, current='free', capture=null;
@@ -24,28 +24,22 @@ const frequencies=document.querySelectorAll('[data-frequency]');
 forms.forEach(({name},i)=>$('#form').add(new Option(name,i)));
 function setFrequency(value){
   weather.frequency=value;
-  if(!value||!weather.current){
-    weather.reset();
-    weather.wait=.65;
-    sky.formation=null;
-  }
+  weather.wait=value?.65:1.6;
   frequencies.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.frequency===value));
   wake(true);
 }
 frequencies.forEach(b=>b.onclick=()=>setFrequency(+b.dataset.frequency));
 $('#form').onchange=e=>{
   weather.choice=+e.target.value;
-  if(weather.frequency){
-    weather.reset();
-    weather.wait=.45;
-    sky.formation=null;
-  }
+  if(weather.frequency)weather.wait=1.15;
   wake(true);
 };
 $('#bloom').onclick=()=>{
   settings(false);
   if(paused)pause(false);
-  weather.start(pilot,innerWidth/innerHeight,true);
+  if(!weather.start(pilot,innerWidth/innerHeight,true)){
+    notice('当前视野没有空位，请转向开阔的云层');
+  }
   wake(true);
 };
 let style='rise',minute=405,lapse=0;
@@ -100,8 +94,6 @@ function hud(){
   if($('#alt').value!==value)$('#alt').value=value;
 }
 function home(){
-  weather.reset();
-  sky.formation=null;
   pilot.home();
   pilot.begin(ink.strokes.length>0);
   hud();
@@ -115,10 +107,6 @@ function setMode(mode){
   ink.end();
   shapePointer=null;
   $('#cursor').hidden=true;
-  if(mode==='paint'){
-    weather.reset();
-    sky.formation=null;
-  }
   pilot.mode=mode;
   pilot.begin(ink.strokes.length>0);
   document.body.dataset.mode=mode;
@@ -305,7 +293,6 @@ function bindSurface() {
 function resetControls() {
   $('#form').value=-1;
   weather.choice=-1;
-  weather.reset();
   setFrequency(2);
   for (const input of document.querySelectorAll('#settings input')) input.value=input.defaultValue;
   adjust();
@@ -344,7 +331,7 @@ function save() {
   const maxSide=Math.min(engine.maxSide,mobile ? 2400 : level>=3 ? 2560 : 3840);
   const long=Math.min(maxSide,Math.floor(Math.sqrt(10000000*Math.max(aspect,1/aspect))));
   const w=Math.round(long*Math.min(1,aspect)),h=Math.round(long*Math.min(1,1/aspect));
-  capture={pass:0,total:mobile ? 14 : 24, ...sky,...pilot.frame(),mask:ink.strokes.length?ink.plume:null};
+  capture={pass:0,total:mobile ? 14 : 24, ...sky,formations:weather.live.slice(),...pilot.frame(),mask:ink.strokes.length?ink.plume:null};
   engine.resize(w,h);
   $('#save').disabled=true;
   $('#hint').style.opacity='0';
@@ -477,6 +464,8 @@ function render(now){
   const dt=Math.min(ms*.001,.12);
   const elapsed=paused?0:dt;
   sky.time+=elapsed*wind;
+  // Accumulate travel so a slider change only changes future velocity.
+  sky.overturn+=elapsed*wind*sky.turbulence;
   const flying=pilot.fly(elapsed);
   if(flying && now-hudTime>=85){hud();hudTime=now;}
   if(!flying && wasFlying)hud();
@@ -486,15 +475,12 @@ function render(now){
   const update=ink.update(dt,elapsed,life,wind);
   if(current!=='free'&&!ink.sample)select('free');
   const mask=ink.strokes.length?(engine.flat?ink.canvas:ink.plume):null;
-  const before=sky.formation;
-  sky.formation=weather.step(elapsed,pilot,innerWidth/innerHeight,!!mask);
-  if(before!==sky.formation)fresh=true;
-  const automatic=pilot.mode!=='paint'&&(weather.frequency>0||sky.formation);
-  const moving=flying||transition||update||(!paused&&(wind>0||!!mask||automatic));
+  sky.formations=weather.step(elapsed,pilot,innerWidth/innerHeight,!!mask);
+  const moving=flying||transition||update||(!paused&&(wind>0||!!mask||weather.moving));
   if(dirty||moving)settling=0;
   let blend=mask && update ? .24 : .129;
   if(transition||ink.active)blend=.38;
-  if(sky.formation&&!paused)blend=Math.max(.24,blend);
+  if(sky.formations.length&&!paused)blend=Math.max(.24,blend);
   if(flying)blend=Math.max(blend,.246);
   if(fresh)blend=1;
   if(settling)blend=Math.min(blend,1/(settling+1));
@@ -527,7 +513,7 @@ let preview;
 function loadPreview() {
   if(!preview) {
     const surface=canvas.cloneNode();
-    preview=import('./flat.js?v=20261214f').then(async({flatRenderer})=>{
+    preview=import('./flat.js?v=20261214h').then(async({flatRenderer})=>{
       if(engine)return;
       const flat=await flatRenderer(surface,()=>wake());
       if(!engine)mount(surface,flat);

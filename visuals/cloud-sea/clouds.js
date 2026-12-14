@@ -18,8 +18,9 @@ uniform float clock,frame,blend,detailed;
 uniform vec3 light,phase;
 uniform bool painting;
 uniform sampler2D outlines;
-uniform vec4 cloudPose,cloudShape;
-uniform vec3 cloudGrowth,convection;
+uniform int formCount;
+uniform vec4 cloudPose[3],cloudShape[3];
+uniform vec3 cloudGrowth[3],convection;
 
 // Camera coordinates in kilometres. Ray parameter is distance along +Z.
 uniform vec3 eye,anchor,sourceDir,oldEye;
@@ -109,7 +110,7 @@ float cell(vec3 p,vec3 center,vec3 axes){
 float deck(vec3 p,float lod,bool detail){
     vec3 q=p+wind;
     q.xz+=vec2(-.186,.092)*p.y;
-    vec3 t=vec3(p.x*viewX+.6*sin(wind.x*.9),p.y,p.z+.42*sin(wind.z*.86));
+    vec3 t=vec3(p.x*viewX+.54*wind.x,p.y,p.z+.361*wind.z);
     t.y*=mix(1.28,1.,smoothstep(.35,1.48,aspect));
     t.x-=.22*t.y;
     float c=-10.;
@@ -123,29 +124,25 @@ float deck(vec3 p,float lod,bool detail){
     float farField=smoothstep(9.4,19.,length(p.xz));
     float bound=max(c,.48-p.y+farField*1.28);
     if(bound<-.98)return bound+.52;
-    // Pockets of rising air lean in the prevailing wind. A smooth cutoff
-    // keeps disjoint vortices continuous across every cell boundary.
-    vec2 district=q.xz*vec2(.405,.276)+vec2(.39,.79);
-    vec3 eddy=vec3(fract(district)-.5,p.y*.62-.062);
-    float core=max(0.,1.-dot(eddy,eddy)*4.2);
-    float liftPulse=0.;
-    if(core>0. && convection.x>0.){
-        float region=fract(dot(floor(district),vec2(.38197,.72361))+.16);
-        float rise=mix(convection.z,convection.y,region);
-        float twist=core*core*convection.x;
-        float curl=twist*((1.37-2.65*region)*convection.y+convection.z*(1.73*eddy.y-.48+region));
-        liftPulse=.198*twist*(.49-.49*rise);
-        float k=2./(1.+curl*curl);
-        vec2 rot=vec2(k-1.,curl*k);
-        vec2 delta=vec2(dot(eddy.xz,vec2(rot.x-1.,-rot.y)),dot(eddy.xz,vec2(rot.y,rot.x-1.)));
-        q.xy+=delta*vec2(1.48,1.22);
-        q.y-=.24*twist*(.68+.32*rise);
-    }
+    // Work in material coordinates. The broad cloud envelope travels with
+    // the wind. Air enters from below, rises and bends into the downwind
+    // side of the cloud. Sampling further upstream always brings new air.
     vec2 w=N(q*vec3(.047,.019,.058)+vec3(.16,.23,.33));
-    vec2 b=N(q*vec3(.117,.185,.149)+vec3(.03,.25,.041));
     float lift=smoothstep(-.18,.37,w.x+.62*w.y);
+    float column=dot(w,vec2(.91,.41))+.198*lift;
+    float activeAir=max(lift,smoothstep(-.39,.29,c));
+    float cap=p.y-column*.63;
+    // A steady bend in space gives the rising flow a horizontal component.
+    // Keep the deformation bounded regardless of the elapsed time.
+    float turn=smoothstep(-.17,.62,cap);
+    vec3 stream=q;
+    stream.xz-=vec2(.34,-.147)*turn*activeAir;
+    stream.y+=(1.-activeAir)*.25*clamp(cap,-.7,1.2);
+    vec3 columnFlow=mix(q,stream,.52);
+    columnFlow.y-=convection.x;
+    vec2 b=N(columnFlow*vec3(.117,.185,.149)+vec3(.03,.25,.041));
     float front=farField*smoothstep(-.03,.58,w.x+.47*w.y);
-    float height=liftPulse-.206+dot(w,vec2(.91,.41))+.198*lift;
+    float height=column-.206;
     height+=dot(b,vec2(.361,.346))*(.65+lift*.73)+front*(.592+.62*b.y+.412*b.x);
     // The upper bank thins out, revealing a wind-flattened lower deck.
     float channel=smoothstep(.04,.45,-w.y-.55*b.x);
@@ -157,20 +154,23 @@ float deck(vec3 p,float lod,bool detail){
     // Wide eddies carry smaller curls with them. The inversion shreds
     // the tops into thin streamers while active cores keep rounded edges.
     float billow=max(lift,smoothstep(-.4,.2,tower));
-    vec3 r=q.zxy*vec3(.36,.324,.378)+vec3(.13,.7,-.0012*clock);
+    q=stream;
+    q.y-=convection.y;
+    vec3 r=q.zxy*vec3(.36,.324,.378)+vec3(.13,.7,0.);
     r+=vec3(w.y+b.x,b.y-.4*w.x,b.x-b.y)*.083;
     vec2 roll=N(r);
     d+=mix(.164*roll.g+.132*roll.r,.269*roll.g+.136*roll.r,billow);
     if(d>-.168){
+        q.y-=convection.z;
         vec3 swirl=vec3(roll.y,-roll.x,roll.x-roll.y)*.074;
-        vec2 cotton=textureLod(volume,q*vec3(.82,1.17,.93)+swirl+vec3(.32,clock*.002,.43),lod).rg-.5;
+        vec2 cotton=textureLod(volume,q*vec3(.82,1.17,.93)+swirl+vec3(.32,0.,.43),lod).rg-.5;
         d+=dot(cotton,vec2(.101,.129))*mix(.73,1.24,billow);
         if(detail && d>-.096){
-            vec3 u=q.yzx*vec3(3.75,2.72,2.6)-vec3(.0,.005*clock,.2)+1.64*swirl.yzx;
+            vec3 u=q.yzx*vec3(3.75,2.72,2.6)-vec3(.0,.003*clock,.2)+1.64*swirl.yzx;
             vec2 tuft=textureLod(volume,u,lod).rg-.5;
             d+=.061*tuft.g+.064*tuft.r;
             if(lod<1.6){
-                vec2 tip=N(q*vec3(9.7,13.7,10.6)+vec3(.011*clock,.0,.43));
+                vec2 tip=N(q*vec3(9.7,13.7,10.6)+vec3(.0,.0,.43));
                 d+=.033*tip.r+.029*tip.g;
                 if(lod<.5)d+=N(q.zxy*33.3).x*.013;
             }
@@ -181,24 +181,23 @@ float deck(vec3 p,float lod,bool detail){
 // Lift a closed curve from the cloud deck. A signed cross-section and true
 // out-of-plane distance make a round tube with a flyable central opening.
 // Condensing water is part of both the camera and the sun integrals.
-float formation(vec3 p,float d,bool fine){
-    if(cloudPose.w<=0.)return d;
-    vec3 v=(p-cloudPose.xyz)/cloudPose.w;
+float formation(vec3 p,float d,bool fine,vec4 pose,vec4 shape,vec3 stage){
+    vec3 v=(p-pose.xyz)/pose.w;
     float dist=dot(v,v);
-    if(dist>1.85)return fine?max(d,(1.145-sqrt(dist))*cloudPose.w):d;
-    vec3 u=vec3(dot(v.xz,cloudShape.xy),v.y,dot(v.xz,vec2(-cloudShape.y,cloudShape.x)));
-    if(fine)d=max(d,min(-.145,(.41-abs(u.z))*cloudPose.w));
+    if(dist>1.85)return fine?max(d,(1.145-sqrt(dist))*pose.w):d;
+    vec3 u=vec3(dot(v.xz,shape.xy),v.y,dot(v.xz,vec2(-shape.y,shape.x)));
+    if(fine)d=max(d,min(-.145,(.41-abs(u.z))*pose.w));
     if(abs(u.z)>.57)return d;
-    float growth=cloudGrowth.x;
-    vec3 w=v+wind/cloudPose.w;
+    float growth=stage.x;
+    vec3 w=v+wind/pose.w;
     w.y-=.03*clock;
     vec2 swell=N(w*.51);
     u.xy+=swell*.076;
     u.z+=.063*swell.y;
     if(max(abs(u.x),abs(u.y))>1.24)return d;
     vec2 st=.5+u.xy*.4;
-    st.y=(st.y+cloudShape.z)*cloudGrowth.z;
-    float R=cloudShape.w;
+    st.y=(st.y+shape.z)*stage.z;
+    float R=shape.w;
     float edge=R-(textureLod(outlines,st,0.).r-.5)*.8;
     float body=R-length(vec2(edge,.79*u.z));
     body=min(body,2.5*growth-1.23-u.y+.069*swell.x);
@@ -206,7 +205,7 @@ float formation(vec3 p,float d,bool fine){
     float stem=.142-length(vec2(u.x+u.y*.13,u.z));
     stem=min(stem,min(1.22+u.y,-.66-u.y))-.42*smoothstep(.53,.985,growth);
     body=max(body,stem);
-    body-=.38*(1.-cloudGrowth.y);
+    body-=.38*(1.-stage.y);
     if(body<-.184)return d;
     vec2 curl=N(w.zxy*1.48+vec3(.24,0.,.002*clock));
     body+=dot(swell,vec2(.084,.108))+dot(curl,vec2(.068,.102));
@@ -214,10 +213,15 @@ float formation(vec3 p,float d,bool fine){
         vec2 tuft=N(w*4.91+.108*curl.xyy);
         body+=.04*tuft.x+.051*tuft.y+.025*N(w.yzx*14.5).x;
     }
-    return max(d,body*max(1.44,2.*cloudPose.w));
+    return max(d,body*max(1.44,2.*pose.w));
 }
 float sampleCloud(vec3 p,float lod,bool fine){
-    return formation(p,deck(p,lod,fine),fine);
+    float d=deck(p,lod,fine);
+    for(int i=0;i<3;i++){
+        if(i>=formCount)break;
+        d=formation(p,d,fine,cloudPose[i],cloudShape[i],cloudGrowth[i]);
+    }
+    return d;
 }
 float solarPath(vec3 p,float j){
     float mass=0.,stepSize=.0081;
