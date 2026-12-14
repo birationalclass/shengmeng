@@ -15,7 +15,7 @@ uniform sampler3D volume,parcels;
 uniform sampler2D occupied,history;
 uniform vec2 resolution;
 uniform float clock,frame,blend,detailed;
-uniform vec3 light;
+uniform vec3 light,phase;
 uniform bool painting;
 
 // Camera coordinates in kilometres. Ray parameter is distance along +Z.
@@ -58,19 +58,22 @@ vec3 sky(vec3 d,float a){
     vec3 amber=grade(vec3(1.,.582,.237),vec3(.75,.871,1.),vec3(1.,.286,.079));
     c+=amber*(.28*exp(-a*4.37)+.31*exp(-a*17.));
     c+=vec3(.139,.045,.079)*exp(-abs(y-.148)*13.)*(1.-light.y);
-    // Overlapping high ice filaments with wind shear at two altitudes.
-    vec2 plane=d.xz/(y+.074);
-    vec3 q=vec3(plane.x*.124+clock*.001,.33,plane.y*.157);
-    q.z+=.19*sin(2.72*q.x)+.097*N(q*.73).x+.044*N(q*2.7).x;
-    q.x+=.054*N(q*1.63).y;
-    float lace=N(q*.586).r+.49*N(q*vec3(1.72,1.,4.8)).x;
-    lace+=.22*N(q*vec3(4.1,1.,14.)).x+.092*N(q*vec3(6.3,1.,43.)).x;
-    float ice=smoothstep(.015,.51,lace)*.49*smoothstep(.03,.26,y);
-    vec3 cirrus=vec3(d.x+.001*clock,d.y*2.21+.41,.514);
-    cirrus.y+=.053*N(cirrus*1.15).x;
-    float streak=N(cirrus*vec3(.58,1.74,1.)).x+.48*N(cirrus*vec3(1.94,5.47,1.)).y;
-    ice+=.35*smoothstep(.12,.61,streak)*smoothstep(.13,.48,y);
+    float ice=0.;
+    if(y>.03) {
+        // Overlapping high ice filaments with wind shear at two altitudes.
+        vec2 plane=d.xz/(y+.074);
+        vec3 q=vec3(plane.x*.124+clock*.001,.33,plane.y*.157);
+        q.z+=.19*sin(2.72*q.x)+.097*N(q*.73).x+.044*N(q*2.7).x;
+        q.x+=.054*N(q*1.63).y;
+        float lace=N(q*.586).r+.49*N(q*vec3(1.72,1.,4.8)).x;
+        lace+=.22*N(q*vec3(4.1,1.,14.)).x+.092*N(q*vec3(6.3,1.,43.)).x;
+        ice=smoothstep(.015,.51,lace)*.49*smoothstep(.03,.26,y);
+        vec3 cirrus=vec3(d.x+.001*clock,d.y*2.21+.41,.514);
+        cirrus.y+=.053*N(cirrus*1.15).x;
+        float streak=N(cirrus*vec3(.58,1.74,1.)).x+.48*N(cirrus*vec3(1.94,5.47,1.)).y;
+        ice+=.35*smoothstep(.12,.61,streak)*smoothstep(.13,.48,y);
 
+    }
     // Twilight keeps a warm horizon while the high sky cools first.
     float rest=1.-moonlight;
     vec3 nightSky=mix(vec3(.048,.091,.19),vec3(.292,.374,.56),exp(-y*6.));
@@ -104,11 +107,16 @@ float deck(vec3 p,float lod,bool detail){
     q.x+=.075*p.y;
     vec3 t=vec3(p.x*viewX+.66*sin(wind.x*.8),p.y,p.z+.48*sin(wind.z*.68));
     t.y*=mix(1.45,1.,smoothstep(.35,1.48,aspect));
-    float c=cell(t,vec3(-3.75,.18,5.42),vec3(1.31,2.37,1.31));
-    c=max(c,cell(t,vec3(-2.99,.36,5.84),vec3(.78,1.34,1.13)));
-    c=max(c,cell(t,vec3(-4.93,.38,5.99),vec3(1.31,1.58,1.04)));
-    c=max(c,cell(t,vec3(5.33,.11,6.57),vec3(1.43,1.72,1.47)));
-    c=max(c,cell(t,vec3(5.35,.33,6.01),vec3(1.08,1.84,1.13)));
+    // Secondary rays only need density. Outside the five expanded cells
+    // even the turbulent rim has zero support, so their SDF is irrelevant.
+    float c=-20.;
+    if(detail || (abs(t.z-5.9)<3.25 && abs(t.x)>1.25 && abs(t.x)<7.75)){
+        c=cell(t,vec3(-3.75,.18,5.42),vec3(1.31,2.37,1.31));
+        c=max(c,cell(t,vec3(-2.99,.36,5.84),vec3(.78,1.34,1.13)));
+        c=max(c,cell(t,vec3(-4.93,.38,5.99),vec3(1.31,1.58,1.04)));
+        c=max(c,cell(t,vec3(5.33,.11,6.57),vec3(1.43,1.72,1.47)));
+        c=max(c,cell(t,vec3(5.35,.33,6.01),vec3(1.08,1.84,1.13)));
+    }
     float bound=max(c,.43-p.y);
     float farField=smoothstep(8.,22.,length(p.xz));
     if(bound<-.95 && farField<.01)return bound+.55;
@@ -188,6 +196,9 @@ float water(vec3 p,bool full) {
     vec3 q=p;
     vec3 tc=vec3(.5+q.x/(aspect*p.z),1.-skyline-q.y/p.z,.5+(q.z-1.)/(.34*metric));
     if(any(greaterThan(abs(tc-.5),vec3(.5)))) return 0.;
+    // At the drawing viewpoint the ray's entire footprint was tested by
+    // sea(). Only an off-axis flight needs per-sample coverage tests.
+    if(dot(localEye,localEye)>=1.e-9 && textureLod(occupied,tc.xy,0.).r<.001)return 0.;
     vec3 curl=(q+wind*.41)/metric;
     vec2 a=N(curl*2.35+vec3(.5,.23,clock*.009));
     vec2 b=N(curl.zxy*6.95-vec3(.18,clock*.014,.48));
@@ -254,13 +265,20 @@ vec3 sea(vec3 dir,float a,float j,vec3 behind){
     vec3 local=transpose(axes)*dir;
     vec2 zone=vec2(40.,-1.);
     bool fixedEye=dot(localEye,localEye)<1.e-9;
-    if(painting && (!fixedEye || textureLod(occupied,vec2(uv.x,1.-uv.y),0.).r>.01))zone=span(local);
+    if(painting){
+        vec2 at=vec2(uv.x,1.-uv.y);
+        if(fixedEye && any(notEqual(basis[2],axes[2]))){
+            at=vec2(.5,1.-skyline)+local.xy/(vec2(aspect,-1.)*max(.00001,local.z));
+        }
+        if(!fixedEye || (local.z>0. && textureLod(occupied,at,0.).r>.01))zone=span(local);
+    }
     bool pending=zone.x<zone.y && zone.x<30.;
     float t=.001+j*.0058;
     float trans=1.,depth=0.;
     vec3 sum=vec3(0.);
     float beam=.531+1.63*exp(-a*3.52)+2.82*exp(-a*11.5);
     float scale=length(dir);
+    float sampleT=-1.,sampleDepth=0.,sampleCover=0.;
     for(int k=0;k<158;k++){
         if(t>38. || trans<.006)break;
         if(pending && t>=zone.x) {
@@ -278,12 +296,19 @@ vec3 sea(vec3 dir,float a,float j,vec3 behind){
         float d=deck(p,lod,true);
         float rho=smoothstep(-.018,.143,d);
         if(rho>.0007){
-            float depthL=solarPath(p,fract(j+float(k)*.38197));
+            // Adjacent samples along a near ray share an incident-light
+            // estimate over a distance shorter than the first shadow step.
+            bool reuse=detailed>=1. && (k&1)!=0 && t-sampleT<.010 && t<1.1;
+            float depthL=reuse?sampleDepth:solarPath(p,fract(j+float(k)*.38197));
             float nearEye=smoothstep(.0,.32,t*scale);
             float thickness=rho*dt*scale*mix(7.,36.,nearEye);
             float high=sat((p.y+.39)*.945+.14);
-            float cover=smoothstep(-.06,.12,deck(p+vec3(-.012,.132,.021),1.,false));
-            cover+=smoothstep(-.1,.15,deck(p+vec3(.025,.447,-.092),1.,false))*.7;
+            float cover=sampleCover;
+            if(!reuse){
+                cover=smoothstep(-.06,.12,deck(p+vec3(-.012,.132,.021),1.,false));
+                cover+=smoothstep(-.1,.15,deck(p+vec3(.025,.447,-.092),1.,false))*.7;
+                sampleT=t; sampleDepth=depthL; sampleCover=cover;
+            }
             float ambient=mix(.21,.84,exp(-depthL*.027))*exp(-cover*.69);
             vec3 indirect=sq(mix(base,fill,high))*(ambient+.08);
             float scattering=beam*exp(-depthL*1.12)+.344*exp(-depthL*.21)+.102*exp(-depthL*.065);
@@ -305,7 +330,7 @@ vec3 sea(vec3 dir,float a,float j,vec3 behind){
     float distance=depth/(1.-trans);
     vec3 lit=aerial(sum/(1.-trans),distance*scale,a);
     // Scattering in the clear volume between the tops and the observer.
-    if(a<1.1 && detailed<1.3){
+    if(a<1.1 && detailed<1.3 && distance>1.){
         float vis=0.;
         for(int i=0;i<7;i++){
             vec3 p=eye+dir*distance*((float(i)+j)/7.);
@@ -321,7 +346,8 @@ void main(){
     float noise=grain(gl_FragCoord.xy);
     float j=fract(noise+.618033989*frame);
     vec2 jitter=fract(vec2(frame*.75487766,frame*.5698403)+noise)-.5;
-    vec2 xy=(uv+jitter*.89/resolution-vec2(.5,skyline))*vec2(aspect,1.);
+    vec2 offset=phase.z<.5 ? jitter*phase.z+phase.xy : jitter*.89;
+    vec2 xy=(uv+offset/resolution-vec2(.5,skyline))*vec2(aspect,1.);
     vec3 dir=basis*vec3(xy,1.);
     vec3 ray=normalize(dir);
     float a=length(ray-sun);
@@ -384,4 +410,41 @@ void main(){
     float edge=dot(uv-.5,uv-.5);
     rgb*=1.-.22*edge*edge;
     color=vec4(rgb,1.);
+}`;
+
+// Resolve an adaptive ray grid into a history buffer at the full output size.
+// Each frame moves the grid by a fraction of a ray. At disocclusions, reject
+// old samples using optical depth and a neighbourhood colour clamp.
+export const resolve = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 color;
+uniform sampler2D rays,history;
+uniform vec2 offset,texel;
+uniform float aspect,blend;
+uniform mat3 camera;
+uniform vec3 translation;
+void main(){
+    vec2 q=uv-offset;
+    vec4 mid=texture(rays,q);
+    vec3 left=texture(rays,q-vec2(texel.x,0.)).rgb;
+    vec3 right=texture(rays,q+vec2(texel.x,0.)).rgb;
+    vec3 down=texture(rays,q-vec2(0.,texel.y)).rgb;
+    vec3 up=texture(rays,q+vec2(0.,texel.y)).rgb;
+    vec3 avg=(left+right+down+up)*.25;
+    vec3 cur=mid.rgb+clamp((mid.rgb-avg)*.31,vec3(-.037),vec3(.037));
+    vec3 lo=min(min(left,right),min(down,up));
+    vec3 hi=max(max(left,right),max(down,up));
+    float z=(exp2(10.*mid.a)-1.)*.04;
+    vec2 center=vec2(.5,.505);
+    vec3 v=vec3((uv-center)*vec2(aspect,1.),1.);
+    vec3 past=camera*v*z+translation;
+    vec2 pos=center+past.xy/(vec2(aspect,1.)*max(past.z,.00001));
+    vec4 old=texture(history,pos);
+    float oldZ=(exp2(old.a*10.)-1.)*.04;
+    float error=abs(past.z-oldZ)/max(.16,past.z);
+    float t=mix(blend,1.,smoothstep(.06,.31,error));
+    if(any(greaterThan(abs(pos-.5),vec2(.5)))||past.z<.001)t=1.;
+    vec3 prior=clamp(old.rgb,min(cur,lo)-.038,max(cur,hi)+.038);
+    color=vec4(mix(prior,cur,t),mid.a);
 }`;

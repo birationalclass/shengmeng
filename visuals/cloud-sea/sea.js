@@ -1,6 +1,6 @@
 import { Flight, daylight } from './flight.js?v=20261214c';
-import { createRenderer } from './renderer.js?v=20261214c';
-import { Trails } from './trails.js?v=20261214c';
+import { createRenderer } from './renderer.js?v=20261214e';
+import { Trails } from './trails.js?v=20261214e';
 
 const $ = selector => document.querySelector(selector);
 const times = [...document.querySelectorAll('[data-time]')];
@@ -10,9 +10,9 @@ const mobile=matchMedia('(pointer:coarse)').matches;
 const sky={time:0, light:[1,0,0]};
 const ink=new Trails();
 let canvas=$('#sea'), engine, paused=reduced, wind=1, life=20;
-let dirty=true, fresh=true, settling=0, current='free', capture=null;
+let dirty=false, fresh=true, settling=0, current='free', capture=null;
 const initialBudget=mobile?740000:2460000;
-let pixelBudget=initialBudget, last=0, slow=0;
+let pixelBudget=initialBudget, last=0, ticket=0, hudTime=0, wasFlying=false;
 let messageTimer, pointerTimer, viewTimer, shapePointer;
 
 
@@ -31,7 +31,7 @@ function setMinute(n,manual=true){
     times.forEach((b,i)=>b.setAttribute('aria-pressed',Math.floor(minute)===presets[i]));
   }
   Object.assign(sky,daylight(minute,innerWidth/innerHeight));
-  if(manual)fresh=dirty=true;
+  if(manual)wake(true);
 }
 function dayPanel(open){
   if(open)settings(false);
@@ -45,11 +45,11 @@ $('#later').onclick=()=>setMinute(Math.floor(minute)+1);
 $('#exact').oninput=e=>{
   if(e.target.value)setMinute(e.target.valueAsNumber/60000);
 };
-$('#exact').onblur=()=>{$('#exact').value=clockText(minute);dirty=true;};
+$('#exact').onblur=()=>{$('#exact').value=clockText(minute);wake();};
 $('#lapse').oninput=e=>{
   lapse=+e.target.value;
   $('output[for=lapse]').value=lapse ? '每秒 '+lapse+' 分钟':'固定';
-  dirty=true;
+  wake();
 };
 $('output[for=lapse]').value='固定';
 times.forEach((button,i)=>button.onclick=()=>setMinute(presets[i]));
@@ -61,7 +61,7 @@ function setSpeed(value){
   pilot.speed=Math.min(500,Math.max(0,value));
   $('#speed').value=pilot.speed;
   $('output[for=speed]').value=pilot.speed+' m/s';
-  dirty=true;
+  wake();
 }
 $('#speed').oninput=e=>setSpeed(+e.target.value);
 function hud(){
@@ -72,7 +72,7 @@ function home(){
   pilot.home();
   pilot.begin(ink.strokes.length>0);
   hud();
-  fresh=dirty=true;
+  wake(true);
 }
 $('#resetview').onclick=home;
 function setMode(mode){
@@ -93,7 +93,7 @@ function setMode(mode){
   if(mode!=='paint'&&paused)pause(false);
   $('#stick span').style.transform='';
   hud();
-  dirty=true;
+  wake();
 }
 document.querySelectorAll('button[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.querySelectorAll('button[data-style]').forEach(b=>b.onclick=()=>{
@@ -108,14 +108,14 @@ function hold(element,move,stop){
     id=e.pointerId;
     element.setPointerCapture(id);
     move(e);
-    dirty=true;
+    wake();
   };
-  element.onpointermove=e=>{if(id===e.pointerId){move(e);dirty=true;}};
+  element.onpointermove=e=>{if(id===e.pointerId){move(e);wake();}};
   element.onpointerup=element.onpointercancel=element.onlostpointercapture=e=>{
     if(id!==e.pointerId)return;
     id=null;
     stop();
-    dirty=true;
+    wake();
   };
 }
 hold($('#stick'),e=>{
@@ -165,16 +165,18 @@ function dimensions() {
   engine.resize(Math.round(w*k),Math.round(h*k));
   ink.resize(w,h);
   setMinute(minute,false);
-  fresh=dirty=true;
+  wake(true);
   settling=0;
+  lock=3;
 }
 function pause(value) {
   paused=value;
+  if(paused)hud();
   const label=paused?'继续流动':'暂停流动';
   $('#pause').setAttribute('aria-label',label);
   $('#pause').title=label+'（空格）';
   $('#pause svg').innerHTML=paused?'<path d="M6 4 20 12 6 20Z"/>':'<path d="M8 5v14m8-14v14" stroke-width="2.5"/>';
-  dirty=true;
+  wake();
 }
 function adjust() {
   ink.width=+$('#width').value/100;
@@ -185,7 +187,7 @@ function adjust() {
   $('output[for="width"]').value=$('#width').value+'%';
   $('output[for="wind"]').value=wind.toFixed(1)+' ×';
   $('output[for="life"]').value=life+' 秒';
-  dirty=true;
+  wake();
 }
 function chooseBrush(name) {
   settings(false);
@@ -193,13 +195,13 @@ function chooseBrush(name) {
   if(name==='free') ink.removeSample();
   else {pilot.anchorHere();ink.shape(name,reduced,style);}
   select(name);
-  fresh=dirty=true;
+  wake(true);
 }
 function clear() {
   settings(false);
   ink.reset();
   select('free');
-  fresh=dirty=true;
+  wake(true);
   $('#hint').style.opacity='1';
   $('#status').textContent='';
 }
@@ -234,7 +236,7 @@ function bindSurface() {
     select('free');
     place();
     ink.start(...point(e),style);
-    dirty=true;
+    wake();
   };
   canvas.onpointermove=e=>{
     if(pilot.mode==='paint')track(e);
@@ -244,19 +246,19 @@ function bindSurface() {
       const gain=1.72/Math.max(350,Math.min(canvas.clientWidth,canvas.clientHeight));
       pilot.turn((e.clientX-pilot.drag[0])*gain,(pilot.drag[1]-e.clientY)*gain);
       pilot.drag=[e.clientX,e.clientY];
-      dirty=true;
+      wake();
       return;
     }
     for (const sample of e.getCoalescedEvents?.()||[]) ink.move(...point(sample));
     ink.move(...point(e));
-    dirty=true;
+    wake();
   };
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
     if(shapePointer!==e.pointerId) return;
     if (pilot.mode==='paint'&&e.type==='pointerup') ink.move(...point(e));
     ink.end();
     shapePointer=pilot.drag=null;
-    dirty=true;
+    wake();
   };
   canvas.onpointerleave=()=>$('#cursor').hidden=true;
   canvas.oncontextmenu=e=>e.preventDefault();
@@ -293,9 +295,10 @@ function save() {
   settings(false);
   if(capture)return;
   if (engine.flat) {canvas.toBlob(download,'image/png');return;}
+  if(ink.strokes.length)ink.update(0,0,life,wind);
   // Keep the chosen instant fixed during multisample rendering.
   const aspect=canvas.clientWidth/canvas.clientHeight;
-  const maxSide=Math.min(engine.maxSide,mobile ? 2400 : pixelBudget<550000 ? 2560 : 3840);
+  const maxSide=Math.min(engine.maxSide,mobile ? 2400 : level>=3 ? 2560 : 3840);
   const long=Math.min(maxSide,Math.floor(Math.sqrt(10000000*Math.max(aspect,1/aspect))));
   const w=Math.round(long*Math.min(1,aspect)),h=Math.round(long*Math.min(1,1/aspect));
   capture={pass:0,total:mobile ? 14 : 24, ...sky,...pilot.frame(),mask:ink.strokes.length?ink.plume:null};
@@ -303,7 +306,7 @@ function save() {
   $('#save').disabled=true;
   $('#hint').style.opacity='0';
   clearTimeout(messageTimer);
-  dirty=true;
+  wake();
 }
 function renderStill() {
   const shot=capture;
@@ -353,7 +356,7 @@ document.addEventListener('keydown',e=>{
       if(e.code.startsWith('Arrow') && e.target.matches('input')) return;
       e.preventDefault();
       pilot.keys.add(e.code);
-      dirty=true;
+      wake();
       return;
     }
   }
@@ -362,7 +365,17 @@ document.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('resize',handleSize);
-document.addEventListener('visibilitychange',()=>{last=0;});
+document.addEventListener('visibilitychange',()=>{
+  last=0;
+  if(document.hidden){
+    cancelAnimationFrame(ticket);
+    ticket=0;
+    pilot.release();
+    ink.end();
+    shapePointer=null;
+    $('#stick span').style.transform='';
+  }else wake();
+});
 setMode(document.body.dataset.mode);
 pause(paused);
 setMinute(405);
@@ -370,92 +383,129 @@ expanded();
 adjust();
 bindSurface();
 
-// Converge a stopped scene, then let the GPU sleep until something changes.
-function render(now) {
-  requestAnimationFrame(render);
-  if(!engine || document.hidden) return;
-  if(capture){renderStill();return;}
-  if(!dirty && settling>=26) {last=now;return;}
-  if(!dirty && now-last<(engine.flat?38:23)) return;
+
+// One render request at a time. A converged or hidden scene has no animation
+// callback, and a new gesture wakes it without including idle time in dt.
+function schedule(){
+  if(engine && !ticket && !document.hidden) ticket=requestAnimationFrame(render);
+}
+function wake(reset=false){
+  if(reset)fresh=true;
+  dirty=true;
+  schedule();
+}
+const density=[1,.82,.68,.54,.44,.36,.30];
+let level=0, pressure=0, headroom=0, lock=0;
+function tune(ms){
+  // Ignore page startup, isolated stalls and pauses. Only persistent misses
+  // change the number of rays, never the display size or scattering model.
+  if(lock>0){lock--;return;}
+  const minArea=mobile?109000:182000;
+  const late=ms>43;
+  pressure=late?pressure+(ms>100?3:1):Math.max(0,pressure-2);
+  headroom=(!late && ms<35.5)?headroom+1:Math.max(0,headroom-6);
+  if(pressure>=9){
+    const next=level+1;
+    if(next<density.length && canvas.width*canvas.height*density[next]**2>=minArea){
+      level=next;
+      lock=3;
+    }else if(ms>125 && pressure>=24){
+      fallback();
+      return;
+    }else if(pressure<24)return;
+    pressure=headroom=0;
+  }else if(level && headroom>105){
+    // Slow recovery prevents hunting around the phone's thermal limit.
+    level--;
+    headroom=pressure=0;
+    lock=12;
+  }
+}
+function render(now){
+  ticket=0;
+  if(!engine||document.hidden){last=0;return;}
+  if(capture){renderStill();schedule();return;}
   const ms=last?now-last:16;
+  const input=ink.active || pilot.drag || (pilot.mode==='free' &&
+    (pilot.keys.size || pilot.lift || pilot.stick[0] || pilot.stick[1]));
+  const interval=engine.flat?37:input?15:19.5;
+  if(last && ms<(dirty?Math.min(13,interval):interval)){schedule();return;}
   last=now;
   const dt=Math.min(ms*.001,.12);
   const elapsed=paused?0:dt;
   sky.time+=elapsed*wind;
   const flying=pilot.fly(elapsed);
-  if(flying)hud();
+  if(flying && now-hudTime>=85){hud();hudTime=now;}
+  if(!flying && wasFlying)hud();
+  wasFlying=flying;
   const transition=elapsed*lapse>0&&document.activeElement!==$('#exact');
   if(transition)setMinute(minute+elapsed*lapse,false);
-  const moving=elapsed>0 && (wind>0||flying);
   const update=ink.update(dt,elapsed,life,wind);
-  if(current!=='free' && !ink.sample)select('free');
-  if(dirty||moving||update||transition||(!paused && ink.strokes.length))settling=0;
-  const mask=ink.strokes.length ? (engine.flat?ink.canvas:ink.plume) : null;
-  let blend=.129;
-  if (mask && update) blend=.24;
-  if (transition || ink.active) blend=.38;
-  if (flying) blend=Math.max(blend,.246);
-  if (fresh) blend=1;
+  if(current!=='free'&&!ink.sample)select('free');
+  const mask=ink.strokes.length?(engine.flat?ink.canvas:ink.plume):null;
+  const moving=flying||transition||update||(!paused&&(wind>0||!!mask));
+  if(dirty||moving)settling=0;
+  let blend=mask && update ? .24 : .129;
+  if(transition||ink.active)blend=.38;
+  if(flying)blend=Math.max(blend,.246);
+  if(fresh)blend=1;
   if(settling)blend=Math.min(blend,1/(settling+1));
-  engine.draw({...sky,...pilot.frame(),mask,update,blend,detail:pixelBudget<500000?1.47:1});
-  if(fresh) canvas.classList.add('ready');
+  // After motion stops the entire ray grid converges at native quality.
+  const sampling=settling>=2 ? 1 : density[level];
+  engine.draw({...sky,...pilot.frame(),mask,update,blend,sampling});
+  if(fresh)canvas.classList.add('ready');
+  if(!engine.flat && !fresh && !paused && moving)tune(ms);
   fresh=dirty=false;
   settling++;
-  // Slow devices step down in resolution without changing the camera or brush.
-  if(engine.flat) return;
-  if(ms>52) slow+=ms>180 ? 4 : 1;
-  else slow=Math.max(0,slow-1);
-  if(slow>=14) {
-    slow=0;
-    if(pixelBudget>215000) {
-      pixelBudget=Math.max(210000,Math.round(canvas.width*canvas.height*(ms>180 ? .32 : .66)));
-      dimensions();
-    } else if(ms>105) {
-      fallback();
-    }
-  }
+  if(moving||settling<(engine?.flat?2:26))schedule();
+  else last=0;
 }
 function mount(surface, renderer) {
   if(capture){capture=null;$('#save').disabled=false;$('#status').textContent='';}
   if (shapePointer!=null) ink.end();
   shapePointer=null;
+  const old=engine;
   canvas.replaceWith(surface);
   canvas=surface;
   bindSurface();
   engine=renderer;
+  old?.dispose?.();
   ink.setLowPower(!!engine.flat);
   pixelBudget=engine.flat ? 1100000 : initialBudget;
-  slow=last=0;
+  level=pressure=headroom=last=0;
   dimensions();
 }
 let preview;
 function loadPreview() {
   if(!preview) {
     const surface=canvas.cloneNode();
-    preview=import('./flat.js?v=20261214c').then(async({flatRenderer})=>{
-      const flat=await flatRenderer(surface);
-      if (!engine) mount(surface,flat);
+    preview=import('./flat.js?v=20261214e').then(async({flatRenderer})=>{
+      if(engine)return;
+      const flat=await flatRenderer(surface,()=>wake());
+      if(!engine)mount(surface,flat);
+      else flat.dispose();
     }).catch(()=>{ preview=null; });
   }
   return preview;
 }
 async function fallback() {
+  const old=engine;
   engine=null;
+  old?.dispose?.();
   preview=null;
   await loadPreview();
   if (engine) notice('已切换到轻量模式',true);
   else notice('云层载入失败，请刷新后重试');
 }
 async function init() {
-  requestAnimationFrame(render);
   const surface=canvas.cloneNode();
   // Keep the brush interactive even during a slow download of the 3D texture.
-  const timer=setTimeout(loadPreview,1100);
+  const timer=setTimeout(loadPreview,2000);
   try {
-    const renderer=await createRenderer(surface);
+    const renderer=await createRenderer(surface,()=>clearTimeout(timer));
     surface.addEventListener('webglcontextlost',e=>{
       e.preventDefault();
-      if(canvas===surface) fallback();
+      if(canvas===surface && engine)fallback();
     },{once:true});
     mount(surface,renderer);
   } catch(error) {
@@ -467,4 +517,5 @@ async function init() {
     clearTimeout(timer);
   }
 }
-init();
+// Let the cover and controls paint before the browser starts its GPU process.
+requestAnimationFrame(()=>setTimeout(init,0));

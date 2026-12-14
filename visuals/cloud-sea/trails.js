@@ -1,5 +1,5 @@
 import { curve } from './curves.js?v=20261214c';
-import { Plume } from './plume.js?v=20261214c';
+import { Plume } from './plume.js?v=20261214e';
 
 const clamp = t => Math.max(0,Math.min(t,1));
 const ease = t => t*t*(3-2*t);
@@ -26,17 +26,24 @@ export class Trails {
   get duration() { return this._duration; }
   setLowPower(value) {
     this.lowPower=value;
-    this.canvas = document.createElement('canvas');
-    this.ctx=this.canvas.getContext('2d',{alpha:false,willReadFrequently:value});
+    this.canvas=value?document.createElement('canvas'):null;
+    if(value){
+      this.canvas.inkBounds={x:0,y:0,w:0,h:0};
+      this.plume.release();
+    }
+    this.ctx=null;
     this.version=null;
   }
   resize(w,h) {
     this.viewHeight=h;
     const ratio = Math.min(1.25, Math.sqrt((this.lowPower?340000:900000)/(w*h)));
-    this.canvas.width = Math.max(1,Math.round(w*ratio));
-    this.canvas.height = Math.max(1,Math.round(h*ratio));
-    if (!this.lowPower) this.plume.resize(w/h, w*h<440000);
-    this.short = Math.min(this.canvas.width,this.canvas.height);
+    this.w=Math.max(1,Math.round(w*ratio));
+    this.h=Math.max(1,Math.round(h*ratio));
+    if (this.lowPower) {
+      if(this.canvas.width!==this.w)this.canvas.width=this.w;
+      if(this.canvas.height!==this.h)this.canvas.height=this.h;
+    } else this.plume.resize(w/h, w*h<440000);
+    this.short = Math.min(this.w,this.h);
     this.version = null;
   }
   removeSample() { this.strokes = this.strokes.filter(a=>!a.name); }
@@ -84,27 +91,52 @@ export class Trails {
         a.strength=1-ease(clamp((a.age/life-.45)/.55));
       }
     }
-    this.strokes=this.strokes.filter(a=>a.strength>0);
-    const key=this.width+':'+this.strokes.map(a=>[a.points.length,Math.floor((a===this.active?this.seconds:a.age)*23),a.progress,a.strength.toFixed(3)].join('/')).join(',');
-    if(key===this.version) return false;
-    this.version=key;
-    if(!this.lowPower)this.plume.clear();
-    const ctx=this.ctx, {width:w,height:h}=this.canvas;
+    // Keep the same frame quantization while avoiding a fresh array and string
+    // key per stroke per frame. Compact expired strokes without changing order.
+    let changed=this.version!==this.width, live=0;
+    for(const a of this.strokes){
+      if(a.strength<=0)continue;
+      this.strokes[live++]=a;
+      const tick=Math.floor((a===this.active?this.seconds:a.age)*23);
+      const level=a.strength<1?a.strength.toFixed(3):'1.000';
+      if(a.tick!==tick || a.level!==level || a.lastProgress!==a.progress || a.lastSize!==a.points.length){
+        changed=true;
+        a.tick=tick; a.level=level; a.lastProgress=a.progress; a.lastSize=a.points.length;
+      }
+    }
+    this.strokes.length=live;
+    if(!changed && live===this.renderedCount)return false;
+    this.version=this.width;
+    this.renderedCount=live;
+    const {w,h,plume}=this;
+    if(!live && !this.ctx && !plume.field)return true;
     if(this.lowPower){
+      this.ctx??=this.canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+      const ctx=this.ctx, box=this.canvas.inkBounds;
       ctx.globalCompositeOperation='source-over';
       ctx.fillStyle='#000';
-      ctx.fillRect(0,0,w,h);
+      if(box.w)ctx.fillRect(box.x,box.y,box.w,box.h);
       ctx.lineCap='round';
       ctx.lineJoin='round';
       ctx.globalCompositeOperation='lighten';
-    }
+      plume.begin(w,h,true);
+    } else plume.begin(plume.w,plume.h,false);
+    const ctx=this.ctx;
+    const compact = clamp((640-this.viewHeight)/264);
     for(const a of this.strokes){
       const drift=a.drift||0;
-      const compact = clamp((640-this.viewHeight)/264);
       const side=a.name ? Math.min((1-compact*.29)*scales[a.name]*h,w*.735) : 0;
       const rise=a.style==='rise';
-      const path = this.lowPower&&!rise?new Path2D():null, samples=[];
+      const path = this.lowPower&&!rise?new Path2D():null;
       const count = a.name&&!rise ? Math.ceil((.55*a.progress+.45*ease(a.progress))*a.points.length) : a.points.length;
+      if(!count)continue;
+      const diameter = (a.name ? a.size*this.width : a.size)*this.short*(this.lowPower?1+.011*a.age:1);
+      // A shared scratch buffer stores x, y, growth and the original guide x,y.
+      if(!path && (!this.samples || this.samples.length<count*5)){
+        this.samples=new Float64Array(5*Math.max(128,a.points.length,count*2));
+      }
+      const samples=this.samples;
+      let left=w,top=h,right=0,bottom=0;
       for(let i=0;i<count;i++) {
         const p=a.points[i];
         let x = a.name ? w*.5+p[0]*side:p[0]*w;
@@ -112,25 +144,30 @@ export class Trails {
         const guideX=x, guideY=y;
         x+=drift*this.short*(.0029+.0019*Math.sin(y*18/h+drift*.14));
         y+=drift*this.short*(.0016*Math.cos(x*20/w-drift*.19)-.00124);
+        if(path) {
+          if(i===0) { path.moveTo(x,y); path.lineTo(x+.01,y); }
+          else path.lineTo(x,y);
+          left=Math.min(left,x); right=Math.max(right,x);
+          top=Math.min(top,y); bottom=Math.max(bottom,y);
+          continue;
+        }
         let t;
         if(rise) t=a.name?a.progress:clamp((this.formation-p[2])/handDuration);
         else {
           const growth=a.name ? clamp((count-1-i)/78+a.age*1.7) : clamp((this.seconds-p[2])*2.2);
           t=elapsed || (a.name && a.progress<1) ? ease(growth) : 1;
         }
-        samples.push([x,y,t,guideX,guideY]);
-        if(path) {
-          if(i===0) { path.moveTo(x,y); path.lineTo(x+.01,y); }
-          else path.lineTo(x,y);
-        }
+        const k=i*5;
+        samples[k]=x; samples[k+1]=y; samples[k+2]=t;
+        samples[k+3]=guideX; samples[k+4]=guideY;
       }
-      if(!samples.length)continue;
-      const diameter = (a.name ? a.size*this.width : a.size)*this.short*(this.lowPower?1+.011*a.age:1);
       if(!path) {
-        this.plume.trace(samples,a,diameter,w,h,this.lowPower?ctx:null);
+        plume.trace(samples,count,a,diameter,w,h,ctx);
         continue;
       }
       // Only the lightweight renderer needs the flat guide.
+      const radius=diameter*.5;
+      plume.include(left-radius,top-radius,right+radius+.01,bottom+radius);
       for(let i=16;i>=4;i--){
         const v=Math.round(255*a.strength*ease(clamp((17-i)/13)));
         ctx.strokeStyle='rgb('+v+','+v+','+v+')';
@@ -138,6 +175,8 @@ export class Trails {
         ctx.stroke(path);
       }
     }
+    if(this.lowPower)plume.finishMask(this.canvas);
+    else plume.finishVolume();
     return true;
   }
 }

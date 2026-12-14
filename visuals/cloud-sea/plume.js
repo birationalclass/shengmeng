@@ -24,25 +24,97 @@ function footprint() {
 }
 
 export class Plume {
+  constructor() {
+    this.dirty={x:0,y:0,z:0,w:0,h:0,d:0};
+    this.last={w:0};
+  }
   resize(aspect,compact) {
     const n=compact ? 144:208;
-    this.w=Math.ceil(min(448,n*max(aspect,1))/4)*4;
-    this.h=Math.ceil(min(400,n*max(1/aspect,1))/4)*4;
-    this.d=compact ? 28:40;
-    this.field=new Uint8Array(this.w*this.h*this.d);
-    this.occupied=new Uint8Array(this.w*this.h);
-    this.unit=min(this.w,this.h);
+    const w=ceil(min(448,n*max(aspect,1))/4)*4;
+    const h=ceil(min(400,n*max(1/aspect,1))/4)*4;
+    const d=compact ? 28:40;
+    if(this.w===w && this.h===h && this.d===d)return;
+    this.w=w; this.h=h; this.d=d;
+    this.unit=min(w,h);
+    this.pad=ceil(.024*this.unit);
+    this.release();
   }
-  clear(){
-    this.field.fill(0);
-    this.occupied.fill(0);
+  release(){
+    this.field=this.occupied=this.cover=this.x2=this.y2=null;
+    this.x1=this.y1=this.z1=0;
+  }
+  begin(w,h,flat){
+    if(!flat) {
+      const plane=w*h;
+      if(!this.field) {
+        this.field=new Uint8Array(plane*this.d);
+        this.occupied=new Uint8Array(plane);
+        this.cover=new Int32Array((w+1)*(h+1));
+        this.x2=new Float64Array(w);
+        this.y2=new Float64Array(h);
+      } else if(this.x1) {
+        // Clear a contiguous band of rows per touched slice, not the whole volume.
+        const first=this.y0*w, end=this.y1*w;
+        for(let k=this.z0;k<this.z1;k++)this.field.fill(0,k*plane+first,k*plane+end);
+        this.occupied.fill(0,first,end);
+        this.cover.fill(0,this.y0*(w+1),(this.y1+1)*(w+1));
+      }
+    }
+    this.x0=w; this.y0=h; this.z0=this.d;
+    this.x1=this.y1=this.z1=0;
+  }
+  // Bounds are half-open. Allow for subpixel antialiasing of Canvas strokes.
+  include(left,top,right,bottom){
+    this.x0=min(this.x0,left); this.y0=min(this.y0,top);
+    this.x1=max(this.x1,right); this.y1=max(this.y1,bottom);
+  }
+  finishMask(canvas){
+    const b=canvas.inkBounds;
+    b.x=max(0,min(canvas.width,floor(this.x0)-2));
+    b.y=max(0,min(canvas.height,floor(this.y0)-2));
+    b.w=max(0,min(canvas.width,ceil(this.x1)+2)-b.x);
+    b.h=max(0,min(canvas.height,ceil(this.y1)+2)-b.y);
+    if(!b.w || !b.h)b.x=b.y=b.w=b.h=0;
+  }
+  finishVolume(){
+    // A 2D difference field turns overlapping coverage rectangles into one
+    // scan. Unlike a coarse bounding rectangle it preserves holes exactly.
+    const {w,h,d,occupied,cover}=this;
+    const stride=w+1;
+    for(let y=this.y0;y<this.y1;y++){
+      let k=y*stride+this.x0, sum=0;
+      for(let x=this.x0;x<this.x1;x++,k++){
+        if(y>this.y0)cover[k]+=cover[k-stride];
+        sum+=cover[k];
+        if(sum)occupied[y*w+x]=255;
+      }
+    }
+    // The renderer may skip empty frames. Union with the last texture that
+    // actually reached the GPU, including when a stroke was cleared meanwhile.
+    const b=this.dirty, old=this.last;
+    const previous=old.w===w && old.h===h && old.d===d;
+    b.x=previous?min(old.x0,this.x0):this.x0;
+    b.y=previous?min(old.y0,this.y0):this.y0;
+    b.z=previous?min(old.z0,this.z0):this.z0;
+    b.w=max(0,(previous?max(old.x1,this.x1):this.x1)-b.x);
+    b.h=max(0,(previous?max(old.y1,this.y1):this.y1)-b.y);
+    b.d=max(0,(previous?max(old.z1,this.z1):this.z1)-b.z);
+  }
+  uploaded(){
+    const old=this.last;
+    old.w=this.w; old.h=this.h; old.d=this.d;
+    old.x0=this.x0; old.y0=this.y0; old.z0=this.z0;
+    old.x1=this.x1; old.y1=this.y1; old.z1=this.z1;
   }
   // Blend overlapping ellipsoids by the union of their optical coverage.
   deposit(u,v,z,r,stretch,density){
     if(this.pen) {
       const radius=r*min(this.width,this.height);
+      const left=u*this.width-radius, top=v*this.height-radius*stretch;
+      const width=2*radius,height=2*radius*stretch;
+      this.include(left,top,left+width,top+height);
       this.pen.globalAlpha=min(1,density*1.09);
-      this.pen.drawImage(this.stamp,u*this.width-radius,v*this.height-radius*stretch,2*radius,2*radius*stretch);
+      this.pen.drawImage(this.stamp,left,top,width,height);
       return;
     }
     const {w,h,d,field,unit}=this;
@@ -52,19 +124,32 @@ export class Plume {
     const y0=max(0,ceil(cy-ry)), y1=min(h-1,floor(cy+ry));
     const z0=max(0,ceil(cz-rz)), z1=min(d-1,floor(cz+rz));
     if(x1<x0 || y1<y0 || z1<z0)return;
-    const pad=ceil(.024*unit);
-    for(let j=max(0,y0-pad);j<=min(h-1,y1+pad);j++){
-      this.occupied.fill(255,j*w+max(0,x0-pad),j*w+min(x1+pad+1,w));
-    }
+    const {pad,cover,x2,y2}=this;
+    const left=max(0,x0-pad), right=min(w,x1+pad+1);
+    const top=max(0,y0-pad), bottom=min(h,y1+pad+1);
+    this.include(left,top,right,bottom);
+    this.z0=min(this.z0,z0); this.z1=max(this.z1,z1+1);
+    const start=top*(w+1), end=bottom*(w+1);
+    cover[start+left]++; cover[start+right]--;
+    cover[end+left]--; cover[end+right]++;
+    // A byte changes only if (255-value)*density*f² >= .51. Use .50
+    // conservatively to skip the transparent edge, retaining rounding order.
+    const cutoff=Math.sqrt(.50/(255*density));
+    if(cutoff>=1)return;
+    for(let i=x0;i<=x1;i++)x2[i]=((i-cx)/rx)**2;
+    for(let j=y0;j<=y1;j++)y2[j]=((j-cy)/ry)**2;
     for(let k=z0;k<=z1;k++){
       const rr=1-((k-cz)/rz)**2;
+      if(rr<=cutoff)continue;
       for(let j=y0;j<=y1;j++){
-        const q=rr-((j-cy)/ry)**2;
-        if(q<=0) continue;
-        let idx=(k*h+j)*w+x0;
-        for(let i=x0;i<=x1;i++,idx++){
-          const f=q-((i-cx)/rx)**2;
-          if(f>0) field[idx]+=(255-field[idx])*density*f*f+.49;
+        const q=rr-y2[j];
+        if(q<=cutoff)continue;
+        const half=rx*Math.sqrt(q-cutoff);
+        const lo=max(x0,ceil(cx-half)), hi=min(x1,floor(cx+half));
+        let idx=(k*h+j)*w+lo;
+        for(let i=lo;i<=hi;i++,idx++){
+          const f=q-x2[i];
+          field[idx]+=(255-field[idx])*density*f*f+.49;
         }
       }
     }
@@ -146,18 +231,17 @@ export class Plume {
     const den=(.87+.12*rand(seed+6))*a.strength*(.57+.43*growth)*weight;
     const scaleX=this.pen?min(1,this.height/this.width):this.unit/this.w;
     const scaleY=this.pen?min(1,this.width/this.height):this.unit/this.h;
-    const emit=(u,v,t,size,density,stretch)=>{
-      this.deposit(x/this.width+(px+u*r)*scaleX,y/this.height+(py+v*r)*scaleY,
-        z+t*r,r*size,stretch,density*den);
-    };
-    emit(0,0,0,1,1,stretch*(.77+.44*rand(seed+2)));
+    const originX=x/this.width,originY=y/this.height;
+    this.deposit(originX+px*scaleX,originY+py*scaleY,z,r,stretch*(.77+.44*rand(seed+2)),den);
     for(let i=0;i<(this.pen?1:4);i++){
       const angle=s+i*2.4+wind*(.28*rand(seed+i+3)-.12);
       const r1=.54+.43*rand(seed+i+9)+1.31*(1-growth), f=.29+.35*rand(seed+i+14);
-      emit(cos(angle)*r1,sin(angle)*r1+.75*(1-growth),(rand(seed+i+3)-.5)*1.12,f,.84,.98);
+      const u=cos(angle)*r1,v=sin(angle)*r1+.75*(1-growth);
+      this.deposit(originX+(px+u*r)*scaleX,originY+(py+v*r)*scaleY,
+        z+(rand(seed+i+3)-.5)*1.12*r,r*f,.98,.84*den);
     }
   }
-  trace(points,a,diameter,width,height,pen=null){
+  trace(points,count,a,diameter,width,height,pen=null){
     this.width=width;this.height=height;
     const extent=min(width,height), breadth=diameter/extent;
     if(pen){
@@ -169,18 +253,18 @@ export class Plume {
       // Normalize by this curve's height. Even a shallow lemniscate finishes
       // at the selected duration on both portrait and landscape screens.
       let top=height,bottom=0;
-      for(const p of points){top=min(top,p[1]);bottom=max(bottom,p[1]);}
+      for(let i=1;i<count*5;i+=5){top=min(top,points[i]);bottom=max(bottom,points[i]);}
       this.bottom=bottom;
       this.span=max(1,bottom-top);
     }
     const emit=a.style==='rise'?this.rise:this.puff;
     const step=max(.008,breadth*.226)*extent;
     let gap=0, arc=0, id=0;
-    const [x,y,t]=points[0];
-    emit.call(this,x,y,breadth,a,id++,0,t);
-    for(let i=1;i<points.length;i++){
-      const [x0,y0,t0,u0,v0]=points[i-1],[x1,y1,t1,u1,v1]=points[i];
-      const length=Math.hypot(u1-u0,v1-v0);
+    emit.call(this,points[0],points[1],breadth,a,id++,0,points[2]);
+    for(let i=5;i<count*5;i+=5){
+      const x0=points[i-5],y0=points[i-4],t0=points[i-3];
+      const x1=points[i],y1=points[i+1],t1=points[i+2];
+      const length=Math.hypot(points[i+3]-points[i-2],points[i+4]-points[i-1]);
       if(length<1e-5) continue;
       while(gap+length>=step){
         const dist=step-gap, f=dist/length;
@@ -190,9 +274,9 @@ export class Plume {
       }
       gap+=length;
     }
-    if(gap>step*.67 && points.length>1) {
-      const [x1,y1,t1]=points.at(-1);
-      emit.call(this,x1,y1,breadth,a,id,(arc+gap)/extent,t1);
+    if(gap>step*.67 && count>1) {
+      const last=(count-1)*5;
+      emit.call(this,points[last],points[last+1],breadth,a,id,(arc+gap)/extent,points[last+2]);
     }
     if(pen){pen.globalAlpha=1;this.pen=null;}
   }
