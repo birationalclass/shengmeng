@@ -1,5 +1,5 @@
-import { createRenderer } from './renderer.js';
-import { Trails } from './trails.js';
+import { createRenderer } from './renderer.js?v=20261214b';
+import { Trails } from './trails.js?v=20261214b';
 
 const $ = selector => document.querySelector(selector);
 const times = [...document.querySelectorAll('[data-time]')];
@@ -129,7 +129,7 @@ function resetControls() {
 }
 function handleSize() {
   clearTimeout(viewTimer);
-  viewTimer=setTimeout(dimensions,90);
+  viewTimer=setTimeout(()=>{if(!capture)dimensions();},90);
 }
 function expanded() {
   const on=document.fullscreenElement || document.body.classList.contains('immersive');
@@ -153,8 +153,33 @@ async function fullscreen() {
 function save() {
   if(!engine) {notice('云层正在载入，请稍候');return;}
   settings(false);
-  capture=true;
+  if(capture)return;
+  if (engine.flat) {canvas.toBlob(download,'image/png');return;}
+  // Keep the chosen instant fixed during multisample rendering.
+  const aspect=canvas.clientWidth/canvas.clientHeight;
+  const maxSide=Math.min(engine.maxSide,mobile ? 2400 : pixelBudget<550000 ? 2560 : 3840);
+  const long=Math.min(maxSide,Math.floor(Math.sqrt(10000000*Math.max(aspect,1/aspect))));
+  const w=Math.round(long*Math.min(1,aspect)),h=Math.round(long*Math.min(1,1/aspect));
+  capture={pass:0,total:mobile ? 14 : 24, time:sky.time,light:sky.light.slice(),mask:ink.strokes.length?ink.plume:null};
+  engine.resize(w,h);
+  $('#save').disabled=true;
+  $('#hint').style.opacity='0';
+  clearTimeout(messageTimer);
   dirty=true;
+}
+function renderStill() {
+  const shot=capture;
+  shot.pass++;
+  $('#status').textContent='正在渲染 '+canvas.width+' × '+canvas.height+'　'+Math.round(100*shot.pass/shot.total)+'%';
+  engine.draw({...shot,update:shot.pass===1,blend:1/shot.pass,detail:.84});
+  if (shot.pass===shot.total) {
+    canvas.toBlob(download,'image/png');
+    capture=null;
+    $('#status').textContent='';
+    $('#save').disabled=false;
+    dimensions();
+    last=0;
+  }
 }
 function download(blob) {
   if(!blob) {notice('画面保存失败，请重试');return;}
@@ -197,6 +222,7 @@ bindSurface();
 function render(now) {
   requestAnimationFrame(render);
   if(!engine || document.hidden) return;
+  if(capture){renderStill();return;}
   if(!dirty && settling>=26) {last=now;return;}
   if(!dirty && now-last<(engine.flat?38:23)) return;
   const ms=last?now-last:16;
@@ -214,17 +240,13 @@ function render(now) {
   const update=ink.update(dt,elapsed,life,wind);
   if(current!=='free' && !ink.sample)select('free');
   if(dirty||moving||update||transition||(!paused && ink.strokes.length))settling=0;
-  const mask=ink.strokes.length?ink.canvas:null;
-  let blend=.155;
-  if (mask && update) blend=.32;
-  if (transition || ink.active) blend=.53;
+  const mask=ink.strokes.length ? (engine.flat?ink.canvas:ink.plume) : null;
+  let blend=.129;
+  if (mask && update) blend=.24;
+  if (transition || ink.active) blend=.38;
   if (fresh) blend=1;
   if(settling)blend=Math.min(blend,1/(settling+1));
   engine.draw({...sky,mask,update,blend,detail:pixelBudget<500000?1.47:1});
-  if(capture) {
-    canvas.toBlob(download,'image/png');
-    capture=false;
-  }
   if(fresh) canvas.classList.add('ready');
   fresh=dirty=false;
   settling++;
@@ -243,6 +265,7 @@ function render(now) {
   }
 }
 function mount(surface, renderer) {
+  if(capture){capture=null;$('#save').disabled=false;$('#status').textContent='';}
   if (shapePointer!=null) ink.end();
   shapePointer=null;
   canvas.replaceWith(surface);
@@ -258,7 +281,7 @@ let preview;
 function loadPreview() {
   if(!preview) {
     const surface=canvas.cloneNode();
-    preview=import('./flat.js').then(async({flatRenderer})=>{
+    preview=import('./flat.js?v=20261214b').then(async({flatRenderer})=>{
       const flat=await flatRenderer(surface);
       if (!engine) mount(surface,flat);
     }).catch(()=>{ preview=null; });

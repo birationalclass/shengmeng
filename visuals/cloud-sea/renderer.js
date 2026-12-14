@@ -1,4 +1,4 @@
-import { quad, clouds, copy } from './clouds.js';
+import { quad, clouds, copy } from './clouds.js?v=20261214b';
 
 export async function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', {
@@ -38,20 +38,17 @@ export async function createRenderer(canvas) {
     }
     return t;
   }
-  const [bytes, mountains] = await Promise.all([
-    fetch('./volume.bin').then(r => r.arrayBuffer()),
-    fetch('./peaks.png').then(r=>r.ok ? r.blob().then(b => createImageBitmap(b,{colorSpaceConversion:'none'})) : null)
-  ]);
+  const bytes=await fetch('./volume.bin').then(r=>r.arrayBuffer());
   if (bytes.byteLength!==128**3*2) throw Error('Volume unavailable');
   const scene=program(clouds), display=program(copy);
   const u = {};
-  for (const k of ['volume','peaks','trail','history','clock','frame','detailed','light','blend','painting','resolution']) {
+  for (const k of ['volume','parcels','occupied','history','clock','frame','detailed','light','blend','painting','resolution']) {
     u[k] = gl.getUniformLocation(scene,k);
   }
   gl.useProgram(scene);
   gl.uniform1i(u.volume,0);
-  gl.uniform1i(u.peaks,1);
-  gl.uniform1i(u.trail,2);
+  gl.uniform1i(u.parcels,1);
+  gl.uniform1i(u.occupied,2);
   gl.uniform1i(u.history,3);
   gl.useProgram(display);
   gl.uniform1i(gl.getUniformLocation(display,'source'),3);
@@ -59,16 +56,15 @@ export async function createRenderer(canvas) {
   gl.texImage3D(gl.TEXTURE_3D,0,gl.RG8,128,128,128,0,gl.RG,gl.UNSIGNED_BYTE,new Uint8Array(bytes));
   gl.generateMipmap(gl.TEXTURE_3D);
   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);
-  tex(1);
-  if(mountains) {
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mountains);
-    mountains.close();
+  const water=tex(1,gl.TEXTURE_3D);
+  for (const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) {
+    gl.texParameteri(gl.TEXTURE_3D,axis,gl.CLAMP_TO_EDGE);
   }
-  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,0,0,255]));
-  const ink=tex(2);
+  gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,1,1,1,0,gl.RED,gl.UNSIGNED_BYTE,null);
+  const coverage=tex(2);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   const history=[tex(3),tex(3)], fbo = gl.createFramebuffer();
-  let frame=0, maskWidth=0, maskHeight=0;
+  let frame=0, gridSize='';
   function resize(width,height) {
     canvas.width=width;
     canvas.height=height;
@@ -90,14 +86,16 @@ export async function createRenderer(canvas) {
     gl.uniform3fv(u.light,light);
     gl.uniform2f(u.resolution,canvas.width,canvas.height);
     if (mask && update) {
+      const {w,h,d,field,occupied}=mask;
+      const size=[w,h,d].join(',');
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_3D,water);
+      if(size!==gridSize)gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,w,h,d,0,gl.RED,gl.UNSIGNED_BYTE,null);
+      gl.texSubImage3D(gl.TEXTURE_3D,0,0,0,0,w,h,d,gl.RED,gl.UNSIGNED_BYTE,field);
       gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D,ink);
-      if (mask.width!==maskWidth || mask.height!==maskHeight) {
-        maskWidth=mask.width; maskHeight=mask.height;
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mask);
-      } else {
-        gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,mask);
-      }
+      gl.bindTexture(gl.TEXTURE_2D,coverage);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,occupied);
+      gridSize=size;
     }
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D,history[frame%2]);
@@ -109,5 +107,7 @@ export async function createRenderer(canvas) {
     gl.bindTexture(gl.TEXTURE_2D,history[frame%2]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  return {resize,draw};
+  const maxSide=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+    ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+  return {resize,draw,maxSide};
 }
