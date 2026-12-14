@@ -282,3 +282,24 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
   .weather {margin-top:7px;padding-bottom:9px}
   .frequency {margin:6px 0}
 }
+
+/* In landscape leave the top controls clear of the settings sheet. */
+@media(max-height:540px) {
+  body:has(#settings:not([hidden])) .modes {visibility:hidden}
+  .bar:has(#settings:not([hidden])) {z-index:4}
+  #settings {
+    left:50%;right:auto;transform:translateX(-50%);
+    max-height:calc(100dvh - 130px - max(9px,env(safe-area-inset-bottom)));
+  }
+}
+@media(max-height:540px) and (min-width:500px) {
+  #settings {
+    display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;
+    width:min(500px,94vw);padding:11px 19px 13px;
+  }
+  #settings>.section-heading {grid-column:1/-1}
+  .weather {grid-row:2/4;margin:0;padding:0 19px 0 0;border:0;border-right:1px solid #ffffff2b}
+  .frequency {margin:4px 0 6px}
+  .frequency button {height:30px}
+  #settings>label {margin:6px 0 0}
+}
