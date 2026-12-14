@@ -1,3 +1,4 @@
+import { installMusic } from './music.js?v=20261214j';
 import { Weather } from './weather.js?v=20261214h';
 import { forms } from './forms.js?v=20261214f';
 import { Flight, daylight } from './flight.js?v=20261214f';
@@ -18,6 +19,7 @@ let pixelBudget=initialBudget, last=0, ticket=0, hudTime=0, wasFlying=false;
 let messageTimer, pointerTimer, viewTimer, shapePointer;
 
 
+const music=installMusic(notice);
 const pilot=new Flight();
 const weather=new Weather();
 const frequencies=document.querySelectorAll('[data-frequency]');
@@ -295,6 +297,7 @@ function resetControls() {
   weather.choice=-1;
   setFrequency(2);
   for (const input of document.querySelectorAll('#settings input')) input.value=input.defaultValue;
+  music.reset();
   adjust();
 }
 function handleSize() {
@@ -390,7 +393,7 @@ document.addEventListener('keydown',e=>{
       return;
     }
   }
-  if(e.code==='Space'&&!e.target.closest('a,#settings button')&&(pilot.mode!=='paint'||!e.target.closest('button,input'))) {
+  if(e.code==='Space'&&!e.target.closest('a,#settings button,#music')&&(pilot.mode!=='paint'||!e.target.closest('button,input'))) {
     e.preventDefault();pause(!paused);
   }
 });
@@ -487,7 +490,7 @@ function render(now){
   // After motion stops the entire ray grid converges at native quality.
   const sampling=settling>=2 ? 1 : density[level];
   engine.draw({...sky,...pilot.frame(),mask,update,blend,sampling});
-  if(fresh)canvas.classList.add('ready');
+  if(fresh){canvas.classList.add('ready');music.ready();}
   if(!engine.flat && !fresh && !paused && moving)tune(ms);
   fresh=dirty=false;
   settling++;

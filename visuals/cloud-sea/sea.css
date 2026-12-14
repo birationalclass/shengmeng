@@ -49,6 +49,17 @@ h1 small {display:block;margin-top:8px;font:500 10px/1.1 Georgia,serif;letter-sp
 .times button {padding:0 16px;letter-spacing:.04em}
 .actions button {width:41px}
 .actions svg {width:19px;height:19px}
+#music {position:relative}
+#music svg,#music .muted,#music .playing {transition:opacity .18s,transform .18s}
+#music .playing,#music[aria-pressed=true] .muted {opacity:0}
+#music[aria-pressed=true] .playing {opacity:1}
+#music.pending svg {opacity:.6;transform:scale(.82)}
+#music.pending::after {
+  content:"";position:absolute;width:23px;height:23px;border-radius:50%;
+  border:1.5px solid transparent;border-top-color:currentColor;border-right-color:currentColor;
+  animation:music-loading .9s linear infinite;
+}
+@keyframes music-loading {to {transform:rotate(1turn)}}
 .times svg {width:17px;height:17px}
 @media (hover:hover) {
   .glass button:hover,.round:hover {background-color:#ffffff24}
@@ -178,7 +189,13 @@ header {z-index:3}
 .styles button {height:32px;font-size:12px;padding:0 14px}
 .styles svg {width:16px;height:16px}
 #status {bottom:calc(max(4.8vh,env(safe-area-inset-bottom),24px) + 147px)}
-#settings {max-height:calc(100dvh - 175px);pointer-events:auto;overflow:auto;bottom:97px;background:#15223bdf}
+#settings {
+  --sheet-gap:97px;
+  --sheet-top:max(90px,calc(env(safe-area-inset-top) + 65px));
+  --sheet-foot:max(4.8vh,env(safe-area-inset-bottom),24px);
+  bottom:var(--sheet-gap);max-height:calc(100dvh - var(--sheet-top) - var(--sheet-foot) - var(--sheet-gap));
+  pointer-events:auto;overflow:auto;background:#15223bdf;
+}
 .bar:has(#settings:not([hidden])) .styles,.bar:has(#settings:not([hidden])) .flight-hint {visibility:hidden}
 body[data-mode=paint] .flight-only,body:not([data-mode=paint]) .paint-only,
 body:not([data-mode=free]) :is(#stick,#lift),body.immersive :is(.clock-wrap,.modes,#daypanel) {display:none}
@@ -217,7 +234,13 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
   .modes button {height:33px;font-size:12px;padding:0 13px}
   .signature {gap:10px}
   .flight-hint {font-size:12px}
-  #settings {bottom:82px;right:1%}
+  #settings {--sheet-top:max(137px,calc(env(safe-area-inset-top) + 115px));right:1%}
+}
+@media(max-width:760px) {
+  #settings {
+    --sheet-top:calc(129px + env(safe-area-inset-top));
+    --sheet-gap:82px;--sheet-foot:max(3.4vh,16px,env(safe-area-inset-bottom));
+  }
 }
 @media(max-width:600px) {
   header {--edge:12px}
@@ -243,10 +266,18 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
   .flight-hint {font-size:11px;letter-spacing:0}
   .styles {margin-bottom:8px}
 }
+@media(max-width:390px) {
+  #clock svg:last-child {display:none}
+}
 @media(max-width:365px) {
   #clock svg,.modes svg {display:none}
   .dashboard {gap:5px}
   #resetview svg {display:none}
+}
+@media(max-width:340px) {
+  header {--edge:8px}
+  .signature,.sky-tools {gap:4px}
+  .actions {gap:0}
 }
 @media(max-height:540px) {
   .styles {margin-bottom:6px}
@@ -261,14 +292,18 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
   #lift button {width:35px;height:35px}
   #daypanel {max-height:calc(100dvh - 71px)}
 }
-@media(min-width:705px) and (max-width:900px) and (max-height:540px) {
+@media(min-width:705px) and (max-width:975px) and (max-height:540px) {
   h1 small,#clock svg {display:none}
-  .modes {top:auto;left:45%}
-  .modes button {padding:0 9px}
+  header {gap:6px}
+  .modes {position:static;transform:none}
+  .modes button {padding:0 7px}
   .actions button {width:32px}
   .round {width:36px;height:36px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){
+  * {transition:none!important}
+  #music.pending::after {animation:none}
+}
 
 .weather {margin-top:13px;padding-bottom:14px;border-bottom:1px solid #ffffff2b}
 .weather label {margin:0}
@@ -278,9 +313,12 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
 #bloom {width:100%;height:36px;background:#fce1bb20;border:1px solid #fbe5c655;color:#ffe7c4;border-radius:20px;font-size:13px}
 #bloom:hover {background:#ffe3ba38}
 #settings {overscroll-behavior:contain;scrollbar-width:thin}
-@media(max-height:580px) {
+@media(max-height:660px) {
   .weather {margin-top:7px;padding-bottom:9px}
   .frequency {margin:6px 0}
+  #settings {padding:10px 18px}
+  #settings>label {margin-top:5px}
+  #settings input {height:21px}
 }
 
 /* In landscape leave the top controls clear of the settings sheet. */
@@ -292,14 +330,19 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
     max-height:calc(100dvh - 130px - max(9px,env(safe-area-inset-bottom)));
   }
 }
-@media(max-height:540px) and (min-width:500px) {
+@media(max-height:660px) and (min-width:500px) {
   #settings {
     display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;
-    width:min(500px,94vw);padding:11px 19px 13px;
+    width:min(500px,94vw);padding:11px 19px 13px;left:50%;right:auto;transform:translateX(-50%);
   }
   #settings>.section-heading {grid-column:1/-1}
-  .weather {grid-row:2/4;margin:0;padding:0 19px 0 0;border:0;border-right:1px solid #ffffff2b}
+  .weather {grid-row:2/5;margin:0;padding:0 19px 0 0;border:0;border-right:1px solid #ffffff2b}
   .frequency {margin:4px 0 6px}
   .frequency button {height:30px}
   #settings>label {margin:6px 0 0}
+}
+@media(max-height:370px) and (min-width:500px) {
+  #settings {padding-block:8px;row-gap:3px}
+  #settings>label {margin:0;font-size:12px}
+  #settings input {height:20px;margin-top:1px}
 }
