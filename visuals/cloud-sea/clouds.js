@@ -19,7 +19,11 @@ uniform vec3 light;
 uniform bool painting;
 
 // Camera coordinates in kilometres. Ray parameter is distance along +Z.
-const vec3 eye=vec3(0.,1.32,0.);
+uniform vec3 eye,anchor,sourceDir,oldEye;
+uniform mat3 basis,axes,oldBasis;
+float surfaceZ;
+uniform float moonlight;
+vec3 localEye,localSun;
 const float skyline=.505;
 float aspect,metric,viewX;
 vec3 sun,wind,solar,fill,base,zenith,horizon,haze;
@@ -32,7 +36,9 @@ void atmosphere(){
     aspect=resolution.x/resolution.y;
     metric=min(1.,aspect);
     viewX=clamp(aspect,1.62,2.1)/aspect;
-    sun=normalize(vec3(min(.436,aspect*.281),dot(light,vec3(.127,.625,.057)),1.));
+    sun=normalize(sourceDir);
+    localSun=transpose(axes)*sun;
+    localEye=transpose(axes)*(eye-anchor);
     wind=vec3(-clock*.014,0.,clock*.008);
     solar=grade(vec3(1.83,1.02,.443),vec3(1.28,1.22,1.13),vec3(1.94,.503,.176));
     fill=grade(vec3(.36,.512,.705),vec3(.433,.596,.748),vec3(.39,.338,.552));
@@ -40,6 +46,10 @@ void atmosphere(){
     zenith=grade(vec3(.027,.213,.425),vec3(.021,.226,.464),vec3(.049,.107,.265));
     horizon=grade(vec3(1.14,.768,.458),vec3(.739,.89,1.01),vec3(1.12,.473,.188));
     haze=grade(vec3(.56,.642,.758),vec3(.716,.834,.925),vec3(.486,.34,.469));
+    solar=mix(solar,vec3(.113,.189,.312),moonlight);
+    fill=mix(fill,vec3(.192,.266,.413),moonlight);
+    base=mix(base,vec3(.079,.115,.217),moonlight);
+    haze=mix(haze,vec3(.248,.333,.472),moonlight);
 }
 vec3 sky(vec3 d,float a){
     float y=max(.0,d.y);
@@ -60,9 +70,26 @@ vec3 sky(vec3 d,float a){
     cirrus.y+=.053*N(cirrus*1.15).x;
     float streak=N(cirrus*vec3(.58,1.74,1.)).x+.48*N(cirrus*vec3(1.94,5.47,1.)).y;
     ice+=.35*smoothstep(.12,.61,streak)*smoothstep(.13,.48,y);
+
+    // Twilight keeps a warm horizon while the high sky cools first.
+    float rest=1.-moonlight;
+    vec3 nightSky=mix(vec3(.048,.091,.19),vec3(.292,.374,.56),exp(-y*6.));
+    nightSky+=.138*exp(-a*3.8)*vec3(.54,.82,1.);
+    c=mix(c,nightSky,smoothstep(.0,.98,moonlight));
     c=mix(c,fill*.64+.43*sqrt(solar),ice);
-    vec3 l=sq(c)+amber*(.034*exp(-a*2.51)/(a+.012)+.95*exp(-a*32.));
-    l+=vec3(17.,13.,7.)*(1.-smoothstep(.0104,.0121,a));
+    vec3 l=sq(c)+amber*rest*(.034*exp(-a*2.51)/(a+.012)+.95*exp(-a*32.));
+    l+=vec3(.52,.71,1.)*moonlight*.005*exp(-a*5.)/(a+.011);
+    l+=mix(vec3(17.,13.,7.),vec3(1.04,1.38,1.76),moonlight)*(1.-smoothstep(.0104,.0121,a));
+    if(moonlight>.18 && y>.018){
+        // Stable celestial directions with a sparse, sub-pixel point profile.
+        vec2 tile=d.xz/(1.+y)*264.;
+        vec2 id=floor(tile);
+        vec2 st=fract(tile)-.13-.74*vec2(grain(id),grain(id.yx+22.));
+        float star=smoothstep(.977,1.,grain(id+vec2(63.,17.)+floor(id.yx*.26)*13.));
+        float spread=max(.012,14000./(resolution.y*resolution.y));
+        l+=vec3(.74,.85,1.)*(star*.38*exp(-dot(st,st)/spread)*min(1.,.022/spread))
+           *smoothstep(.18,.9,moonlight)*smoothstep(.018,.21,y)*(1.-ice);
+    }
     return l;
 }
 
@@ -83,14 +110,19 @@ float deck(vec3 p,float lod,bool detail){
     c=max(c,cell(t,vec3(5.33,.11,6.57),vec3(1.43,1.72,1.47)));
     c=max(c,cell(t,vec3(5.35,.33,6.01),vec3(1.08,1.84,1.13)));
     float bound=max(c,.43-p.y);
-    if(bound<-.95 && p.z<10.)return bound+.55;
+    float farField=smoothstep(8.,22.,length(p.xz));
+    if(bound<-.95 && farField<.01)return bound+.55;
     vec2 w=N(q*vec3(.052,.025,.058)+vec3(.16,.23,.33));
     vec2 b=N(q*vec3(.137,.157,.141)+vec3(.03,.25,.041));
     float h=-.106+.81*w.r+.41*w.g+.35*b.r+.48*b.g;
-    h+=smoothstep(10.,24.,p.z)*max(.0,(w.x+b.x)*2.+.37);
+    h+=farField*max(.0,(w.x+b.x)*2.+.37);
     h+=.29*smoothstep(.24,.84,abs(t.x)/max(1.,p.z));
     float rim=smoothstep(-.94,-.28,c);
     float d=max(h-p.y,c*.68+(w.x*.22+b.y*.69+b.x*.38)*rim);
+    // Open channels bounded by a second, lower bank of cloud.
+    float channel=smoothstep(.09,.44,-w.y-b.x*.36);
+    d=min(d,p.y+.78-channel*.74+w.x*.32);
+    d=max(d,-1.23-p.y+.43*b.y);
     if(d<-.265) return d;
     vec2 roll=N(q.zxy*.395+vec3(.13,.7,-.0012*clock));
     d+=.302*roll.g+.14*roll.r;
@@ -124,59 +156,11 @@ vec3 aerial(vec3 c,float depth,float a){
     vec3 gold=solar*exp(-a*5.97);
     return mix(c,sq(haze)+gold*.7,fog)+gold*(1.-exp(-depth*.105))*.41;
 }
-vec3 sea(vec3 dir,float a,float j,vec3 behind){
-    float t=.73+j*.046;
-    float trans=1.,depth=0.;
-    vec3 sum=vec3(0.);
-    float beam=.531+1.63*exp(-a*3.52)+2.82*exp(-a*11.5);
-    float scale=length(dir);
-    for(int k=0;k<158;k++){
-        if(t>38. || trans<.006)break;
-        vec3 p=eye+t*dir;
-        if(p.y>4.69 && t>7.)break;
-        float dt=(.0058+.00405*t)*detailed;
-        float lod=max(.0,log2(t*.153));
-        float d=deck(p,lod,true);
-        float rho=smoothstep(-.018,.143,d);
-        if(rho>.0007){
-            float depthL=solarPath(p,fract(j+float(k)*.38197));
-            float thickness=rho*dt*scale*36.;
-            float high=sat((p.y+.39)*.945+.14);
-            float cover=smoothstep(-.06,.12,deck(p+vec3(-.012,.132,.021),1.,false));
-            cover+=smoothstep(-.1,.15,deck(p+vec3(.025,.447,-.092),1.,false))*.7;
-            float ambient=mix(.21,.84,exp(-depthL*.027))*exp(-cover*.69);
-            vec3 indirect=sq(mix(base,fill,high))*(ambient+.08);
-            float scattering=beam*exp(-depthL*1.12)+.344*exp(-depthL*.21)+.102*exp(-depthL*.065);
-            float powder=1.-.56*exp(-rho*4.3);
-            vec3 L=indirect+solar*scattering*powder;
-            float weight=trans*(1.-exp(-thickness));
-            sum+=L*weight;
-            depth+=t*weight;
-            trans-=weight;
-        }
-        float skip=clamp((-d-.017)*.345,0.,.225+.036*t);
-        t+=(dt+skip)*(.9+.2*fract(j+float(k)*.75487766));
-    }
-    if(trans>.999)return behind;
-    float distance=depth/(1.-trans);
-    vec3 lit=aerial(sum/(1.-trans),distance*scale,a);
-    // Scattering in the clear volume between the tops and the observer.
-    if(a<1.1 && detailed<1.3){
-        float vis=0.;
-        for(int i=0;i<7;i++){
-            vec3 p=eye+dir*distance*((float(i)+j)/7.);
-            float amount=deck(p+sun*(.37+.59*float(i)),1.,false);
-            vis+=1.-smoothstep(-.063,.143,amount);
-        }
-        lit+=solar*exp(-a*4.06)*(.023*vis)*smoothstep(1.,8.,distance);
-    }
-    return mix(lit,behind,trans);
-}
 // A short stratified integral of sunlit haze. A droplet scatters toward
 // the camera only if the solar ray actually clears the intervening puffs.
 float airLight(vec3 dir,float j) {
-    if(!painting || detailed>1.35)return 1.;
-    vec2 s=sun.xy/sun.z;
+    if(!painting || detailed>1.35 || dot(localEye,localEye)>.0001 || localSun.z<.18)return 1.;
+    vec2 s=localSun.xy/localSun.z;
     float visibility=0.;
     for(int i=0;i<14;i++){
         float t=(float(i)+j)/15.2;
@@ -201,7 +185,7 @@ float airLight(vec3 dir,float j) {
 // New condensate is sampled in a separate near-field volume. No subtraction
 // is made from the cloud deck or the sky. A second light march self-shadows it.
 float water(vec3 p,bool full) {
-    vec3 q=(p-eye);
+    vec3 q=p;
     vec3 tc=vec3(.5+q.x/(aspect*p.z),1.-skyline-q.y/p.z,.5+(q.z-1.)/(.34*metric));
     if(any(greaterThan(abs(tc-.5),vec3(.5)))) return 0.;
     vec3 curl=(q+wind*.41)/metric;
@@ -226,26 +210,36 @@ float parcelShadow(vec3 p,float j){
     float t=.003;
     float optical=0.;
     for(int k=0;k<8;k++){
-        vec3 x=p+sun*t*(1.08+.72*j)*metric;
+        vec3 x=p+localSun*t*(1.08+.72*j)*metric;
         optical+=water(x,false)*t;
         t*=1.64;
     }
     return optical*105.;
 }
-vec3 gather(vec3 dir,float a,float j,vec3 background){
+
+// Ray/box test in the coordinates of the moment a drawing was placed.
+// In flight we can see the original volume from either side, or from within.
+vec2 span(vec3 dir) {
+    vec3 box=vec3(.59*aspect,.6,.17*metric);
+    vec3 inv=1./mix(dir,vec3(.000001),lessThan(abs(dir),vec3(.000001)));
+    vec3 h=(vec3(0.,0.,1.)-localEye)*inv;
+    vec3 r=box*abs(inv), u=h-r, v=h+r;
+    return vec2(max(.0001,max(u.x,max(u.y,u.z))),min(v.x,min(v.y,v.z)));
+}
+vec4 gather(vec3 dir,float a,float j,vec2 segment){
     float trans=1.;
     vec3 radiance=vec3(0.);
-    float ds=.0033*max(.77,detailed);
     float gain=length(dir);
+    float ds=max(.0033*max(.77,detailed)*metric/gain,(segment.y-segment.x)/136.);
     float phase=.94+1.69*exp(-a*4.)+2.*exp(-a*10.);
     for(int k=0;k<136;k++){
-        float z=(float(k)+j)*ds-.17;
-        if(z>.17||trans<.004)break;
-        vec3 p=eye+dir*(1.+z*metric);
+        float s=segment.x+(float(k)+j)*ds;
+        if(s>segment.y||trans<.004)break;
+        vec3 p=localEye+dir*s;
         float rho=water(p,true);
         if(rho<.001)continue;
         float tau=parcelShadow(p,fract(j+float(k)*.38196));
-        float opacity=1.-exp(-rho*ds*gain*144.);
+        float opacity=1.-exp(-rho*ds*gain*144./metric);
         float skyFacing=water(p+metric*vec3(0.,.022,-.007),false);
         float ambientOcclusion=sat(.46*skyFacing+.54*water(p+metric*vec3(.004,.009,-.006),false));
         vec3 diffuse=sq(fill)*(.297+.71*(1.-ambientOcclusion))+.012;
@@ -254,7 +248,73 @@ vec3 gather(vec3 dir,float a,float j,vec3 background){
         radiance+=source*opacity*trans;
         trans*=1.-opacity;
     }
-    return background*trans+radiance;
+    return vec4(radiance,trans);
+}
+vec3 sea(vec3 dir,float a,float j,vec3 behind){
+    vec3 local=transpose(axes)*dir;
+    vec2 zone=vec2(40.,-1.);
+    bool fixedEye=dot(localEye,localEye)<1.e-9;
+    if(painting && (!fixedEye || textureLod(occupied,vec2(uv.x,1.-uv.y),0.).r>.01))zone=span(local);
+    bool pending=zone.x<zone.y && zone.x<30.;
+    float t=.001+j*.0058;
+    float trans=1.,depth=0.;
+    vec3 sum=vec3(0.);
+    float beam=.531+1.63*exp(-a*3.52)+2.82*exp(-a*11.5);
+    float scale=length(dir);
+    for(int k=0;k<158;k++){
+        if(t>38. || trans<.006)break;
+        if(pending && t>=zone.x) {
+            vec4 fog=gather(local,a,j,zone);
+            sum+=trans*fog.rgb;
+            depth+=trans*(1.-fog.a)*.5*(zone.x+zone.y);
+            trans*=fog.a;
+            pending=false;
+            if(trans<.006)break;
+        }
+        vec3 p=eye+t*dir;
+        if(!pending && p.y>4.69 && dir.y>=0.)break;
+        float dt=(.0058+.00405*t)*detailed;
+        float lod=max(.0,log2(t*.153));
+        float d=deck(p,lod,true);
+        float rho=smoothstep(-.018,.143,d);
+        if(rho>.0007){
+            float depthL=solarPath(p,fract(j+float(k)*.38197));
+            float nearEye=smoothstep(.0,.32,t*scale);
+            float thickness=rho*dt*scale*mix(7.,36.,nearEye);
+            float high=sat((p.y+.39)*.945+.14);
+            float cover=smoothstep(-.06,.12,deck(p+vec3(-.012,.132,.021),1.,false));
+            cover+=smoothstep(-.1,.15,deck(p+vec3(.025,.447,-.092),1.,false))*.7;
+            float ambient=mix(.21,.84,exp(-depthL*.027))*exp(-cover*.69);
+            vec3 indirect=sq(mix(base,fill,high))*(ambient+.08);
+            float scattering=beam*exp(-depthL*1.12)+.344*exp(-depthL*.21)+.102*exp(-depthL*.065);
+            float powder=1.-.56*exp(-rho*4.3);
+            vec3 L=indirect+solar*scattering*powder;
+            // Close droplets scatter skylight back into the shaded interior.
+            L+=sq(fill)*(.67*(1.-nearEye)*smoothstep(1.,8.,depthL));
+            float weight=trans*(1.-exp(-thickness));
+            sum+=L*weight;
+            depth+=t*weight;
+            trans-=weight;
+        }
+        float skip=clamp((-d-.017)*.345,0.,.225+.036*t);
+        t+=(dt+skip)*(.9+.2*fract(j+float(k)*.75487766));
+        if(pending)t=min(t,zone.x);
+    }
+    surfaceZ=depth+38.*trans;
+    if(trans>.999)return behind;
+    float distance=depth/(1.-trans);
+    vec3 lit=aerial(sum/(1.-trans),distance*scale,a);
+    // Scattering in the clear volume between the tops and the observer.
+    if(a<1.1 && detailed<1.3){
+        float vis=0.;
+        for(int i=0;i<7;i++){
+            vec3 p=eye+dir*distance*((float(i)+j)/7.);
+            float amount=deck(p+sun*(.37+.59*float(i)),1.,false);
+            vis+=1.-smoothstep(-.063,.143,amount);
+        }
+        lit+=solar*exp(-a*4.06)*(.023*vis)*smoothstep(1.,8.,distance);
+    }
+    return mix(lit,behind,trans);
 }
 void main(){
     atmosphere();
@@ -262,15 +322,14 @@ void main(){
     float j=fract(noise+.618033989*frame);
     vec2 jitter=fract(vec2(frame*.75487766,frame*.5698403)+noise)-.5;
     vec2 xy=(uv+jitter*.89/resolution-vec2(.5,skyline))*vec2(aspect,1.);
-    vec3 dir=vec3(xy,1.);
+    vec3 dir=basis*vec3(xy,1.);
     vec3 ray=normalize(dir);
     float a=length(ray-sun);
     vec3 c=sky(ray,a);
     c=sea(dir,a,j,c);
-    if(painting && textureLod(occupied,vec2(uv.x,1.-uv.y),0.).r>.01)c=gather(dir,a,j,c);
     c=max(c-vec3(.006),vec3(0.));
     float glint=exp(-a*5.3)*(1.-light.y);
-    float scattered=airLight(dir,j);
+    float scattered=airLight(transpose(axes)*dir,j);
     c+=glint*solar*.11*scattered;
     c+=solar*.023*exp(-a*1.4)*scattered;
     vec3 rgb=sqrt(c);
@@ -278,7 +337,25 @@ void main(){
     vec3 shoulder=max(rgb-.767,vec3(.0));
     rgb=min(rgb,vec3(.767))+.247*(1.-exp(-shoulder*3.99));
     rgb=clamp(rgb+(.5-noise)*.004,0.,1.);
-    color=vec4(mix(texture(history,uv).rgb,rgb,blend),1.);
+    // Match the same world position in the last exposure. Reject history
+    // at silhouette changes rather than dragging distant clouds into view.
+    vec2 previous=uv;
+    float alpha=blend;
+    bool moved=any(notEqual(eye,oldEye))||any(notEqual(basis[2],oldBasis[2]));
+    if(moved && blend<1.){
+        vec3 v=basis*vec3((uv-vec2(.5,skyline))*vec2(aspect,1.),1.);
+        vec3 past=transpose(oldBasis)*(eye-oldEye+v*surfaceZ);
+        previous=vec2(.5,skyline)+(past.xy/vec2(aspect,1.))/max(.00001,past.z);
+        if(past.z<.001 || any(greaterThan(abs(previous-.5),vec2(.5))))alpha=1.;
+        else{
+            float depth=exp2(texture(history,previous).a*10.)-1.;
+            depth*=.04;
+            float delta=abs(past.z-depth)/max(.2,past.z);
+            alpha=mix(blend,1.,smoothstep(.06,.33,delta));
+        }
+    }
+    vec3 prior=texture(history,previous).rgb;
+    color=vec4(mix(prior,rgb,alpha),log2(1.+25.*surfaceZ)*.1);
 }`;
 export const copy = `#version 300 es
 precision highp float;
@@ -296,7 +373,14 @@ void main(){
         vec3 far=texture(source,uv+axis*texel*8.26).rgb;
         bloom+=max(near-.72,0.)*.18+max(far-.76,0.)*.07;
     }
-    rgb+=.43*(rgb-local)+.14*bloom*(1.-rgb);
+    // Denoise subpixel shadow samples before a gentle unsharp pass.
+    vec3 nearby=vec3(0.);
+    for(int i=0;i<4;i++){
+        vec2 diagonal=vec2(i<2?-1.:1.,i%2==0?1.:-1.);
+        nearby+=.25*texture(source,uv+diagonal*texel*.72).rgb;
+    }
+    rgb=mix(rgb,nearby,.72);
+    rgb+=.34*(rgb-local)+.14*bloom*(1.-rgb);
     float edge=dot(uv-.5,uv-.5);
     rgb*=1.-.22*edge*edge;
     color=vec4(rgb,1.);

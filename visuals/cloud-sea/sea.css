@@ -113,7 +113,7 @@ input {display:block;cursor:pointer;width:100%;height:23px;margin:3px 0 0;accent
   #hint {font-size:13px;letter-spacing:.06em;margin-bottom:16px}
 }
 @media(max-width:600px) {
-  .times {position:fixed;top:calc(env(safe-area-inset-top) + 78px);left:50%;transform:translateX(-50%);padding:3px}
+  .times {padding:3px}
   .times button {height:32px;font-size:12px;padding:0 14px}
   .times svg {width:15px;height:15px}
   .palette {border-radius:19px}
@@ -147,5 +147,125 @@ body.immersive .actions {opacity:.58}
   .bar {width:calc(100% - 12px)}
   .times {top:62px}
   .times button {padding:0 9px;height:28px}
+}
+
+.modes,.styles,.clock-wrap,.minute-step,.dashboard {display:flex;align-items:center;padding:4px;gap:2px}
+.modes {position:absolute;left:50%;transform:translateX(-50%);background:#17294473}
+.modes button,.styles button,#clock,.dashboard button {height:36px;border-radius:26px;padding:0 16px;font-size:13px;letter-spacing:.035em}
+.modes svg,.styles svg,#clock svg {width:17px;height:17px}
+#clock {font-size:15px;font-variant-numeric:tabular-nums;padding:0 12px}
+#clock svg:last-child {width:14px}
+#daypanel {
+  position:absolute;top:calc(100% + 13px);right:0;z-index:5;
+  width:min(340px,calc(100vw - 26px));padding:16px 19px;border-radius:22px;
+  background:#15223bdb;max-height:calc(100dvh - 95px);overflow:auto;
+}
+header {z-index:3}
+.minute-step {background:#ffffff12;border-radius:24px;padding:1px}
+.minute-step button {height:32px;width:32px;font-size:18px;border-radius:50%}
+#exact {margin:0;width:93px;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;border:none;text-align:center}
+#exact::-webkit-calendar-picker-indicator {display:none}
+#minute {appearance:none;height:26px;margin:11px 0 0;background:transparent}
+#minute::-webkit-slider-runnable-track {height:8px;border-radius:8px;background:linear-gradient(90deg,#243562,#6371a5 17%,#ffb66b 26%,#b7e1ff 41%,#91ceff 58%,#ff9864 74%,#7470ac 81%,#243562)}
+#minute::-webkit-slider-thumb {appearance:none;background:#fff;border:2px solid #fff;box-shadow:0 1px 5px #15213ac0;width:15px;height:15px;border-radius:50%;margin-top:-3.5px}
+#minute::-moz-range-track {height:8px;border-radius:8px;background:linear-gradient(90deg,#243562,#ffb66b 26%,#91ceff 50%,#ff9864 74%,#243562)}
+.ticks {display:flex;justify-content:space-between;font:11px/1.3 system-ui;color:#fff9;margin:0 0 11px}
+.times {padding:0;gap:3px}
+.times button {flex:1;gap:4px;padding:0 3px;font-size:12px;background:#fff1;height:33px}
+.times svg {width:15px;height:15px}
+#hint {display:none}
+.styles {width:max-content;margin:0 auto 11px;pointer-events:auto;padding:3px;background:#19294494}
+.styles button {height:32px;font-size:12px;padding:0 14px}
+.styles svg {width:16px;height:16px}
+#status {bottom:calc(max(4.8vh,env(safe-area-inset-bottom),24px) + 147px)}
+#settings {max-height:calc(100dvh - 175px);pointer-events:auto;overflow:auto;bottom:97px;background:#15223bdf}
+.bar:has(#settings:not([hidden])) .styles,.bar:has(#settings:not([hidden])) .flight-hint {visibility:hidden}
+body[data-mode=paint] .flight-only,body:not([data-mode=paint]) .paint-only,
+body:not([data-mode=free]) :is(#stick,#lift),body.immersive :is(.clock-wrap,.modes,#daypanel) {display:none}
+body:not([data-mode=paint]) #sea {cursor:grab}
+body:not([data-mode=paint]) #sea:active {cursor:grabbing}
+.dashboard {
+  width:min(548px,96vw);pointer-events:auto;background:#152438a8;gap:17px;
+  margin:auto;padding:9px 13px 9px 25px;font-size:12px;color:#fffd;
+}
+.dashboard label,.altimeter {display:flex;flex-direction:column;margin:0;gap:1px;min-width:68px;font-size:12px}
+.dashboard output {font-size:15px;font-weight:500;white-space:nowrap}
+.dashboard input {min-width:40px;flex:1;margin:0}
+.dashboard button {padding:0 9px}
+.dashboard #tune {padding:0;width:36px}
+.altimeter {padding-left:20px;border-left:1px solid #ffffff40;min-width:90px}
+.flight-hint {margin:0 auto 12px;white-space:nowrap;text-align:center;font-size:13px;letter-spacing:.04em;text-shadow:0 1px 3px #10223e,0 0 7px #10223e,0 0 18px #10223e}
+#stick,#lift {position:absolute;bottom:max(16vh,119px);touch-action:none;background:#1b2f4d66}
+#stick {left:var(--edge);border-radius:50%;width:104px;height:104px;display:grid;place-items:center;cursor:move}
+#stick span {width:40%;height:40%;border-radius:50%;background:#fff9;box-shadow:0 1px 8px #142c4f50;pointer-events:none}
+#stick::before,#stick::after {content:"";position:absolute;background:#ffffff57;width:86%;height:1px;pointer-events:none}
+#stick::after {transform:rotate(90deg)}
+#lift {right:var(--edge);padding:4px}
+#lift button {touch-action:none;width:45px;height:47px;border-radius:50%}
+#lift button:active {background:#fffa;color:#182337}
+#stick,#lift {opacity:.68}
+#stick:hover,#lift:hover {opacity:1}
+body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
+@media(max-width:1050px) {
+  .sky-tools {gap:7px}
+  .actions button {width:35px}
+  .modes button {padding:0 11px}
+  #clock {padding:0 7px;gap:4px}
+}
+@media(max-width:900px) {
+  .modes {top:calc(100% + 13px)}
+  .modes button {height:33px;font-size:12px;padding:0 13px}
+  .signature {gap:10px}
+  .flight-hint {font-size:12px}
+  #settings {bottom:82px;right:1%}
+}
+@media(max-width:600px) {
+  header {--edge:12px}
+  .signature {gap:8px}
+  h1 {font-size:22px;letter-spacing:.12em}
+  h1 small {display:none}
+  .round {width:36px;height:36px}
+  .actions,.clock-wrap,.modes {padding:3px}
+  .actions button,#clock {height:32px}
+  #clock {font-size:14px}
+  .actions button {width:33px}
+  .dashboard {padding:7px 9px 7px 15px;gap:8px}
+  .dashboard label,.altimeter {font-size:10.5px;min-width:54px}
+  .dashboard output {font-size:12px}
+  .altimeter {padding-left:9px;min-width:61px}
+  .dashboard button {font-size:11px;gap:4px;padding:0 5px}
+  .dashboard #tune {width:30px}
+  .dashboard svg {width:17px;height:17px}
+  #stick,#lift {bottom:max(16vh,118px)}
+  #stick {width:90px;height:90px}
+  #lift button {width:40px;height:40px}
+  #status {bottom:144px}
+  .flight-hint {font-size:11px;letter-spacing:0}
+  .styles {margin-bottom:8px}
+}
+@media(max-width:365px) {
+  #clock svg,.modes svg {display:none}
+  .dashboard {gap:5px}
+  #resetview svg {display:none}
+}
+@media(max-height:540px) {
+  .styles {margin-bottom:6px}
+  .styles button {height:27px;font-size:11px}
+  .flight-hint {font-size:11px;margin-bottom:6px}
+  #settings {bottom:64px;max-height:calc(100dvh - 86px)}
+  #status {bottom:108px}
+  .dashboard {width:min(96vw,448px);padding:5px 11px 5px 20px;gap:10px}
+  .dashboard output {font-size:12px}
+  #stick,#lift {bottom:80px}
+  #stick {width:78px;height:78px}
+  #lift button {width:35px;height:35px}
+  #daypanel {max-height:calc(100dvh - 71px)}
+}
+@media(min-width:705px) and (max-width:900px) and (max-height:540px) {
+  h1 small,#clock svg {display:none}
+  .modes {top:auto;left:45%}
+  .modes button {padding:0 9px}
+  .actions button {width:32px}
+  .round {width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

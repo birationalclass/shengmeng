@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#334869">
   <title>云海 · Sea of Clouds | 孟晟</title>
-  <meta name="description" content="从云端看日光穿过层层积云。拖动手指，聚起一朵朵云，画出心形、双纽线或玫瑰线。">
+  <meta name="description" content="在晨光和月色间自由穿行，让爱心、双纽线和玫瑰线从云海中生长。">
   <link rel="icon" href="../../assets/favicon.svg">
   <link rel="preload" href="cover.webp?v=20261214b" as="image" media="(min-aspect-ratio: 4/5)">
   <link rel="preload" href="cover-portrait.webp?v=20261214b" as="image" media="(max-aspect-ratio: 4/5)">
-  <link rel="stylesheet" href="sea.css?v=20261214b">
-  <script type="module" src="sea.js?v=20261214b"></script>
+  <link rel="stylesheet" href="sea.css?v=20261214c">
+  <script type="module" src="sea.js?v=20261214c"></script>
 </head>
-<body>
+<body data-mode="paint">
   <main>
     <canvas id="sea" aria-label="俯瞰云海，拖动可让云朵聚拢成画。也可用下方按钮绘制图形。"></canvas>
     <div class="shade" aria-hidden="true"></div>
@@ -24,8 +24,30 @@
         </a>
         <h1>云海<small lang="en">SEA OF CLOUDS</small></h1>
       </div>
+      <div class="modes glass" role="group" aria-label="体验方式">
+        <button data-mode="paint" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="m12 15-4-4 8-8a2.8 2.8 0 0 1 4 4ZM9 13c-6-1-4 5-7 7 6 2 11-1 8-6Z"/></svg>画云</button>
+        <button data-mode="cruise" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m3 11 18-8-7 18-3-8ZM11 13 21 3"/></svg>自动巡航</button>
+        <button data-mode="free" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.5 6.5L7 17l3-7Z"/></svg>自由飞行</button>
+      </div>
       <div class="sky-tools">
-        <div class="times glass" role="group" aria-label="光照">
+        <div class="glass clock-wrap"><button id="clock" title="调节昼夜时间" aria-controls="daypanel" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>06:45</span>
+          <svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+        </button></div>
+        <section id="daypanel" class="glass" hidden aria-label="昼夜时间">
+          <div class="section-heading"><h2>昼夜时间</h2>
+            <div class="minute-step">
+              <button id="earlier" aria-label="提前一分钟" title="提前一分钟">−</button>
+              <input id="exact" type="time" step="60" value="06:45" aria-label="设定时分">
+              <button id="later" aria-label="推迟一分钟" title="推迟一分钟">+</button>
+            </div>
+          </div>
+          <input id="minute" type="range" aria-label="一天中的时刻" min="0" max="1439" step="1" value="405">
+          <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        <div class="times" role="group" aria-label="光照">
           <button data-time="0" aria-pressed="true">
             <svg viewBox="0 0 24 24"><path d="M2 17h20M6 21h12M6.5 17a5.5 5.5 0 0 1 11 0M12 8V2m-3 3 3-3 3 3M3 9l2 2m16-2-2 2"/></svg>晨曦
           </button>
@@ -35,7 +57,12 @@
           <button data-time="2" aria-pressed="false">
             <svg viewBox="0 0 24 24"><path d="M2 17h20m-17 4h14M6.5 17a5.5 5.5 0 0 1 11 0M12 2v6m-3-3 3 3 3-3M3 9l2 2m16-2-2 2"/></svg>暮霞
           </button>
-        </div>
+          <button data-time="3" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3a9 9 0 1 0 10.9 11Z"/></svg>月夜
+          </button>
+          </div>
+          <label>时间流速 <output for="lapse"></output><input id="lapse" type="range" min="0" max="30" value="0" step="0.5"></label>
+        </section>
         <div class="actions glass">
           <button id="pause" aria-label="暂停流动" title="暂停流动（空格）">
             <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg>
@@ -50,11 +77,17 @@
       </div>
     </header>
     <div class="bar">
-      <p id="hint">
+      <div class="paint-only styles glass" role="group" aria-label="成云方式">
+        <button data-style="rise" aria-pressed="true" title="云团从下方升起，逐渐长成图形">
+          <svg viewBox="0 0 24 24"><path d="M7 18H5a4 4 0 0 1 0-8 7 7 0 0 1 13.5-1 4.5 4.5 0 1 1 .5 9h-2m-5 3V10m-4 4 4-4 4 4"/></svg>云海生长</button>
+        <button data-style="trace" aria-pressed="false" title="让云团沿笔迹依次凝结">
+          <svg viewBox="0 0 24 24"><path d="M2 17C6 4 17 3 10 13S13 21 22 9"/></svg>沿线聚云</button>
+      </div>
+      <p id="hint" class="paint-only">
         <svg viewBox="0 0 24 24"><path d="M8 14V5.5a1.5 1.5 0 1 1 3 0v6-2a1.5 1.5 0 1 1 3 0V12v-1a1.5 1.5 0 1 1 3 0v2-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.4L3.8 14a1.6 1.6 0 0 1 2.4-2.1L8 14ZM4 7a5.6 5.6 0 0 1 11-2"/></svg>
         拖动聚起云朵，或选择下方图形
       </p>
-      <div class="palette glass" role="group" aria-label="云间绘画">
+      <div class="paint-only palette glass" role="group" aria-label="云间绘画">
         <button data-shape="free" aria-pressed="true">
           <svg viewBox="0 0 28 28"><path d="M4 24 19 9M7 21c-.5-6 1-10 6-14 3-2.4 7-3.4 11.6-4-1 5-2.4 9-4 11.4L15 16l3.3 1.2C14.9 20 11 21 7 21Z"/></svg>自由画云
         </button>
@@ -82,12 +115,28 @@
           <svg viewBox="0 0 28 28"><path d="M4 8h5m5 0h10M4 20h11m5 0h4"/><circle cx="11.5" cy="8" r="2.6"/><circle cx="17.5" cy="20" r="2.6"/></svg>调节
         </button>
       </div>
+      <div class="flight-only flight-hint"></div>
+      <div class="flight-only dashboard glass">
+        <label for="speed">航速 <output for="speed">180 m/s</output></label>
+        <input id="speed" type="range" min="0" max="500" value="180" step="1" aria-label="航速，米每秒">
+        <div class="altimeter">高度 <output id="alt">2920 m</output></div>
+        <button id="resetview" title="回到初始位置（R）" aria-label="回到初始位置">
+          <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 .2 5M3 4v6h6"/></svg>归位</button>
+        <button id="tune" aria-expanded="false" aria-controls="settings" aria-label="调节云海">
+          <svg viewBox="0 0 28 28"><path d="M4 8h5m5 0h10M4 20h11m5 0h4"/><circle cx="11.5" cy="8" r="2.6"/><circle cx="17.5" cy="20" r="2.6"/></svg></button>
+      </div>
       <section class="glass" id="settings" aria-label="调节云海" hidden>
         <div class="section-heading"><h2>云海调节</h2><button id="defaults">恢复默认</button></div>
         <label>云团大小 <output for="width"></output><input id="width" type="range" min="45" max="170" value="100" step="5"></label>
+        <label>图形生长用时 <output for="duration"></output><input id="duration" type="range" min="1" max="12" value="5.2" step="0.1"></label>
         <label>风速 <output for="wind"></output><input id="wind" type="range" min="0" max="3" value="1" step="0.1"></label>
-        <label>云朵停留 <output for="life"></output><input id="life" type="range" min="5" max="60" value="20" step="5"></label>
+        <label>云朵停留 <output for="life"></output><input id="life" type="range" min="5" max="60" value="20" step="1"></label>
       </section>
+    </div>
+    <div id="stick" class="glass" aria-label="拖动摇杆前后左右飞行"><span></span></div>
+    <div id="lift" class="glass">
+      <button data-lift="1" aria-label="上升" title="上升（E）"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+      <button data-lift="-1" aria-label="下降" title="下降（Q）"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
     </div>
     <div role="status" id="status"></div>
     <noscript>请启用 JavaScript 以体验云海交互。</noscript>

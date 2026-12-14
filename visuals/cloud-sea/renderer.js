@@ -1,4 +1,4 @@
-import { quad, clouds, copy } from './clouds.js?v=20261214b';
+import { quad, clouds, copy } from './clouds.js?v=20261214c';
 
 export async function createRenderer(canvas) {
   const gl = canvas.getContext('webgl2', {
@@ -42,7 +42,7 @@ export async function createRenderer(canvas) {
   if (bytes.byteLength!==128**3*2) throw Error('Volume unavailable');
   const scene=program(clouds), display=program(copy);
   const u = {};
-  for (const k of ['volume','parcels','occupied','history','clock','frame','detailed','light','blend','painting','resolution']) {
+  for (const k of ['volume','parcels','occupied','history','clock','frame','detailed','eye','basis','anchor','axes','moonlight','sourceDir','oldEye','oldBasis','light','blend','painting','resolution']) {
     u[k] = gl.getUniformLocation(scene,k);
   }
   gl.useProgram(scene);
@@ -64,7 +64,7 @@ export async function createRenderer(canvas) {
   const coverage=tex(2);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   const history=[tex(3),tex(3)], fbo = gl.createFramebuffer();
-  let frame=0, gridSize='';
+  let frame=0, gridSize='', previousEye, previousBasis;
   function resize(width,height) {
     canvas.width=width;
     canvas.height=height;
@@ -76,7 +76,7 @@ export async function createRenderer(canvas) {
     }
     frame=0;
   }
-  function draw({time,light,mask,update,blend=.18,detail=1}) {
+  function draw({time,light,mask,update,blend=.18,detail=1,eye,basis,anchor,axes,night,sun}) {
     gl.useProgram(scene);
     gl.uniform1f(u.clock,time);
     gl.uniform1f(u.frame,frame%4096);
@@ -84,6 +84,16 @@ export async function createRenderer(canvas) {
     gl.uniform1f(u.blend,frame ? blend : 1);
     gl.uniform1i(u.painting,!!mask);
     gl.uniform3fv(u.light,light);
+    gl.uniform1f(u.moonlight,night);
+    gl.uniform3fv(u.sourceDir,sun);
+    gl.uniform3fv(u.eye,eye);
+    gl.uniform3fv(u.oldEye,previousEye||eye);
+    gl.uniformMatrix3fv(u.oldBasis,false,previousBasis||basis);
+    previousEye=eye.slice();
+    previousBasis=basis;
+    gl.uniform3fv(u.anchor,anchor);
+    gl.uniformMatrix3fv(u.basis,false,basis);
+    gl.uniformMatrix3fv(u.axes,false,axes);
     gl.uniform2f(u.resolution,canvas.width,canvas.height);
     if (mask && update) {
       const {w,h,d,field,occupied}=mask;
