@@ -13,8 +13,8 @@ body {
   user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
 }
 main,#sea,.shade {position:fixed;inset:0;width:100%;height:100%}
-main {background: url('cover.webp?v=20261214b') center 32.5%/cover}
-@media(max-aspect-ratio:4/5) {main {background-image:url('cover-portrait.webp?v=20261214b')}}
+main {background: url('cover.webp?v=20261214f') center 32.5%/cover}
+@media(max-aspect-ratio:4/5) {main {background-image:url('cover-portrait.webp?v=20261214f')}}
 #sea {touch-action:none; display:block; cursor:crosshair; opacity:0;transition:opacity .55s}
 #sea.ready {opacity:1}
 .shade {
@@ -269,3 +269,16 @@ body:has(#settings:not([hidden])) :is(#stick,#lift) {visibility:hidden}
   .round {width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.weather {margin-top:13px;padding-bottom:14px;border-bottom:1px solid #ffffff2b}
+.weather label {margin:0}
+.weather select {color:var(--paper);font:inherit;font-size:13px;padding:6px 9px;border-radius:12px;border:1px solid #ffffff44;background:#31425d}
+.frequency {display:flex;gap:2px;margin:10px 0 8px;padding:3px;border-radius:24px;background:#050f2347}
+.frequency button {height:34px;flex:1;border-radius:22px;font-size:13px}
+#bloom {width:100%;height:36px;background:#fce1bb20;border:1px solid #fbe5c655;color:#ffe7c4;border-radius:20px;font-size:13px}
+#bloom:hover {background:#ffe3ba38}
+#settings {overscroll-behavior:contain;scrollbar-width:thin}
+@media(max-height:580px) {
+  .weather {margin-top:7px;padding-bottom:9px}
+  .frequency {margin:6px 0}
+}

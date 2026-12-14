@@ -1,5 +1,7 @@
-import { Flight, daylight } from './flight.js?v=20261214c';
-import { createRenderer } from './renderer.js?v=20261214e';
+import { Weather } from './weather.js?v=20261214f';
+import { forms } from './forms.js?v=20261214f';
+import { Flight, daylight } from './flight.js?v=20261214f';
+import { createRenderer } from './renderer.js?v=20261214f';
 import { Trails } from './trails.js?v=20261214e';
 
 const $ = selector => document.querySelector(selector);
@@ -17,6 +19,35 @@ let messageTimer, pointerTimer, viewTimer, shapePointer;
 
 
 const pilot=new Flight();
+const weather=new Weather();
+const frequencies=document.querySelectorAll('[data-frequency]');
+forms.forEach(({name},i)=>$('#form').add(new Option(name,i)));
+function setFrequency(value){
+  weather.frequency=value;
+  if(!value||!weather.current){
+    weather.reset();
+    weather.wait=.65;
+    sky.formation=null;
+  }
+  frequencies.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.frequency===value));
+  wake(true);
+}
+frequencies.forEach(b=>b.onclick=()=>setFrequency(+b.dataset.frequency));
+$('#form').onchange=e=>{
+  weather.choice=+e.target.value;
+  if(weather.frequency){
+    weather.reset();
+    weather.wait=.45;
+    sky.formation=null;
+  }
+  wake(true);
+};
+$('#bloom').onclick=()=>{
+  settings(false);
+  if(paused)pause(false);
+  weather.start(pilot,innerWidth/innerHeight,true);
+  wake(true);
+};
 let style='rise',minute=405,lapse=0;
 const presets=[405,720,1060,1320];
 const clockText=n=>[Math.floor(n/60),Math.floor(n%60)].map(v=>('0'+v).slice(-2)).join(':');
@@ -69,6 +100,8 @@ function hud(){
   if($('#alt').value!==value)$('#alt').value=value;
 }
 function home(){
+  weather.reset();
+  sky.formation=null;
   pilot.home();
   pilot.begin(ink.strokes.length>0);
   hud();
@@ -82,6 +115,10 @@ function setMode(mode){
   ink.end();
   shapePointer=null;
   $('#cursor').hidden=true;
+  if(mode==='paint'){
+    weather.reset();
+    sky.formation=null;
+  }
   pilot.mode=mode;
   pilot.begin(ink.strokes.length>0);
   document.body.dataset.mode=mode;
@@ -182,6 +219,8 @@ function adjust() {
   ink.width=+$('#width').value/100;
   ink.duration=+$('#duration').value;
   $('output[for=duration]').value=ink.duration.toFixed(1)+' 秒';
+  sky.turbulence=+$('#roll').value;
+  $('output[for=roll]').value=sky.turbulence?sky.turbulence.toFixed(1)+' ×':'关';
   wind=+$('#wind').value;
   life=+$('#life').value;
   $('output[for="width"]').value=$('#width').value+'%';
@@ -264,6 +303,10 @@ function bindSurface() {
   canvas.oncontextmenu=e=>e.preventDefault();
 }
 function resetControls() {
+  $('#form').value=-1;
+  weather.choice=-1;
+  weather.reset();
+  setFrequency(2);
   for (const input of document.querySelectorAll('#settings input')) input.value=input.defaultValue;
   adjust();
 }
@@ -349,7 +392,7 @@ document.addEventListener('keydown',e=>{
     expanded();
   }
   if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
-  if(e.target.matches('input[type=time]'))return;
+  if(e.target.matches('input[type=time],select'))return;
   if(pilot.mode!=='paint') {
     if(e.code==='KeyR'){home();return;}
     if(/^(Key[WASDQE]|Arrow(Left|Right|Up|Down)|Shift(Left|Right))$/.test(e.code)){
@@ -360,7 +403,7 @@ document.addEventListener('keydown',e=>{
       return;
     }
   }
-  if(e.code==='Space'&&!e.target.closest('a')&&(pilot.mode!=='paint'||!e.target.closest('button,input'))) {
+  if(e.code==='Space'&&!e.target.closest('a,#settings button')&&(pilot.mode!=='paint'||!e.target.closest('button,input'))) {
     e.preventDefault();pause(!paused);
   }
 });
@@ -443,10 +486,15 @@ function render(now){
   const update=ink.update(dt,elapsed,life,wind);
   if(current!=='free'&&!ink.sample)select('free');
   const mask=ink.strokes.length?(engine.flat?ink.canvas:ink.plume):null;
-  const moving=flying||transition||update||(!paused&&(wind>0||!!mask));
+  const before=sky.formation;
+  sky.formation=weather.step(elapsed,pilot,innerWidth/innerHeight,!!mask);
+  if(before!==sky.formation)fresh=true;
+  const automatic=pilot.mode!=='paint'&&(weather.frequency>0||sky.formation);
+  const moving=flying||transition||update||(!paused&&(wind>0||!!mask||automatic));
   if(dirty||moving)settling=0;
   let blend=mask && update ? .24 : .129;
   if(transition||ink.active)blend=.38;
+  if(sky.formation&&!paused)blend=Math.max(.24,blend);
   if(flying)blend=Math.max(blend,.246);
   if(fresh)blend=1;
   if(settling)blend=Math.min(blend,1/(settling+1));
@@ -479,7 +527,7 @@ let preview;
 function loadPreview() {
   if(!preview) {
     const surface=canvas.cloneNode();
-    preview=import('./flat.js?v=20261214e').then(async({flatRenderer})=>{
+    preview=import('./flat.js?v=20261214f').then(async({flatRenderer})=>{
       if(engine)return;
       const flat=await flatRenderer(surface,()=>wake());
       if(!engine)mount(surface,flat);

@@ -5,18 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#334869">
   <title>云海 · Sea of Clouds | 孟晟</title>
-  <meta name="description" content="在晨光和月色间自由穿行，让爱心、双纽线和玫瑰线从云海中生长。">
+  <meta name="description" content="在翻滚的云海间自由穿行，看爱心、甜甜圈和蝴蝶从云层里升起，或用手指聚云成画。">
   <link rel="icon" href="../../assets/favicon.svg">
-  <link rel="preload" href="cover.webp?v=20261214b" as="image" media="(min-aspect-ratio: 4/5)">
-  <link rel="preload" href="cover-portrait.webp?v=20261214b" as="image" media="(max-aspect-ratio: 4/5)">
-  <link rel="stylesheet" href="sea.css?v=20261214c">
-  <link rel="modulepreload" href="renderer.js?v=20261214e">
-  <link rel="modulepreload" href="clouds.js?v=20261214e">
+  <link rel="preload" href="cover.webp?v=20261214f" as="image" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" href="cover-portrait.webp?v=20261214f" as="image" media="(max-aspect-ratio: 4/5)">
+  <link rel="stylesheet" href="sea.css?v=20261214f">
+  <link rel="modulepreload" href="forms.js?v=20261214f">
+  <link rel="modulepreload" href="weather.js?v=20261214f">
+  <link rel="modulepreload" href="renderer.js?v=20261214f">
+  <link rel="modulepreload" href="clouds.js?v=20261214f">
   <link rel="modulepreload" href="trails.js?v=20261214e">
-  <link rel="modulepreload" href="flight.js?v=20261214c">
+  <link rel="modulepreload" href="flight.js?v=20261214f">
   <link rel="modulepreload" href="plume.js?v=20261214e">
   <link rel="modulepreload" href="curves.js?v=20261214c">
-  <script type="module" src="sea.js?v=20261214e"></script>
+  <script type="module" src="sea.js?v=20261214f"></script>
 </head>
 <body data-mode="cruise">
   <main>
@@ -133,10 +135,24 @@
       </div>
       <section class="glass" id="settings" aria-label="调节云海" hidden>
         <div class="section-heading"><h2>云海调节</h2><button id="defaults">恢复默认</button></div>
-        <label>云团大小 <output for="width"></output><input id="width" type="range" min="45" max="170" value="100" step="5"></label>
-        <label>图形生长用时 <output for="duration"></output><input id="duration" type="range" min="1" max="12" value="5.2" step="0.1"></label>
+        <div class="weather flight-only">
+          <div class="section-heading">
+            <label for="form">自动长出图形</label>
+            <select id="form"><option value="-1">随机图形</option></select>
+          </div>
+          <div class="frequency" role="group" aria-label="自动生长频率">
+            <button data-frequency="0" aria-pressed="false">关</button>
+            <button data-frequency="1" aria-pressed="false">偶尔</button>
+            <button data-frequency="2" aria-pressed="true">适中</button>
+            <button data-frequency="3" aria-pressed="false">频繁</button>
+          </div>
+          <button id="bloom"><svg viewBox="0 0 24 24"><path d="M7 18H5a4 4 0 0 1 0-8 7 7 0 0 1 13.5-1 4.5 4.5 0 1 1 .5 9h-2m-5 3V10m-4 4 4-4 4 4"/></svg>现在生长</button>
+        </div>
+        <label>局部翻滚 <output for="roll"></output><input id="roll" type="range" min="0" max="2" step="0.1" value="1"></label>
         <label>风速 <output for="wind"></output><input id="wind" type="range" min="0" max="3" value="1" step="0.1"></label>
-        <label>云朵停留 <output for="life"></output><input id="life" type="range" min="5" max="60" value="20" step="1"></label>
+        <label class="paint-only">云团大小 <output for="width"></output><input id="width" type="range" min="45" max="170" value="100" step="5"></label>
+        <label class="paint-only">图形生长用时 <output for="duration"></output><input id="duration" type="range" min="1" max="12" value="5.2" step="0.1"></label>
+        <label class="paint-only">云朵停留 <output for="life"></output><input id="life" type="range" min="5" max="60" value="20" step="1"></label>
       </section>
     </div>
     <div id="stick" class="glass" aria-label="拖动摇杆前后左右飞行"><span></span></div>

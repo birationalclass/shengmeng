@@ -103,7 +103,7 @@ export class Flight {
       p[2]+=forward*Math.cos(heading);
       p[1]+=dy;
       this.yaw=heading+this.lookYaw;
-      this.pitch=clamp(this.lookPitch+this.initialPitch*(1-dive)+.34*Math.asin(dy/step)*smooth(0,.35,d)-.046*dive,-1.54,1.54);
+      this.pitch=clamp(this.lookPitch+this.initialPitch*(1-dive)+.161*Math.asin(dy/step)*smooth(0,.35,d)-.024*dive,-1.54,1.54);
       this.updateBasis();
     } else {
       const r=key('KeyD')-key('KeyA')+this.stick[0];

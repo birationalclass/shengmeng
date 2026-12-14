@@ -1,4 +1,5 @@
-import { quad, clouds, copy, resolve } from './clouds.js?v=20261214e';
+import { forms, formAtlas } from './forms.js?v=20261214f';
+import { quad, clouds, copy, resolve } from './clouds.js?v=20261214f';
 
 export async function createRenderer(canvas,onVolumeReady) {
   const gl=canvas.getContext('webgl2',{
@@ -55,8 +56,8 @@ export async function createRenderer(canvas,onVolumeReady) {
       await new Promise(done=>setTimeout(done,16));
     }
   }
-  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase';
-  const samplers={volume:0,parcels:1,occupied:2,history:3};
+  const uniforms='clock frame detailed eye basis anchor axes moonlight sourceDir oldEye oldBasis light blend painting resolution phase cloudPose cloudShape cloudGrowth convection';
+  const samplers={volume:0,parcels:1,occupied:2,history:3,outlines:5};
   const scene=bindings(primary,uniforms,samplers);
   const display=bindings(screen,'source',{source:3});
   const expand=bindings(temporal,'offset texel aspect blend camera translation',{history:3,rays:4});
@@ -85,6 +86,9 @@ export async function createRenderer(canvas,onVolumeReady) {
   gl.texImage3D(gl.TEXTURE_3D,0,gl.RG8,128,128,128,0,gl.RG,gl.UNSIGNED_BYTE,new Uint8Array(bytes));
   gl.generateMipmap(gl.TEXTURE_3D);
   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST);
+  // One tiny, shared distance texture for all automatic formations.
+  texture(5);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,160,160*forms.length,0,gl.RED,gl.UNSIGNED_BYTE,formAtlas());
   texture(1,gl.TEXTURE_3D);
   gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,1,1,1,0,gl.RED,gl.UNSIGNED_BYTE,null);
   texture(2);
@@ -152,7 +156,7 @@ export async function createRenderer(canvas,onVolumeReady) {
     gl.uniformMatrix3fv(expand.camera,false,relative);
     gl.uniform3fv(expand.translation,delta);
   }
-  function draw({time,light,mask,update,blend=.18,detail=1,eye,basis,anchor,axes,night,sun,sampling=1}){
+  function draw({time,light,mask,update,blend=.18,detail=1,eye,basis,anchor,axes,night,sun,sampling=1,formation=null,turbulence=1}){
     if(flightJob && gl.getProgramParameter(flightJob.program,parallel.COMPLETION_STATUS_KHR)){
       try{flightProgram=bindings(flightJob,uniforms,samplers);}
       catch{gl.deleteProgram(flightJob.program);}
@@ -173,6 +177,13 @@ export async function createRenderer(canvas,onVolumeReady) {
     if(!frame){blend=1;priorEye=eye;priorBasis=basis;}
     gl.useProgram(u.program);
     gl.uniform1f(u.clock,time);
+    gl.uniform3f(u.convection,turbulence,Math.sin(time*.54),Math.cos(time*.39));
+    if(formation){
+      const {right,center,radius,index,progress,density,points}=formation;
+      gl.uniform4f(u.cloudPose,...center,radius);
+      gl.uniform4f(u.cloudShape,right[0],right[2],index,points[0][2]);
+      gl.uniform3f(u.cloudGrowth,progress,density,1/forms.length);
+    }else gl.uniform4f(u.cloudPose,0,0,0,0);
     gl.uniform1f(u.frame,frame%4096);
     gl.uniform1f(u.detailed,detail);
     gl.uniform1f(u.blend,sparse?1:blend);
