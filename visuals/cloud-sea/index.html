@@ -10,11 +10,11 @@
   <link rel="preload" href="cover.webp?v=20261214b" as="image" media="(min-aspect-ratio: 4/5)">
   <link rel="preload" href="cover-portrait.webp?v=20261214b" as="image" media="(max-aspect-ratio: 4/5)">
   <link rel="stylesheet" href="sea.css?v=20261214c">
-  <script type="module" src="sea.js?v=20261214c"></script>
+  <script type="module" src="sea.js?v=20261214d"></script>
 </head>
-<body data-mode="paint">
+<body data-mode="cruise">
   <main>
-    <canvas id="sea" aria-label="俯瞰云海，拖动可让云朵聚拢成画。也可用下方按钮绘制图形。"></canvas>
+    <canvas id="sea" aria-label="正在云海中自动巡航，拖动可环顾四周。"></canvas>
     <div class="shade" aria-hidden="true"></div>
     <div id="cursor" hidden></div>
     <header>
@@ -25,9 +25,9 @@
         <h1>云海<small lang="en">SEA OF CLOUDS</small></h1>
       </div>
       <div class="modes glass" role="group" aria-label="体验方式">
-        <button data-mode="paint" aria-pressed="true">
+        <button data-mode="paint" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="m12 15-4-4 8-8a2.8 2.8 0 0 1 4 4ZM9 13c-6-1-4 5-7 7 6 2 11-1 8-6Z"/></svg>画云</button>
-        <button data-mode="cruise" aria-pressed="false">
+        <button data-mode="cruise" aria-pressed="true">
           <svg viewBox="0 0 24 24"><path d="m3 11 18-8-7 18-3-8ZM11 13 21 3"/></svg>自动巡航</button>
         <button data-mode="free" aria-pressed="false">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.5 6.5L7 17l3-7Z"/></svg>自由飞行</button>

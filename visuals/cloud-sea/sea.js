@@ -363,6 +363,7 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',handleSize);
 document.addEventListener('visibilitychange',()=>{last=0;});
+setMode(document.body.dataset.mode);
 pause(paused);
 setMinute(405);
 expanded();
