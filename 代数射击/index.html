@@ -3,75 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#072e58">
-  <meta name="description" content="代数学 I 环论闯关。解开环论门，收集金币建造防御塔，穿越四个群岛，挑战 12 关并重练错题。">
-  <title>代数射击 · Algebra Rush | AI4Games</title>
+  <meta name="theme-color" content="#122332">
+  <meta name="description" content="代数射击 · 云海远征。在蒸汽云桥上集结队员、击破 +99 黄金机关，穿越四座空中工场。另有代数学 I 环论模式。">
+  <title>代数射击 · 云海远征 | AI4Games</title>
   <link rel="icon" href="mark.svg?v=20261213-ring1">
-  <link rel="stylesheet" href="game.css?v=20261213-ring1">
+  <link rel="stylesheet" href="sky.css?v=20261215-sky1">
 </head>
 <body>
-  <canvas id="sea" aria-label="环论群岛上的三条桥道，左右移动小队或点选答案"></canvas>
+  <canvas id="bridge" aria-label="云桥战场，左右拖动移动编队，自动射击"></canvas>
   <div id="intro">
-    <div id="menu">
-      <div class="wordmark">
-        <div class="impact" aria-hidden="true"></div>
-        <h1><span>代数</span><span>射击</span></h1>
-        <div class="english" lang="en"><i></i>ALGEBRA <b>RUSH</b><i></i></div>
-      </div>
-      <div class="launch">
-        <button class="play primary" id="start"><i data-icon="play"></i>开始游戏<i data-icon="fast"></i></button>
-        <button id="route" class="route"><i data-icon="pin"></i><b id="stageName"></b><i data-icon="next"></i></button>
-      </div>
-      <div class="menuActions">
-        <button class="solid" id="map"><i data-icon="map"></i>环论地图</button>
-        <button class="solid" id="shop"><i data-icon="tool"></i>强化工坊<span id="dot" hidden></span></button>
-      </div>
-      <button id="notebook" class="notebook"><i data-icon="book"></i>代数学 I　·　环论研习册 <b id="missCount"></b><i data-icon="next"></i></button>
-    </div>
     <a class="glass back" href="../ai4games/index.html"><i data-icon="back"></i>游戏库</a>
     <div class="toolbar">
-      <div class="wallet glass"><i data-icon="coin"></i><b id="bank">0</b></div>
+      <div class="glass wallet"><i data-icon="coin"></i><b id="bank">0</b></div>
       <button class="glass round" id="help" aria-label="游戏说明"><i data-icon="help"></i></button>
-      <button class="glass round" id="sound" aria-label="音效开关"></button>
+      <button class="glass round" id="sound" aria-label="声音设置"></button>
     </div>
+    <main id="menu">
+      <div class="wordmark">
+        <svg viewBox="0 0 330 80" class="wings" aria-hidden="true">
+          <defs><linearGradient id="metal" x2="0" y2="100%"><stop stop-color="#fff8bb"/><stop offset=".54" stop-color="#ffca64"/><stop offset="1" stop-color="#b0611d"/></linearGradient>
+          <g id="wing"><path d="M134 24H6l15 11 113 2M134 41 29 40l16 9 92 3M138 56l-83-1 23 7 72 4"/></g></defs>
+          <g fill="url(#metal)"><use href="#wing"/><use href="#wing" transform="translate(330) scale(-1 1)"/>
+          <path fill-rule="evenodd" d="M165 10a31 31 0 1 1-.01 0m0 4a27 27 0 1 0 .01 0M165 0l9 31 25 10-25 8-9 31-9-31-25-8 25-10Zm0 26-6 15 6 15 6-15Z"/></g>
+        </svg>
+        <h1>代数<span>射击</span></h1>
+        <div class="expedition">云海远征</div>
+      </div>
+      <div id="actions">
+        <button id="route"><i data-icon="pin"></i><span id="stageName"></span><i data-icon="next"></i></button>
+        <button class="primary" id="start"><i data-icon="play"></i><span>开始远征</span><i data-icon="fast"></i></button>
+        <div class="pair">
+          <button class="metal" id="map"><i data-icon="map"></i>关卡</button>
+          <button class="metal" id="shop"><i data-icon="tool"></i>工坊<span id="dot" hidden></span></button>
+        </div>
+        <a id="lesson" href="lesson.html"><i data-icon="book"></i>环论模式<i data-icon="next"></i></a>
+      </div>
+    </main>
   </div>
   <div id="hud" hidden>
-    <div class="status">
-      <div id="level" class="glass"></div>
-      <div id="course"><div id="track"><span></span></div><i data-icon="flag"></i></div>
-      <div class="wallet glass"><i data-icon="coin"></i><b id="earned"></b></div>
+    <header>
+      <div class="glass" id="level"><strong></strong><small></small></div>
+      <div id="track"><span></span><i data-icon="flag"></i></div>
+      <div class="glass wallet"><i data-icon="coin"></i><b id="earned">0</b></div>
       <button class="glass round" id="pause" aria-label="暂停"><i data-icon="pause"></i></button>
-    </div>
-    <section id="quiz" hidden aria-label="环论门">
-      <div class="qbar"><span id="step"></span><strong id="zone"></strong><span id="chain"></span></div>
-      <div id="problem"></div>
-      <div id="answers"></div>
-      <div id="instructions"></div>
-    </section>
-    <div id="recap" hidden></div>
-    <div id="boss" hidden><div><i data-icon="boss"></i><strong></strong><b></b></div><div class="life"><em></em></div></div>
+    </header>
+    <div id="squad" class="glass"><i data-icon="team"></i><b></b><i data-icon="shield"></i><span></span></div>
+    <div id="boss" hidden><div><i data-icon="boss"></i><strong></strong><b></b></div><div><span></span></div></div>
     <div id="danger" hidden></div>
-    <div id="squad"><i data-icon="team"></i><b></b><span><i data-icon="shield"></i><strong></strong></span></div>
-    <div id="hint" hidden></div>
-    <div id="notice" role="status"></div>
-    <div id="buffs"></div>
-    <button id="construct" class="dock"><i data-icon="tower"></i><span>建造防御塔</span><b id="towerCount"></b></button>
-    <button id="fieldBook" class="dock"><i data-icon="book"></i><span>研习册</span></button>
-    <button id="burst" aria-label="负元反演"><span id="charge"></span><i data-icon="bolt"></i><strong>负元反演</strong><b></b></button>
+    <div id="hint"></div>
+    <div id="notices" aria-live="polite"></div>
+    <button id="burst" aria-label="爆发齐射"><i data-icon="bolt"></i><b></b><strong>爆发齐射</strong></button>
     <div id="flash"></div>
   </div>
-  <div id="overlay" hidden>
-    <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section>
-  </div>
-  <div id="storage" hidden>本次进度只保留到关闭页面</div>
-  <div id="loading"><div class="loader"></div>正在构造剩余类环…</div>
+  <div id="overlay" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section></div>
+  <div id="storage" hidden>当前浏览器无法保存进度</div>
+  <div id="loading"><div></div>正在驶入云海…</div>
   <noscript>请启用 JavaScript 运行游戏。</noscript>
   <script src="vendor/three.js?v=20261213-ring1"></script>
-  <script src="world.js?v=20261213-ring1"></script>
-  <script src="units.js?v=20261213-ring1"></script>
-  <script src="rings.js?v=20261213-ring1"></script>
-  <script src="battle.js?v=20261213-ring1"></script>
-  <script src="view.js?v=20261213-ring1"></script>
-  <script src="game.js?v=20261213-ring1"></script>
+  <script src="sky-run.js?v=20261215-sky1"></script>
+  <script src="skyway.js?v=20261215-sky1"></script>
+  <script src="legion.js?v=20261215-sky1"></script>
+  <script src="mechanisms.js?v=20261215-sky1"></script>
+  <script src="sky-view.js?v=20261215-sky1"></script>
+  <script src="score.js?v=20261215-sky1"></script>
+  <script src="sky-audio.js?v=20261215-sky1"></script>
+  <script src="sky-ui.js?v=20261215-sky1"></script>
 </body>
 </html>

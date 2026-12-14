@@ -5,12 +5,12 @@
   // Descriptions, genres and titles are [Chinese, English] pairs.
   const games = [
     {
-      id: "rush", title: ["代数射击", "Algebra Rush"], image: "rush.webp?v=20261213-ring1",
+      id: "rush", title: ["代数射击", "Algebra Rush"], image: "rush.webp?v=20261215-sky1",
       path: "代数射击/index.html", local: true, accent: "#11355c", fresh: true,
-      categories: ["action", "math"], genre: ["环论闯关", "Ring theory"],
-      pitch: ["代数学 I §3.1–4.5，共 12 关。从三扇门中选出正确答案，用金币建塔迎战零因子和单位，闯关后复习错题。",
-        "Algebra I §§3.1–4.5 in 12 stages. Pick one of three gates, spend coins on towers to battle zero divisors and units, then review missed questions."],
-      keys: "三选一 环论门 湮灭塔 商环塔 中国剩余塔 中国剩余定理 模运算 理想 商环 塔防 射击 错题复习 机甲 海上大桥 ring theory quiz annihilator quotient ring Chinese remainder theorem CRT math shooter gates review"
+      categories: ["action", "math"], genre: ["云桥突围", "Cloud run"],
+      pitch: ["冲过一排 +1 蓝门，还是集中火力打出 +99 援军？带队穿越 12 关蒸汽云桥，迎战重甲首领。也可切换到环论模式解题建塔。",
+        "Race through +1 gates or crack a golden vault for 99 reinforcements. Cross 12 sky bridges and defeat the armored bosses, or try ring theory tower defense."],
+      keys: "数字射击 云海远征 云桥 增援 强化 养成 首领 三选一 环论门 湮灭塔 商环塔 中国剩余塔 中国剩余定理 模运算 理想 商环 塔防 射击 错题复习 机甲 海上大桥 ring theory quiz annihilator quotient ring Chinese remainder theorem CRT math shooter gates review cloud run squad"
     },
     {
       id: "endless", title: ["无尽", "Endless"], image: "endless.svg",
