@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--ink:#102a47;--green:#21665c;--rust:#a4502b;--gold:#906223;--line:#d6c6a7;--paper:#fbf8f1;--serif:"Playfair Display","Noto Serif SC","Songti SC",SimSun,serif;--sans:"DM Sans","Noto Sans SC","Microsoft Yahei",sans-serif;--u:min(1vw,1.78vh);color:var(--ink);background:var(--paper);font-family:var(--serif)}
+:root{--ink:#102a47;--green:#21665c;--rust:#a4502b;--gold:#906223;--line:#d6c6a7;--paper:#fbf8f1;--paper-deep:#f0e9db;--serif:"Playfair Display","Noto Serif SC","Songti SC",SimSun,serif;--sans:"DM Sans","Noto Sans SC","Microsoft Yahei",sans-serif;--u:min(1vw,1.78vh);color:var(--ink);background:var(--paper);font-family:var(--serif)}
 :root{
  --ease:cubic-bezier(.2,.7,.18,1);
  --dark:#142e48;
@@ -10,6 +10,7 @@
  --lightshadow:0 4px 12px #4635130a,0 1px 3px #5c42111c,inset 0 1px #fff8;
 }
 body{margin:0;background:var(--paper);color:var(--ink)}
+#stage{background:var(--paper)}
 button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none}button{padding:0;border:0;background:none}button:hover:not(:disabled),a:hover{color:var(--rust)}button:disabled{opacity:.28;cursor:default}:focus-visible{outline:2px solid #c88b29;outline-offset:3px}
 #stage{height:100vh;height:100dvh;max-width:200vh;min-height:370px;margin:auto;padding:0 4.1%;display:grid;grid-template-rows:8.5% minmax(0,1fr);overflow:hidden}
 header,.utils,.heading,nav,#toc,.top{display:flex;align-items:center}
@@ -187,6 +188,92 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .plaque.navy .inkCap{color:#ffda86}
 @keyframes reveal{from{opacity:0;transform:translateY(.4em)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* A fixed column represents one generator, in the reduction and in both sums. */
+.spanModel{position:absolute;inset:0 2%;font:400 4.2cqw/1.3 var(--sans);color:var(--ink);text-align:center}
+.spanModel .katex{font-size:1em}
+.spanModel .exampleHeader,.spanModel .initialRing,.spanModel .rules,.spanModel .worked,.spanModel .rootResult,
+.spanModel .spanIdentity,.spanModel .combinationIdentity,.spanModel .moduleResult{display:flex;align-items:center;justify-content:center}
+.spanModel .exampleHeader{height:17%;font-size:.97em;border-bottom:1px solid var(--line)}
+.spanModel .rootView,.spanModel .spanView{height:83%}
+.spanModel:not([data-step="0"]) .rootView,.spanModel[data-step="0"] .spanView,
+.spanModel:not([data-step="1"]) .reduction,.spanModel:not([data-step="2"]) .combination{display:none}
+.spanModel .initialRing{height:30%;color:var(--green);animation:reveal .88s var(--ease) .18s backwards}
+.spanModel .rootPair{display:flex;gap:6%;padding:0 5%;height:43%}
+.spanModel .rootStudy,.spanModel .generatorRow button,.bitColumn button{border:1px solid #bcaa899e;border-radius:1.7cqw;
+ background:linear-gradient(132deg,#fffefa 4%,var(--paper-deep) 74%,#fffdf8 90%,#f4e9d6);
+ box-shadow:inset 0 1px 1px white,0 .25cqw 0 #b7ab93,0 .9cqw 1.8cqw #5846221a;
+ color:var(--ink);animation:reveal .88s var(--ease) backwards}
+.spanModel .rootStudy{width:50%;padding:0 4.3%;animation-delay:.54s}
+.spanModel .rootStudy:last-child{animation-delay:1.02s}
+.spanModel .rootStudy div{height:50%;display:grid;place-items:center}
+.spanModel .rootStudy div+div{color:var(--green);border-top:1px solid #97b4bd94}
+.spanModel .rootResult{height:27%;font-size:1.16em;color:var(--green);animation:reveal 1.06s var(--ease) 1.6s backwards}
+.spanModel .generatorRow,.spanModel .linearRow{display:grid;grid-template-columns:22% repeat(4,minmax(0,1fr));align-items:center;width:100%}
+.spanModel .generatorRow{height:27%;padding-block:2.2% 1.4%}
+.spanModel .generatorRow>span{font-size:.78em;color:#765025}
+.spanModel .generatorRow button{height:100%;margin-inline:6%;border-radius:1.1cqw;transition:background-color .5s,color .48s,box-shadow .48s}
+.spanModel .generatorRow button:enabled:hover{border-color:var(--metal);color:#814a0c}
+.spanModel .generatorRow button:is([aria-pressed=true],.termInUse){background:var(--navy);color:#fff1c3;border-color:#274c6a;box-shadow:inset 0 1px 1px #ffffff55,0 .34cqw 0 #122e4b,0 .8cqw 1.7cqw #112b4940}
+.spanModel .reduction,.spanModel .combination{height:73%}
+.spanModel .rules{font-size:.91em;color:var(--green);height:25%}
+.spanModel .worked{height:29%;gap:.27em;font-size:1.12em;white-space:nowrap}
+.spanModel .worked>span{animation:reveal .83s var(--ease) calc(.16s + var(--j)*.68s) backwards}
+.spanModel .worked>span:last-child{color:#935319}
+.spanModel .spanIdentity{height:28%;border-top:1px solid var(--line);font-size:1.04em;animation:reveal 1s var(--ease) 1.96s backwards}
+.spanModel .detailHint{font-size:.68em;color:#5a6f81;animation:reveal 1s var(--ease) 2.1s backwards}
+.spanModel .linearRow{height:26%;color:var(--ink);border-bottom:1px solid #b6c8cb99;animation:reveal .96s var(--ease) .2s backwards}
+.spanModel .linearRow:nth-child(2){animation-delay:1.06s}
+.spanModel .linearRow:hover,.spanModel .linearRow[aria-pressed=true]{background:linear-gradient(90deg,transparent,#dbebe8bd,transparent)}
+.spanModel .linearRow .zero{color:#657888;font-size:.85em}
+.spanModel .linearRow .weight{color:#955419;font-size:1.14em}
+.spanModel .combinationIdentity{height:24%;font-size:.81em;color:#3f5f71}
+.spanModel .combinationIdentity>span{font-size:1.19em;animation:reveal .73s var(--ease) both}
+.spanModel .moduleResult{height:24%;color:var(--green);font-size:1.09em;animation:reveal .9s var(--ease) 1.94s backwards}
+/* Distinct, nested sets. The outer edge, underside and specular reflection
+   stay attached to the same surface as the two inner sets coincide. */
+.setGlass{--rim:#53718b;--deep:#668ba5;--wash:#c2d7e4;--top:#f8fcff;--light:#e7f2f9;
+ border-radius:50%;isolation:isolate;pointer-events:none;
+ background:linear-gradient(148deg,var(--rim),var(--top) 18%,var(--deep) 41%,var(--light) 60%,var(--rim) 83%);
+ box-shadow:0 .7cqw .15cqw -.12cqw var(--rim),0 1.3cqw 1.3cqw -.55cqw #1d354c33,0 2.25cqw 3.7cqw -.6cqw #1a2d3e26;
+ transition:left 1.36s var(--ease),width 1.36s var(--ease),height 1.36s var(--ease),opacity .94s ease .36s;
+ animation:settleGlass .94s var(--ease) var(--arrival,0s) backwards}
+.setGlass:before,.setGlass:after{content:"";position:absolute;inset:.24cqw;border-radius:inherit}
+.setGlass:before{
+ background:radial-gradient(ellipse 68% 64% at 45% 108%,var(--top),transparent 76%),
+  radial-gradient(ellipse 54% 38% at 41% 0%,#ffffffce,transparent),
+  linear-gradient(149deg,var(--wash),var(--light) 37%,var(--wash) 80%,var(--light));
+ box-shadow:inset 0 .3cqw .33cqw #ffffffdb,inset 0 -.26cqw .38cqw #ffffffba,inset 0 -1.65cqw 2.3cqw -.7cqw var(--deep)}
+.setGlass:after{inset:.87cqw .98cqw 1cqw;
+ background:radial-gradient(ellipse 56% 192% at 127% -94%,transparent 84%,#ffffff6b 86%,#ffffff20 93%,transparent 95%),
+ linear-gradient(124deg,transparent 9%,#ffffff48 15%,#ffffff08 23%,transparent 29%);
+ border-top:.13cqw solid #ffffffc9;border-bottom:.19cqw solid #ffffffad}
+.setGlass.integrals{--rim:#447770;--deep:#77a49b;--wash:#b4d6ce;--top:#e9f6ef;--light:#d3ece3;--arrival:.21s}
+.setGlass.baseRing{--rim:#ac7735;--deep:#ca9751;--wash:#eac17d;--top:#fff0c9;--light:#fce6b5;--arrival:.42s}
+.setGlass.merged{opacity:0}
+@keyframes settleGlass{from{opacity:0;transform:translate(-50%,-57%) scale(.97)}}
+.setSymbol{font-weight:500;text-shadow:0 .1cqw .24cqw #fffc;transition:left 1.36s var(--ease),opacity .45s ease}
+.setSymbol.fused{opacity:0}
+.spanModel .generatorRow button:disabled{opacity:1}
+.spanModel .generatorRow button:enabled[aria-pressed=true]:hover{color:#ffecaf}
+.spanModel .combinationIdentity{animation:reveal .81s var(--ease) .84s backwards}
+.residueModel{position:absolute;inset:0 3%;display:grid;grid-template-rows:17% 50% 16% 17%;font:400 4.2cqw/1.3 var(--sans);text-align:center}
+.residueModel .katex{font-size:1em}
+.residueHeading,.bitCaption,.bitResult{align-content:center}
+.residueHeading{border-bottom:1px solid var(--line)}
+.bitGrid{display:grid;grid-template-columns:repeat(3,1fr);margin:2% 4%}
+.bitColumn{display:grid;grid-template-rows:26% 45% 29%;align-items:center;justify-items:center}
+.bitColumn+.bitColumn{border-left:1px solid #c4b18c57}
+.bitColumn button{width:67%;height:88%;font-size:1.38em;transition:box-shadow .6s,color .55s,border-color .5s}
+.bitColumn button:disabled{opacity:1}
+.bitColumn button>span,.bitResult>span{display:inline-block;animation:reveal .74s var(--ease) both}
+.bitColumn button:enabled:hover{outline:1px solid #a5752a;outline-offset:3px}
+.bitColumn.equalBit button{background:var(--navy);color:#ffe8aa;border-color:#274c6a;box-shadow:var(--darkshadow)}
+.bitValue{color:var(--green)}
+.equalBit .bitValue{color:#8b5212}
+.bitCaption{border-top:1px solid var(--line);color:var(--green);font-size:.99em}
+.residueModel[data-step="0"] .bitCaption{font-size:.8em}
+.bitResult{color:#935319;font-size:1.14em}
+.residueModel[data-step="1"] .bitResult{font-size:.74em;color:#4f6371}
 /* The left-hand calculation uses real, independently moving entries. */
 .adjDemo,.equations,.product{position:absolute;inset:0;text-align:center;line-height:1.25}
 .adjDemo{font-size:4cqw;font-family:var(--sans)}

@@ -1,8 +1,8 @@
 (() => {
 'use strict';
 const $=sel=>document.querySelector(sel), pages=window.lesson, menu=$('#menu'),page=$('#page');
-const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','曲线的整闭包'];
-const starts=['integral','finite','subring','basis','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
+const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线的整闭包'];
+const starts=['integral','finite','subring','basis','primitive','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
 const pause=pages.findIndex(p=>p.id==='pause');
 const period=k=>k===pause?1:k>pause?2:0;
 const times=['13:50 – 14:35','14:35 – 14:50','14:50 – 15:35'], names=['第一课时','课间','第二课时'];
@@ -23,7 +23,7 @@ function typeset(line){
  const [prose,equation]=line.split('§');
  return tex(prose)+(equation?math(equation,true):'');
 }
-const icons=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
+const icons=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ'];
 $('#chapters').innerHTML=chapters.map((name,n)=>'<button data-page="'+starts[n]+'"><span>'+icons[n]+'</span> '+name+'</button>').join('');
 const outline=pages.map((p,i)=>{
  elapsed[period(i)]+=p.min;
@@ -61,6 +61,8 @@ const proofLabels={
  finiteness:['适用范围','反例','反证'],
  basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
  integers:['证明','反向包含','有限性'],
+ primitive:['数域','清分母','整闭包'],nonmonogenic:['模 2','假设','矛盾'],
+ valuation:['整元','分式','判别'],
  'cusp-ring':['代入','带余除法','核与像'],'cusp-normal':['分式域','整性','整闭包'],
  'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']
 };
@@ -225,7 +227,8 @@ page.addEventListener('touchend',e=>{
  if(!touch)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
  if(Math.abs(dx)>54&&Math.abs(dx)>1.6*Math.abs(dy)){ignoreUntil=Date.now()+500;move(dx<0?1:-1)}touch=null;
 },{passive:true});
-$('#stage').onclick=e=>{if(!e.target.closest(control)&&!e.target.closest('header')&&Date.now()>ignoreUntil&&!getSelection().toString())move(e.clientX<innerWidth*.22?-1:1)};
+// A diagram may replace the clicked formula while handling its button press.
+$('#stage').onclick=e=>{if(!e.composedPath().some(el=>el.matches?.(control))&&!e.target.closest('header')&&Date.now()>ignoreUntil&&!getSelection().toString())move(e.clientX<innerWidth*.22?-1:1)};
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
  const k=e.key.toLowerCase();
@@ -239,7 +242,7 @@ document.addEventListener('keydown',e=>{
  else if(['arrowleft','arrowup','pageup','backspace'].includes(k))move(-1);
  else if(k==='home')paint(0);else if(k==='end')paint(pages.length-1,3);
  else if(k==='r')paint(ix,0,true);else if(k==='f'||k==='f11')full();
- else if(k>='1'&&k<='5'&&k.length===1)paint(starts[+k-1]);else return;e.preventDefault();
+ else if(k>='1'&&+k<=starts.length&&k.length===1)paint(starts[+k-1]);else return;e.preventDefault();
 });
 document.addEventListener('pointerdown',e=>{if(e.target.dataset)delete e.target.dataset.focused},true);
 function navigate(){

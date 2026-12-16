@@ -78,7 +78,114 @@ function mountAdjugate(host,initial){
  show(initial);
  return {update:show,destroy(){running.forEach(a=>a.cancel());root.remove()}};
 }
+// In Z[sqrt(2),sqrt(3)] the difference and product live in the very
+// same finite span. Keep the generators in fixed columns across both steps.
+function mountSubring(host,initial){
+ const root=document.createElement('div');
+ root.className='spanModel';
+ const math=x=>'<span>'+raw(x)+'</span>';
+ const letters=['1','u','v','uv'];
+
+ const examples=[
+  ['u^2v^2','2@cdot3','6@cdot 1'],
+  ['u^3v^2','u@cdot u^2v^2','6u'],
+  ['u^2v^3','v@cdot u^2v^2','6v'],
+  ['u^3v^3','uv@cdot u^2v^2','6uv']
+ ];
+ const roots=[['u','2'],['v','3']].map(([x,n])=>
+  '<div class="rootStudy"><div>'+math('T^2-'+n)+'</div><div>'+math(x+'^2-'+n+'=0')+'</div></div>').join('');
+ const generators=letters.map((x,i)=>'<button type="button" aria-label="演示降次到 '+x+'" data-power="'+i+'">'+math(x)+'</button>').join('');
+ const combination=(name,terms,description)=>
+  '<button type="button" class="linearRow" aria-label="'+description+'">'+math(name)+terms.map(v=>'<span class="'+(v?'weight':'zero')+'">'+raw(String(v))+'</span>').join('')+'</button>';
+ root.innerHTML=
+  '<div class="exampleHeader">'+math('R=@mathbb Z,@quad L=@mathbb R,@qquad u=@sqrt{2},@quad v=@sqrt{3}')+'</div>'+
+  '<div class="rootView">'+
+   '<div class="initialRing">'+math('r@in@mathbb Z@quad@Longrightarrow@quad (T-r)@big|_{T=r}=0')+'</div>'+
+   '<div class="rootPair">'+roots+'</div>'+
+   '<div class="rootResult">'+math('u,v@in@overline{@mathbb Z}^{@,@mathbb R}')+'</div></div>'+
+  '<div class="spanView">'+
+   '<div class="generatorRow"><span>生成元</span>'+generators+'</div>'+
+   '<div class="reduction"><div class="rules">'+math('u^2=2,@qquad v^2=3')+'</div>'+
+    '<div class="worked"></div><div class="spanIdentity">'+math('A=@mathbb Z+@mathbb Zu+@mathbb Zv+@mathbb Zuv')+'</div>'+
+    '<div class="detailHint">点选上方生成元，查看对应的降次</div></div>'+
+   '<div class="combination">'+combination('u-v',[0,1,-1,0],'差的系数，零、一、负一、零')+
+    combination('uv',[0,0,0,1],'积的系数，零、零、零、一')+
+    '<div class="combinationIdentity"></div><div class="moduleResult">'+math('u-v,@ uv@in A@subseteq@overline{@mathbb Z}^{@,@mathbb R}')+'</div></div></div>';
+ host.replaceChildren(root);
+ const get=s=>root.querySelector(s),keys=Array.from(root.querySelectorAll('[data-power]')),rows=Array.from(root.querySelectorAll('.linearRow'));
+ let step=-1,choice=1;
+ function reduce(i){
+  choice=i;
+  keys.forEach((k,j)=>k.setAttribute('aria-pressed',String(i===j)));
+  get('.worked').innerHTML=examples[i].map((part,j)=>'<span style="--j:'+j+'">'+raw((j?'=':'')+part)+'</span>').join('');
+ }
+ function combine(i){
+  const coefficients=[[0,1,-1,0],[0,0,0,1]][i];
+  keys.forEach((k,j)=>k.classList.toggle('termInUse',!!coefficients[j]));
+  rows.forEach((r,j)=>r.setAttribute('aria-pressed',String(i===j)));
+  get('.combinationIdentity').innerHTML=math(i===0?'u-v=1@cdot u+(-1)@cdot v=@sqrt2-@sqrt3':'uv=@sqrt2@cdot@sqrt3=@sqrt6');
+ }
+ keys.forEach((k,i)=>k.onclick=()=>reduce(i));
+ rows.forEach((r,i)=>r.onclick=()=>combine(i));
+ function show(s){
+  if(step===s)return;
+  step=s;root.dataset.step=s;
+  keys.forEach(k=>{k.disabled=s!==1;k.removeAttribute('aria-pressed');k.classList.remove('termInUse')});
+  if(s===1)reduce(choice);
+  if(s===2)combine(0);
+ }
+ show(initial);
+ return {update:show,destroy(){root.remove()}};
+}
+
+// Modulo 2 a single generator b can never separate all three coordinates.
+// Keep the chosen b while moving between the hypothesis and contradiction.
+function mountResidues(host,initial){
+ const root=document.createElement('div');
+ root.className='residueModel';
+ const bit=(_,i)=>'<div class="bitColumn"><div class="bitName"></div>'+
+  '<button type="button" data-bit="'+i+'"></button><div class="bitValue"></div></div>';
+ const b=[1,0,0];
+ root.innerHTML='<div class="residueHeading"></div><div class="bitGrid">'+b.map(bit).join('')+
+  '</div><div class="bitCaption"></div><div class="bitResult" aria-live="polite"></div>';
+ host.replaceChildren(root);
+ const el=s=>root.querySelector(s),cols=Array.from(root.querySelectorAll('.bitColumn'));
+ let step;
+ function paint(){
+  const coords=step?b:[1,0,0];
+  const [i,j]=coords[0]===coords[1]?[0,1]:coords[0]===coords[2]?[0,2]:[1,2];
+  cols.forEach((col,k)=>{
+   const key=col.querySelector('button');
+   const same=!!step&&coords[k]===coords[i];
+   col.classList.toggle('equalBit',same);
+   col.querySelector('.bitName').innerHTML=raw(step?'b_'+(k+1):'@mathbb F_2');
+   key.disabled=!step;
+   key.setAttribute('aria-label','第 '+(k+1)+' 个坐标为 '+coords[k]+(step?'，切换取值':''));
+   if(key.dataset.value!==String(coords[k])){
+    key.dataset.value=coords[k];key.innerHTML='<span>'+raw(String(coords[k]))+'</span>';
+   }
+   col.querySelector('.bitValue').innerHTML=raw(step?'f('+coords[k]+')':'@mathfrak p_'+(k+1));
+  });
+  const missing=coords.map((_,k)=>Number(k===i)).join(',');
+  el('.bitCaption').innerHTML=step?raw('b_'+(i+1)+'=b_'+(j+1)+'@quad@Longrightarrow@quad f(b_'+(i+1)+')=f(b_'+(j+1)+')'):
+   '三个投影的核在 '+raw('@mathcal O_K')+' 中给出三个素理想';
+  el('.bitResult').innerHTML=step===2?'<span>'+raw('('+missing+')@notin@mathbb F_2[b]')+'</span>':
+   step===1?'点选任一坐标，在 0 与 1 之间切换':raw('2@mathcal O_K=@mathfrak p_1@mathfrak p_2@mathfrak p_3');
+ }
+ cols.forEach((col,i)=>col.querySelector('button').onclick=()=>{b[i]=1-b[i];paint()});
+ function show(s){
+  step=s;root.dataset.step=s;
+  el('.residueHeading').innerHTML=s?'取任意 '+raw('b=(b_1,b_2,b_3)@in@mathbb F_2^3'):
+    raw('@theta@pmod{2@mathcal O_K}@quad@longmapsto@quad(1,0,0)');
+  paint();
+ }
+ show(initial);
+ return {update:show,destroy(){root.remove()}};
+}
+
 window.mountDiagram=function(host,kind,initial){
+ if(kind==='subring')return mountSubring(host,initial);
+ if(kind==='nonmonogenic')return mountResidues(host,initial);
  if(kind==='matrix')return mountAdjugate(host,initial);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const root=document.createElement('div');root.className='diagram';
@@ -98,7 +205,7 @@ window.mountDiagram=function(host,kind,initial){
  finish('wireCore',[[0,'447fa6'],[18,'3189b6'],[36,'2d9bc7'],[50,'819ebb'],[67,'4d6e92'],[82,'7f9fbb'],[100,'365472']]);
  finish('wireLight',[[0,'bde2f5',.58],[22,'aedefb',.71],[38,'baf3fe',.82],[56,'e1f6fa',.86],[78,'d2e8f2',.86],[100,'aecfe2',.65]]);
  finish('silverTerminal',[[0,'f5fcff'],[22,'a5c1d2'],[39,'e6f7ff'],[55,'799cb4'],[72,'bed8e7'],[100,'57788f']]);
- const shapes=part('g',{},svg), wires=part('g',{},svg), accents=part('g',{},svg);
+ const shapes=part('g',{},svg), wires=part('g',{},svg);
  const layers=new Map(),edges=new Map(),timers=new Map();
  let step=initial,enter=true,used,edgeSet;
  const at=(...v)=>v[step],tone=n=>step>n?'gold':step===n?'navy':'mist';
@@ -174,8 +281,8 @@ window.mountDiagram=function(host,kind,initial){
    const joint=part('g',{class:'solderJoint','data-side':side,transform:'translate('+pt.x+' '+pt.y+')'},group);
    part('path',{d:cap,fill:'url(#silverTerminal)'},joint);
   }
-  if(!['subring','coeff'].includes(kind))weld(from,line.getPointAtLength(1));
-  if(!['subring','denominator'].includes(kind))weld(to,line.getPointAtLength(len-1));
+  if(kind!=='coeff')weld(from,line.getPointAtLength(1));
+  if(kind!=='denominator')weld(to,line.getPointAtLength(len-1));
  }
  function edge(name,d,active,delay=0,blue=false,wire=true,width=2.6,track=true){
   edgeSet.add(name);
@@ -223,14 +330,6 @@ window.mountDiagram=function(host,kind,initial){
   for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);
   return el;
  }
- function bead(id,x,y,c,r=4.6){
-  shape(id+'r','circle',{cx:x,cy:y,r:r+3.2,fill:'#fffaf0',stroke:c,'stroke-opacity':.6,'stroke-width':1},accents);
-  shape(id,'circle',{cx:x,cy:y,r,fill:c},accents);
- }
- function oval(id,x,y,rx,ry,c,opacity=.15){
-  const el=shape(id,'ellipse',{cx:x,cy:y,rx,ry,stroke:c,'stroke-width':1.6,fill:c,'fill-opacity':opacity});
-  el.style.transition='cx .68s var(--ease),rx .68s var(--ease),ry .68s var(--ease),fill .55s,stroke .55s';
- }
  function reveal(id,x,y,exp,sz=25,c=navy){label(id,x,y,exp,sz,c,false,235)}
  const line=(id,d,color='#bca680',stroke=1,dash='')=>shape(id,'path',{d,fill:'none',stroke:color,'stroke-width':stroke,'stroke-dasharray':dash});
  function draw(){
@@ -251,16 +350,17 @@ window.mountDiagram=function(host,kind,initial){
   }
   case 'inside':{
    const closed=step===2;
-   oval('outer',300,162,267,144,'#6488a3',.078);
-   oval('middle',closed?216:254,162,closed?129:190,closed?88:109,'#2e786b',.10);
-   oval('inner',216,162,closed?129:103,closed?88:72,closed?'transparent':'#ae7b32',closed?0:.12);
-   label('domain',499,163,step?'Q(R)':'L',26,navy);
-   if(closed)label('coincide',218,163,'R=@bar R',31,pine);
-   else{
-    label('core',215,163,'R',34,gold);
-    label('mid',381,163,step?'@bar R':'@bar R^{@,L}',28,pine);
-   }
-   panel('result',300,350,397,63,closed?'navy':'gold','',at('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','@bar R=R'),26,250);
+   // Separate the symbolic labels from the disks so they stay crisp during motion.
+   const disk=(key,x,w,h,tone)=>inkNode(key,x,153,w,h,'setGlass '+tone,'',20);
+   const sigil=(key,x,tex,size,color,extra='')=>inkNode(key,x,153,0,0,'setSymbol '+extra,
+    '<span style="color:'+color+'">'+raw(tex)+'</span>',size,195);
+   disk('outer',300,540,275,'ambient');
+   disk('middle',closed?208:248,closed?245:384,closed?153:209,'integrals');
+   disk('inner',closed?208:192,closed?245:224,closed?153:143,'baseRing'+(closed?' merged':''));
+   sigil('domain',closed?448:495,step?'Q(R)':'L',27,navy);
+   sigil('mid',closed?208:365,step?'@bar R':'@bar R^{@,L}',30,'#104e48',closed?'fused':'');
+   sigil('core',closed?208:192,closed?'R=@bar R':'R',closed?30:35,closed?'#104e48':'#643d0a');
+   label('result',300,354,at('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','R=@bar R@subseteq Q(R)'),28,navy,false,505);
    break;
   }
   case 'field':{
@@ -333,17 +433,6 @@ window.mountDiagram=function(host,kind,initial){
     panel('sum',300,315,468,90,'navy','',step?'S=Re_1+@cdots+Re_m':'s=r_1e_1+r_2e_2+@cdots+r_me_m',25,490);
    }break;
   }
-  case 'subring':{
-   oval('field',300,171,262,148,'#6c8ca3',.084);
-   oval('small',275,171,168,111,'#267264',.088);
-   label('L',490,115,'L',26);label('ring',275,91,'R[u,v]',26,pine);
-   bead('u',196,161,gold);bead('v',354,161,gold);
-   label('u',196,132,'u',23,gold);label('v',354,132,'v',23,gold);
-   edge('a','M196 161 Q196 209 230 209',step===2,160);
-   edge('b','M354 161 Q354 209 320 209',step===2,210);
-   if(step===2)label('results',275,213,'u-v,@ uv',19,gold);
-   reveal('conclusion',300,357,at('R@subseteq@bar R^{@,L}','R@subseteq R[u,v]@subseteq L','R[u,v]@subseteq@bar R^{@,L}'),26);break;
-  }
   case 'coeff':{
    // Terms and drop lines share the same abscissas.
    const tex=['z^n+','c_{n-1}','z^{n-1}+@cdots+','c_1','z+','c_0','=0'];
@@ -379,11 +468,17 @@ window.mountDiagram=function(host,kind,initial){
    break;
   case 'tower':{
    note('title',300,31,'代数整数的次数可以任意大',20,navy);
+   if(enter){
+    for(const [id,shade,core] of [['jade','#164e47','#509b8b'],['amber','#976121','#e9b560']]){
+     const fill=part('radialGradient',{id:'degree-'+id,cx:'.33',cy:'.24',r:'.78'},defs);
+     for(const [offset,c] of [[0,'#ffffff'],[.23,core],[.84,shade],[1,core]])part('stop',{offset,'stop-color':c},fill);
+    }
+   }
    for(let i=1;i<=6;i++){
     const x=41+74*i;
     for(let j=0;j<i;j++){
      const c=step===2&&i>4?gold:pine;
-     const pt=shape('d'+i+'-'+j,'circle',{cx:x,cy:254-33*j,r:10,fill:c,'fill-opacity':.14,stroke:c,'stroke-width':1.6});
+     const pt=shape('d'+i+'-'+j,'circle',{cx:x,cy:254-33*j,r:9.6,fill:'url(#degree-'+(c===gold?'amber':'jade')+')',stroke:c,'stroke-width':.9});
      if(enter&&!reduced.matches)pt.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:680,delay:i*96+j*103,fill:'backwards'});
     }
     label('root'+i,x,291,i===1?'2':'@sqrt['+i+']{2}',21);
@@ -468,6 +563,43 @@ window.mountDiagram=function(host,kind,initial){
     label('poly',300,122,'b_0+b_1@alpha+@cdots+b_{d-1}@alpha^{d-1}',29);
     [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,227,106,74,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,160+i*85));
     reveal('quadratic',300,342,'@mathbb Z[@sqrt2]=@mathbb Z@oplus@mathbb Z@sqrt2',29,pine);
+   }
+   break;
+  }
+  case 'primitive':{
+   label('radicals',300,31,'u=@sqrt2,@quad v=@sqrt3,@quad@beta=u+v',27);
+   panel('sum',149,124,235,78,'navy','','@beta=v+u',28,170);
+   panel('inverse',451,124,235,78,step?'navy':'gold','','@beta^{-1}=v-u',28,480);
+   if(step===0){
+    label('product',300,235,'(v+u)(v-u)=v^2-u^2=3-2=1',26,pine,false,730);
+    note('inverseNote',300,327,'从一个和，可以求出两个根式的差',21,gold,1120);
+   }else{
+    label('first',149,218,'u=@dfrac{@beta-@beta^{-1}}{2}',26,pine,false,110);
+    label('second',451,218,'v=@dfrac{@beta+@beta^{-1}}{2}',26,pine,false,440);
+    label('field',300,step===1?326:299,'@mathbb Q(@sqrt2,@sqrt3)=@mathbb Q(@beta)',29,navy,false,710);
+    if(step===2)reveal('ring',300,360,'@overline{@mathbb Z[@sqrt2,@sqrt3]}=@overline{@mathbb Z[@beta]}',26,gold);
+   }
+   break;
+  }
+  case 'valuation':{
+   if(step<2){
+    const fraction=step===1;
+    note('vExample',300,26,'有理数域中的赋值',20,gold);
+    label('factor',300,97,fraction?'@dfrac{12}{5}=2^2@cdot 3^1@cdot 5^{-1}':'12=2^2@cdot 3^1@cdot 5^0',30);
+    [2,3,5].forEach((p,i)=>{
+     const value=[2,1,fraction?-1:0][i];
+     const x=102+i*198;
+     panel('prime'+p,x,222,162,108,value<0?'navy':'mist','','v_'+p+'@!@left('+(fraction?'@tfrac{12}{5}':'12')+'@right)='+value,22,220*i);
+    });
+    label('vAnswer',300,342,fraction?'v_5(12/5)=-1<0@quad@Longrightarrow@quad 12/5@notin@mathbb Z':
+     'v_2(12)=2,@qquad 2^2@mid 12,@quad 2^3@nmid 12',24,fraction?clay:pine,false,750);
+   }else{
+    note('back',300,22,'回到戴德金的三次数域',20,gold);
+    label('split',300,78,'2@mathcal O_K=@mathfrak p_1@mathfrak p_2@mathfrak p_3,@qquad @theta@longmapsto(1,0,0)',25);
+    label('unit',300,149,'@theta@notin@mathfrak p_1@quad@Longrightarrow@quad v_{@mathfrak p_1}(@theta)=0',26,pine,false,250);
+    label('prime2',300,210,'@mathfrak p_1@mid (2),@quad @mathfrak p_1^2@nmid(2)@quad@Longrightarrow@quad v_{@mathfrak p_1}(2)=1',23,pine,false,520);
+    label('negative',300,285,'v_{@mathfrak p_1}@!@left(@dfrac{@theta}2@right)=0-1=-1',28,clay,false,780);
+    label('obstruction',300,360,'@theta/2@notin@mathcal O_K',30,navy,false,1050);
    }
    break;
   }

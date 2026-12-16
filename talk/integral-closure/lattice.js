@@ -51,7 +51,7 @@
 
     let step = clamp(Number(initial) || 0, 0, 2);
     let start = performance.now(), from = Math.max(0, step - 1), progress = from;
-    const born = step === 0 ? start : start - 10000;
+    let born = step === 0 ? start : start - 10000;
     // Separate the time for mathematical construction from the short
     // camera adjustment after a pointer release. Never queue transitions.
     const pace = norm ? [1610,2240,2170] : [1570,1930,2240];
@@ -148,14 +148,92 @@
         break;
       }
     }
+    // Use a single light direction throughout. Tiny markers are rendered
+    // once at high resolution so translating a whole row stays inexpensive.
+    function tint(gradient, stops) {
+      for(const [at,c] of stops) gradient.addColorStop(at,c);
+      return gradient;
+    }
+    const gems=new Map();
+    function bead(color) {
+      if(gems.has(color)) return gems.get(color);
+      const icon=document.createElement('canvas');
+      icon.width=icon.height=80;
+      const g=icon.getContext('2d');
+      g.translate(40,40);
+      const [light,mid,dark]=color===teal ? ['#70b9a8','#287e70','#123e3c'] :
+        color===gold ? ['#ffe4a2','#cb9444','#7d521b'] : ['#f2a070','#bc5d33','#6e311e'];
+      const fill=(cx,cy,r,c)=>{
+        g.beginPath();g.arc(cx,cy,r,0,tau);g.fillStyle=c;g.fill();
+      };
+      fill(2,5,34,tint(g.createRadialGradient(2,5,13,2,5,34),
+        [[0,'#0a293e52'],[.47,'#0a293e2a'],[1,'#0a293e00']]));
+      fill(0,0,25,'#fffef7');
+      fill(0,0,20,tint(g.createRadialGradient(-7,-10,1,-2,-2,24),
+        [[0,light],[.33,mid],[.72,color],[1,dark]]));
+      fill(-6,-8,8,tint(g.createRadialGradient(-6,-8,0,-6,-8,8),
+        [[0,'#ffffffc0'],[.34,'#fffeff72'],[1,'#ffffff00']]));
+      gems.set(color,icon);
+      return icon;
+    }
     function point(p, color, r, a = 1) {
-      disk(p, r + 1.4, paper, a);
-      disk(p, r, color, a);
+      if(a<.001) return;
+      opacity(a);
+      ctx.drawImage(bead(color),p[0]-2*r,p[1]-2*r,4*r,4*r);
     }
     function mark(p, color, a = 1, r = 5) {
-      disk(p, r + 4, paper, a*.85);
-      disk(p, r + 4, color, a, true, 1.1);
-      disk(p, r, color, a);
+      if(a<.001) return;
+      const [cx,cy]=p, outer=r+4;
+      const rim=tint(ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r),
+        [[0,'#ffffff'],[.56,'#faf8ee'],[1,color+'61']]);
+      disk(p,outer,rim,a);
+      disk(p,outer,color,.93*a,true,1.15);
+      point(p,color,r,a);
+    }
+    // The static varnish has no geometric meaning. Keep it in a separate
+    // transparent image; both actual radii and all points stay vector-exact.
+    let lens;
+    function glass(center,radius,alpha) {
+      if(alpha<.001) return;
+      const [cx,cy]=center;
+      if(!lens) {
+        lens=document.createElement('canvas');
+        lens.width=lens.height=640;
+        const g=lens.getContext('2d');
+        g.setTransform(256,0,0,256,320,320);
+        g.save();
+        g.beginPath();g.rect(-1.25,-1.25,2.5,2.5);g.moveTo(1,0);
+        g.arc(0,0,1,0,tau);
+        g.clip('evenodd');
+        g.fillStyle=tint(g.createRadialGradient(.026,.064,.88,.026,.064,1.16),
+          [[0,'#062d3434'],[.32,'#062d3426'],[.55,'#062d3411'],[1,'#062d3400']]);
+        g.fillRect(-1.25,-1.25,2.5,2.5);
+        g.restore();
+        g.beginPath();g.arc(0,0,1,0,tau);g.clip();
+        const wash=(gradient,stops)=>{
+          g.fillStyle=tint(gradient,stops);g.fillRect(-1,-1,2,2);
+        };
+        wash(g.createLinearGradient(-.6,-.8,.6,.8),[
+          [0,'#82ccbb77'],[.18,'#b9e6dc6c'],[.43,'#eaf6ee48'],
+          [.70,'#aedccc54'],[1,'#4e998d72']
+        ]);
+        wash(g.createRadialGradient(0,0,.61,0,0,1),[
+          [0,'#348c8200'],[.60,'#348c8210'],[.87,'#21665c2a'],
+          [.95,'#bcfff061'],[1,'#163d433c']
+        ]);
+        // Broad diffuse reflection, then the narrow polished lip.
+        wash(g.createLinearGradient(-.47,-.88,.47,.88),[
+          [0,'#ffffff15'],[.11,'#ffffff7c'],[.25,'#ffffff35'],
+          [.31,'#ffffff54'],[.345,'#ffffff04'],[.8,'#ffffff00'],[1,'#fbffe765']
+        ]);
+        g.lineWidth=.017;
+        g.strokeStyle=tint(g.createLinearGradient(-.56,-.83,.56,.83),[
+          [0,'#fffffffc'],[.35,'#ffffff13'],[.63,'#ffffff05'],[1,'#ebffffd2']
+        ]);
+        g.beginPath();g.arc(0,0,.977,0,tau);g.stroke();
+      }
+      opacity(alpha);
+      ctx.drawImage(lens,cx-1.25*radius,cy-1.25*radius,2.5*radius,2.5*radius);
     }
     function cart(X,Y) { return [origin[0] + X*unit, origin[1] - Y*unit]; }
     const at = (i,j) => cart(...pair(i,j));
@@ -364,11 +442,18 @@
         const sweep=unitSweep*tau-Math.PI/2;
         const pen=[q[0]+unit*Math.cos(sweep),q[1]+unit*Math.sin(sweep)];
         const tracing=Math.sin(Math.PI*unitSweep);
-        disk(q,unit,teal,.045*bound);
+        glass(q,unit,ramp(progress,1.06,1.85));
         line([q,pen],teal,1.2,.66*tracing);
-        disk(pen,3.8,teal,tracing);
-        disk(q,unit,teal,.9,true,1.65,unitSweep);
-        disk(q,h*unit,gold,.92*bound,true,1.25,ramp(progress,1.29,1.98),[4.5,4]);
+        const edge=tint(ctx.createLinearGradient(q[0]-.6*unit,q[1]-.8*unit,q[0]+.6*unit,q[1]+.8*unit),
+          [[0,'#38847c'],[.5,teal],[1,'#123f43']]);
+        disk(q,unit,edge,1,true,1.65,unitSweep);
+        point(pen,teal,3.9,tracing);
+        // Choose a whole number of dash periods on the inner circumference.
+        const arc=ramp(progress,1.29,1.98);
+        const period=tau*h*unit/Math.max(12,Math.round(tau*h*unit/8.7));
+        const dashes=[period*.49,period*.51];
+        disk(q,h*unit,paper,.84*bound,true,2.8,arc,dashes);
+        disk(q,h*unit,'#996c2d',.98*bound,true,1.38,arc,dashes);
       }
       if (choose) {
         const t = ramp(progress,.54,.98);
@@ -376,7 +461,7 @@
         if (choose > .5) for (const p of corners) reserve(p,5);
         for (const i of [0,2]) {
           line([q,corners[i]],gold,1.25,.8*bound,[4,3]);
-          disk(corners[i],3.6,gold,bound);
+          point(corners[i],gold,3.9,bound);
         }
       }
       axes(.60);
@@ -390,7 +475,7 @@
         line([O,footX,crossing,footY,O],clay,1.4,.72*projection,[4,4]);
         if (progress>0) {
           line([z,crossing],clay,1.5,projection);
-          disk(crossing,4.8,teal,projection);
+          point(crossing,teal,4.8,projection);
         }
       }
       const basis = 1-choose;
@@ -426,7 +511,7 @@
         mark(q,teal,ramp(progress,.615,.826),font*.29);
       }
       mark(z,clay,1,font*.32);
-      disk(z,font*.32 + (drag ? 12 : 9),clay,drag ? .15 : .32,true,1.2);
+      disk(z,font*.32 + (drag ? 12 : 9),clay,drag ? .34 : .25,true,1.15);
       reserve(z,font*.35+7);
       if (error > .05) reserve(q,font*.36+3);
       // Place captions on the side opposite the residual vector.
@@ -473,6 +558,8 @@
       raf = 0;
       if (disposed || !visible) return;
       if (!W || !H) return;
+      // A change back from reduced motion must not rewind a finished sweep.
+      if (motion.matches) start=born=panTime=-Infinity;
       const t = motion.matches ? 1 : clamp((time-start)/duration());
       progress = from + (step-from) * t;
       const intro = motion.matches ? 1 : clamp((time-born)/pace[0]);

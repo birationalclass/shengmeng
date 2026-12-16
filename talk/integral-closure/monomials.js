@@ -127,8 +127,56 @@
     }
   }
 
+  // These three illustrations use the same light direction as the nuclei.
+  // Paint the rims and reflections below the type; the formula stays sharp.
+  let lensId=0;
+  function lenses(root) {
+    const defs=tag(root,'defs'), prefix='mono-lens-'+(++lensId)+'-';
+    function paint(name,stops,attrs={},linear=false) {
+      const id=prefix+name;
+      const material=tag(defs,linear?'linearGradient':'radialGradient',{id,...attrs});
+      for(const [offset,color,opacity=1] of stops)
+        tag(material,'stop',{offset:offset+'%','stop-color':color,'stop-opacity':opacity});
+      return 'url(#'+id+')';
+    }
+    const reflection=paint('glint',[[0,'#fff',.86],[43,'#fff',.39],[100,'#fff',0]]);
+    const shadow=paint('shadow',[[0,'#153449',.27],[48,'#203e54',.12],[100,'#203e54',0]]);
+    const metal=paint('rim',[[0,'#ffedc1'],[26,'#aa762f'],[46,'#e9c17c'],
+      [63,'#fbeac2'],[83,'#90632c'],[100,'#f8cf85']],{x1:'.1',y1:'.1',x2:'.8',y2:'.95'},true);
+    const surfaces={
+      navy:['#719ab6','#365f83','#163f62','#0d273f','#5486a3','#102c49'],
+      jade:['#85bbb6','#357973','#155652','#103e41','#649e94','#124845'],
+      amber:['#fffde1','#ffe9b1','#f1bf66','#ac712b','#fddd94','#96601f'],
+      mint:['#fffffc','#f3faf6','#dcebe6','#bad6d0','#eff8f3','#709f95'],
+      honey:['#fffef9','#fff8ea','#f4e5d1','#e3c5a4','#fdf4e7','#be9168']
+    };
+    const finishes={};
+    return function lens(p,x,y,r,kind) {
+      const colors=surfaces[kind];
+      const fill=finishes[kind]??=paint(kind,
+        [[0,colors[0]],[26,colors[1]],[63,colors[2]],[88,colors[3]],[100,colors[4]]],
+        {cx:'.35',cy:'.24',r:'.79'});
+      const dark=kind==='navy'||kind==='jade', soft=kind==='mint'||kind==='honey';
+      const g=group(p,x,y);
+      g.setAttribute('pointer-events','none');
+      tag(g,'ellipse',{cx:.04*r,cy:r*.88,rx:1.13*r,ry:.27*r,fill:shadow,opacity:soft ? .51 : .91});
+      if(dark)dot(g,0,0,r+.9,metal,1,'#916932',.36);
+      dot(g,0,0,dark?r-.46:r,fill,1,colors[5],soft ? .7 : .62);
+      if(r>=10) {
+        const spec=group(g);
+        spec.setAttribute('transform','scale('+(r/20)+')');
+        tag(spec,'ellipse',{cx:-5.3,cy:-13.7,rx:9.9,ry:3.35,fill:reflection,
+          transform:'rotate(-23 -5.3 -13.7)',opacity:dark ? .86 : .75});
+        path(spec,'M-16.9 -5.3 Q-13 -17.6 1 -17.7','#f7fffe',.8,dark ? .69 : .88);
+        path(spec,'M6 17.2 Q15.8 14 17.6 4',dark?'#9bcbdb':'#fff6d8',.72,soft ? .9 : .58);
+      }
+      return g;
+    };
+  }
+
   // For u³ = u+1, compute coefficients of 1, u, u² by P_n = P_{n−2}+P_{n−3}.
   function powers(root,choose) {
+    const lens=lenses(root);
     const co=[[1,0,0],[0,1,0],[0,0,1]];
     for(let n=3;n<=7;n++) co[n]=co[n-2].map((a,j)=>a+co[n-3][j]);
     const term=(c,i)=>!c?'': (i && c===1?'':c)+pow('u',i);
@@ -137,8 +185,8 @@
     formula(root,300,36,'1\\cdot u^3-u-1=0',blue,30);
     line(root,23,Y+27,572,Y+27,shade,1.1,.55); arrow(root,576,Y+27,0,grey);
     const cursor=group(root);
-    tag(cursor,'path',{d:'M-5 0L0 -5L5 0L0 5Z',fill:rust});
-    const cursorRing=dot(cursor,0,-27,23.1,rust,.065,rust,1.28);
+    const diamond=tag(cursor,'path',{d:'M-5 0L0 -5L5 0L0 5Z',fill:rust});
+    const cursorRing=lens(cursor,0,-27,22.6,'navy');
     line(root,212,133,212,238,gold,1.15,.74,'3 5');
     const stems=group(root), routes=group(root), dots=[], buttons=[];
     for(let i=0;i<=7;i++) {
@@ -175,7 +223,7 @@
         const order=paths.length;
         const draw=trace(routes,'M'+a+' '+y+' C'+a+' '+top+' '+b+' '+top+' '+b+' '+(y-2),rust);
         const tip=arrow(routes,b,y+1,90,rust,8);
-        const token=dot(routes,a,y,3.7,gold);
+        const token=lens(routes,a,y,4.2,'amber');
         const length=draw.curve.getTotalLength();
         const coeff=c>1?group(routes,b+7,0):null;
         if(coeff){
@@ -190,8 +238,7 @@
           if(coeff)alpha(coeff,ramp(v,.65,.89));
           alpha(tip,ramp(v,.94,1)); alpha(token,Math.sin(v*Math.PI));
           const point=draw.curve.getPointAtLength(length*v);
-          token.setAttribute('cx',point.x);
-          token.setAttribute('cy',point.y);
+          shift(token,point.x,point.y);
         });
       });
     }
@@ -204,9 +251,11 @@
       const dest=key??4;
       cursorX=step===2&&key!=null ?
         lerp(startX,X(active),ramp(pulse,0,.285)) : lerp(X(3),X(dest),ramp(p,1.075,1.39));
-      shift(cursor,cursorX,Y+27);alpha(cursor,ramp(intro,0,.62));
-      cursorRing.setAttribute('fill-opacity',.05+.05*(1-pulse));
-      alpha(cursorRing,ramp(Math.abs(cursorX-X(active)),19,2));
+      shift(cursor,cursorX,Y+27);
+      alpha(diamond,ramp(intro,0,.62));
+      const dock=ramp(Math.abs(cursorX-X(active)),12,1)*ramp(intro,.26,.6);
+      alpha(cursorRing,dock);
+      shift(cursorRing,X(active)-cursorX,-27,.94+.06*dock+.038*Math.sin(Math.PI*pulse));
       const t=p<1?fraction(p,.055,.98):p<1.24?fraction(p,1.24,1):fraction(p,1.245,2);
       const flow=t*fraction(pulse,.10,1);
       for(const [i,{g,disk,word,tick}] of dots.entries()) {
@@ -215,7 +264,7 @@
         const on=i===active, to=i<3 && co[active][i];
         disk.setAttribute('r',i<3?3.6+(to?flow*1.8:0):2.8);
         alpha(disk,on?0:1);alpha(tick,on?0:.63);
-        word.firstChild.style.color=on?rust:i<3?green:blue;
+        word.firstChild.style.color=on?(dock>.54?'#fffdf2':rust):i<3?green:blue;
       }
       paths.forEach(f=>f(flow));
       alpha(routes,ramp(flow,0,.18));
@@ -384,6 +433,7 @@
   }
 
   function stack(root,choose) {
+    const lens=lenses(root);
     const head0=group(root),head1=group(root),head2=group(root);
     formula(head0,300,38,'n=2,\\qquad d_0=3,\\quad d_1=2',blue,25);
     formula(head1,300,38,'z^2+c_1z+c_0=0',blue,27);
@@ -420,9 +470,8 @@
     for(let i=0;i<6;i++) {
       const x=142+(i%3-1)*w, y=i<3?213:153;
       const token=group(root);
-      dot(token,0,0,14,paper,1);
-      dot(token,0,0,13,rust,.065,rust,1);
-      formula(token,0,-1,'z',rust,19,35,34);
+      lens(token,0,0,14.3,'amber');
+      formula(token,0,-.6,'z','#3e280e',21,35,34);
       levels.push({token,x,y,i});
     }
     formula(link,300,161,'\\times z',rust,19,57);
@@ -484,6 +533,7 @@
   }
 
   function parity(root,choose) {
+    const lens=lenses(root);
     const start=group(root), middle=group(root), finish=group(root), tracks=group(root);
     const x=n=>37+47*n;
     formula(start,300,30,'A(X)+YB(X)',blue,27);
@@ -525,13 +575,15 @@
         dot(lanes,x0,y0+26,3.4,c);
       }
       const g=group(root);
-      const ring=dot(g,0,0,20.5,c,.065,missing?gold:c,1.1);
+      const ring=missing?dot(g,0,0,20.5,'none',0,gold,1.1):
+        lens(g,0,0,19.85,even?'mint':'honey');
+      const chosen=missing?null:lens(g,0,0,20.3,even?'jade':'navy');
       const mark=dot(g,0,24,2.7,c);
       const tick=line(g,-13,23,13,23,c,1.1);
       if(missing) ring.setAttribute('stroke-dasharray','4 4');
-      const substituted=formula(g,0,0,pow('t',n)||'1',missing?gold:c,n>=10?19:22,46,54);
+      const substituted=formula(g,0,0,pow('t',n)||'1',missing?'#906126':c,n>=10?19:22,46,54);
       const el=hit(root,pos-22,148,44,48,'查看 '+n+' 次幂是否在 R 中',()=>choose(n));
-      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted});
+      items.push({g,ring,chosen,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted});
     }
     const missingLine=group(finish);
     label(missingLine,x(1),94,'缺少一次项',rust,18);
@@ -553,7 +605,7 @@
       alpha(lanes,ramp(p,.35,.03)*ramp(intro,.02,.83));
       alpha(finish,ramp(p,1.48,1.89));alpha(note,pulse*ramp(p,1.62,1.96));
       alpha(numberLine,ramp(p,.45,.86)*ramp(p,1.41,1));
-      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted} of items) {
+      for(const {g,ring,chosen,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted} of items) {
         const stagger=.016*Math.floor(n/2)+(n%2?.093:0);
         const change=ramp(p,.03+stagger,.825+stagger);
         const drop=ramp(p,1.078+stagger,1.823+stagger);
@@ -570,10 +622,14 @@
         alpha(substituted,missing?1:ramp(change,.465,.69));
         alpha(g,appear);shift(g,qx,qy,.90+.10*appear);
         alpha(guide,ramp(p,.74,.98)*ramp(p,1.35,1));
-        ring.setAttribute('fill-opacity',missing?0:.037+.027*fold);
         const selected=active===n&&p>1.6;
-        ring.setAttribute('stroke-width',selected?1.8:1.05);
-        ring.setAttribute('stroke-opacity',missing||selected?1:.68*(1-fold));
+        if(missing)ring.setAttribute('stroke-width',selected?1.95:1.4);
+        else{
+          alpha(ring,selected?0:1);
+          alpha(chosen,selected?1:0);
+          if(selected)shift(chosen,0,0,1+.037*Math.sin(pulse*Math.PI));
+          substituted.firstChild.style.color=selected?'#fffdf2':n%2?'#82441f':'#174f4b';
+        }
         alpha(mark,missing||selected?0:fold);
         alpha(tick,selected&&!missing?fold:0);
         enable(el,step===2 && fold>.9);

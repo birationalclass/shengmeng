@@ -93,6 +93,15 @@ window.formalStatements = {
   '当 $x\\ne 0$ 时，$t=y/x$。尖点 $O=(0,0)$ 只有一个原像 $t=0$。',
   '曲线在 $O$ 处的切线为 $y=0$。'
  ],
+ primitive:[
+  '设 $E/F$ 是有限可分域扩张，则存在 $\\gamma\\in E$，使得§E=F(\\gamma).'
+ ],
+ nonmonogenic:[
+  '设 $\\theta^3+\\theta^2-2\\theta+8=0$，$K=\\mathbb Q(\\theta)$。对任意 $\\beta\\in\\mathcal O_K$，都有§\\overline{\\mathbb Z[\\theta]}=\\mathcal O_K\\ne\\mathbb Z[\\beta].'
+ ],
+ valuation:[
+  '设 $K$ 为数域，$\\mathfrak p$ 为 $\\mathcal O_K$ 的非零素理想。对非零的 $a,b\\in\\mathcal O_K$，记 $v_{\\mathfrak p}(a)$ 为主理想 $(a)$ 的素理想分解中 $\\mathfrak p$ 的指数。定义§v_{\\mathfrak p}(a/b)=v_{\\mathfrak p}(a)-v_{\\mathfrak p}(b),\\quad v_{\\mathfrak p}(0)=+\\infty.'
+ ],
  'cusp-ring':[
   '记 $x,y$ 为 $X,Y$ 在下列商环中的剩余类。§R=\\mathbb R[X,Y]/(Y^2-X^3).',
   '取代入同态 $x\\mapsto t^2$，$y\\mapsto t^3$。',

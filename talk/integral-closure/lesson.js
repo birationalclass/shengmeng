@@ -77,13 +77,13 @@ add('route','一个有限扩张的三种用法','第一课时 · 归纳',3,'rout
  s`要处理整性的传递，只需把方程中出现的系数和根放在一起。§z\in R[c_0,\ldots,c_{n-1},z].`
 );
 add('pause','课间休息','第一课时结束',0,'pause','');
-add('closed','整闭包本身就是整闭整环','引理 3.3',3,'closed',
+add('closed','整闭包本身就是整闭整环','引理 3.3',2,'closed',
  s`设 $L$ 为包含整环 $R$ 的域，令 $A=\bar R^{\,L}$。`,
  s`令 $A=\bar R^{\,L}$。由定理 3.1，$A$ 是域 $L$ 的子环，故为整环，且§R\subseteq A\subseteq Q(A)\subseteq L.`,
  s`任取在 $A$ 上整的 $z\in Q(A)$。因 $A$ 在 $R$ 上整，由整性的传递，$z$ 在 $R$ 上整。`,
  s`又 $z\in L$，按整闭包的定义，$z$ 已经属于 $A$。§z\in\bar R^{\,L}=A,\qquad\bar A=A.`
 );
-add('minimal','分式域内的最小性','引理 3.4',3,'minimal',
+add('minimal','分式域内的最小性','引理 3.4',2,'minimal',
  s`回到 $L=Q(R)$。设 $B$ 是 $Q(R)$ 中包含 $R$ 的任一整闭子环。`,
  s`由引理 3.3，$\bar R$ 整闭。任取 $Q(R)$ 中包含 $R$ 的整闭子环 $B$。由引理 1.4，§Q(B)=Q(R).`,
  s`若 $u\in\bar R$，使 $u$ 成为根的首一方程的系数也属于 $B$。于是 $u$ 在 $B$ 上整。`,
@@ -95,7 +95,7 @@ add('criterion','如何认出全部整元','判别法 3.5',3,'criterion',
  s`若 $B$ 还整闭，由引理 3.4 的最小性，$\bar R\subseteq B$。两边合并即得 $B=\bar R$。`,
  s`反之，若 $B=\bar R$，则由定义 $B$ 在 $R$ 上整，由引理 3.3 知 $B$ 整闭。`
 );
-add('finiteness','整扩张与有限扩张的边界','定理 3.6',3,'tower',
+add('finiteness','整扩张与有限扩张的边界','定理 3.6',2,'tower',
  s`若 $R$ 是域或 $\mathbb Z$ 上的有限生成代数，且为整环，则它在 $Q(R)$ 中的整闭包是 $R$ 的有限扩张。`,
  s`定理 3.6 在此引用。若把分式域 $\mathbb Q$ 换成 $\mathbb C$，$\mathbb Z$ 的整闭包是全体代数整数构成的环§A=\overline{\mathbb Z}^{\,\mathbb C}.`,
  s`令 $\alpha_n=\sqrt[n]{2}$。由艾森斯坦判别法，$T^n-2$ 在 $\mathbb Q$ 上不可约，故§[\mathbb Q(\alpha_n):\mathbb Q]=n.`,
@@ -111,23 +111,41 @@ add('basis','添加一个代数整数','命题 4.2',3,'basis',
  s`代入同态 $\varphi:g\mapsto g(\alpha)$ 的像为 $\mathbb Z[\alpha]$。若 $g(\alpha)=0$，由 $f$ 的最小性，$r=0$，故 $f\mid g$。反之显然。§\ker\varphi=(f),\qquad\mathbb Z[T]/(f)\cong\mathbb Z[\alpha].`,
  s`若两种表示相等，相减就得到次数低于 $d$ 且以 $\alpha$ 为根的多项式。由最小性，各系数之差均为零，故表示唯一。`
 );
-add('integers','数域中的整数环','命题 4.3',3,'integers',
+add('integers','数域中的整数环','命题 4.3',2,'integers',
  s`设 $\alpha$ 为代数整数，$R=\mathbb Z[\alpha]$。把 $\mathbb Q(\alpha)$ 中的全体代数整数记作 $\mathcal O_{\mathbb Q(\alpha)}$。`,
  s`在 $Q(R)=\mathbb Q(\alpha)$ 中，每个代数整数满足的整系数首一方程也是 $R$ 系数首一方程。§\mathcal O_{\mathbb Q(\alpha)}\subseteq\bar R.`,
  s`由命题 4.2，$R$ 在 $\mathbb Z$ 上有限，故为整扩张。若 $u\in\bar R$，由整性传递，$u$ 在 $\mathbb Z$ 上整。§\bar R\subseteq\mathcal O_{\mathbb Q(\alpha)}.`,
  s`两边相等。又 $R=\mathbb Z[\alpha]$ 是有限生成的 $\mathbb Z$ 代数，由定理 3.6，$\bar R$ 是 $R$ 的有限扩张。`
 );
-add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',4,'lattice',
+add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',3,'lattice',
  s`设 $s=\sqrt{-3}$，$R=\mathbb Z+\mathbb Zs$。`,
  s`每个元素对应复平面上一个格点。以 $1,s$ 为基，两个坐标都是整数。§a+bs,\qquad a,b\in\mathbb Z.`,
  s`取矩形中心 $\omega=(1+s)/2$，它属于 $Q(R)$，两个坐标都是 $1/2$，故 $\omega\notin R$。但它在 $R$ 上整。§\omega^2-\omega+1=\frac{s^2+3}{4}=0.`,
  s`令 $B=R[\omega]$。由 $s=2\omega-1$ 和 $\omega^2=\omega-1$，全部新格点恰为 $R$ 的一个平移。§B=\mathbb Z+\mathbb Z\omega=R\sqcup(\omega+R).`
 );
-add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
+add('norm','用格点做带余除法','算例 · 欧几里得范数',3,'norm',
  s`在 $B=\mathbb Z[\omega]$ 中取 $\alpha,\beta$，$\beta\ne0$。令 $N(a+b\omega)=a^2+ab+b^2$。`,
  s`以 $1,\omega$ 为基，$N(a+b\omega)=a^2+ab+b^2$。将商写成斜坐标。§z=\alpha/\beta=x+y\omega,\quad x,y\in\mathbb Q.`,
  s`将 $x,y$ 分别舍入最近的整数 $m,n$。记 $u=x-m,\ v=y-n$，则 $|u|,|v|\le1/2$。§q=m+n\omega,\quad r=\alpha-\beta q.`,
  s`由下式，$B$ 为欧几里得整环，故整闭。又 $B=R+R\omega$ 为有限扩张，由判别法 3.5，$\bar R=B=\mathbb Z[\omega]$。§\frac{N(r)}{N(\beta)}=u^2+uv+v^2\le\frac34<1.`
+);
+add('primitive','数域的单扩张定理','定理 4.4',2,'primitive',
+ s`设 $\alpha_1,\ldots,\alpha_n$ 是代数整数，$R=\mathbb Z[\alpha_1,\ldots,\alpha_n]$，$K=Q(R)$。`,
+ s`设 $\alpha_i$ 为代数整数，$R=\mathbb Z[\alpha_1,\ldots,\alpha_n]$，$K=Q(R)$。$K/\mathbb Q$ 是有限扩张，且特征为零，因而可分，故存在 $\gamma\in K$ 使§K=\mathbb Q(\alpha_1,\ldots,\alpha_n)=\mathbb Q(\gamma).`,
+ s`$\mathbb Q[\alpha_1,\ldots,\alpha_n]$ 是有限维整环，故为域，即 $K$。将 $\gamma$ 写成各 $\alpha_i$ 的多项式，清去系数的分母，得 $\beta=d\gamma\in R$，其中 $d$ 为正整数。仍有 $K=\mathbb Q(\beta)$。`,
+ s`两环都在 $\mathbb Z$ 上整。由整性传递，整闭包只取决于数域 $K$。§\overline{\mathbb Z[\beta]}=\bar R=\mathcal O_K.`
+);
+add('nonmonogenic','整数环未必由一个元素生成','反例 4.5 · 戴德金',2,'nonmonogenic',
+ s`取 $\theta^3+\theta^2-2\theta+8=0$，$K=\mathbb Q(\theta)$，$R=\mathbb Z[\theta]$。`,
+ s`下面的环同构直接引用。右边按坐标运算。§\mathcal O_K/2\mathcal O_K\simeq\mathbb F_2\times\mathbb F_2\times\mathbb F_2.`,
+ s`若 $\mathcal O_K=\mathbb Z[\beta]$，则每个三元组都能写成 $f(b)$，其中 $b$ 是 $\beta$ 的像，$f\in\mathbb F_2[T]$。`,
+ s`三个坐标只有两种取值，必有 $b_i=b_j$，$i\ne j$。于是所有 $f(b)$ 的第 $i,j$ 个坐标都相等，无法得到这两个坐标不同的三元组。矛盾。`
+);
+add('valuation','用赋值判断代数整数','定义 4.6 · 离散赋值',2,'valuation',
+ s`设 $K$ 为数域，$\mathfrak p$ 为 $\mathcal O_K$ 的非零素理想。`,
+ s`$\mathcal O_K$ 是一维诺特整闭整环，故每个非零理想都能唯一分解为素理想的乘积。在 $\mathbb Z$ 中，赋值记录素因子出现的次数。`,
+ s`相乘时指数相加，相除时指数相减。在 $12/5$ 中，分子不含因子 $5$，分母中恰有一个。§v_5(12/5)=v_5(12)-v_5(5)=0-1=-1.`,
+ s`给定 $x\in K$，只要有一处赋值为负，就能断定它不在整数环中。§x\in\mathcal O_K\iff v_{\mathfrak p}(x)\ge0\quad(\forall\,\mathfrak p\ne0).`
 );
 add('cusp-ring','从商环到多项式子环','实例二 · 坐标环',3,'parity',
  s`设 $x,y$ 分别为 $X,Y$ 在商环中的剩余类。`,
