@@ -332,3 +332,21 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .proofPage .proofLabel{display:inline-block;font-weight:600;margin-right:.62em;letter-spacing:.015em}
 @media(max-width:760px) and (orientation:portrait){.proofPage .details{margin:0}.proofPage .readingPart{scroll-margin-top:1em}}
 .plaque.gold .inkCap{color:#34605e}
+
+/* The ideal tags share the plot's 620 × 398 coordinate frame. */
+[data-curves=nodeNormal] canvas{cursor:grab}
+[data-curves=nodeNormal] .curveLegend{position:absolute;inset:7px 12px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none;font:500 17px/32px var(--sans);color:var(--green)}
+.curveLegend span:last-child{color:var(--rust)}
+.curveLegend span:before{content:"";display:inline-block;width:27px;height:3px;vertical-align:middle;margin:0 9px 3px 0;background:currentColor;border-radius:5px}
+.idealTag{position:absolute;left:6px;top:0;width:166px;padding:9px 3px 8px;line-height:1.36;font-size:19.5px;text-align:center;color:var(--green);
+ background:linear-gradient(136deg,#fffefaf7,#eef5edfa 75%,#faf9eef5);border:1px solid #72948985;border-radius:11px;box-shadow:0 3px 9px #173b4314,inset 0 1px 0 white;pointer-events:none}
+.idealTag .katex{font-size:1em}
+.idealTag>span,.idealTag>strong{display:block;font-weight:400}
+.idealTag>span{font-size:.91em;margin-bottom:3px}
+.idealTag>strong{font-size:1.05em}
+button.idealTag{pointer-events:auto;cursor:pointer;transition:color .36s,box-shadow .38s,border-color .36s}
+button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#134f46;border-color:var(--green);box-shadow:0 0 0 2px #25655a25,0 3px 9px #1534491f}
+.idealTag.targetTag{color:#8e431e;background:linear-gradient(133deg,#fffdf9f7,#fbecdefa 83%,#fffcf8f5);border-color:#c38960a3;left:441px;width:175px}
+.idealTag.targetTag>strong{font-size:.96em}
+.idealTag.targetTag:has(.mtable)>strong{font-size:.91em}
+.orbitHint{position:absolute;right:13px;top:310px;pointer-events:none;font:400 15.6px/21px var(--sans);color:#546b78}

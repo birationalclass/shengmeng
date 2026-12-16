@@ -51,26 +51,27 @@
     };
     const railPos = t => start + (end-start)*(t/limit+1)/2;
     const axis = (n, m) => {
-      const c = n < 0 ? rust : n > 0 ? green : ink;
+      const c = node ? green : n < 0 ? rust : n > 0 ? green : ink;
       return line(rail-5, hudY(n), rail+5, hudY(n), 'stroke="'+c+'" stroke-width="1.5"')+
         label(rail-15,hudY(n)+6,m,'text-anchor="end" fill="'+c+'"');
     };
     const singular = node ? [-1,1] : [0];
     const tint=v=>{
+      if(node)return rust;
       if(Math.abs(v)>.11)return v<0?rust:green;
       const a=ease(Math.abs(v)/.11),zero=node?[16,42,71]:[174,132,67];
       const to=v<0?[164,80,43]:[33,102,92];
       return 'rgb('+zero.map((z,i)=>Math.round(mix(z,to[i],a))).join(',')+')';
     };
     const links = singular.map(t => {
-      const c = !node ? gold : t<0 ? rust : green;
+      const c = node ? green : gold;
       return '<path class="fibre" d="'+route(t,X,Y)+'" stroke="'+c+
         '" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="1 5"/>'+
         '<path d="M-5 -4 L4 0 -5 4 -3 0 Z" fill="'+c+'" transform="'+chevron(t,X,Y)+'"/>'+
         '<circle cx="'+rail+'" cy="'+hudY(t)+'" r="6" fill="'+c+'" stroke="#fffaf1" stroke-width="2"/>';
     }).join('');
     const trackMarks = [-1,0,1].map(t => line(railPos(t),361,railPos(t),375,
-      'stroke="'+(t===0 ? ink : t<0 ? rust : green)+'" stroke-width="1.2" opacity=".55"')).join('');
+      'stroke="'+(node ? green : t===0 ? ink : t<0 ? rust : green)+'" stroke-width="1.2" opacity=".55"')).join('');
     const tLimit = node ? 1.379 : 1.119;
     // Short engraved divisions, with major ticks at 0 and ±1.
     let marks='', graduations='';
@@ -87,13 +88,13 @@
       if(j%10 && Math.abs(j/10)<limit)graduations+=line(rail-len,hudY(j/10),rail+len,hudY(j/10));
     }
     const strokes=[-1,1].map(u=>{
-      const c=u<0?rust:green,d=cubic(0,u*tLimit);
+      const c=node?rust:u<0?rust:green,d=cubic(0,u*tLimit);
       return '<path d="'+d+'" stroke="'+c+'" stroke-width="7.5" opacity=".066"/>'+
         '<path d="'+d+'" stroke="'+c+'" stroke-width="3.25"/>'+
         '<path d="'+d+'" stroke="#fff9e6" transform="translate(-.66 -.44)" stroke-width=".72" opacity=".36"/>';
     }).join('');
     const slopeGuides=(node?[-1,1]:[0]).map(u=>{
-      const c=u<0?rust:u>0?green:gold;
+      const c=node?ink:u<0?rust:u>0?green:gold;
       let layer='';
       for(let j=1;j<=7;j++){
         const v=u+(u<0?-1:1)*j*.025;
@@ -116,8 +117,8 @@
         label(x+23,y+6,'(1, '+(t<0?'−':'')+'1)','fill="'+c+'" font-size="16"');
     }).join('');
     const tangentLines = node ?
-      '<path d="M-125 125 L125 -125" stroke="'+green+'"/><path d="M-125 -125 L125 125" stroke="'+rust+'"/>'+
-      label(109,-78,'y = x','fill="'+green+'" class="math"')+
+      '<path d="M-125 125 L125 -125" stroke="'+rust+'"/><path d="M-125 -125 L125 125" stroke="'+rust+'"/>'+
+      label(109,-78,'y = x','fill="'+rust+'" class="math"')+
       label(109,88,'y = −x','fill="'+rust+'" class="math"') :
       '<path d="M-102 0 H228" stroke="'+gold+'"/>'+
       label(153,-14,'y = 0','fill="'+rust+'" class="math"');
@@ -140,7 +141,7 @@
       '<defs><clipPath id="plot"><rect x="224" y="14" width="374" height="310" rx="4"/></clipPath>',
       '<radialGradient id="light" cx="36%" cy="25%" r="74%"><stop stop-color="#fffcdf" stop-opacity=".65"/><stop offset=".42" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#071c34" stop-opacity=".2"/></radialGradient>',
       '<radialGradient id="wash"><stop stop-color="#bca573" stop-opacity=".13"/><stop offset="1" stop-color="#bca573" stop-opacity="0"/></radialGradient>',
-      '<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+green+'" stop-opacity=".11"/><stop offset=".5" stop-color="#c3af7c" stop-opacity=".04"/><stop offset="1" stop-color="'+rust+'" stop-opacity=".10"/></linearGradient>',
+      '<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+rust+'" stop-opacity=".11"/><stop offset=".5" stop-color="#c3af7c" stop-opacity=".04"/><stop offset="1" stop-color="'+rust+'" stop-opacity=".10"/></linearGradient>',
       '<linearGradient id="trail"><stop stop-color="'+gold+'" stop-opacity="0"/><stop offset=".5" stop-color="'+gold+'"/><stop offset="1" stop-color="'+gold+'" stop-opacity="0"/></linearGradient>',
       '</defs>',
       '<ellipse cx="'+X+'" cy="'+Y+'" rx="182" ry="159" fill="url(#wash)"/>',
@@ -153,7 +154,7 @@
         '<path d="M582 165 l8 4 -8 4 M'+(X-4)+' 24 l4 -8 4 8"/>',
         line(rail,307,rail,30),'<path d="M59 38 l4 -8 4 8"/>',
       '</g>',
-      '<g stroke-width="2.1" opacity=".64">'+line(rail,Y,rail,40,'stroke="'+green+'"')+line(rail,Y,rail,298,'stroke="'+rust+'"')+'</g>',
+      '<g stroke-width="2.1" opacity=".64">'+line(rail,Y,rail,40,'stroke="'+green+'"')+line(rail,Y,rail,298,'stroke="'+(node?green:rust)+'"')+'</g>',
       label(rail,20,'参数 <tspan font-family="Georgia" font-style="italic">t</tspan>','text-anchor="middle" class="body"'),
       axis(-1,'−1'),axis(0,'0'),axis(1,'1'),
       label(599,Y+6,'x','class="math"'),label(X+11,24,'y','class="math"'),
@@ -176,7 +177,7 @@
       '<circle cx="'+X+'" cy="'+Y+'" r="3.35" fill="'+ink+'"/>',
       '<g id="meeting" transform="translate('+X+' '+Y+')" opacity="0">',
         '<circle r="8" fill="#fffaf0" stroke="'+gold+'" stroke-width="1.4"/>',
-        node?'<path d="M0 -5 A5 5 0 0 1 0 5 Z" fill="'+green+'"/><path d="M0 5 A5 5 0 0 1 0 -5 Z" fill="'+rust+'"/>':'<circle r="4.8" fill="'+gold+'"/>',
+        node?'<circle r="5" fill="'+rust+'"/>':'<circle r="4.8" fill="'+gold+'"/>',
       '</g>',
       '<g id="point"><circle r="14" fill="currentColor" opacity=".085"/><circle r="9.2" fill="none" stroke-width="1.1" stroke="currentColor" opacity=".85"/><circle r="6.9" stroke="#fffbf4" stroke-width="2" fill="currentColor"/><circle r="5.9" fill="url(#light)"/></g>',
       '<g id="param"><circle r="14" fill="currentColor" opacity=".085"/><circle r="9" fill="#fffaf1" stroke="currentColor" stroke-width="1.2"/><circle r="6.2" fill="currentColor"/><circle r="6.2" fill="url(#light)"/></g>',
@@ -184,7 +185,7 @@
       '<path id="hit" d="'+cubic(-tLimit,tLimit)+'" fill="none" stroke="transparent" stroke-width="38" style="pointer-events:stroke" class="touch"/>',
       '<g stroke="url(#trail)" stroke-width="1.2" opacity=".7"><path d="M16 337 L604 337.01"/></g>',
       '<g id="playGlyph" fill="'+green+'"><path id="icon" transform="translate(23 368)"/>'+label(42,374,'','class="body" id="playText"')+'</g>',
-      '<g stroke-width="3" stroke-linecap="round">'+line(start,368,(end+start)/2,368,'stroke="'+rust+'" opacity=".65"')+line((end+start)/2,368,end,368,'stroke="'+green+'" opacity=".65"')+'</g>',
+      '<g stroke-width="3" stroke-linecap="round">'+line(start,368,(end+start)/2,368,'stroke="'+(node?green:rust)+'" opacity=".65"')+line((end+start)/2,368,end,368,'stroke="'+green+'" opacity=".65"')+'</g>',
       trackMarks,
       '<g id="knob"><circle class="focus" r="13" fill="none" stroke="'+gold+'" stroke-width="1.5"/><circle r="9" stroke="#fbf8f1" stroke-width="2" fill="currentColor"/><circle r="8" fill="url(#light)"/></g>',
       label(344,374,'','id="value" class="digits"'),label(444,374,'','id="xy" class="digits"'),
@@ -255,9 +256,9 @@
       dom.tail.setAttribute('d',cubic(clamp(t-length,-limit,limit),t));
       dom.tail.setAttribute('stroke',c);
       dom.tail.style.opacity = active ? '.68' : '0';
-      place(dom.param,rail,hudY(t),c);
+      place(dom.param,rail,hudY(t),node?green:c);
       place(dom.point,px,py,c);
-      place(dom.knob,railPos(t),368,c);
+      place(dom.knob,railPos(t),368,node?green:c);
       if(active!==lastButton){
         dom.icon.setAttribute('d',active?'M-5 -7h3v14h-3z M2 -7h3v14h-3z':'M-5 -8L7 0 -5 8Z');
         dom.playText.textContent = active?'暂停':'演示';
@@ -270,7 +271,7 @@
       const value=fmt(t),xy='('+fmt(t*t-Number(node))+', '+fmt(t*(t*t-Number(node)))+')';
       const point=(exact?'P = ':'P ≈ ')+xy;
       if(value!==lastT){
-        dom.value.setAttribute('fill',c);
+        dom.value.setAttribute('fill',node?green:c);
         dom.value.textContent='t = '+value;
         lastT=value;
       }

@@ -117,7 +117,7 @@ add('integers','数域中的整数环','命题 4.3',3,'integers',
  s`由命题 4.2，$R$ 在 $\mathbb Z$ 上有限，故为整扩张。若 $u\in\bar R$，由整性传递，$u$ 在 $\mathbb Z$ 上整。§\bar R\subseteq\mathcal O_{\mathbb Q(\alpha)}.`,
  s`两边相等。又 $R=\mathbb Z[\alpha]$ 是有限生成的 $\mathbb Z$ 代数，由定理 3.6，$\bar R$ 是 $R$ 的有限扩张。`
 );
-add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',4,'lattice',
+add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',3,'lattice',
  s`设 $s=\sqrt{-3}$，$R=\mathbb Z+\mathbb Zs$。`,
  s`每个元素对应复平面上一个格点。以 $1,s$ 为基，两个坐标都是整数。§a+bs,\qquad a,b\in\mathbb Z.`,
  s`取矩形中心 $\omega=(1+s)/2$，它属于 $Q(R)$，两个坐标都是 $1/2$，故 $\omega\notin R$。但它在 $R$ 上整。§\omega^2-\omega+1=\frac{s^2+3}{4}=0.`,
@@ -176,11 +176,11 @@ add('node','结点的两条分支','实例三 · 结点曲线',2,'node',
  s`原点要求 $t^2-1=0$。参数轴上的两个点对应同一个原点。§\nu(-1)=\nu(1)=(0,0).`,
  s`沿两支趋近原点，$y/x=t$ 分别趋于 $-1$ 和 $1$。两条切线不同。§y=-x,\qquad y=x.`
 );
-add('node-normal','正规化分开结点的两支','实例三 · 正规化',2,'nodeNormal',
- s`把 $t$ 作为第三个坐标。`,
- s`在原平面上，两个参数的前两个坐标完全相同。§\nu(-1)=\nu(1)=(0,0).`,
- s`把整闭包中新增的 $t$ 作为第三个坐标。原点上方的两个点便分开了。§(0,0,-1),\qquad (0,0,1).`,
- s`忘掉第三个坐标，就把两个点投影到原点。这个映射与环包含的方向相反。§\mathbb R[t^2-1,t(t^2-1)]\ \subseteq\ \mathbb R[t].`
+add('node-normal','正规化与极大理想的原像','实例三 · 正规化',3,'nodeNormal',
+ s`结点曲线的正规化以 $t$ 为参数。`,
+ s`点 $Q_a=(x_0,y_0,a)$ 投影到 $P=(x_0,y_0)$。两点分别对应极大理想§\mathfrak n_a=(t-a),\qquad\mathfrak m_P=(x-x_0,y-y_0).`,
+ s`$\varphi(x)=t^2-1$，$\varphi(y)=t(t^2-1)$。对 $F\in R$，§F\in\varphi^{-1}(\mathfrak n_a)\iff\varphi(F)(a)=0\iff F(P)=0.`,
+ s`$\nu^{-1}(O)=\{Q_1,Q_{-1}\}$。两极大理想的原像相同。§\varphi^{-1}((t-1))=\varphi^{-1}((t+1))=(x,y).`
 );
 add('compare','同一个整闭包，不同的奇点','第二课时 · 归纳',2,'compare',
  s`两个坐标环都嵌入 $\mathbb R[t]$，都可添入同一个分式 $t=y/x$。`,

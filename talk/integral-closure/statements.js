@@ -127,10 +127,7 @@ window.formalStatements = {
   '§R=\\{F\\in\\mathbb R[t]:F(-1)=F(1)\\}.'
  ],
  'node-normal':[
-  '对结点曲线，把参数 $t$ 添作第三个坐标。',
-  '§\\widetilde\\nu(t)=(t^2-1,\\ t(t^2-1),\\ t).',
-  '结点上方恰有两个点，对应 $t=\\pm1$。',
-  '正规化映射为投影§(x,y,t)\\longmapsto (x,y).'
+  '设 $C$ 为结点曲线，$R=\\mathbb R[C]$，$B=\\bar R=\\mathbb R[t]$。用 $Q_a$ 表示正规化曲线上参数为 $a$ 的点。§\\begin{aligned}\\nu:\\widetilde C&\\longrightarrow C,\\quad Q_a\\longmapsto(a^2-1,a(a^2-1)),\\\\[.35em]\\varphi=\\nu^*:R&\\hookrightarrow B,\\quad F\\longmapsto F\\circ\\nu.\\end{aligned}'
  ],
  compare:[
   '在 $\\mathbb R[t]$ 中，尖点与结点的坐标环分别为',

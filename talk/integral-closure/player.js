@@ -48,7 +48,7 @@ const mobile=matchMedia('(max-width:760px) and (orientation:portrait)');
 // numbered statement that stays on screen throughout the explanation.
 const lastStepLabels={
  integral:'降次',closure:'定义 1.3',finite:'反例',route:'整性传递',norm:'判别',
- cusp:'切线',node:'切线','node-normal':'几何意义',compare:'归纳'
+ cusp:'切线',node:'切线',compare:'归纳'
 };
 const proofLabels={
  fractions:['证明','反向包含','结论'],ufd:['证明','素因子','消去分母'],
@@ -63,6 +63,7 @@ const proofLabels={
  integers:['证明','反向包含','有限性'],
  valuation:['整元','分式','扩展事实'],'valuation-ring':['单位','非整闭环','反例'],
  'cusp-ring':['满射','单射'],'cusp-normal':['分式域','整性','整闭包'],
+ 'node-normal':['点与理想','取原像','结点'],
  'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']
 };
 function slide(p){
