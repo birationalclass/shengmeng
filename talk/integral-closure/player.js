@@ -1,12 +1,14 @@
 (() => {
 'use strict';
 const $=sel=>document.querySelector(sel), pages=window.lesson, menu=$('#menu'),page=$('#page');
-const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线与曲面'];
+const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线的整闭包'];
 const starts=['integral','finite','subring','basis','valuation','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
 const pause=pages.findIndex(p=>p.id==='pause');
 const period=k=>k===pause?1:k>pause?2:0;
 const times=['13:50 – 14:35','14:35 – 14:50','14:50 – 15:35'], names=['第一课时','课间','第二课时'];
-const chapter=k=>starts.filter(a=>a<=k).length-1, count=k=>pages[k].steps.length+1;
+const ending=pages.findIndex(p=>p.id==='resolution');
+const activeChapter=k=>k===0||k===ending?k:k===pause?-1:starts.filter(a=>a<=k).at(-1);
+const count=k=>pages[k].steps.length+1;
 const pad=n=>String(n).padStart(2,'0');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let ix=-1,step=0,graph=null,historyKey='',elapsed=[0,0,0],timeouts=0,startFigure=0,cleanup=0;
@@ -24,13 +26,15 @@ function typeset(line){
  return tex(prose)+(equation?math(equation,true):'');
 }
 const icons=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ'];
-$('#chapters').innerHTML=chapters.map((name,n)=>'<button data-page="'+starts[n]+'"><span>'+icons[n]+'</span> '+name+'</button>').join('');
+const edgeLink=(i,title)=>'<button class="edgeLink" data-page="'+i+'">'+title+'</button>';
+$('#chapters').innerHTML=edgeLink(0,'封面')+chapters.map((name,n)=>'<button data-page="'+starts[n]+'"><span>'+icons[n]+'</span> '+name+'</button>').join('')+edgeLink(ending,'封尾');
 const outline=pages.map((p,i)=>{
  elapsed[period(i)]+=p.min;
  return '<button data-page="'+i+'"><span>'+pad(i+1)+'</span>'+p.title+'<small>'+(p.min||15)+' 分</small></button>';
 });
 if(elapsed[0]!==45||elapsed[2]!==45)throw Error('检查课时安排');
-$('#outline').innerHTML=[0,2].map(n=>'<section><h3>'+names[n]+' <small>'+times[n]+' · 45 分</small></h3>'+outline.filter((_,i)=>period(i)===n).join('')+(n===0?outline[pause]:'')+'</section>').join('');
+const bookend=(i,title)=>'<div class="bookend">'+outline[i].replace('</span>','</span><b>'+title+'</b>')+'</div>';
+$('#outline').innerHTML=bookend(0,'封面')+[0,2].map(n=>'<section><h3>'+names[n]+' <small>'+times[n]+' · 45 分</small></h3>'+outline.filter((_,i)=>period(i)===n&&i!==0&&i!==ending).join('')+(n===0?outline[pause]:'')+'</section>').join('')+bookend(ending,'封尾');
 function toc(){
  if(menu.open){menu.close();return}
  menu.showModal();menu.querySelector('[aria-current="page"]').scrollIntoView({block:'nearest'});
@@ -106,7 +110,7 @@ function slide(p){
  }).join('');
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
  const details=p.steps.map((line,j)=>{
-  if(geometry)return j===2?curveReadout(p):'<div class="proof"><div><strong class="proofLabel">'+(j?'正规化':'奇异点')+'</strong>'+typeset(line)+'</div></div>';
+  if(geometry)return j===2?curveReadout(p):'<div class="proof"><div><strong class="proofLabel">'+(j?'爆破':'奇异点')+'</strong>'+typeset(line)+'</div></div>';
   let label='';
   if(theorem)label='<strong class="proofLabel">'+(proofLabels[p.id]?.[j]??(j===0?'证明':''))+'</strong>';
   else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
@@ -223,7 +227,7 @@ function paint(i,s=0,replay=false,reading=0){
   document.title=(p.id==='start'?'':p.title+' · ')+'整闭整环 · 孟晟';
   window.scrollTo(0,0);
   for(const e of document.querySelectorAll('[data-page]')){
-   const active=e.closest('nav')?+e.dataset.page===starts[chapter(ix)]&&ix!==pause:+e.dataset.page===ix;
+   const active=e.closest('nav')?+e.dataset.page===activeChapter(ix):+e.dataset.page===ix;
    if(active)e.setAttribute('aria-current','page');else e.removeAttribute('aria-current');
   }
  }

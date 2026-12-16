@@ -15,6 +15,7 @@
     current.get(host)?.destroy();
     const node = kind==='nodeLift', shift = node ? 1 : 0, limit = node ? 1.30 : 1.10;
     const special = node ? [1,-1] : [0];
+    const liftTime=10800;
     const flatName = node?'结点曲线，原点处两支相交。':'尖点曲线，尖点在原点。';
     const spaceName = '青绿色为正规化曲线，赭色为原曲线。拖动旋转，双击复位。点选原点上方的点或拖动参数，查看对应的极大理想。';
     const stop=new AbortController();
@@ -33,15 +34,15 @@
     host.appendChild(root);
 
     let mode=clamp(Math.round(step)||0,0,2), t=shift;
-    let state=mode===1?0:mode, initial=state, start=performance.now(), duration=4100;
-    let moving=mode===1, raf=0, disposed=false, density=1, focus=false, compact=false;
+    let state=mode===1?0:mode, initial=state, start=performance.now(), duration=liftTime;
+    let axisEnd=0,moving=mode===1, raf=0, disposed=false, density=1, focus=false, compact=false;
     const slider=document.createElement('input'), lo=90, hi=400;
     slider.type='range';slider.min=-limit;slider.max=limit;slider.step='.01';
     slider.setAttribute('aria-label','参数 a');
     slider.style.cssText='position:absolute;left:79px;top:344px;width:332px;height:51px;opacity:0;margin:0;touch-action:none;cursor:ew-resize;';
     frame.appendChild(slider);
     const replay=document.createElement('button');
-    replay.type='button';replay.className='liftReplay';replay.textContent='↻  重播吹起';
+    replay.type='button';replay.className='liftReplay';replay.textContent='↻  重播爆破';
     on(replay,'click',e=>{e.stopPropagation();transition(mode,true)});
     frame.appendChild(replay);
 
@@ -284,12 +285,163 @@
         stroke([q,p],sweep,2.1,strength);
       }
     }
+    // Time is measured in seconds from the start of the geometric illustration.
+    // The second coordinate of (1, m) is the slope recorded on the new axis.
+    const TAU=2*Math.PI;
+    const phases=[[0,'plane'],[1.9,'tangents'],[3.95,'fall'],[5.25,'burst'],
+      [5.9,'jet'],[7.24,'axis'],[8.12,'lift'],[10.8,'orbit']];
+    function tangents(chart,O,s){
+      if(s<=1.9||s>=5.55)return;
+      for(const m of special){
+        const u=settle((s-1.9-(m===-1?.42:0))/.88);
+        const opacity=ease(u*3)*(1-ease((s-5.08)/.47));
+        if(!opacity)continue;
+        const [x,y]=chart(1,m);
+        const length=Math.hypot(x-O[0],y-O[1]);
+        if(length<1)continue;
+        const dx=(x-O[0])/length,dy=(y-O[1])/length;
+        const along=v=>[O[0]+v*dx,O[1]+v*dy];
+        const r=(node?105:123)*u,tip=along(r);
+        const tone='#955506',shine='#ffdc87';
+        ctx.save();ctx.translate(...O);ctx.rotate(Math.atan2(dy,dx));
+        const metal=ctx.createLinearGradient(0,-3,0,3);
+        for(const [k,col] of [[0,'#7e420a'],[.32,'#ffe6a0'],[.59,'#e9a83d'],[1,'#893d08']])metal.addColorStop(k,col);
+        stroke([[0,0],[r,0]],paper,7,.86*opacity);
+        stroke([[0,0],[r,0]],tone,4.9,opacity);
+        stroke([[0,0],[r,0]],metal,3.5,opacity);
+        ctx.beginPath();ctx.moveTo(r+4,0);ctx.lineTo(r-11,-6.2);ctx.lineTo(r-8,0);ctx.lineTo(r-11,6.2);ctx.closePath();
+        ctx.globalAlpha=opacity;ctx.lineWidth=3;ctx.strokeStyle=paper;ctx.stroke();
+        ctx.lineWidth=1;ctx.strokeStyle=tone;ctx.fillStyle=metal;ctx.fill();ctx.stroke();ctx.restore();
+        wash(...tip,21,21,shine,.45*opacity);
+        const a=opacity*ease((u-.60)/.4),side=m===-1?1:-1;
+        label(m===1?'y = x':m===-1?'y = −x':'y = 0',tip[0]+(m===-1?55:12),tip[1]+(m===-1?5:m===0?-40:side*24),tone,19,a,true);
+      }
+      jewel(O,rust,1-ease((s-5.02)/.27),5.7);
+    }
+    // A tiny enamel illustration on a parabolic trajectory. The trail and
+    // sparks use deterministic positions so replay and reverse are stable.
+    function fallingOrb(O,s){
+      if(s<3.95||s>5.34)return;
+      const u=clamp((s-3.95)/1.30),a=ease(u/.16)*(1-ease((s-5.22)/.12));
+      const reach=Math.min(185,O[0]-31),arc=Math.min(116,O[1]-76);
+      const pos=v=>[O[0]-reach*(1-v),O[1]-arc*(1-v)*(1+1.9*v)*.88];
+      const [x,y]=pos(u);
+      for(let j=1;j<=32;j++){
+        const q=u-.006*j;if(q<0)break;
+        const [tx,ty]=pos(q),d=1-j/33;
+        dot(tx,ty,'#b9791e',.4+1.3*d,d*a*.52);
+      }
+      wash(O[0],O[1],32-11*u,9,'#573912',.35*u*a);
+      ctx.save();ctx.translate(x,y);ctx.rotate(-.72+1.45*u);
+      const r=14.5+2*u;
+      ctx.globalAlpha=a;ctx.beginPath();ctx.moveTo(0,-r);ctx.bezierCurveTo(-2,-32,11,-18,11,-32);
+      ctx.lineWidth=2.4;ctx.strokeStyle='#54351d';ctx.setLineDash([]);ctx.stroke();
+      const spark=[11,-32];
+      wash(...spark,18,18,'#ff9c0c',.85*a);
+      for(let i=0;i<9;i++){
+        const theta=TAU*i/9+u*1.5,d=7+3*Math.sin(12*u+i*2.2);
+        stroke([spark,[11+d*Math.cos(theta),-32+d*Math.sin(theta)]],i%3?'#d88514':'#ffda61',1.5,a);
+      }
+      dot(...spark,'#fffbdc',3.3,a);
+      const brass=ctx.createLinearGradient(-6,0,6,0);
+      brass.addColorStop(0,'#784314');brass.addColorStop(.32,'#ffe6a3');brass.addColorStop(1,'#a7620c');
+      ctx.fillStyle=brass;ctx.fillRect(-5,-r-4.5,10,7);
+      const enamel=ctx.createRadialGradient(-5,-8,0,0,0,r);
+      for(const [k,c] of [[0,'#e4f0e8'],[.15,'#879caf'],[.44,'#2e455d'],[.87,'#091529'],[1,'#384659']])enamel.addColorStop(k,c);
+      dot(0,0,enamel,r,a);dot(0,0,'#112132',r,a,1);
+      ctx.beginPath();ctx.arc(0,0,r-2,.15,1.59);ctx.strokeStyle='#efc375';ctx.lineWidth=1.1;ctx.stroke();
+      ctx.restore();
+    }
+    function orbitRing(x,y,r,flat,rotation,width,color,a,from=0,span=TAU){
+      if(a<=.001||r<.01)return;
+      ctx.beginPath();ctx.ellipse(x,y,r,r*flat,rotation,from,from+span);
+      ctx.strokeStyle=color;ctx.setLineDash([]);ctx.lineWidth=width;ctx.globalAlpha=clamp(a);ctx.stroke();
+    }
+    function outburst(O,above,below,s){
+      const u=s-5.25;
+      if(u<0||u>=2.82)return;
+      const [x,y]=O,fade=1-ease((u-1.67)/1.15),a=ease(u/.23)*fade;
+      const flash=ease(u/.12)*(1-ease((u-.12)/.52));
+      const open=1-Math.pow(1-clamp(u/.94),3);
+      const radius=(61+16*open)*Math.sqrt(fade);
+      const ripple=1-Math.pow(1-clamp(u/1.28),2);
+      const plane=Math.max(.18,Math.abs(Math.sin(view.pitch))*.61);
+      wash(x,y,161,121,'#0c2242',.68*a);
+      wash(x,y,98,83,'#061329',.92*a);
+      // The two transient wave fronts lie on the original plane.
+      for(const k of [0,1]){
+        const r=148*ripple-k*16;
+        if(r>0)orbitRing(x,y,r,plane,0,k?1:2,k?'#fff7cf':'#ce8621',.85*flash*(1-ripple*.66));
+      }
+      if(a>.001){
+        // Annulus, light bending around the dark centre, and two polar jets.
+        wash(x,y,radius*1.42,radius*.42,'#f7a241',a*.92);
+        for(let j=0;j<21;j++){
+          const q=j/20,theta=TAU*(j*.382-.69*u);
+          orbitRing(x,y,radius*(.32+q*.78),plane*.67,-.09,
+            .64+(1-q)*2.15,j%3===0?'#faf6cf':j%2?'#ffb544':'#e68135',a*(.95-.5*q),theta,2.18+q);
+        }
+        for(const sign of [-1,1]){
+          const limit=sign<0?above:below,travel=clamp((u-.48)/1.13);
+          const distance=Math.max(0,limit*(1-Math.pow(1-travel,2)));
+          if(distance<1)continue;
+          const power=a*ease(travel*4.3)*(1-ease((u-1.63)/.81));
+          const z=y+sign*distance;
+          const beam=ctx.createLinearGradient(x,y,x,z);
+          for(const [k,c] of [[0,'#ffbd59'],[.24,'#fff3b6'],[.59,'#52edde'],[1,'#127f9a']])beam.addColorStop(k,c);
+          wash(x,(z+y)/2,24,distance*.66,'#11a5a3',.53*power);
+          for(let j=0;j<16;j++){
+            const strand=[];
+            for(let k=0;k<=27;k++){
+              const q=k/27,v=q*distance/Math.max(1,limit);
+              const r=(2.6+15*v*v)*(1+.36*Math.cos(j*1.73))*(1-.63*ease((q-.82)/.18));
+              const phi=j*2.4+9*v-5.7*u;
+              strand.push([x+Math.sin(phi)*r,y+sign*q*distance]);
+            }
+            stroke(strand,j%3===0?'#147d94':j%3===1?'#fafcd5':beam,.82,.62*power);
+          }
+          const spine=[[x,y],[x,z]];
+          stroke(spine,'#097887',7,.49*power);
+          stroke(spine,beam,4.2,.94*power);
+          stroke(spine,'#fffce6',1.45,power);
+          for(let j=1;j<=46;j++){
+            const v=(u*.97+j*.618034)%1,phi=2.4*j+sign*u;
+            const dx=(1+v*v*19)*Math.sin(phi);
+            const yy=y+sign*distance*v;
+            stroke([[x+dx,yy],[x+dx*.9,yy-sign*4*v]],j%3?'#007c89':'#fff7ba',1.23,power*Math.sin(v*Math.PI)*.87);
+          }
+        }
+        const b=20*(.47+.53*open)*Math.sqrt(fade);
+        dot(x,y,'#ffb34c',b+3.7,a*.54);dot(x,y,'#fffadc',b+1.35,a);
+        const core=ctx.createRadialGradient(x-2,y+1,b*.25,x,y,b);
+        core.addColorStop(0,'#040a1b');core.addColorStop(.75,'#07162a');core.addColorStop(1,'#513b38');
+        dot(x,y,core,b,a);
+        orbitRing(x,y,b*1.07,1,-.35,2.2,'#fff1b9',a,3.14,2.8);
+        orbitRing(x,y,b*1.12,1,-.35,1.3,'#ffb345',.82*a,2.95,2.7);
+        orbitRing(x,y,b+1.5,1,0,1.1,'#ffd783',a);
+        for(let j=0;j<7;j++){
+          const theta=.1+.12*j;
+          orbitRing(x,y,radius*(.46+j*.063),.20,-.09,j===2?1.83:.85,j%2?'#f8ad44':'#fff0b2',.91*a,theta,Math.PI-2*theta);
+        }
+      }
+      wash(x,y,58,58,'#ffcc6f',flash);
+      wash(x,y,37,37,'#fffbde',flash);
+      for(let j=0;j<38;j++){
+        const angle=TAU*j*.381966,co=Math.cos(angle),si=Math.sin(angle);
+        const r=(.47+.53*Math.cos(4.1*j)**2)*(1-Math.pow(1-clamp(u/1.04),2))*105;
+        stroke([[x+.69*r*co,y+.69*r*si],[x+r*co,y+r*si]],j%3?'#f8b447':'#fffbde',1.22,flash*.9);
+      }
+    }
     // One orthographic camera for the base plane, the ruled projection
     // and the graph (p(a),a p(a),h a). At h=1 this is the strict transform.
     function draw(now) {
       const dt=view.stamp?clamp((now-view.stamp)/1000,0,.08):0;
       view.stamp=now;
-      const tilt=settle(state/.81), height=settle((state-.20)/.80);
+      const s=state*liftTime/1000;
+      const phase=phases.findLast(([at])=>s>=at)[1];
+      if(root.dataset.stage!==phase)root.dataset.stage=phase;
+      const tilt=settle(s/1.9),height=settle((s-8.12)/2.68);
+      const axis=ease((s-6.19)/1.16), axisLabel=ease((s-7.24)/.38);
       const close=settle(state-1),alpha=ease((close-.26)/.74);
       if(!still.matches&&!view.held&&now>view.rest&&state>=1)
         view.idle+=dt*ease((now-view.rest)/1150);
@@ -315,7 +467,7 @@
       const base=a=>chart(a*a-shift,a*(a*a-shift));
       const P=base(t),Q=curve(t),O=chart(0,0);
       const pair=node&&Math.abs(t)===1;
-      const ui=ease((state-.38)/.5);
+      const ui=ease((s-8.32)/1.98);
       tags.key.style.opacity=tags.help.style.opacity=String(ui);
       tags.key.style.visibility=tags.help.style.visibility=ui===0?'hidden':'visible';
       idealTags(t,pair,alpha);
@@ -351,11 +503,12 @@
         const visible=1-tilt*(1-ease((Math.abs(dx)-8)/17));
         label(letter,tx,ty,ink,20,.90*visible*ease((clear-7)/8),true);
       }
-      if(tilt>.25){
-        const zTop=Math.min(1.93,(O[1]-58)/Math.max(1,cb*zScale*zoom));
-        const top=chart(0,0,zTop),af=ease((tilt-.25)/.62);
-        arrow(chart(0,0,-zTop),top,ink,1.05,.47*af);
-        if(!alpha||top[0]>194&&top[0]<420)label('t',top[0]-13,top[1],ink,19,.88*af,true);
+      const above=Math.max(0,Math.min(O[1]-58,1.93*cb*zScale*zoom));
+      const below=Math.max(0,Math.min(320-O[1],1.93*cb*zScale*zoom));
+      if(axis>.001){
+        const top=[O[0],O[1]-above*axis];
+        arrow([O[0],O[1]+below*axis],top,ink,1.05,.52*axis);
+        if(!alpha||top[0]>194&&top[0]<420)label('t',top[0]-13,top[1],ink,19,.88*axisLabel,true);
       }
       if(height>0){
         // A translucent curtain records that x and y stay fixed in the lift.
@@ -369,13 +522,24 @@
         }
       }
       const front=sb>=0?limit:-limit;
-      const lifted=ease(height*7), flat=1-ease(tilt*2);
+      const lifted=ease(height*7),flat=1-ease((s-1.8)/.62);
+      const focusTangent=ease((s-1.9)/.58)*(1-ease((s-5.35)/1.31));
       path(bezier(curve,-front,0),green,3.5,lifted);
-      path(node?bezier(base,-limit,limit):cuspOutline(base),rust,3.28);
+      path(node?bezier(base,-limit,limit):cuspOutline(base),rust,3.28,1-.54*focusTangent);
       path(bezier(curve,0,front),green,3.5,lifted);
       if(flat){
         jewel(O,rust,flat,6);
         label('O',O[0]-(node?-18:19),O[1]-(node?41:19),ink,21,flat,true);
+      }
+      tangents(chart,O,s);
+      fallingOrb(O,s);
+      outburst(O,above,below,s);
+      const ticks=axisLabel*(1-ease((s-8.7)/1.16));
+      if(ticks>.001)for(const slope of special){
+        const [x,y]=chart(0,0,slope);
+        stroke([[x-5,y],[x+5,y]],gold,1.9,ticks);
+        jewel([x,y],gold,ticks,3.5);
+        label(slope===1?'t = 1':slope===-1?'t = −1':'t = 0',x-41,y+(node?0:-16),'#8b4c11',18,ticks,true);
       }
       view.points=height>.35?special.map(curve):[];
       const annotation=ease((height-.17)/.72)*(1-ease(close*2));
@@ -406,7 +570,7 @@
       if(!special.includes(t))jewel(O,rust,.60*tilt,3);
       const apart=ease(Math.abs(Q[1]-P[1])/15);
       if(!pair)jewel(Q,green,lifted,mix(9,6.3,apart));
-      jewel(P,rust,1-flat,mix(5.8,3.5,lifted*(1-apart)));
+      jewel(P,rust,ease((s-7.7)/.53),mix(5.8,3.5,lifted*(1-apart)));
       ctx.restore();
       control(ui,'a = '+number(t));
     }
@@ -436,7 +600,7 @@
       if(disposed)return;
       if(moving){
         const p=still.matches?1:clamp((now-start)/duration);
-        state=mix(initial,mode,p);
+        state=axisEnd?(p<axisEnd?mix(initial,1,p/axisEnd):1+(p-axisEnd)/(1-axisEnd)):mix(initial,mode,p);
         if(p>=1){
           moving=false;state=mode;
           if(!mode){view.yaw=defaultYaw;view.pitch=.50;view.idle=0;}
@@ -456,7 +620,14 @@
       sync();
       view.flash=mode===2&&!still.matches?1:0;
       start=performance.now();moving=true;
-      duration=Math.max(650,Math.abs(mode-initial)*(mode===0?1470:initial>=1?1580:mode===2?2690:4100));
+      // Replay runs the full sequence, including when requested on the
+      // ideals page. Normal forward/back navigation can still skip a scene.
+      duration=Math.max(650,Math.abs(mode-initial)*(mode===0?2360:initial>=1?1580:mode===2?2690:liftTime));
+      if(mode===2&&initial<1){
+        const first=(1-initial)*(restart?liftTime:2150);
+        duration=first+1580;
+        axisEnd=first/duration;
+      }else axisEnd=0;
       cancelAnimationFrame(raf);animate(start);
     }
     function refresh(){

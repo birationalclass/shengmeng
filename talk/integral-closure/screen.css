@@ -372,21 +372,36 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 
 /* Epilogue — the real exceptional curves of the ten cones. */
 .epilogue{min-width:0;min-height:0}
-.resolution{display:grid;grid-template-rows:minmax(0,1fr) min(16vh,10vw);height:100%;padding:2.1vh 0 7.35vh;font-family:var(--sans)}
-.exhibit{display:grid;grid-template-columns:39% 61%;min-height:0;align-items:center}
-.caption{padding-left:.32vw;font-size:calc(1.47 * var(--u));line-height:1.86}
-.caption h1{font:650 calc(3.18 * var(--u))/1.32 var(--sans);letter-spacing:.03em}
-.sampleID{display:flex;align-items:center;gap:1em;margin:.82em 0 1.57em;font-size:.81em;color:var(--tone);letter-spacing:.08em}
-.sampleID span{font:500 1.06em var(--sans);font-variant-numeric:tabular-nums}
-.sampleID i{display:block;width:4.7em;height:1px;background:currentColor;opacity:.69}
-.sampleID b{font-weight:550;letter-spacing:.17em}
-.coneInfo .katex{font-size:1.09em}
-.blowMap{margin:.84em 0 .23em}
-.curveInfo{color:#875319}
-.curveInfo .katex,.blowMap .katex{font-size:1.21em}
-.sculpture{height:100%;position:relative;min-height:0}
+#chapters{gap:calc(1.66 * var(--u))}
+#chapters .edgeLink{color:#896128;font-weight:500}
+#outline{row-gap:.72em}
+#outline .bookend{grid-column:1/-1;border-block:1px solid var(--line)}
+#outline .bookend b{font-weight:600;color:var(--green)}
+#outline .bookend button{padding:.57em .3em}
+.resolution{display:grid;grid-template-rows:minmax(0,1fr) 0fr;height:100%;padding:2vh 0 7vh;font-family:var(--sans)}
+.resolution.finished{grid-template-rows:minmax(0,1fr) min(15.8vh,9.8vw)}
+.exhibit{display:grid;grid-template-columns:38% 62%;min-height:0;align-items:center}
+.caption{font-size:calc(1.69 * var(--u));line-height:1.73;text-align:center}
+.caption h1{font:650 calc(3.03 * var(--u))/1.32 var(--sans);letter-spacing:.035em}
+.coneInfo{border-block:1px solid var(--line);margin:1.05em auto .84em;padding:.47em 0;width:95%}
+.coneInfo .katex{font-size:1.1em}
+.blowMap,.curveInfo{font-size:.96em}
+.blowMap .katex:last-of-type,.curveInfo .katex:last-of-type{color:#166358}
+.curveInfo{margin:.77em 0 .21em}
+.indexBound .katex{color:#795324;font-size:.93em}
+.sculpture{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0}
+.modelName{display:flex;align-items:baseline;justify-content:center;gap:.9em;font-size:calc(1.68 * var(--u));margin:.2em 0 .13em}
+.modelName>span,.modelName>small{font-size:.72em;color:var(--tone);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.modelName>small .katex{font-size:1.14em}
+.modelName b{font-weight:600;letter-spacing:.02em}
+.modelViewport{min-height:0;min-width:0;position:relative}
+.modelViewport:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse closest-side at 50% 52%,var(--tone),transparent);opacity:.064}
+.previousSurface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .master{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.projection{position:absolute;right:.7%;bottom:3.5%;font:400 max(11px,calc(.96 * var(--u))) var(--sans);color:#526877;pointer-events:none}
+.projection{font:400 max(11px,calc(.99 * var(--u))) var(--sans);color:#526877;white-space:nowrap;margin-left:.9em}
+.contactSheet[hidden]{display:none}
+.contactSheet{animation:unveil .93s ease-out both}
+@keyframes unveil{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 .contactSheet{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-top:1px solid var(--line);gap:1%}
 .contactSheet button{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:.1em;padding:.61em .1em .1em;min-height:0;font-size:max(11px,calc(1.08 * var(--u)));color:#4a5864;transition:color .4s}
 .contactSheet canvas{display:block;width:100%;height:100%;transition:transform .52s var(--ease)}
@@ -394,7 +409,7 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .contactSheet button[aria-pressed=true]:before{transform:scaleX(1)}
 .contactSheet button[aria-pressed=true]{color:var(--tone)}
 .contactSheet button:hover canvas{transform:translateY(-3%) scale(1.07)}
-.resControls{display:flex;align-items:center;gap:.38em;width:92%;margin-top:1.42em;line-height:1.35}
+.resControls{display:flex;align-items:center;gap:.38em;width:90%;margin:0 auto 1.12vh;font-size:calc(1.33 * var(--u));line-height:1.35}
 .resControls button{flex:0 0 2.1em;width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
 .resControls .resPlay{color:var(--paper);background:var(--ink);box-shadow:0 2px 5px #102a471e}
 .resControls button:hover{background:var(--tone);color:#fff}
@@ -405,23 +420,24 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .resScrub input::-webkit-slider-thumb{appearance:none;width:.95em;height:.95em;border-radius:50%;border:2px solid var(--paper);background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
 .resScrub input::-moz-range-thumb{width:.8em;height:.8em;border-radius:50%;border:2px solid var(--paper);background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
 @media(max-aspect-ratio:13/10) and (min-width:761px){
- .resolution{grid-template-rows:minmax(0,1fr) 12vw}
- .caption{font-size:1.65vw}
- .caption h1{font-size:3.6vw}
- .sculpture{max-height:63vw}
+ .resolution.finished{grid-template-rows:minmax(0,1fr) 12vw}
+ .caption{font-size:1.8vw}
+ .sculpture{max-height:70vw}
 }
+@media(max-width:1030px){#chapters{gap:1.1vw}#chapters button span{display:none}}
 @media(max-width:760px) and (orientation:portrait){
- .resolution{padding:15px 0 56px;grid-template-rows:auto auto}
+ .resolution,.resolution.finished{padding:14px 0 36px;grid-template-rows:auto auto}
  .exhibit{display:flex;flex-direction:column;align-items:stretch}
- .caption{font-size:clamp(14px,4.15vw,22px);display:grid;grid-template-columns:1fr auto;line-height:1.6}
- .caption h1{font-size:1.52em}
- .sampleID{margin:0 0 0 .45em;font-size:.72em;gap:.48em}
- .sampleID i{width:1em}
- .coneInfo,.blowMap,.curveInfo,.resControls{grid-column:1/-1}
- .coneInfo,.blowMap,.resControls{margin:.65em 0 0}
- .resControls{width:100%;font-size:1.05em}
- .sculpture{height:72vw;margin:.4em 0 1em}
- .projection{font-size:10px;bottom:0}
+ .caption{font-size:clamp(13.8px,3.66vw,21px);display:grid;grid-template-columns:1fr 1fr;line-height:1.62}
+ .caption h1{font-size:1.49em}
+ .caption h1,.coneInfo,.indexBound{grid-column:1/-1}
+ .coneInfo{margin:.62em auto .55em;padding:.32em 0}
+ .curveInfo{margin:0}
+ .blowMap,.curveInfo{font-size:.87em}
+ .sculpture{height:83vw;margin:.4em 0;}
+ .modelName{font-size:3.8vw;gap:.72em}
+ .resControls{width:100%;font-size:clamp(14px,4vw,22px)}
+ .projection{font-size:10px;margin-left:.3em}
  .contactSheet{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,21vw);gap:10px 1%}
  .contactSheet button{font-size:12px}
 }
