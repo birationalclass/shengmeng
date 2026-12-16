@@ -5,7 +5,7 @@
   const requested=new URLSearchParams(location.search).get('section');
   const valid=first?/^1\.[12]$/:/^(1\.[3-7]|2\.[1-7]|3\.[1-6]|4\.[1-5])$/;
   const id=valid.test(requested)?requested:first?'1.1':'1.3';
-  const version=id==='3.5'?'20261204-geometric-dimension':id==='3.4'?'20261123-ring-isomorphisms':id==='3.3'?'20261123-modules-zh-v2':id==='2.5'?'20261024-rubik-group-definition':id==='2.4'?'20261107-semidirect-product':'20261011-direct-product-uniqueness';
+  const version=id==='4.4'?'20261217-integral-closure':id==='3.5'?'20261204-geometric-dimension':id==='3.4'?'20261123-ring-isomorphisms':id==='3.3'?'20261123-modules-zh-v2':id==='2.5'?'20261024-rubik-group-definition':id==='2.4'?'20261107-semidirect-product':'20261011-direct-product-uniqueness';
   const health=window.CourseHealth;
   let stage='data',resource=`${id}.json`;
   const controller=new AbortController();
@@ -38,9 +38,9 @@
       progress(12,`§${id} · 正在加载内容与样式`,`§${id} · Loading content and styles`);
       const [payload]=await bounded(Promise.all([data,window.CourseLoad.stylesReady()]));if(disposed)return;
       health?.clear('lesson-data');stage='script';
-      if(id==='2.5'){
-        resource='rubik-action.css';
-        await bounded(new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=`rubik-action.css?v=${version}`;link.onload=resolve;link.onerror=()=>reject(Error('Cube stylesheet unavailable'));document.head.append(link);}));
+      if(id==='2.5'||id==='4.4'){
+        resource=id==='4.4'?'integral-closure.css':'rubik-action.css';
+        await bounded(new Promise((resolve,reject)=>{const link=document.createElement('link');link.rel='stylesheet';link.href=`${resource}?v=${version}`;link.onload=resolve;link.onerror=()=>reject(Error('Stylesheet unavailable for '+id));document.head.append(link);}));
       }
       let scripts;
       if(first){
@@ -51,7 +51,7 @@
         window.GroupCourseContent={[id]:payload.book};
         window.GroupCourseExercises={[id]:payload.exercises};
         window.GroupTextbookReferences={[id]:payload.references};
-        scripts=[...(id==='2.5'?['rubik-action-model.js','rubik-action.js']:[]),...(id==='1.4'?['symmetric-difference.js']:id==='1.6'?['card-magic.js']:[]),...(Number(id[0])>=3?['ring-models.js','ring-visuals.js']:['models.js','visuals.js']),'lesson.js','../lesson-1/screen.js','../lesson-1/embedded.js','../lesson-keyboard.js'];
+        scripts=[...(id==='4.4'?['integral-closure.js']:[]),...(id==='2.5'?['rubik-action-model.js','rubik-action.js']:[]),...(id==='1.4'?['symmetric-difference.js']:id==='1.6'?['card-magic.js']:[]),...(Number(id[0])>=3?['ring-models.js','ring-visuals.js']:['models.js','visuals.js']),'lesson.js','../lesson-1/screen.js','../lesson-1/embedded.js','../lesson-keyboard.js'];
       }
       for(const [i,src] of scripts.entries()){
         resource=src.split('/').pop();

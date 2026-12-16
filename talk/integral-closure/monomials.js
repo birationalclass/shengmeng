@@ -1,0 +1,472 @@
+/* Finite spans, exponent bounds and the missing linear term. */
+(() => {
+  'use strict';
+  const NS='http://www.w3.org/2000/svg';
+  const blue='#102a47', green='#21665c', rust='#a4502b', gold='#ad833a';
+  const grey='#536779', shade='#718292', paper='#fbf8f1';
+  const song='"Songti SC",STSong,SimSun,"Noto Serif CJK SC",serif';
+  const math='Georgia,"Cambria Math","Times New Roman",serif';
+  const cap=x=>Math.max(0,Math.min(1,x));
+  const ease=x=>(x=cap(x), x*x*(3-2*x));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const ramp=(t,a,b)=>ease((t-a)/(b-a));
+  const pow=(a,n)=>!n?'':n===1?a:a+'^{'+n+'}';
+  const product=(...parts)=>parts.join('')||'1';
+
+  function tag(p,name,attrs={}) {
+    const el=document.createElementNS(NS,name);
+    for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    p.appendChild(el);
+    return el;
+  }
+  const group=(p,x=0,y=0)=>tag(p,'g',{transform:'translate('+x+' '+y+')'});
+  function alpha(el,a) {
+    el.setAttribute('opacity',cap(a));
+    el.style.visibility=a<.001?'hidden':'visible';
+  }
+  function shift(el,x,y,scale=1) {
+    el.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')');
+  }
+  function path(p,d,c,w=1,a=1,dash='') {
+    return tag(p,'path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round',
+      'stroke-linejoin':'round',opacity:a,'stroke-dasharray':dash||'none'});
+  }
+  const line=(p,x,y,b,t,c,w,a,dash)=>path(p,'M'+x+' '+y+'L'+b+' '+t,c,w,a,dash);
+  function dot(p,x,y,r,c,a=1,stroke='none',width=1) {
+    return tag(p,'circle',{cx:x,cy:y,r,fill:c,'fill-opacity':a,stroke,'stroke-width':width});
+  }
+  function rect(p,x,y,w,h,c,a,stroke='none',sw=1) {
+    return tag(p,'rect',{x,y,width:w,height:h,fill:c,'fill-opacity':a,stroke,'stroke-width':sw});
+  }
+  function label(p,x,y,s,color=blue,size=19,anchor='middle',italic=false) {
+    const el=tag(p,'text',{x,y:y+size*.34,fill:color,'text-anchor':anchor,
+      'font-family':/[\u3400-\u9fff]/.test(s)?song:math,
+      'font-style':italic?'italic':'normal','font-size':size});
+    el.textContent=s;
+    return el;
+  }
+  function formula(p,x,y,s,color=blue,size=23,w=560,h=64,align='center') {
+    const el=tag(p,'foreignObject',{x:x-w/2,y:y-h/2,width:w,height:h,'pointer-events':'none'});
+    const d=document.createElement('div');
+    d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:'+align+
+      ';white-space:nowrap;padding:0;margin:0;line-height:normal;letter-spacing:normal;color:'+color+
+      ';font-size:'+size/1.21+'px;text-align:center';
+    el.appendChild(d);
+    d.innerHTML=window.katex.renderToString(s,{output:'html',throwOnError:true,strict:'ignore'});
+    return el;
+  }
+  function arrow(p,x,y,angle,c=grey,r=7) {
+    return tag(p,'path',{d:'M0 0L-'+r+' -'+r*.45+'L-'+r*.74+' 0L-'+r+' '+r*.45+'Z',
+      fill:c,transform:'translate('+x+' '+y+') rotate('+angle+')'});
+  }
+  function axis(p,x,y,x2,y2,c=grey) {
+    line(p,x,y,x2,y2,c,1.1,.83);
+    arrow(p,x2,y2,Math.atan2(y2-y,x2-x)*180/Math.PI,c);
+  }
+  function brace(p,x1,x2,y,c) {
+    const m=(x1+x2)/2;
+    path(p,'M'+x1+' '+y+'q0 7 8 7H'+(m-8)+'q8 0 8 7q0 -7 8 -7H'+(x2-8)+'q8 0 8 -7',c,1.45);
+  }
+  function footer(p,s,hint,c=green) {
+    const g=group(p);
+    line(g,10,346,590,346,blue,1,.18);
+    formula(g,218,371,s,c,21,416,45,'flex-start');
+    label(g,589,370,hint,grey,16,'end');
+    return g;
+  }
+  function trace(p,d,c,weight=1.65) {
+    const el=path(p,d,c,weight);
+    el.setAttribute('pathLength','1');
+    el.setAttribute('stroke-dasharray','1 1');
+    const update=t=>el.setAttribute('stroke-dashoffset',1-cap(t));
+    update.curve=el;
+    return update;
+  }
+  function hit(p,x,y,w,h,name,activate) {
+    const el=rect(p,x,y,w,h,'transparent',1);
+    el.setAttribute('role','button'); el.setAttribute('aria-label',name);
+    el.style.cursor='pointer'; el.style.outline='none';
+    function border(on) {el.setAttribute('stroke',on?gold:'none');}
+    el.addEventListener('pointerenter',()=>border(true));
+    el.addEventListener('pointerleave',()=>border(false));
+    el.addEventListener('focus',()=>border(true));
+    el.addEventListener('blur',()=>border(false));
+    el.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();activate();
+      // A click should leave the deck's ←/→ controls available.
+      if(e.detail && document.activeElement===el) el.blur();
+    });
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' ') {e.stopPropagation();e.preventDefault();activate();}
+    });
+    return el;
+  }
+  function enable(el,on) {
+    const tab=on?'0':'-1';
+    if(el.getAttribute('tabindex')!==tab) {
+      el.setAttribute('tabindex',tab);
+      el.setAttribute('aria-hidden',String(!on));
+      el.style.pointerEvents=on?'all':'none';
+      if(!on) el.setAttribute('stroke','none');
+    }
+  }
+
+  // For u³ = u+1, compute coefficients of 1, u, u² by P_n = P_{n−2}+P_{n−3}.
+  function powers(root,choose) {
+    const co=[[1,0,0],[0,1,0],[0,0,1]];
+    for(let n=3;n<=7;n++) co[n]=co[n-2].map((a,j)=>a+co[n-3][j]);
+    const term=(c,i)=>!c?'': (i && c===1?'':c)+pow('u',i);
+    const reduced=n=>co[n].map(term).reverse().filter(Boolean).join('+');
+    const X=i=>45+i*67,Y=175;
+    formula(root,300,36,'1\\cdot u^3-u-1=0',blue,30);
+    line(root,26,Y,571,Y,shade,1,.46); arrow(root,573,Y,0,grey);
+    line(root,212,119,212,235,gold,1.25,.75,'3 5');
+    const stems=group(root), routes=group(root), dots=[], buttons=[];
+    for(let i=0;i<=7;i++) {
+      const g=group(root,X(i),Y);
+      dot(g,0,0,25,paper);
+      const disk=dot(g,0,0,24,i<3?green:shade,i<3?.085:.03,i<3?green:'#b2bebc',1.25);
+      const word=formula(g,0,0,pow('u',i)||'1',i<3?green:blue,24,62,50);
+      dots.push({g,disk,word});
+      if(i>=3) buttons.push(hit(root,X(i)-29,Y-28,58,56,'演示 u 的 '+i+' 次幂降次',()=>choose(i)));
+    }
+    label(root,549,Y-4,'…',grey,21);
+    brace(root,20,200,214,green); brace(root,224,558,214,grey);
+    label(root,110,250,'次数小于 3',green,17);
+    label(root,391,250,'次数至少为 3',grey,17);
+    const layer0=group(root);
+    formula(layer0,300,302,'a_2=0,\\qquad a_1=a_0=-1',blue,23);
+    footer(layer0,'d=3','首项系数为 1');
+    line(stems,X(3),91,X(3),140,rust,1.25,.75);
+    arrow(stems,X(3),143,90,rust);
+    label(stems,X(3),75,'首项',rust,17);
+    const read=group(root);
+    const foot1=footer(root,'u^3\\in R+Ru','移项即可降次');
+    const foot2=footer(root,'u^n\\in R+Ru+Ru^2','点选高次幂');
+    let previous=-1,paths=[];
+    function branch(n) {
+      routes.replaceChildren(); read.replaceChildren(); paths=[];
+      let s=pow('u',n)+'=';
+      if(n===4) s+='u(u+1)=';
+      if(n>=5) s+=pow('u',n-2)+'+'+pow('u',n-3)+'=';
+      formula(read,300,302,s+reduced(n),rust,26);
+      co[n].forEach((c,i)=>{
+        if(!c) return;
+        const a=X(n)+6-i*6,b=X(i), y=Y-28, top=64+i*24;
+        const draw=trace(routes,'M'+a+' '+y+' C'+a+' '+top+' '+b+' '+top+' '+b+' '+(y-2),rust);
+        const tip=arrow(routes,b,y+1,90,rust,8);
+        const token=dot(routes,a,y,3.7,gold);
+        const length=draw.curve.getTotalLength();
+        paths.push(t=>{
+          const v=ramp(t,.07*i,.84+.07*i);
+          draw(v); alpha(tip,ramp(v,.94,1)); alpha(token,Math.sin(v*Math.PI));
+          const point=draw.curve.getPointAtLength(length*v);
+          token.setAttribute('cx',point.x);
+          token.setAttribute('cy',point.y);
+        });
+      });
+    }
+    return (p,intro,key,pulse,step)=>{
+      const active=p>=1.38?(key??4):3;
+      if(previous!==active) {branch(active); previous=active;}
+      const t=p<1?ease(p):p<1.38?ramp(p,1.38,1):ramp(p,1.38,2);
+      const flow=t*pulse;
+      for(const [i,{g,disk,word}] of dots.entries()) {
+        const f=ramp(intro,.065*i,.5+.065*i);
+        shift(g,X(i),Y+(1-f)*10); alpha(g,f);
+        const on=i===active, to=i<3 && co[active][i];
+        disk.setAttribute('fill',on?rust:i<3?green:shade);
+        disk.setAttribute('stroke',on?rust:i<3?green:'#b2bebc');
+        disk.setAttribute('fill-opacity',on?.13:to?.08+.13*flow:i<3?.08:.03);
+        disk.setAttribute('stroke-width',on?2.2:1.25);
+        word.firstChild.style.color=on?rust:i<3?green:blue;
+      }
+      paths.forEach(f=>f(flow));
+      alpha(routes,ramp(flow,0,.18));
+      alpha(stems,ramp(p,.37,0)*intro);
+      alpha(layer0,ramp(p,.42,0)); alpha(read,ramp(flow,.16,.9));
+      alpha(foot1,ramp(p,.5,.95)*ramp(p,1.38,1)); alpha(foot2,ramp(p,1.45,1.95));
+      buttons.forEach(el=>enable(el,step===2));
+    };
+  }
+
+  function grid(root,choose) {
+    const span=group(root), fan=[], board=group(root), cells=[];
+    formula(span,300,38,'S=Re_1+Re_2+Re_3',blue,27);
+    for(let i=0;i<3;i++) {
+      const x=102+i*198,b=300+(i-1)*106;
+      const c=i===1?rust:green;
+      const g=group(span,x,112);
+      dot(g,0,0,29,c,.065,c,1.35);
+      formula(g,0,0,'e_'+(i+1),c,25,56);
+      const draw=trace(span,'M'+x+' 145 C'+x+' 185 '+b+' 165 '+b+' 211',c);
+      const tip=arrow(span,b,214,90,c);
+      const factor=formula(span,x+(i===0?-29:i===1?33:29),174,'\\times r_'+(i+1),c,20,65);
+      fan.push(t=>{alpha(g,ramp(t,0,.39));draw(ramp(t,.19,.76));
+        alpha(tip,ramp(t,.7,.8));alpha(factor,ramp(t,.32,.6));});
+    }
+    const sum=group(span);
+    formula(sum,300,244,'r_1e_1+\\;r_2e_2+\\;r_3e_3',green,29);
+    brace(sum,127,473,269,green);
+    formula(sum,300,307,'\\in R[e_1,e_2,e_3]',green,22);
+    footer(span,'S=R[e_1,e_2,e_3]','模生成元也生成代数');
+
+    const ox=75,oy=295,w=77,h=52;
+    const bound=rect(board,ox,oy-2*h,3*w,2*h,green,.085);
+    for(let i=0;i<=6;i++) {
+      line(board,ox+i*w,oy,ox+i*w,oy-h*4,grey,.9,.33);
+      if(i<6) label(board,ox+(i+.5)*w,317,String(i),grey,18);
+    }
+    for(let j=0;j<=4;j++) {
+      line(board,ox,oy-h*j,ox+w*6,oy-h*j,grey,.9,.33);
+      if(j<4) label(board,53,oy-(j+.5)*h,String(j),grey,18);
+    }
+    axis(board,ox,oy,568,oy);
+    axis(board,ox,oy,ox,60);
+    label(board,581,294,'i',blue,23,'middle',true);
+    label(board,74,39,'j',blue,23,'middle',true);
+    const stroke=rect(board,ox,oy-2*h,3*w,2*h,'none',0,green,2);
+    const border=group(board), note=group(board), extras=group(board);
+    for(let j=0;j<4;j++) for(let i=0;i<6;i++) {
+      const x=ox+i*w,y=oy-(j+1)*h;
+      const s=product(pow('u',i),pow('v',j));
+      const word=formula(board,x+w/2,y+h/2,s,green,23,w,h);
+      const el=hit(board,x+2,y+2,w-4,h-4,'取次数上界 m = '+(i+1)+'，n = '+(j+1),()=>choose(i+6*j));
+      cells.push({i,j,word,el});
+    }
+    let prev='',m0=3,n0=2,mm=3,nn=2;
+    function setSize(m,n,last) {
+      border.replaceChildren();note.replaceChildren();extras.replaceChildren();
+      const x=ox+m*w,y=oy-n*h;
+      line(border,x,y,x,oy-4*h-9,gold,1.4,.85,'4 4');
+      line(border,x,y,ox+w*6+9,y,gold,1.4,.85,'4 4');
+      formula(note,300,35,'m='+m+',\\quad n='+n+',\\quad S=R[u,v]',blue,25,413);
+      if(!last) {
+        axis(extras,ox+5.5*w,oy-h,x+10,oy-h,rust);
+        axis(extras,ox+w,oy-3.75*h,ox+w,y-10,rust);
+        footer(note,'0\\le i<3,\\quad 0\\le j<2','沿两个方向降次');
+      } else {
+        dot(extras,x,y,4.4,rust);
+        footer(note,'m\\cdot n='+m+'\\times '+n+'='+m*n,'点选格子调整指数上界');
+      }
+    }
+    return (p,intro,key,pulse,step)=>{
+      const t=ramp(p,.28,.97), last=p>=1.33, idx=key??15;
+      const m=last?1+idx%6:3,n=last?1+Math.floor(idx/6):2;
+      const id=m+':'+n+':'+last;
+      if(id!==prev) {m0=mm;n0=nn;mm=m;nn=n;setSize(m,n,last);prev=id;}
+      const f=last?ramp(p,1.33,1.94)*pulse:1;
+      const a=lerp(m0,m,f),b=lerp(n0,n,f);
+      alpha(span,ramp(p,.39,0)); shift(span,0,-14*ease(p));
+      fan.forEach((fn,i)=>fn(ramp(intro,.07*i,.86+.07*i)));
+      alpha(sum,ramp(intro,.63,.98));alpha(board,t);
+      shift(board,0,16*(1-t));
+      for(const el of [bound,stroke]) {
+        el.setAttribute('width',a*w);
+        el.setAttribute('y',oy-b*h);
+        el.setAttribute('height',b*h);
+      }
+      alpha(stroke,1-.72*Math.sin(f*Math.PI));
+      alpha(border,ramp(f,.65,1));alpha(note,last?ramp(p,1.33,1.8):ramp(p,1.33,1));
+      alpha(extras,last?ramp(f,.6,1):ramp(p,.8,1)*ramp(p,1.33,1));
+      for(const {i,j,word,el} of cells) {
+        const inside=i+.5<a && j+.5<b;
+        const show=ramp(t,.04*(i+j),.59+.04*(i+j));
+        word.firstChild.style.color=inside?green:shade;
+        alpha(word,show*(inside?1:last?.46:.34));
+        enable(el,step===2 && last);
+      }
+    };
+  }
+
+  function stack(root,choose) {
+    const head0=group(root),head1=group(root),head2=group(root);
+    formula(head0,300,38,'n=2,\\qquad d_0=3,\\quad d_1=2',blue,25);
+    formula(head1,300,38,'z^2+c_1z+c_0=0',blue,27);
+    formula(head2,300,38,'C[z]=C+Cz',blue,27);
+    const bases=[],pairs=[];
+    const w=83,h=60,W=3*w;
+    const term=(i,k)=>pow('c_0',i)+pow('c_1',k);
+    for(let j=0;j<2;j++) {
+      const g=group(root),c=j?rust:green;
+      const title=group(g);
+      formula(title,W/2,-28,'j='+j,c,22,120,45);
+      rect(g,0,0,W,h*2,c,.035,c,1.35);
+      line(g,0,h,W,h,c,1,.45);
+      for(const i of [1,2]) line(g,i*w,0,i*w,h*2,c,1,.45);
+      for(let k=0;k<2;k++) for(let i=0;i<3;i++) {
+        const x=i*w,y=(1-k)*h;
+        const tile=rect(g,x+1,y+1,w-2,h-2,c,.16);
+        const txt=product(term(i,k),j?'z':'');
+        formula(g,x+w/2,y+h/2,txt,c,22,w,h);
+        const el=hit(g,x+2,y+2,w-4,h-4,'显示指数 i = '+i+'，k = '+k+'，j = '+j,()=>choose(i+3*k));
+        pairs.push({tile,el,j,i,k});
+      }
+      bases.push({g,title});
+    }
+    const captions=group(root),link=group(root),focus=group(root);
+    formula(captions,300,296,'0\\le i<3,\\quad 0\\le k<2',green,23);
+    footer(captions,'C=R[c_0,c_1]','至多 6 个模生成元');
+    axis(link,272,185,328,185,gold);
+    formula(link,300,161,'\\times z',rust,19,57);
+    const inspect=group(link);
+    footer(link,'c_0^i c_1^k z^j','点选单项式查看对应项');
+    const result=group(root);
+    const t0=trace(result,'M286 286 Q142 285 142 244',green);
+    const t1=trace(result,'M314 286 C334 286 321 154 340 154',rust);
+    const leftTip=arrow(result,142,244,-90,green);
+    const rightTip=arrow(result,340,154,0,rust);
+    formula(result,300,285,'z^2',blue,23,39);
+    formula(result,300,322,'z^2=-c_0-c_1z',rust,22);
+    footer(result,'z\\in C[z],\\quad C[z]\\text{ 是 }R\\text{ 的有限扩张}','至多 12 个模生成元');
+    let prev=-1;
+    return (p,intro,key,pulse,step)=>{
+      const spread=ramp(p,.03,.94), z=ramp(p,1.18,1.92);
+      const active=key??5;
+      if(prev!==active) {
+        prev=active; inspect.replaceChildren();
+        const i=active%3,k=Math.floor(active/3);
+        const a=term(i,k);
+        formula(inspect,300,298,'(i,k)=('+i+','+k+'),\\qquad '+(a||'1')+'\\ \\longmapsto\\ '+a+'z',blue,24);
+      }
+      alpha(head0,ramp(p,.45,0));alpha(head1,ramp(p,.45,.9)*ramp(p,1.44,1));
+      alpha(head2,ramp(p,1.46,1.92));alpha(captions,ramp(p,.47,0));
+      for(const [j,{g,title}] of bases.entries()) {
+        const scale=lerp(1.48,1,spread);
+        const cx=lerp(300,j?458:142,spread);
+        shift(g,cx-W*scale/2,183-h*scale,scale);
+        alpha(g,j?ramp(p,.58,.94):ramp(intro,0,.79));
+        alpha(title,ramp(p,.62,1));
+      }
+      for(const {tile,el,j,i,k} of pairs) {
+        const match=active===i+3*k;
+        const target=(j===0 && i===1 && k===0)||(j===1 && i===0 && k===1);
+        alpha(tile,lerp(match?pulse*ramp(p,.72,1):0,target?1:0,z));
+        enable(el,step===1 && spread>.92 && z<.1);
+      }
+      alpha(link,ramp(p,.71,1)*ramp(p,1.37,1));alpha(inspect,pulse);
+      alpha(result,z);t0(ramp(p,1.28,1.75));t1(ramp(p,1.4,1.93));
+      alpha(leftTip,ramp(p,1.72,1.77));alpha(rightTip,ramp(p,1.91,1.96));
+    };
+  }
+
+  function parity(root,choose) {
+    const start=group(root), middle=group(root), finish=group(root), tracks=group(root);
+    const x=n=>37+47*n;
+    formula(start,300,30,'A(X)+YB(X)',blue,27);
+    formula(start,300,74,'X\\mapsto t^2,\\qquad Y\\mapsto t^3',grey,22);
+    label(start,32,146,'A',green,24,'middle',true);
+    label(start,32,249,'YB',rust,22,'middle',true);
+    line(start,62,112,62,278,shade,1,.36);
+    label(start,573,145,'⋯',green,22);
+    label(start,527,249,'⋯',rust,22);
+    footer(start,'A(t^2)+t^3 B(t^2)','按 Y 降次，保留两项');
+    formula(middle,300,34,'A(t^2)+t^3 B(t^2)',blue,26);
+    label(middle,31,70,'偶次幂',green,18,'start');
+    label(middle,564,311,'奇次幂',rust,18,'end');
+    footer(middle,'A(t^2)+t^3B(t^2)=0\\ \\Longrightarrow\\ A=B=0','次数没有交集');
+    formula(finish,300,36,'R=\\mathbb R+t^2\\mathbb R[t]',blue,27);
+    brace(finish,x(2)-21,x(11)+21,203,green);
+    label(finish,347,248,'所有次数至少为 2 的幂',green,18);
+    const note=group(finish);
+    footer(finish,'F\\in R\\ \\Longleftrightarrow\\ F^\\prime(0)=0','点选各次幂');
+    const numberLine=group(tracks);
+    axis(numberLine,12,190,588,190);
+    const items=[];
+    for(let n=0;n<=11;n++) {
+      const even=n%2===0,missing=n===1;
+      const c=even?green:rust;
+      const i=even?n/2:(n-3)/2;
+      const x0=96+86*i,y0=even?146:249,y1=even?106:274;
+      const pos=x(n);
+      const guide=group(tracks);
+      if(!missing) line(guide,pos,y1+(even?22:-22),pos,even?190:228,c,1.35,.63,'3 4');
+      dot(numberLine,pos,190,4,missing?paper:c,1,missing?gold:c,1.2);
+      label(numberLine,pos,214,''+n,missing?gold:grey,16);
+      const old=missing?null:formula(root,x0,y0,product(pow('X',i),even?'':'Y'),c,23,76,56);
+      const g=group(root);
+      const ring=dot(g,0,0,21,c,.07,missing?gold:c,1.1);
+      if(missing) ring.setAttribute('stroke-dasharray','4 4');
+      formula(g,0,0,pow('t',n)||'1',missing?gold:c,n>=10?19:22,46,54);
+      const el=hit(root,pos-22,148,44,48,'查看 '+n+' 次幂是否在 R 中',()=>choose(n));
+      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing});
+    }
+    const missingLine=group(finish);
+    label(missingLine,x(1),94,'缺少一次项',rust,18);
+    axis(missingLine,x(1),114,x(1),140,rust);
+    let prev=-1;
+    return (p,intro,key,pulse,step)=>{
+      const fold=ramp(p,1.18,1.9),active=key??1;
+      if(prev!==active) {
+        prev=active;note.replaceChildren();
+        let s=pow('t',active)||'1';
+        if(active===1) s+='\\notin R';
+        else {
+          if(active>=4) s+='='+(active%2?'t^3':'')+pow('(t^2)',active%2?(active-3)/2:active/2);
+          s+='\\in R';
+        }
+        formula(note,300,300,s,active===1?rust:green,26);
+      }
+      alpha(start,ramp(p,.49,0));alpha(middle,ramp(p,.49,.93)*ramp(p,1.42,1));
+      alpha(finish,ramp(p,1.68,1.98));alpha(note,pulse);
+      alpha(numberLine,ramp(p,.56,.95)*ramp(p,1.43,1));
+      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing} of items) {
+        const stagger=.013*n;
+        const change=ramp(p,.22+stagger,.9+stagger);
+        const drop=ramp(p,1.14+stagger,1.84+stagger);
+        if(old) alpha(old,ramp(change,.44,0)*ramp(intro,stagger*3,.45+stagger*3));
+        alpha(g,missing?ramp(p,1.58,1.95):ramp(change,.4,.91));
+        const y=missing?172:lerp(lerp(y0,y1,change),172,drop);
+        shift(g,missing?pos:lerp(x0,pos,change),y);
+        alpha(guide,ramp(p,.58,.95)*ramp(p,1.41,1));
+        ring.setAttribute('fill-opacity',missing?0:.035+.065*fold);
+        ring.setAttribute('stroke-width',active===n && p>1.84?2.25:1.05);
+        enable(el,step===2 && fold>.9);
+      }
+    };
+  }
+
+  const scenes={powers,grid,stack,parity};
+  const titles={
+    powers:'用三次首一方程把高次幂降到二次以下',
+    grid:'两个指数的范围确定有限个生成元',
+    stack:'系数单项式与乘 z 后的单项式',
+    parity:'偶次幂与从三次开始的奇次幂'
+  };
+  window.mountMonomials=function mountMonomials(host,kind,initial=0) {
+    const svg=tag(host,'svg',{viewBox:'0 0 600 395',width:'100%',height:'100%',
+      role:'group','aria-label':titles[kind],preserveAspectRatio:'xMidYMid meet'});
+    host.replaceChildren(svg);
+    svg.style.cssText='display:block;width:100%;height:100%;user-select:none;overflow:visible;';
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const stage=n=>Math.max(0,Math.min(2,Math.round(n)||0));
+    let step=stage(initial),p=step,from=step,selected=null,raf=0,dead=false;
+    const birth=performance.now();
+    let start=birth-2000,press=birth-2000;
+    const draw=scenes[kind](svg,key=>{
+      selected=key;press=performance.now();render(press);
+    });
+    function render(now) {
+      cancelAnimationFrame(raf);
+      if(dead)return;
+      const r=motion.matches;
+      const intro=r || initial ? 1 : cap((now-birth)/800);
+      const t=r?1:cap((now-start)/(Math.max(.48,Math.abs(step-from))*950));
+      const pulse=r?1:ease((now-press)/520);
+      p=lerp(from,step,t);
+      draw(p,intro,selected,pulse,step);
+      if(t<1||intro<1||pulse<1) raf=requestAnimationFrame(render);
+    }
+    render(birth);
+    return {
+      update(next) {
+        next=stage(next);
+        if(dead||step===next)return;
+        from=p;step=next;selected=null;
+        start=performance.now();press=start-2000;
+        render(start);
+      },
+      destroy() {dead=true;cancelAnimationFrame(raf);svg.remove();}
+    };
+  };
+})();

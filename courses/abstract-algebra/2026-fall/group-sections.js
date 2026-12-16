@@ -1029,6 +1029,11 @@ window.GroupSections={
         "Recurrences for Bézout coefficients"
       ],
       [
+        "integral-closure",
+        "整闭整环与整闭包",
+        "Integrally closed domains and integral closure"
+      ],
+      [
         "check",
         "自测与书面练习",
         "Self-check and written exercise"
