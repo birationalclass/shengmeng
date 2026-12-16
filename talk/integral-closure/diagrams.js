@@ -87,7 +87,8 @@ window.mountDiagram=function(host,kind,initial){
  svg.innerHTML='<defs>'+
  '<linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="64" x2="536" y1="60" y2="295"><stop stop-color="#a06615"/><stop offset=".4" stop-color="#e6bb64"/><stop offset=".7" stop-color="#a97325"/><stop offset="1" stop-color="#c18f3d"/></linearGradient>'+
  '<linearGradient id="cold" gradientUnits="userSpaceOnUse" x1="32" x2="536" y1="42" y2="345"><stop stop-color="#30597d"/><stop offset=".5" stop-color="#699eac"/><stop offset="1" stop-color="#214a67"/></linearGradient>'+
- '<radialGradient id="point"><stop stop-color="#fffcea"/><stop offset=".3" stop-color="#ffcd66"/><stop offset="1" stop-color="#c6821e" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="warmPulse"><stop stop-color="#fffceb"/><stop offset=".26" stop-color="#ffdb84"/><stop offset="1" stop-color="#de8c14" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="coolPulse"><stop stop-color="#efffff"/><stop offset=".26" stop-color="#80e2ed"/><stop offset="1" stop-color="#148fa8" stop-opacity="0"/></radialGradient>'+
  '</defs>';
  const shapes=part('g',{},svg), wires=part('g',{},svg), accents=part('g',{},svg);
  const layers=new Map(),edges=new Map(),timers=new Map();
@@ -126,32 +127,114 @@ window.mountDiagram=function(host,kind,initial){
   const markup=(head?'<div class="inkCap">'+head+'</div>':'')+(expr?'<div class="inkMath">'+raw(expr)+'</div>':'');
   inkNode(id,x,y,w,h,'plaque '+style,markup,size,delay);
  }
- function edge(name,d,active,delay=0,blue=false,arrow=true,width=2.6,track=true){
+ // A signal follows arc length, including around bends. Earlier implications
+ // remain connected, but only the current one carries the moving highlight.
+ const receivers={
+  test:{down:'left',across:'right',up:'top'},field:{left:'qr',right:'qb',inc:'qb',rev:'qr'},
+  closed:{bound:'s3',lift:'s1'},minimal:{bound:'s0',lift:'s2'},
+  span:{combine1:'sum'},coeff:{drop0:'token0',drop1:'token1',drop2:'token2'},
+  route:{apply0:'value0',apply1:'value1',apply2:'value2'},
+  criterion:{contained:'closure',contains:'ring'},integers:{int1:'b',int2:'c',arc:'c'}
+ };
+ function conductor(name,group,d,blue,width){
+  const colors=blue?['#bb7924','#6f9489','#25889c','#20517a']:['#234d72','#338789','#d6a448','#b86b10'];
+  const gradient=part('linearGradient',{id:'wire-'+name,gradientUnits:'userSpaceOnUse'},group);
+  colors.forEach((color,i)=>part('stop',{offset:[0,.36,.73,1][i],'stop-color':color},gradient));
+  const draw=(stroke,w,alpha=1)=>part('path',{d,fill:'none',stroke,'stroke-width':w,'stroke-opacity':alpha,'stroke-linecap':'round'},group);
+  draw('#47667c',width+3,.09);
+  const line=draw('url(#wire-'+name+')',width+.7),len=line.getTotalLength();
+  const from=line.getPointAtLength(0),to=line.getPointAtLength(len);
+  for(const [k,v] of Object.entries({x1:from.x,y1:from.y,x2:to.x,y2:to.y}))gradient.setAttribute(k,v);
+  draw('#fffdef',.75,.45);
+  const dot=(pt,r,fill,stroke='none',w=1,parent=group)=>part('circle',{cx:pt.x,cy:pt.y,r,fill,stroke,'stroke-width':w},parent);
+  dot(from,4.4,'#fbf8f1',colors[0],1.9);
+  dot(to,5.1,'#fbf8f1',colors[3],1.1);dot(to,3.5,colors[3]);
+  const tail=Math.min(56,len*.34),glint=blue?'#41d0e4':'#ffb420';
+  const streak=[1,.74,.51,.33,.18].map((fraction,i)=>{
+   const segment=tail*fraction,el=draw(i<2?glint:'#ffffe0',i<2?5:2.7,[.18,.38,.36,.51,.86][i]);
+   el.setAttribute('stroke-dasharray',segment+' '+(len+tail*2));
+   return {el,segment};
+  });
+  const head=part('g',{'class':'pulseHead',opacity:0},group);
+  dot({x:0,y:0},14,'url(#'+(blue?'coolPulse':'warmPulse')+')','none',0,head);
+  dot({x:0,y:0},4.25,'#fffef4',colors[3],1.15,head);
+  const halo=dot(to,5,'none',colors[3],1.5);
+  let frame,repeat,flash;
+  function stop(){
+   cancelAnimationFrame(frame);clearTimeout(repeat);flash?.cancel();
+   head.setAttribute('opacity',0);halo.setAttribute('opacity',0);
+   streak.forEach(({el})=>el.setAttribute('opacity',0));
+  }
+  function send(){
+   if(reduced.matches || !group.isConnected)return;
+   const duration=Math.min(2360,1040+len*2.95),start=performance.now();
+   let arrived=false;
+   function tick(now){
+    const t=clamp((now-start)/duration),s=t-.56*Math.sin(2*Math.PI*t)/(2*Math.PI);
+    const dist=len*s,p=line.getPointAtLength(dist);
+    const after=clamp((now-start-duration)/590);
+    head.setAttribute('transform','translate('+p.x+' '+p.y+')');
+    head.setAttribute('opacity',Math.min(1,t*9)*(1-after)**2);
+    for(const {el,segment}of streak){
+     el.setAttribute('stroke-dashoffset',segment-dist-after*tail);
+     el.setAttribute('opacity',Math.min(1,t*9)*(1-after));
+    }
+    if(t===1){
+     if(!arrived){
+      arrived=true;
+      const target=layers.get(receivers[kind]?.[name]);
+      if(target){
+       const base=getComputedStyle(target).boxShadow,shadow=base==='none'?'':', '+base;
+       flash=target.animate([0,1,0].map(on=>({boxShadow:'0 0 '+(on?16:0)+'px '+(on?2:0)+'px '+colors[3]+(on?'69':'00')+shadow})),{duration:760,easing:'ease-out'});
+      }
+     }
+     halo.setAttribute('r',5+after*11);halo.setAttribute('opacity',.86*(1-after)**2);
+    }
+    if(after<1)frame=requestAnimationFrame(tick);
+    else repeat=setTimeout(send,1650);
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  return {stop,set(active,flow,delay){
+   stop();group.style.opacity=active?(flow?'1':'.65'):'0';
+   group.dataset.flow=active&&flow?'on':'off';
+   if(active&&flow&&!reduced.matches)repeat=setTimeout(send,delay);
+  }};
+ }
+ function edge(name,d,active,delay=0,blue=false,wire=true,width=2.6,track=true){
   edgeSet.add(name);
   let a=edges.get(name);
+  if(wire){
+   if(!a){
+    const group=part('g',{'data-wire':name},wires);
+    if(track)part('path',{d,fill:'none',stroke:'#98afba','stroke-opacity':.5,'stroke-width':1.45,'stroke-dasharray':'3 5'},group);
+    const inner=part('g',{class:'conductor'},group);
+    a={group,signal:conductor(name,inner,d,blue,width)};edges.set(name,a);
+   }
+   const flow=kind==='test'?name===at('down','across','up'):
+    kind==='route'?name==='apply'+step:kind==='integers'?name===(step?'arc':'int2'):true;
+   if(a.active!==active||a.flow!==flow){
+    a.active=active;a.flow=flow;
+    a.signal.set(active,flow,enter?Math.min(610,delay):150);
+   }
+   return;
+  }
   if(!a){
    const group=part('g',{},wires);
    const rail=part('path',{d,fill:'none',stroke:'#a9b8c4','stroke-opacity':track?.59:0,'stroke-width':1.25,'stroke-dasharray':'3 5'},group);
    const path=part('path',{d,fill:'none',stroke:blue?'url(#cold)':'url(#metal)','stroke-width':width,'stroke-linecap':'round'},group);
    const len=path.getTotalLength();
    path.style.strokeDasharray=len+' '+(len+5);
-   const tip=part('g',{},group);
-   part('path',{fill:blue?'#275170':'#b78431',d:arrow?'M0 0 L-13 -5.3 L-10 0 L-13 5.3 Z':''},tip);
-   const glow=part('circle',{r:11,fill:'url(#point)'},tip);
-   a={group,path,len,rail,glow,tip,ratio:0};edges.set(name,a);
+   a={group,path,len,rail,ratio:0};edges.set(name,a);
   }
   if(a.active===active)return;
   a.active=active;
-  const {path,tip,len,glow}=a,start=a.ratio,finish=active?1:0;
+  const {path,len}=a,start=a.ratio,finish=active?1:0;
   function render(t){
    a.ratio=start+(finish-start)*t;
    const dist=len*a.ratio;
-   path.style.strokeDashoffset=len-Math.max(0,dist-(arrow?8:0));
+   path.style.strokeDashoffset=len-dist;
    path.style.opacity=dist>1?'1':'0';
-   tip.style.opacity=String(Math.min(1,dist/12));
-   const p=path.getPointAtLength(dist),q=path.getPointAtLength(Math.max(0,dist-1.5));
-   tip.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+Math.atan2(p.y-q.y,p.x-q.x)*180/Math.PI+')');
-   glow.style.opacity=String(Math.sin(Math.PI*t));
   }
   if(start===finish){render(1);return}
   motion(name,active?Math.max(1030,Math.min(1810,len*5.1)):570,active?(enter?delay:60):0,render);
@@ -180,13 +263,12 @@ window.mountDiagram=function(host,kind,initial){
    panel('top',300,74,238,101,tone(0),'Ⅰ　首一方程','u^d+@cdots+a_0=0',23);
    panel('left',119,286,206,107,tone(1),'Ⅱ　有限扩张','R@subseteq R[u]',25,115);
    panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'A=Re_1+@cdots+Re_m',19,210);
-   edge('down','M181 74 H142 Q119 74 119 97 V228',true,440);
-   edge('across','M222 286 H373',step>=1,940);
-   edge('up','M481 233 V97 Q481 74 458 74 H423',step===2,1460,true);
+   edge('down','M176 74 H142 Q119 74 119 97 V227',true,440);
+   edge('across','M227 286 H372',step>=1,940);
+   edge('up','M481 227 V97 Q481 74 458 74 H425',step===2,1460,true);
    note('decrease',181,167,'首一降次',20,gold);
    label('choose',300,260,'A=R[u]',20,step>=1?gold:muted);
    note('det',427,167,'行列式',20,step===2?navy:muted);
-   bead('pin1',181,74,gold);bead('pin2',222,286,step>=1?gold:'#8c9eaa');bead('pin3',481,233,step===2?navy:'#8c9eaa');
    break;
   }
   case 'inside':{
@@ -353,11 +435,11 @@ window.mountDiagram=function(host,kind,initial){
   }
   for(const [key,e]of layers)if(!used.has(key)){layers.delete(key);e.remove()}
   for(const [key,e]of edges)if(!edgeSet.has(key)){
-   cancelAnimationFrame(timers.get(key));e.group.remove();edges.delete(key);
+   e.signal?.stop();cancelAnimationFrame(timers.get(key));e.group.remove();edges.delete(key);
   }
   enter=false;
  }
  draw();
- return {update(s){if(s===step)return;step=s;draw()},destroy(){timers.forEach(id=>cancelAnimationFrame(id));root.remove()}};
+ return {update(s){if(s===step)return;step=s;draw()},destroy(){edges.forEach(e=>e.signal?.stop());timers.forEach(id=>cancelAnimationFrame(id));root.remove()}};
 };
 })();

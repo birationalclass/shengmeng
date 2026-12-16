@@ -33,6 +33,13 @@ function cover(p){
  graph=mountFrontispiece($('#knot'),br);
 }
 const mobile=matchMedia('(max-width:760px) and (orientation:portrait)');
+// A consequence or an example in the lower panel is distinct from the
+// numbered statement that stays on screen throughout the explanation.
+const lastStepLabels={
+ integral:'降次',closure:'定义 1.3',finite:'反例',determinant:'证明',generators:'生成元',
+ route:'整性传递',finiteness:'反证',basis:'幂基',integers:'算例',norm:'判别',
+ cusp:'切线',node:'切线','node-normal':'几何意义',compare:'归纳'
+};
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
  const formal=clauses.map((clause,index)=>{
@@ -43,11 +50,12 @@ function slide(p){
  const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
  const details=p.steps.map((line,j)=>{
   const [prose,equation]=line.split('§');
-  return '<div class="proof"><div>'+tex(prose)+(equation?math(equation,true):'')+'</div></div>';
+  const label=!featured && j===p.steps.length-1 ? '<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>' : '';
+  return '<div class="proof"><div>'+label+tex(prose)+(equation?math(equation,true):'')+'</div></div>';
  }).join('');
- page.innerHTML='<section class="sheet '+(featured?'keyResult':'standard')+'"><div class="heading"><div><div class="kicker">'+ref+'</div><h1>'+p.title+'</h1></div></div>'+
+ page.innerHTML='<section class="sheet '+(featured?'keyResult':'standard')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
-  '<div class="formalPlace"><div class="formal '+(featured?'mainTheorem':'')+'"><div class="hypothesis">'+tex(hypothesis)+'</div>'+formal+'</div></div>'+
+  '<div class="formalPlace"><div class="formal '+(featured?'mainTheorem':'')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+tex(hypothesis)+'</div>'+formal+'</div></div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
 }
 function attachFigure(p){
@@ -89,15 +97,6 @@ function fit(){
 function synchronize(p,newPage,oldStep){
  const sheet=$('.sheet'),host=$('.figure'),opened=step>0;
  const docking=opened&&!newPage&&oldStep===0;
- const face=sheet.querySelector('.formal');
- face.querySelector('.inkFace')?.remove();
- if(docking&&!reduced.matches&&!sheet.classList.contains('keyResult')){
-  const old=document.createElement('div');old.className='inkFace';old.inert=true;old.setAttribute('aria-hidden','true');
-  old.innerHTML=face.innerHTML.replaceAll('data-clause=', 'data-ink-clause=').replaceAll('class="clause"', 'class="inkClause"');
-  face.append(old);
-  const wipe=old.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(0 0 0 100%)'}],{duration:860,delay:310,easing:'cubic-bezier(.29,.68,.26,1)',fill:'both'});
-  wipe.onfinish=()=>old.remove();
- }
  sheet.classList.toggle('reading',!opened);
  sheet.classList.toggle('explaining',opened);
  if(newPage||docking)sheet.classList.toggle('docking',docking);
@@ -127,7 +126,7 @@ function synchronize(p,newPage,oldStep){
  if(docking&&!reduced.matches)timeouts=setTimeout(()=>sheet.classList.remove('docking'),1900);
  fit();
  if(newPage)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(sheet.isConnected)sheet.classList.add('settled')}));
- if(mobile.matches&&opened&&!newPage){
+ if(mobile.matches&&opened&&!newPage&&!docking){
   const target=$('.proof.active');
   if(target.getBoundingClientRect().bottom>innerHeight-15)requestAnimationFrame(()=>target.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'}));
  }
