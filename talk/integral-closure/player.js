@@ -2,7 +2,7 @@
 'use strict';
 const $=sel=>document.querySelector(sel), pages=window.lesson, menu=$('#menu'),page=$('#page');
 const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线的整闭包'];
-const starts=['integral','finite','subring','basis','primitive','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
+const starts=['integral','finite','subring','basis','valuation','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
 const pause=pages.findIndex(p=>p.id==='pause');
 const period=k=>k===pause?1:k>pause?2:0;
 const times=['13:50 – 14:35','14:35 – 14:50','14:50 – 15:35'], names=['第一课时','课间','第二课时'];
@@ -61,7 +61,6 @@ const proofLabels={
  finiteness:['适用范围','反例','反证'],
  basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
  integers:['证明','反向包含','有限性'],
- primitive:['数域','清分母','整闭包'],nonmonogenic:['模 2','假设','矛盾'],
  valuation:['整元','分式','判别'],
  'cusp-ring':['代入','带余除法','核与像'],'cusp-normal':['分式域','整性','整闭包'],
  'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']

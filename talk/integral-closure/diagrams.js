@@ -138,54 +138,8 @@ function mountSubring(host,initial){
  return {update:show,destroy(){root.remove()}};
 }
 
-// Modulo 2 a single generator b can never separate all three coordinates.
-// Keep the chosen b while moving between the hypothesis and contradiction.
-function mountResidues(host,initial){
- const root=document.createElement('div');
- root.className='residueModel';
- const bit=(_,i)=>'<div class="bitColumn"><div class="bitName"></div>'+
-  '<button type="button" data-bit="'+i+'"></button><div class="bitValue"></div></div>';
- const b=[1,0,0];
- root.innerHTML='<div class="residueHeading"></div><div class="bitGrid">'+b.map(bit).join('')+
-  '</div><div class="bitCaption"></div><div class="bitResult" aria-live="polite"></div>';
- host.replaceChildren(root);
- const el=s=>root.querySelector(s),cols=Array.from(root.querySelectorAll('.bitColumn'));
- let step;
- function paint(){
-  const coords=step?b:[1,0,0];
-  const [i,j]=coords[0]===coords[1]?[0,1]:coords[0]===coords[2]?[0,2]:[1,2];
-  cols.forEach((col,k)=>{
-   const key=col.querySelector('button');
-   const same=!!step&&coords[k]===coords[i];
-   col.classList.toggle('equalBit',same);
-   col.querySelector('.bitName').innerHTML=raw(step?'b_'+(k+1):'@mathbb F_2');
-   key.disabled=!step;
-   key.setAttribute('aria-label','第 '+(k+1)+' 个坐标为 '+coords[k]+(step?'，切换取值':''));
-   if(key.dataset.value!==String(coords[k])){
-    key.dataset.value=coords[k];key.innerHTML='<span>'+raw(String(coords[k]))+'</span>';
-   }
-   col.querySelector('.bitValue').innerHTML=raw(step?'f('+coords[k]+')':'@mathfrak p_'+(k+1));
-  });
-  const missing=coords.map((_,k)=>Number(k===i)).join(',');
-  el('.bitCaption').innerHTML=step?raw('b_'+(i+1)+'=b_'+(j+1)+'@quad@Longrightarrow@quad f(b_'+(i+1)+')=f(b_'+(j+1)+')'):
-   '三个投影的核在 '+raw('@mathcal O_K')+' 中给出三个素理想';
-  el('.bitResult').innerHTML=step===2?'<span>'+raw('('+missing+')@notin@mathbb F_2[b]')+'</span>':
-   step===1?'点选任一坐标，在 0 与 1 之间切换':raw('2@mathcal O_K=@mathfrak p_1@mathfrak p_2@mathfrak p_3');
- }
- cols.forEach((col,i)=>col.querySelector('button').onclick=()=>{b[i]=1-b[i];paint()});
- function show(s){
-  step=s;root.dataset.step=s;
-  el('.residueHeading').innerHTML=s?'取任意 '+raw('b=(b_1,b_2,b_3)@in@mathbb F_2^3'):
-    raw('@theta@pmod{2@mathcal O_K}@quad@longmapsto@quad(1,0,0)');
-  paint();
- }
- show(initial);
- return {update:show,destroy(){root.remove()}};
-}
-
 window.mountDiagram=function(host,kind,initial){
  if(kind==='subring')return mountSubring(host,initial);
- if(kind==='nonmonogenic')return mountResidues(host,initial);
  if(kind==='matrix')return mountAdjugate(host,initial);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const root=document.createElement('div');root.className='diagram';
@@ -566,21 +520,6 @@ window.mountDiagram=function(host,kind,initial){
    }
    break;
   }
-  case 'primitive':{
-   label('radicals',300,31,'u=@sqrt2,@quad v=@sqrt3,@quad@beta=u+v',27);
-   panel('sum',149,124,235,78,'navy','','@beta=v+u',28,170);
-   panel('inverse',451,124,235,78,step?'navy':'gold','','@beta^{-1}=v-u',28,480);
-   if(step===0){
-    label('product',300,235,'(v+u)(v-u)=v^2-u^2=3-2=1',26,pine,false,730);
-    note('inverseNote',300,327,'从一个和，可以求出两个根式的差',21,gold,1120);
-   }else{
-    label('first',149,218,'u=@dfrac{@beta-@beta^{-1}}{2}',26,pine,false,110);
-    label('second',451,218,'v=@dfrac{@beta+@beta^{-1}}{2}',26,pine,false,440);
-    label('field',300,step===1?326:299,'@mathbb Q(@sqrt2,@sqrt3)=@mathbb Q(@beta)',29,navy,false,710);
-    if(step===2)reveal('ring',300,360,'@overline{@mathbb Z[@sqrt2,@sqrt3]}=@overline{@mathbb Z[@beta]}',26,gold);
-   }
-   break;
-  }
   case 'valuation':{
    if(step<2){
     const fraction=step===1;
@@ -594,12 +533,12 @@ window.mountDiagram=function(host,kind,initial){
     label('vAnswer',300,342,fraction?'v_5(12/5)=-1<0@quad@Longrightarrow@quad 12/5@notin@mathbb Z':
      'v_2(12)=2,@qquad 2^2@mid 12,@quad 2^3@nmid 12',24,fraction?clay:pine,false,750);
    }else{
-    note('back',300,22,'回到戴德金的三次数域',20,gold);
-    label('split',300,78,'2@mathcal O_K=@mathfrak p_1@mathfrak p_2@mathfrak p_3,@qquad @theta@longmapsto(1,0,0)',25);
-    label('unit',300,149,'@theta@notin@mathfrak p_1@quad@Longrightarrow@quad v_{@mathfrak p_1}(@theta)=0',26,pine,false,250);
-    label('prime2',300,210,'@mathfrak p_1@mid (2),@quad @mathfrak p_1^2@nmid(2)@quad@Longrightarrow@quad v_{@mathfrak p_1}(2)=1',23,pine,false,520);
-    label('negative',300,285,'v_{@mathfrak p_1}@!@left(@dfrac{@theta}2@right)=0-1=-1',28,clay,false,780);
-    label('obstruction',300,360,'@theta/2@notin@mathcal O_K',30,navy,false,1050);
+    label('quadratic',300,25,'s=@sqrt{-3},@quad @omega=@tfrac{1+s}{2},@quad B=@mathbb Z[@omega]',25);
+    label('modTwo',300,91,'B/2B@simeq@mathbb F_2[T]/(T^2+T+1)',25,navy,false,160);
+    note('irreducible',300,139,'这个二次多项式在 '+raw('@mathbb F_2')+' 中没有根，故 '+raw('@mathfrak p=2B')+' 是素理想',19,gold,330);
+    label('nonmultiple',300,203,'s=2@omega-1@equiv 1@pmod{@mathfrak p},@quad v_{@mathfrak p}(s)=0,@quad v_{@mathfrak p}(2)=1',23,pine,false,540);
+    label('negative',300,273,'v_{@mathfrak p}@!@left(@dfrac{s}{2}@right)=0-1=-1',28,clay,false,810);
+    label('obstruction',300,353,'@dfrac{s}{2}@notin B,@qquad @dfrac{1+s}{2}=@omega@in B',29,navy,false,1080);
    }
    break;
   }
