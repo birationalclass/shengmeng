@@ -1,25 +1,21 @@
-// The affine cones on the degree d Veronese embeddings of P^1.
-// [u:v]=[cos s:sin s], t=2s. The fibre coordinate r changes sign on
-// going once around the base exactly when d is odd. Thus the resolution
-// is a cylinder or a Möbius band on real points (truncated to |r| <= 1).
+// Ten real surface charts. Geometry and chart pullbacks are paired in surface-models.js.
 (() => {
 'use strict';
-const tau=2*Math.PI,{cos,sin,max,min}=Math;
+const tau=2*Math.PI,{max,min}=Math;
 const clamp=v=>max(0,min(1,v));
 const ease=t=>{t=clamp(t);return t*t*t*(10+t*(6*t-15))};
 // Pigments run from shadow to midtone to reflected light.
-const names=['二次锥面','扭三次曲线锥','四次有理正规曲线锥','五次有理正规曲线锥','六次有理正规曲线锥',
- '七次有理正规曲线锥','八次有理正规曲线锥','九次有理正规曲线锥','十次有理正规曲线锥','十一次有理正规曲线锥'];
+const catalogue=window.resolutionModels,names=catalogue.map(m=>m.name);
 const samples=[
  ['赤铜导线','42211a','bd5a27','ffe19a', .41,.42, .67, 'wire'],
  ['孔雀丝绸','083952','008d9f','b2fbec',-.64,.71, .99, 'silk'],
  ['冰裂青瓷','103d39','3c9380','c7f5ce', .44,.61, .89, 'glaze'],
  ['紫水晶','362450','8552a5','f0c9ff',-.32,.78,1.03, 'facet'],
  ['鎏金编织','583313','bd811c','fff0b0', .20,.45, .73, 'braid'],
- ['星空天鹅绒','112b5a','265daf','bce9ff',-.32,.89,1.10, 'satin'],
- ['镜面朱漆','51172a','bd303c','ffc69b',-.26,.63, .90, 'lacquer'],
+ ['星空天鹅绒','112b5a','265daf','bce9ff',-.32,.37,.69, 'satin'],
+ ['镜面朱漆','51172a','bd303c','ffc69b', .94,.62, .90, 'lacquer'],
  ['翡翠珠链','073b39','16846c','c2ffe5',-.55,.95,1.09, 'pearl'],
- ['锤纹玫瑰金','572032','be6470','ffdfbc', .23,.60, .75, 'foil'],
+ ['锤纹玫瑰金','572032','be6470','ffdfbc',-.39,.94, .75, 'foil'],
  ['虹彩光纤','151d5b','514fbd','b7edff', .28,.93,1.12, 'fibre']
 ];
 const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
@@ -30,31 +26,12 @@ function palette(row){
   return 'rgb('+pigments[j].map((v,k)=>Math.round(v+(pigments[j+1][k]-v)*a)).join(',')+')';
  });
 }
-// Each frequency k in s below satisfies k <= d and k = d mod 2.
-// Re/Im (u+iv)^k (u²+v²)^((d-k)/2) are homogeneous forms of degree d.
-// This gives an actual linear projection of the cone, not a 2D warp.
-// The additional circle is the direction in the graph of the blow-up.
-function profile(d,t){
- const x=cos(t),y=sin(t),p=(d/2-1)*t;
- let a,b,z;
- switch(d){
- case 2:a=0;b=.88;z=1.03;break;
- case 3:a=.92*cos(p);b=.29*sin(p);z=1.15*sin(p);break;
- case 4:a=.33*sin(t);b=.83+.15*cos(t);z=.81+.50*cos(2*t);break;
- case 5:a=.93*cos(p);b=.25*sin(p);z=.92*sin(p);break;
- case 6:a=.52*sin(p);b=.74+.28*cos(p);z=.79+.32*sin(3*t);break;
- case 7:a=.84*cos(p);b=.24*cos(t/2);z=.94*sin(p);break;
- case 8:a=.34*cos(p);b=.7+.33*sin(p);z=.67+.48*cos(4*t+.6);break;
- case 9:a=.77*cos(p);b=.26*sin(1.5*t);z=.9*sin(p);break;
- case 10:a=.54*sin(p);b=.72+.21*cos(p);z=.72+.42*sin(5*t);break;
- case 11:a=.8*cos(p);b=.27*sin(p);z=.82*sin(p)+.1*sin(t/2);break;
- }
- return [x,y,a*x-b*y,a*y+b*x,z];
-}
 function model(i,mini=false){
- const row=samples[i],d=i+2,style=row[7],N=mini?96:style==='silk'||style==='fibre'?288:192;
- const props=Array.from({length:N+1},(_,j)=>profile(d,tau*j/N));
- return {i,d,N,mini,props,pal:palette(row),radius:row[6],style};
+ const row=samples[i],spec=catalogue[i],style=row[7],radius=row[6];
+ const N=mini?96:style==='silk'||style==='fibre'?288:192;
+ const point=(t,r)=>spec.point(t,r,radius),bounds=[];
+ for(let j=0;j<=64;j++)for(let k=-12;k<=12;k++)bounds.push(point(tau*j/64,k/12));
+ return {i,material:i+2,N,mini,point,bounds,pal:palette(row),radius,style,openLine:spec.openLine,cross:spec.cross};
 }
 function fitCanvas(canvas,mini){
  const dpr=mini?2:min(2,max(1.35,devicePixelRatio));
@@ -67,20 +44,20 @@ window.mountResolution=(page)=>{
  const svg=path=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
  const toggle=[svg('<path fill="currentColor" d="M7 4L20 12 7 20Z"/>'),svg('<path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16H14z"/>')];
  const playAgain=svg('<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/>');
- const gallery=samples.map((v,i)=>'<button data-model="'+(i+2)+'" title="'+names[i]+' · '+v[0]+'" aria-label="'+names[i]+'，'+v[0]+'"><canvas aria-hidden="true"></canvas><span>'+tex('d='+ (i+2))+'</span></button>').join('');
+ const gallery=samples.map((v,i)=>'<button data-model="'+(i+1)+'" title="'+names[i]+' · '+v[0]+'" aria-label="'+names[i]+'，'+v[0]+'"><canvas aria-hidden="true"></canvas><span>'+catalogue[i].short+'</span></button>').join('');
  page.innerHTML='<section class="resolution">'+
  '<div class="exhibit"><div class="caption"><h1>曲面奇点的解消</h1>'+
  '<div class="coneInfo"></div><div class="blowMap"></div><div class="curveInfo"></div><div class="indexBound"></div></div>'+
  '<div class="sculpture"><div class="modelName" aria-live="polite"><span></span><b></b><small></small></div>'+
  '<div class="modelViewport"><canvas class="master" aria-label="实点的三维投影，拖动旋转，双击恢复视角"></canvas></div>'+
  '<div class="resControls"><button class="resPlay"></button><button class="resReplay" aria-label="重播本例" title="重播本例">'+playAgain+'</button>'+
- '<div class="resScrub"><div><span>锥顶 '+tex('O')+'</span><span>例外曲线 '+tex('E')+'</span></div>'+
+ '<div class="resScrub"><div><span></span><span></span></div>'+
  '<input type="range" aria-label="爆破进度" min="0" max="1000" step="1"></div>'+
  '<span class="projection">实点投影 · 拖动旋转</span></div></div></div>'+
  '<div class="contactSheet" hidden role="group" aria-label="十个曲面奇点"></div></section>';
  const $=q=>page.querySelector(q),root=$('.resolution'),range=$('.resScrub input'),play=$('.resPlay');
  let canvas=$('.master'),renderer=null;
- try{renderer=window.createResolutionGL(canvas,profile)}
+ try{renderer=window.createResolutionGL(canvas)}
  catch(e){console.warn('GPU surface preview unavailable',e)}
  if(!renderer){
    const substitute=canvas.cloneNode(false);canvas.replaceWith(substitute);canvas=substitute;
@@ -116,7 +93,7 @@ window.mountResolution=(page)=>{
   h=clamp(position);
   range.value=Math.round(h*1000);
   range.style.setProperty('--progress',h*100+'%');
-  range.setAttribute('aria-valuetext',h===0?'奇点':h===1?'解消曲面':Math.round(100*h)+'%');
+  range.setAttribute('aria-valuetext',h===0?(scene.openLine&&!scene.cross?'奇异直线':'奇点'):h===1?'解消曲面':Math.round(100*h)+'%');
   dirty=true;request();
  }
  function select(i,animate=true){
@@ -131,18 +108,23 @@ window.mountResolution=(page)=>{
    canvas.animate([{opacity:0},{opacity:1}],{duration:650,easing:'ease-in-out'});
   }
   current=i;scene=model(i);
-  const d=i+2,row=samples[i];
-  root.dataset.degree=d;root.style.setProperty('--tone','#'+row[2]);
+  const row=samples[i],spec=catalogue[i];
+  root.dataset.model=i+1;root.style.setProperty('--tone','#'+row[2]);
   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
   $('.modelName span').textContent=String(i+1).padStart(2,'0')+' / 10';
   $('.modelName b').textContent=names[i];
-  $('.modelName small').innerHTML=d===2?tex('A_1')+' 奇点':'复化后 '+tex('\\frac{1}{'+d+'}(1,1)');
-  const R='R',gens=d===2?'u^2,uv,v^2':d===3?'u^3,u^2v,uv^2,v^3':'u^{'+d+'},u^{'+(d-1)+'}v,\\ldots,v^{'+d+'}';
-  $('.coneInfo').innerHTML=tex(R+'=\\mathbb R['+gens+']');
-  const term='u^{'+d+'-i}v^i';
-  $('.blowMap').innerHTML=tex('\\pi_0^*:'+R+'\\hookrightarrow\\mathbb R[x,t]')+'<br>'+tex(term+'\\longmapsto xt^i');
-  $('.curveInfo').innerHTML=tex('\\pi_\\infty^*:'+R+'\\hookrightarrow\\mathbb R[y,s]')+'<br>'+tex(term+'\\longmapsto ys^{'+d+'-i}');
-  $('.indexBound').innerHTML=tex('0\\leq i\\leq '+d);
+  $('.modelName small').textContent=spec.tag;
+  const formula=(cls,lines=[])=>{
+   const el=$(cls);
+   el.hidden=!lines.length;
+   el.innerHTML=lines.map(line=>'<div>'+tex(line)+'</div>').join('');
+  };
+  formula('.coneInfo',spec.ring);formula('.blowMap',spec.main);formula('.curveInfo',spec.other);
+  formula('.indexBound',spec.bound?[spec.bound]:[]);
+  const along=!!spec.openLine&&!spec.cross;
+  $('.resScrub>div>span:first-child').innerHTML=along?'奇异直线':'奇点 '+tex('O');
+  $('.resScrub>div>span:last-child').innerHTML=along?'奇异直线的原像':spec.cross?tex('E_1\\cup E_2'):'例外曲线 '+tex('E');
+  $('.projection').textContent=spec.cross?'z 图实点 · 拖动旋转':along?'参数化实点 · 拖动旋转':'实点投影 · 拖动旋转';
   if(!reduced.matches)for(const view of root.querySelectorAll('.coneInfo,.blowMap,.curveInfo,.modelName,.indexBound')){
    view.animate([{opacity:.22,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:580,easing:'ease-out'});
   }
@@ -213,7 +195,7 @@ window.mountResolution=(page)=>{
  canvas.ondblclick=resetView;
  const obs=new ResizeObserver(resize);
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
- canvas.addEventListener('webglcontextrestored',()=>{if(!closed){renderer=window.createResolutionGL(canvas,profile);dirty=true;request()}});
+ canvas.addEventListener('webglcontextrestored',()=>{if(!closed){renderer=window.createResolutionGL(canvas);dirty=true;request()}});
 
  function visibility(){last=performance.now();if(document.hidden){cancelAnimationFrame(raf);raf=0}else request()}
  const mq=()=>{if(reduced.matches){control(false);setProgress(1);elapsed=finish}};

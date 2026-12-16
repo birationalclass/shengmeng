@@ -1,6 +1,6 @@
-// 2D fallback and thumbnail painter. All materials use the same camera and
-// projected rulings as the main viewer. The fibre changes sign at the seam
-// for odd d. Closed skins are depth tested; open work consists of real gaps.
+// 2D fallback and thumbnail painter. Sample the same real patches as WebGL,
+// including their curved cross-sections and any reversal at the angular seam.
+// Closed skins are depth tested; open work consists of real gaps.
 (() => {
 'use strict';
 const {sin,cos,abs,min,max,sqrt,pow,PI}=Math, TAU=PI*2;
@@ -87,10 +87,79 @@ function material(style){
  materials.set(style,result);
  return result;
 }
+// Each sample is P(t,r) + h D(t,r). Its normal before normalization is
+// (P_t + h D_t) × (P_r + h D_r), a quadratic in h. Cache all coefficients
+// so rotating or scrubbing never re-solves a surface.
+const meshes=new WeakMap();
+function geometry(m){
+ if(meshes.has(m))return meshes.get(m);
+ const {mini,N,style}=m,skin=!!pigments[style],facet=style==='facet';
+ const braid=style==='braid',wire=style==='wire',jade=style==='pearl';
+ // An even lattice includes both t=π and r=0 exactly.
+ const n=skin?(facet?(mini?24:48):2*min(Math.ceil(N/2),mini?40:84)):
+   mini?(braid?12:wire||jade?16:48):(braid?24:wire||jade?32:144);
+ const count=skin?(facet?(mini?6:10):mini?12:32):
+   mini?(braid?10:8):(braid?22:jade?24:26);
+ const world=[],projected=[],normals=[],lines=[],exceptional=[],transverse=[];
+ function vertex(u,r){
+  world.push(m.point(TAU*u,r));
+  const p=[0,0,0,0,0,u*511,(r+1)*127.5];
+  projected.push(p);return p;
+ }
+ for(let i=0;i<=n;i++)for(let j=0;j<=count;j++)vertex(i/n,2*j/count-1);
+ if(skin){
+  // Use inward differences at both ends rather than wrapping r to the
+  // wrong sheet. The coefficients have a common factor of two.
+  function diff(k,step,i,last){
+   const p=world[k];
+   if(i>0&&i<last){
+    const a=world[k-step],b=world[k+step];
+    return [0,1,2,3,4,5].map(c=>b[c]-a[c]);
+   }
+   const sign=i===0?1:-1,a=world[k+sign*step],b=world[k+2*sign*step];
+   return [0,1,2,3,4,5].map(c=>sign*(4*a[c]-3*p[c]-b[c]));
+  }
+  for(let i=0;i<=n;i++)for(let j=0;j<=count;j++){
+   const k=i*(count+1)+j;
+   const [u,v,w,a,b,c]=diff(k,count+1,i,n),[x,y,z,d,e,f]=diff(k,1,j,count);
+   normals.push([v*z-w*y,w*x-u*z,u*y-v*x,
+      v*f-w*e+b*z-c*y,w*d-u*f+c*x-a*z,u*e-v*d+a*y-b*x,
+      b*f-c*e,c*d-a*f,a*e-b*d]);
+  }
+ }else{
+  const at=(i,j)=>projected[i*(count+1)+j];
+  const strands=n+(m.openLine&&!braid?1:0);
+  for(let i=0;i<strands;i++)for(let j=0;j<count;j++){
+   const r=2*j/count-1;
+   if(braid){
+    const offset=(i+j)%2?.035:-.035;
+    lines.push([at(i,j),at(i+1,j+1),r,0,i/n,offset],
+               [at(i,j+1),at(i+1,j),r+2/count,1,i/n,-offset]);
+   }else lines.push([at(i,j),at(i,j+1),r,0,i/n,0]);
+  }
+  const rings=[-1,1];
+  if(!mini&&wire)rings.push(-.6,.6);
+  if(!mini&&jade)rings.push(-.5,.5);
+  for(const r of rings){
+   let a=vertex(0,r);
+   for(let i=0;i<N;i++){
+    const b=vertex((i+1)/N,r);
+    lines.push([a,b,r,abs(r)===1?2:3,i/N,0]);a=b;
+   }
+  }
+ }
+ // Use the existing middle row so a visible open exceptional locus passes
+ // exactly through the surface vertices, even at a change of chart.
+ if(m.openLine)for(let i=0;i<=n;i++)exceptional.push(projected[i*(count+1)+count/2]);
+ // The two exceptional branches of A₂ must meet at the same grid point.
+ if(m.cross)for(let j=0;j<=count;j++)transverse.push(projected[n/2*(count+1)+j]);
+ const mesh={n,count,world,projected,normals,lines,exceptional,transverse};
+ meshes.set(m,mesh);return mesh;
+}
 // Affine barycentric scan conversion is exact for this orthographic camera.
 const buffers=new WeakMap();
-function skin(g,m,p,S,w,h){
- const {mini,N,style}=m,{colors,texture,shade}=material(style);
+function skin(g,m,mesh,S,w,h){
+ const {mini,style}=m,{colors,texture,shade}=material(style);
  const scale=min(1,(mini?210:690)/h);
  const W=Math.ceil(w*scale),H=Math.ceil(h*scale),R=S*scale;
  let buf=buffers.get(g);
@@ -102,25 +171,15 @@ function skin(g,m,p,S,w,h){
   buffers.set(g,buf);
  }
  const {pixel,depth}=buf;
- pixel.fill(0);depth.fill(-5);
+ pixel.fill(0);depth.fill(-Infinity);
  const facet=style==='facet',stars=style==='satin',textured=!facet&&style!=='lacquer';
- const n=facet?(mini?24:48):mini?min(N,80):min(N,168);
- const count=facet?(mini?6:10):mini?10:22;
- const grid=[];
- for(let i=0;i<=n;i++){
-  const k=Math.round(i*N/n),a=p[k],b=p[k===N?N:k+1],c=p[k===0?0:k-1];
-  const du=b[0]-c[0],dv=b[1]-c[1],dw=b[2]-c[2],dx=b[3]-c[3],dy=b[4]-c[4],dz=b[5]-c[5];
-  for(let j=0;j<=count;j++){
-   const r=2*j/count-1,u=du+dx*r,v=dv+dy*r,z=dw+dz*r;
-   const nx=v*a[5]-z*a[4],ny=z*a[3]-u*a[5],nz=u*a[4]-v*a[3],inv=127/(sqrt(nx*nx+ny*ny+nz*nz)||1);
-   grid.push([W/2+(a[0]+r*a[3])*R,H/2+(a[1]+r*a[4])*R,a[2]+r*a[5],nx*inv,ny*inv,k*511/N,255*j/count]);
-  }
- }
+ const {n,count,projected:grid}=mesh;
  function triangle(a,b,c,seed){
-  const x0=a[0],y0=a[1],ax=b[0]-x0,ay=b[1]-y0,bx=c[0]-x0,by=c[1]-y0,det=ax*by-ay*bx;
+  const x0=W/2+a[0]*R,y0=H/2+a[1]*R;
+  const ax=(b[0]-a[0])*R,ay=(b[1]-a[1])*R,bx=(c[0]-a[0])*R,by=(c[1]-a[1])*R,det=ax*by-ay*bx;
   if(abs(det)<.001)return;
-  const left=max(0,Math.ceil(min(x0,b[0],c[0]))),right=min(W-1,Math.floor(max(x0,b[0],c[0])));
-  const top=max(0,Math.ceil(min(y0,b[1],c[1]))),bottom=min(H-1,Math.floor(max(y0,b[1],c[1])));
+  const left=max(0,Math.ceil(x0+min(0,ax,bx))),right=min(W-1,Math.floor(x0+max(0,ax,bx)));
+  const top=max(0,Math.ceil(y0+min(0,ay,by))),bottom=min(H-1,Math.floor(y0+max(0,ay,by)));
   const s=det>0?1:-1,dx=by/det,dy=-bx/det,ex=-ay/det,ey=ax/det;
   const z0=a[2],dz=b[2]-z0,ez=c[2]-z0,du=b[5]-a[5],dv=b[6]-a[6],eu=c[5]-a[5],ev=c[6]-a[6];
   const n0=128+s*a[3],n1=128+s*a[4],dn=s*(b[3]-a[3]),dm=s*(b[4]-a[4]),en=s*(c[3]-a[3]),em=s*(c[4]-a[4]);
@@ -166,41 +225,21 @@ function bead(g,x,y,r,a){
  }
  g.globalAlpha=a;g.drawImage(jade,x-r,y-r,r*2,r*2);
 }
-function strands(g,m,p,S,px,clock){
+function strands(g,m,mesh,S,px,clock){
  const {mini,N,style,pal}=m;
  const jade=style==='pearl',braid=style==='braid',wire=style==='wire',fibre=style==='fibre';
- const n=mini?(wire?16:jade?16:braid?12:48):(wire?32:jade?32:braid?24:144);
- const count=mini?(braid?10:8):(braid?22:jade?24:16);
  const buckets=Array.from({length:160},()=>[]);
- function add(a,b,r,t,type,index,order=0){
-  const depth=(a[2]+r*a[5]+b[2]+t*b[5])*.5;
-  buckets[max(0,min(159,((depth+order)*38+80)|0))].push([
-   (a[0]+a[3]*r)*S,(a[1]+a[4]*r)*S,(b[0]+b[3]*t)*S,(b[1]+b[4]*t)*S,
-   depth,r,type,index
-  ]);
- }
- for(let i=0;i<n;i++){
-  const a=p[Math.round(i*N/n)],b=p[Math.round((i+1)*N/n)];
-  for(let j=0;j<count;j++){
-   const r=2*j/count-1,t=2*(j+1)/count-1;
-   if(braid){
-    // Two interlaced families, with the top crossing alternating by cell.
-    const offset=(i+j)%2?.035:-.035;
-    add(a,b,r,t,0,i/n,offset);add(a,b,t,r,1,i/n,-offset);
-   }else add(a,a,r,t,0,i/n);
-  }
- }
- for(let i=0;i<N;i++){
-  for(const r of [-1,1])add(p[i],p[i+1],r,r,2,i/N);
-  if(wire&&!mini)for(const r of [-.6,.6])add(p[i],p[i+1],r,r,3,i/N);
-  if(jade&&!mini)for(const r of [-.5,.5])add(p[i],p[i+1],r,r,3,i/N);
+ for(const segment of mesh.lines){
+  const [a,b,,,,order]=segment,depth=(a[2]+b[2])*.5;
+  buckets[max(0,min(159,((depth+order)*38+80)|0))].push(segment);
  }
  const rainbow=['#7d33f6','#ce3ada','#ee4294','#fa8348','#e2bb27','#34b77e','#14b4bc','#3595fb','#594aeb'];
  function line(x,y,u,v,tone,width,alpha){
   g.strokeStyle=tone;g.lineWidth=width*px;g.globalAlpha=alpha;
   g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
  }
- for(const bucket of buckets)for(const [x,y,u,v,z,r,type,angle] of bucket){
+ for(const bucket of buckets)for(const [a,b,r,type,angle] of bucket){
+  const x=a[0]*S,y=a[1]*S,u=b[0]*S,v=b[1]*S,z=(a[2]+b[2])*.5;
   const front=clamp(.52+z*.4);
   const stripe=TAU*(angle*2+r*.62-clock*.17);
   const spec=pow(.5+.5*cos(stripe),7),shine=.5+.5*sin(11*angle+5*r-clock*.35);
@@ -271,27 +310,59 @@ function guide(g,m,K,S,sp,px,clock,h){
   g.fillStyle='#fffee4';g.beginPath();g.arc(0,0,4*px,0,TAU);g.fill();
  }
 }
+// For a non-isolated singularity the middle row may be a segment with
+// distinct endpoints. Trace the actual lifted points without a closing chord.
+function openGuide(g,m,points,S,px,clock){
+ const width=(m.mini?1.25:3.8)*px;
+ g.beginPath();
+ for(let i=0;i<points.length;i++){
+  const [x,y]=points[i];
+  if(i)g.lineTo(x*S,y*S);else g.moveTo(x*S,y*S);
+ }
+ function stroke(color,w,opacity){
+  g.lineWidth=w*width;g.strokeStyle=color;g.globalAlpha=opacity;g.stroke();
+ }
+ stroke('#fff5dc',1.78,.84);stroke('#81451a',1.24,.91);
+ stroke('#efad43',.86,.97);
+ if(!m.mini){
+  g.setLineDash([.13*S,.65*S]);g.lineDashOffset=-clock*S*.21;
+  stroke('#fffbe0',.57,.94);
+  g.setLineDash([]);g.lineDashOffset=0;
+ }
+}
 window.drawSurfaceInk=(canvas,m,h,yaw,pitch,clock=0)=>{
- const {mini,props,pal,radius,style}=m;
+ const {mini,pal,radius,style}=m;
  const g=canvas.getContext('2d'),w=canvas.width,H=canvas.height;
  if(!g||!w||!H)return;
- const ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch),K=h*radius;
- const points=[];
- let xMax=0,yMax=0;
- for(const [x,y,X,Y,Z] of props){
-  const u=x*ca-y*sa,v=x*sa+y*ca,U=X*ca-Y*sa,V=X*sa+Y*ca;
-  const a=u*K,b=v*sp*K,c=v*cp*K,A=U,B=V*sp-Z*cp,C=V*cp+Z*sp;
-  xMax=max(xMax,abs(a)+abs(A));yMax=max(yMax,abs(b)+abs(B));
-  points.push([a,b,c,A,B,C]);
+ const ca=cos(yaw),sa=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+ const mesh=geometry(m),{world,projected,normals}=mesh;
+ let xMax=.1,yMax=.1;
+ for(const a of m.bounds?.length?m.bounds:world){
+  const x=a[0]+h*a[3],y=a[1]+h*a[4],z=a[2]+h*a[5];
+  xMax=max(xMax,abs(x*ca-y*sa));yMax=max(yMax,abs((x*sa+y*ca)*sp-z*cp));
  }
- const S=min(.466*w/(xMax+.035),.465*H/(yMax+.035)),px=mini?min(H/82,w/95):H/460;
+ for(let i=0;i<world.length;i++){
+  const a=world[i],p=projected[i],n=normals[i];
+  const x=a[0]+h*a[3],y=a[1]+h*a[4],z=a[2]+h*a[5],v=x*sa+y*ca;
+  p[0]=x*ca-y*sa;p[1]=v*sp-z*cp;p[2]=v*cp+z*sp;
+  if(n){
+   const X=n[0]+h*(n[3]+h*n[6]),Y=n[1]+h*(n[4]+h*n[7]),Z=n[2]+h*(n[5]+h*n[8]);
+   const scale=127/(sqrt(X*X+Y*Y+Z*Z)||1);
+   p[3]=(X*ca-Y*sa)*scale;p[4]=((X*sa+Y*ca)*sp-Z*cp)*scale;
+  }
+ }
+ const S=min(.475*w/(xMax+.055),.472*H/(yMax+.055)),px=mini?min(H/82,w/95):H/460;
  g.save();g.setTransform(1,0,0,1,w/2,H/2);g.clearRect(-w/2,-H/2,w,H);
  const wash=g.createRadialGradient(0,0,0,0,0,min(w,H)*.53);
  wash.addColorStop(0,pal[94]);wash.addColorStop(1,'transparent');
  g.globalAlpha=.062;g.fillStyle=wash;g.fillRect(-w/2,-H/2,w,H);
  g.lineCap='round';g.lineJoin='round';
- if(pigments[style])skin(g,m,points,S,w,H);
- else strands(g,m,points,S,px,clock);
- guide(g,m,K,S,sp,px,clock,h);g.restore();
+ if(pigments[style])skin(g,m,mesh,S,w,H);
+ else strands(g,m,mesh,S,px,clock);
+ if(m.openLine){
+  openGuide(g,m,mesh.exceptional,S,px,clock);
+  if(m.cross)openGuide(g,m,mesh.transverse,S,px,clock);
+ }else guide(g,m,h*radius,S,sp,px,clock,h);
+ g.restore();
 };
 })();
