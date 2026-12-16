@@ -2,7 +2,7 @@
 'use strict';
 const $=sel=>document.querySelector(sel), pages=window.lesson, menu=$('#menu'),page=$('#page');
 const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','曲线的整闭包'];
-const starts=['integral','finite','subring','basis','cusp'].map(id=>pages.findIndex(p=>p.id===id));
+const starts=['integral','finite','subring','basis','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
 const pause=pages.findIndex(p=>p.id==='pause');
 const period=k=>k===pause?1:k>pause?2:0;
 const times=['13:50 – 14:35','14:35 – 14:50','14:50 – 15:35'], names=['第一课时','课间','第二课时'];
@@ -60,12 +60,14 @@ const proofLabels={
  criterion:['充分性','反向包含','必要性'],
  finiteness:['适用范围','反例','反证'],
  basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
- integers:['证明','反向包含','有限性']
+ integers:['证明','反向包含','有限性'],
+ 'cusp-ring':['代入','带余除法','核与像'],'cusp-normal':['分式域','整性','整闭包'],
+ 'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']
 };
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
  const board=p.id==='determinant';
- const theorem=/^(定理|判别法|引理|命题)/.test(p.ref);
+ const theorem=Object.hasOwn(proofLabels,p.id)||/^(定理|判别法|引理|命题)/.test(p.ref);
  const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
  const opening=hypothesis.split('¦').map(part=>'<span class="readingPart">'+typeset(part)+'</span>').join('');
  const formal=clauses.map((clause,index)=>{

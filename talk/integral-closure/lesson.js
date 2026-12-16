@@ -129,41 +129,47 @@ add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
  s`将 $x,y$ 分别舍入最近的整数 $m,n$。记 $u=x-m,\ v=y-n$，则 $|u|,|v|\le1/2$。§q=m+n\omega,\quad r=\alpha-\beta q.`,
  s`由下式，$B$ 为欧几里得整环，故整闭。又 $B=R+R\omega$ 为有限扩张，由判别法 3.5，$\bar R=B=\mathbb Z[\omega]$。§\frac{N(r)}{N(\beta)}=u^2+uv+v^2\le\frac34<1.`
 );
-add('cusp','尖点曲线的参数','实例二 · 讲义第 7 页',3,'cusp',
- s`令 $R=\mathbb R[X,Y]/(Y^2-X^3)$，$x,y$ 是 $X,Y$ 的剩余类。`,
- s`把坐标写成一个实参数的多项式。代入曲线方程，两边都得到 $t^6$。§x=t^2,\qquad y=t^3.`,
- s`当 $x\ne0$ 时，可由曲线上的点恢复参数。原点的原像只有 $t=0$。§t=y/x\quad(x\ne0).`,
+add('cusp-ring','从商环到多项式子环','实例二 · 坐标环',3,'parity',
+ s`设 $x,y$ 分别为 $X,Y$ 在商环中的剩余类。`,
+ s`取不定元 $t$。代入 $X=t^2$、$Y=t^3$，有 $(t^3)^2=(t^2)^3$，故代入同态在商环上有定义。`,
+ s`按 $Y$ 除以首一多项式 $Y^2-X^3$。余式 $A(X)+YB(X)$ 的像为§A(t^2)+t^3 B(t^2).`,
+ s`两项分别只含偶次幂和奇次幂。和为零必有 $A=B=0$，故映射单射。像含所有次数至少为 $2$ 的幂，唯独缺少一次项。§R\simeq\mathbb R+t^2\mathbb R[t].`
+);
+add('cusp-normal','添入分式得到整闭包','实例二 · 整闭包',3,'cuspNormal',
+ s`在 $R=\mathbb R[t^2,t^3]$ 中，记 $x=t^2$，$y=t^3$。`,
+ s`$R$ 中没有一次项，故 $t\notin R$。但 $x\ne0$，所以 $t=y/x\in Q(R)$。结合 $R\subseteq\mathbb R[t]$，得§Q(R)=\mathbb R(t).`,
+ s`$t$ 满足首一方程 $T^2-x=0$，在 $R$ 上整。按奇偶次幂分组，得有限扩张§B=R[t]=R+Rt=\mathbb R[t].`,
+ s`域上的一元多项式环是唯一分解整环，故 $B$ 整闭。由判别法 3.5，§\overline{\mathbb R[t^2,t^3]}=\mathbb R[t].`
+);
+add('cusp','整闭包对应的几何映射','实例二 · 尖点曲线',3,'cusp',
+ s`由坐标环的包含得到参数映射。`,
+ s`包含 $R\subseteq\bar R=\mathbb R[t]$ 把 $x,y$ 写成 $t$ 的多项式。反过来，给定实数 $t$，就得到曲线上的点§\nu(t)=(t^2,t^3).`,
+ s`当 $x\ne0$ 时，可由 $t=y/x$ 恢复参数。原点上方也只有一个点，因为 $t^2=0$ 只能有 $t=0$。§\nu^{-1}(0,0)=\{0\}.`,
  s`当 $t$ 从两侧趋于 $0$，割线斜率都趋于 $0$，两侧有同一条切线。§y/x=t\ \longrightarrow\ 0.`
 );
-add('cusp-ring','尖点处缺少一次项','实例二 · 坐标环',3,'parity',
- s`考察代入同态 $\mathbb R[X,Y]\to\mathbb R[t]$，其中 $X\mapsto t^2$，$Y\mapsto t^3$。`,
- s`令 $R=\mathbb R[X,Y]/(Y^2-X^3)$。按 $Y$ 除以 $Y^2-X^3$，余式形如 $A(X)+YB(X)$。代入得§A(t^2)+t^3B(t^2).`,
- s`前项只含偶次幂，后项只含奇次幂。和为零则 $A=B=0$，故核恰为 $(Y^2-X^3)$。§R\simeq\mathbb R[t^2,t^3].`,
- s`所有次数至少为 $2$ 的单项式都在像中，唯独缺少一次项。因此 $t\notin R$。§R=\mathbb R+t^2\mathbb R[t]=\{F:F'(0)=0\}.`
+add('node-ring','第二个商环及其整闭包','实例三 · 坐标环与整闭包',2,'nodeAlgebra',
+ s`设 $x,y$ 为 $X,Y$ 在商环中的剩余类。`,
+ s`代入后关系式成立。按 $Y$ 降次，余式为 $A(X)+YB(X)$。代入后两项分别只含偶次幂和奇次幂。和为零必有 $A=B=0$，故代入给出单射。`,
+ s`因 $x\ne0$，有 $t=y/x\in Q(R)$。又 $R\subseteq\mathbb R[t]$，故 $Q(R)=\mathbb R(t)$。`,
+ s`由首一方程 $t^2=x+1$ 降次，$R[t]=R+Rt$ 在 $R$ 上有限。又 $\mathbb R[t]$ 是唯一分解整环，故整闭。由判别法 3.5 得 $\bar R=\mathbb R[t]$。`
 );
-add('cusp-normal','把参数添回坐标环','实例二 · 整闭包',3,'cuspNormal',
- s`识别 $R=\mathbb R[t^2,t^3]$ 后，取 $B=\mathbb R[t]$。`,
- s`先看分式域。因为参数可以用分式表示，故§t=\frac{y}{x}\in Q(R),\qquad Q(R)=\mathbb R(t).`,
- s`令 $B=\mathbb R[t]$。因 $t^2=x$，可按奇偶次幂分组。§B=R[t]=R+Rt.`,
- s`域上的一元多项式环是唯一分解整环，因而整闭。由判别法 3.5，§\overline{\mathbb R[t^2,t^3]}=\mathbb R[t].`
+add('node-values','原环里的多项式不能区分两个参数','实例三 · 两点取值',2,'values',
+ s`在 $\mathbb R[t]$ 中识别 $R$。`,
+ s`$x=t^2-1$ 和 $y=tx$ 在 $\pm1$ 处都取零值。因此每个 $F\in R$ 在这两点取值相同。`,
+ s`由 $t^2=x+1$，每个多项式都能写成 $A(x)+tB(x)$。乘以 $x$ 后得到 $xA(x)+yB(x)\in R$，故§R=\mathbb R+(t^2-1)\mathbb R[t].`,
+ s`若 $F(-1)=F(1)=c$，则 $F-c$ 被 $t^2-1$ 整除，故 $F\in R$。而 $t$ 在两点取值不同，所以 $t\in\bar R\setminus R$。`
 );
-add('node','结点的两条分支','实例三 · 讲义第 8 页',3,'node',
- s`令 $R=\mathbb R[X,Y]/(Y^2-X^2(X+1))$，记 $x,y$ 为 $X,Y$ 的剩余类。`,
- s`在 $x\ne0$ 处令 $t=y/x$。由 $t^2=x+1$，得多项式参数化§x=t^2-1,\qquad y=t(t^2-1).`,
- s`原点对应两个不同的参数。它们在参数轴上相隔两个单位，却落在同一个点。§\nu(-1)=\nu(1)=(0,0).`,
- s`沿两支趋近原点，$y/x$ 分别趋于 $-1$ 和 $1$。两条切线不同。§y=-x,\qquad y=x.`
+add('node','结点的两条分支','实例三 · 结点曲线',2,'node',
+ s`由坐标环的包含得到参数映射。`,
+ s`将环包含 $R\subseteq\mathbb R[t]$ 中的 $x,y$ 同时在实数 $t$ 处取值，得到§\nu(t)=(t^2-1,t(t^2-1)).`,
+ s`原点要求 $t^2-1=0$。参数轴上的两个点对应同一个原点。§\nu(-1)=\nu(1)=(0,0).`,
+ s`沿两支趋近原点，$y/x=t$ 分别趋于 $-1$ 和 $1$。两条切线不同。§y=-x,\qquad y=x.`
 );
-add('node-ring','在两个参数处取值','实例三 · 坐标环',3,'values',
- s`仍按 $Y$ 作带余除法。余式代入后为 $A(t^2-1)+t(t^2-1)B(t^2-1)$。`,
- s`按 $Y$ 带余除法，余式代入后为 $A(t^2-1)+t(t^2-1)B(t^2-1)$。奇偶次项不能相消，故可识别曲线的坐标环§R\simeq\mathbb R[t^2-1,t(t^2-1)].`,
- s`记 $x=t^2-1$，$y=tx$。将多项式分成奇偶两部分，得 $x\mathbb R[t]\subseteq R$。而 $x,y$ 在 $\pm1$ 处都取零值。§R=\mathbb R+(t^2-1)\mathbb R[t].`,
- s`若 $F(-1)=F(1)=c$，则 $F-c$ 被 $t^2-1$ 整除。反向显然，而 $t$ 在两点的取值不同。§R=\{F\in\mathbb R[t]:F(-1)=F(1)\}.`
-);
-add('node-normal','整闭包分开结点的两支','实例三 · 正规化',2,'nodeNormal',
- s`令 $B=\mathbb R[t]$。函数 $t$ 在 $-1,1$ 处取值不同，所以 $t\notin R$。`,
- s`函数 $t$ 在 $\pm1$ 处取值不同，故 $t\notin R$。但 $t=y/x$ 属于分式域，且满足 $t^2=x+1$。§R\subseteq R[t]\subseteq Q(R)=\mathbb R(t).`,
- s`由 $t^2=x+1$ 降次。$B=\mathbb R[t]$ 是整闭整环，由判别法 3.5 得§\bar R=B=R+Rt.`,
- s`在参数直线上，$t$ 能区分结点上方的两点。环的包含对应相反方向的几何映射。§t\longmapsto(t^2-1,t(t^2-1)).`
+add('node-normal','正规化分开结点的两支','实例三 · 正规化',2,'nodeNormal',
+ s`把 $t$ 作为第三个坐标。`,
+ s`在原平面上，两个参数的前两个坐标完全相同。§\nu(-1)=\nu(1)=(0,0).`,
+ s`把整闭包中新增的 $t$ 作为第三个坐标。原点上方的两个点便分开了。§(0,0,-1),\qquad (0,0,1).`,
+ s`忘掉第三个坐标，就把两个点投影到原点。这个映射与环包含的方向相反。§\mathbb R[t^2-1,t(t^2-1)]\ \subseteq\ \mathbb R[t].`
 );
 add('compare','同一个整闭包，不同的奇点','第二课时 · 归纳',2,'compare',
  s`两个坐标环都嵌入 $\mathbb R[t]$，都可添入同一个分式 $t=y/x$。`,

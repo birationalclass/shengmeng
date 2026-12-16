@@ -94,15 +94,15 @@ window.formalStatements = {
   '曲线在 $O$ 处的切线为 $y=0$。'
  ],
  'cusp-ring':[
-  '定义 $\\varphi:\\mathbb R[X,Y]\\to\\mathbb R[t]$，使 $X\\mapsto t^2$，$Y\\mapsto t^3$。则',
-  '§\\ker\\varphi=(Y^2-X^3),',
-  '§\\operatorname{im}\\varphi=\\mathbb R[t^2,t^3]=\\mathbb R+t^2\\mathbb R[t].',
-  '故 $F\\in\\mathbb R[t]$ 属于这个像，当且仅当 $F^{\\prime}(0)=0$。'
+  '记 $x,y$ 为 $X,Y$ 在下列商环中的剩余类。§R=\\mathbb R[X,Y]/(Y^2-X^3).',
+  '取代入同态 $x\\mapsto t^2$，$y\\mapsto t^3$。',
+  '它给出同构§R\\simeq\\mathbb R[t^2,t^3]\\subseteq\\mathbb R[t].',
+  '多项式 $F$ 属于像当且仅当 $F^{\\prime}(0)=0$。'
  ],
  'cusp-normal':[
-  '设 $x=t^2$，$y=t^3$，$R=\\mathbb R[x,y]\\subseteq\\mathbb R[t]$。',
-  '在 $Q(R)$ 中，$t=y/x$，故 $Q(R)=\\mathbb R(t)$。',
-  '由 $t^2=x$，$t$ 在 $R$ 上整，且 $t\\notin R$。于是',
+  '在 $R=\\mathbb R[t^2,t^3]$ 中记 $x=t^2$，$y=t^3$。',
+  '§t=y/x\\in Q(R),\\qquad Q(R)=\\mathbb R(t).',
+  '$t^2=x$，故 $t$ 在 $R$ 上整。',
   '§\\bar R=R[t]=R+Rt=\\mathbb R[t].'
  ],
  node:[
@@ -112,16 +112,22 @@ window.formalStatements = {
   '两条分支在 $O$ 处的切线分别为 $y=-x$ 和 $y=x$。'
  ],
  'node-ring':[
-  '定义 $\\psi:\\mathbb R[X,Y]\\to\\mathbb R[t]$，使 $X\\mapsto t^2-1$，$Y\\mapsto t(t^2-1)$。则',
-  '§\\ker\\psi=\\bigl(Y^2-X^2(X+1)\\bigr),',
-  '§\\operatorname{im}\\psi=\\mathbb R+(t^2-1)\\mathbb R[t].',
-  '故 $F\\in\\mathbb R[t]$ 属于这个像，当且仅当 $F(-1)=F(1)$。'
+  '记 $x,y$ 为 $X,Y$ 在下列商环中的剩余类。§R=\\mathbb R[X,Y]/\\bigl(Y^2-X^2(X+1)\\bigr).',
+  '由 $x\\mapsto t^2-1$，$y\\mapsto t(t^2-1)$ 得§R\\simeq\\mathbb R[t^2-1,t(t^2-1)].',
+  '§Q(R)=\\mathbb R(t),\\qquad t=y/x.',
+  '§\\bar R=R[t]=R+Rt=\\mathbb R[t].'
+ ],
+ 'node-values':[
+  '设 $x=t^2-1$，$y=tx$，$R=\\mathbb R[x,y]$。',
+  '若 $F\\in R$，则 $F(-1)=F(1)$。',
+  '§R=\\mathbb R+(t^2-1)\\mathbb R[t].',
+  '§R=\\{F\\in\\mathbb R[t]:F(-1)=F(1)\\}.'
  ],
  'node-normal':[
-  '设 $x=t^2-1$，$y=tx$，$R=\\mathbb R[x,y]\\subseteq\\mathbb R[t]$。',
-  '在 $Q(R)$ 中有 $t=y/x$ 及 $t^2=x+1$。因此',
-  '§\\bar R=R[t]=R+Rt=\\mathbb R[t].',
-  '在正规化映射 $t\\mapsto(x,y)$ 下，结点的原像是 $\\{-1,1\\}$。'
+  '对结点曲线，把参数 $t$ 添作第三个坐标。',
+  '§\\widetilde\\nu(t)=(t^2-1,\\ t(t^2-1),\\ t).',
+  '结点上方恰有两个点，对应 $t=\\pm1$。',
+  '正规化映射为投影§(x,y,t)\\longmapsto (x,y).'
  ],
  compare:[
   '在 $\\mathbb R[t]$ 中，尖点与结点的坐标环分别为',

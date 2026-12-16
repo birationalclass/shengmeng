@@ -392,6 +392,33 @@ window.mountDiagram=function(host,kind,initial){
    if(step===2)note('cutoff',159,105,'假设上界为 4',18,gold);
    panel('total',300,354,357,62,'navy','',at('@alpha_n^n=2','1,@alpha_n,@ldots,@alpha_n^{n-1}','n>m'),23,450);break;
   }
+  case 'nodeAlgebra':{
+   if(step===0){
+    panel('rem',300,56,346,80,'gold','按 Y 降次后的余式','A(X)+YB(X)',25);
+    panel('ev',144,223,246,87,'mist','偶次幂','A(t^2-1)',25,200);
+    panel('odd',456,223,262,87,'mist','奇次幂','t(t^2-1)B(t^2-1)',23,300);
+    edge('evenMap','M213 96 V120 Q213 135 198 135 H159 Q144 135 144 150 V179.5',true);
+    edge('oddMap','M387 96 V120 Q387 135 402 135 H441 Q456 135 456 150 V179.5',true);
+    note('noCancel',300,312,'两项之和为零时，各自为零',20,gold,375);
+    reveal('zeroAB',300,359,'A=B=0',26,pine);
+   }else if(step===1){
+    label('coordinates',300,52,'x=t^2-1,@qquad y=tx',28);
+    label('parameter',300,137,'@frac yx=@frac{t(t^2-1)}{t^2-1}=t',28,pine);
+    label('sandwich',300,245,'@mathbb R(t)@subseteq Q(R)@subseteq@mathbb R(t)',27,navy,false,240);
+    note('field',300,323,'两端相同',19,gold,300);
+    reveal('fieldResult',300,364,'Q(R)=@mathbb R(t)',25,pine);
+   }else{
+    label('integralOver',300,35,'t^2=x+1',29,pine);
+    label('evenPow',146,104,'t^{2j}=(x+1)^j',23);
+    label('oddPow',454,104,'t^{2j+1}=t(x+1)^j',23);
+    panel('base',146,174,182,65,'mist','偶次幂属于','R',22,160);
+    panel('multiple',454,174,182,65,'mist','奇次幂属于','Rt',22,160);
+    edge('reduceEven','M146 206.5 V226 Q146 244 164 244 H216 Q234 244 234 262 V287',true);
+    edge('reduceOdd','M454 206.5 V226 Q454 244 436 244 H384 Q366 244 366 262 V287',true);
+    panel('normal',300,329,410,84,'navy','整闭包','@bar R=R+Rt=@mathbb R[t]',26,260);
+   }
+   break;
+  }
   case 'basis':{
    if(step===0){
     note('integral',300,45,'代数整数的首一方程',20,gold);
