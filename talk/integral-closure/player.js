@@ -73,7 +73,7 @@ window.syncCurveIdeals=(sheet,kind,a)=>{
  Object.assign(out.dataset,{a:k/100,n,m});
  const source='Q_{'+k/100+'}',target=u?'P=('+x+','+y+')':'O=(0,0)';
  out.querySelector('.pointMap').innerHTML=math(source+String.raw`\ \xmapsto{\nu}\ `+target);
- out.querySelector('.sourceIdeal').innerHTML=math(String.raw`\mathfrak n_{`+k/100+'}='+n+String.raw`\subset B`);
+ out.querySelector('.sourceIdeal').innerHTML=math(String.raw`\mathfrak n_{`+k/100+'}='+n+String.raw`\subset \bar R`);
  out.querySelector('.imageIdeal').innerHTML=math(String.raw`(\nu^*)^{-1}(\mathfrak n_{`+k/100+'})='+String.raw`\mathfrak m_`+(u?'P':'O')+'='+m+String.raw`\subset R`);
  for(const row of out.querySelectorAll('.changing')){
   const expr=row.firstElementChild;
@@ -84,7 +84,7 @@ window.syncCurveIdeals=(sheet,kind,a)=>{
 };
 function curveReadout(p){
  const node=p.fig==='nodeLift';
- const pullback=String.raw`\nu^*:R\hookrightarrow B=\bar R=\mathbb R[t]`;
+ const pullback=String.raw`\nu^*:R\hookrightarrow \bar R=\mathbb R[t]`;
  return '<div class="proof"><div class="idealReadout" aria-live="off">'+
  '<div class="contraction"><strong class="proofLabel">极大理想的原像</strong>'+math(pullback)+'</div>'+
  '<div class="pointMap changing"></div>'+

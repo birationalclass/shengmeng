@@ -143,12 +143,12 @@ add('valuation-ring','同阶的元素与单位','备注 4.5 · 离散赋值环',
 );
 add('cusp-ring','尖点曲线的正规化','实例二 · 坐标环',7,'cuspLift','',
  s`$O=(0,0)$§y^2=x^3,\qquad \mathfrak m_O=(x,y).`,
- s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}B=\bar R=\mathbb R[t],\quad x=t^2,\quad y=tx.\\[.3em]\nu:(a^2,a^3,a)\longmapsto (a^2,a^3).\end{gathered}`,
+ s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2,\quad y=tx.\\[.3em]\nu:(a^2,a^3,a)\longmapsto (a^2,a^3).\end{gathered}`,
  s`尖点上方只有一个实点 $Q_0$。`
 );
 add('node-ring','结点曲线的正规化','实例三 · 坐标环',8,'nodeLift','',
  s`$O=(0,0)$§y^2=x^2(x+1),\qquad \mathfrak m_O=(x,y).`,
- s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}B=\bar R=\mathbb R[t],\quad x=t^2-1,\quad y=tx.\\[.3em]\nu:(x,y,t)\longmapsto(x,y).\end{gathered}`,
+ s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2-1,\quad y=tx.\\[.3em]\nu:(x,y,t)\longmapsto(x,y).\end{gathered}`,
  s`结点上方的 $Q_{-1},Q_1$ 都映到 $O$。`
 );
 add('resolution','曲面奇点的解消','尾声',4,'resolution','');
