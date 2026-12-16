@@ -41,8 +41,8 @@ function toc(){
 }
 $('#close').onclick=()=>menu.close();$('#toc').onclick=toc;
 menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()}});
-function cover(p){
- if(p.fig==='resolution'){graph=window.mountResolution(page);return}
+function cover(p,preset){
+ if(p.fig==='resolution'){graph=window.mountResolution(page,preset);return}
  const br=p.id==='pause';
  page.innerHTML='<section class="cover"><div class="kicker">'+(br?'代数学 I　 ·　 整闭整环':'华东师范大学　 ·　 代数学 I　 ·　 第 21 次课')+
  '</div><h1>'+p.title+'</h1><div class="en">'+(br?'Intermission':'Integrally Closed Domains')+'</div><canvas id="knot" aria-hidden="true"></canvas><div class="signature"></div><h2>'+(br?'下节课':'孟　晟')+'</h2><div class="info">'+(br?'整闭包的判别、二次整数环与曲线':'2026 年 12 月 17 日　 ·　 闵四教 221')+'</div></section>';
@@ -204,12 +204,12 @@ function synchronize(p,newPage,oldStep){
   if(target.getBoundingClientRect().bottom>innerHeight-15)requestAnimationFrame(()=>target.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'}));
  }
 }
-function paint(i,s=0,replay=false,reading=0){
+function paint(i,s=0,replay=false,reading=0,preset=""){
  i=Math.min(pages.length-1,Math.max(0,i));
- const p=pages[i],oldStep=step,newPage=ix!==i||replay;
+ const p=pages[i],oldStep=step,newPage=ix!==i||replay||(i===ending&&!preset&&location.hash.startsWith('#resolution/'));
  ix=i;step=Math.max(0,Math.min(s,count(ix)-1));
  cue=step?lastCue[ix]:Math.max(0,Math.min(reading,lastCue[ix]));
- const hash='#'+p.id+(step?'/'+step:cue?'/read-'+cue:'');
+ const hash='#'+p.id+(preset?'/'+preset:step?'/'+step:cue?'/read-'+cue:'');
  historyKey=hash;if(location.hash!==hash)history.replaceState(null,'',hash);
  if(newPage){
   clearTimeout(startFigure);clearTimeout(cleanup);clearTimeout(timeouts);
@@ -221,7 +221,7 @@ function paint(i,s=0,replay=false,reading=0){
   folio.style.setProperty('--read',((i+1)*86/pages.length).toFixed(2)+'%');
   page.className=p.fig==='resolution'?'epilogue':p.steps.length?'interior':'front';
   document.body.classList.toggle('intro',!p.steps.length&&p.fig!=='resolution');
-  if(p.steps.length)slide(p);else cover(p);
+  if(p.steps.length)slide(p);else cover(p,preset);
   page.getAnimations().forEach(a=>a.cancel());
   if(!reduced.matches)page.animate([{opacity:.16},{opacity:1}],{duration:600,easing:'ease-out'});
   document.title=(p.id==='start'?'':p.title+' · ')+'整闭整环 · 孟晟';
@@ -308,7 +308,8 @@ function navigate(){
  }
  let i=pages.findIndex(p=>p.id===id);
  const reading=/^read-(\d+)$/.exec(n||'');
- if(i<0)i=Number(id)-1||0;paint(Number.isInteger(i)?i:0,Math.floor(+n||0),false,reading?+reading[1]:0);
+ const preset=id==='resolution'&&['k3','e7'].includes(n)?n:'';
+ if(i<0)i=Number(id)-1||0;paint(Number.isInteger(i)?i:0,Math.floor(+n||0),i===ending&&ix===ending,reading?+reading[1]:0,preset);
 }
 page.addEventListener('pointerover',e=>{
  const link=e.target.closest('[data-jump]');if(link)page.querySelector('[data-clause="'+link.dataset.jump+'"]')?.classList.add('linked');

@@ -150,7 +150,7 @@ function geometry(m){
  }
  // Use the existing middle row so a visible open exceptional locus passes
  // exactly through the surface vertices, even at a change of chart.
- if(m.openLine)for(let i=0;i<=n;i++)exceptional.push(projected[i*(count+1)+count/2]);
+ if(m.openLine||m.weighted)for(let i=0;i<=n;i++)exceptional.push(projected[i*(count+1)+count/2]);
  // The two exceptional branches of A₂ must meet at the same grid point.
  if(m.cross)for(let j=0;j<=count;j++)transverse.push(projected[n/2*(count+1)+j]);
  const mesh={n,count,world,projected,normals,lines,exceptional,transverse};
@@ -359,7 +359,7 @@ window.drawSurfaceInk=(canvas,m,h,yaw,pitch,clock=0)=>{
  g.lineCap='round';g.lineJoin='round';
  if(pigments[style])skin(g,m,mesh,S,w,H);
  else strands(g,m,mesh,S,px,clock);
- if(m.openLine){
+ if(m.openLine||m.weighted&&h>.02){
   openGuide(g,m,mesh.exceptional,S,px,clock);
   if(m.cross)openGuide(g,m,mesh.transverse,S,px,clock);
  }else guide(g,m,h*radius,S,sp,px,clock,h);

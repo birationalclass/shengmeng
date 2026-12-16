@@ -202,6 +202,22 @@ void main(){
    col+=vec3(.19,.012,.004)*g((uv.y-.56)*4.);
  }else if(materialId==9){
    col=metal(n,vec3(.23,.46,.26),.23);
+ }else if(materialId==12){
+   // Silk enamel across the complex sheets. Filter the fine parameter
+   // net in screen space, including at nearly edge-on folds.
+   vec3 dye=mix(vec3(.008,.023,.176),vec3(.01,.5,.53),smoothstep(.06,.34,id));
+   dye=mix(dye,vec3(1.06,.61,.182),smoothstep(.34,.60,id));
+   dye=mix(dye,vec3(.93,.068,.018),smoothstep(.57,.95,id));
+   vec2 q=uv*vec2(9.,9.),w=max(fwidth(q),vec2(.001));
+   vec2 a=abs(fract(q+.5)-.5)/w;
+   vec2 line=(1.-smoothstep(.07,1.05,a))*(1.-smoothstep(.22,.67,w));
+   vec3 r=reflect(-V,n);
+   float sheen=pow(max(0.,1.-n.z),3.);
+   float lit=.21+.74*nl+.43*n.z+.16*sat(-n.y);
+   col=dye*lit+.067*studio(r,.37)+.39*spec(n,.40)+sheen*vec3(.21,.3,.34);
+   col*=1.-.37*max(line.x,line.y);
+   col+=vec3(1.,.74,.4)*(1.-smoothstep(.25,1.85,(1.-abs(uv.y))/max(.00001,fwidth(uv.y))));
+   col*=.42+.8*smoothstep(-1.35,1.53,P.z);
  }else if(materialId==10){
    vec4 dent=voronoi(vec2(uv.x*7.2,uv.y*12.));
    vec3 a=normalize(T),b=normalize(cross(n,a));
@@ -308,7 +324,7 @@ window.createResolutionGL=canvas=>{
  function render(scene,h,yaw,pitch,clock){
   if(gl.isContextLost())return;
   if(active!==scene){
-   active=scene;geometry=mesh(scene);
+   active=scene;geometry=scene.mesh||mesh(scene);
    gl.bufferData(gl.ARRAY_BUFFER,geometry.data,gl.STATIC_DRAW);
    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,geometry.indices,gl.STATIC_DRAW);
   }
@@ -346,7 +362,7 @@ window.createResolutionGL=canvas=>{
    gl.drawElements(gl.POINTS,1,gl.UNSIGNED_INT,(end+count-1)*4);
    gl.depthFunc(gl.LEQUAL);
   }
-  if(h>.012||!node){
+  if(end>body&&(h>.012||!node)){
    // Compare with the surface depth before drawing the ring itself:
    // its back wall must never stipple the visible front.
    gl.depthFunc(gl.GREATER);gl.depthMask(false);gl.uniform1i(uniforms.hidden,1);

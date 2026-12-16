@@ -48,8 +48,8 @@ const catalogue=[
    const a=.92*r*cos(t/2),b=.29*r*sin(t/2);
    return [a*cos(t)-b*sin(t),a*sin(t)+b*cos(t),1.15*r*sin(t/2),R*cos(t),R*sin(t),0];
   }},
- {name:'惠特尼伞',short:'惠特尼伞',tag:'沿奇异直线爆破',openLine:true,
-  note:'沿奇异直线爆破，伞面相交的两支分开，在伞尖上方只剩一个点。',
+ {name:'惠特尼伞',short:'惠特尼伞',tag:'非正规曲面对照',openLine:true,
+  note:'作为对照，惠特尼伞不正规。沿奇异直线爆破得到它的正规化，伞面相交的两支分开。',
   ring:ring('x^2-y^2z'),
   main:[T`\pi^*\colon R\longrightarrow\mathbb R[u,v]`,T`(x,y,z)\longmapsto (uv,u,v^2)`],
   point(t,r){
@@ -71,7 +71,7 @@ const catalogue=[
    const q=r/Math.hypot(x,y,z);
    return [q*(z-x),1.8*q*x,q*y,R*cos(t),R*sin(t),0];
   }},
- {name:'K3 曲面',short:'K3 曲面',tag:'射影四次曲面的结点解消',...nodal(4),
+ {name:'K3 曲面',short:'K3 曲面',tag:'射影四次曲面的结点解消',...nodal(4),hasSection:true,
   note:'这个四次曲面只有一个结点。爆破后，结点展开成一条光滑二次曲线，所得曲面是 K3 曲面。',
   point(t,r,R){
    // z=w, x=w f cos(t), y=w f sin(t). Solve the quadratic in f²
@@ -80,12 +80,16 @@ const catalogue=[
    const f=c*sqrt(2/(1+sqrt(1+4*w*w*(a**4+b**4)*c*c)));
    return [2.7*w*f*a,2.7*w*f*b,1.70*w,-R*f*b,R*f*a,0];
   }},
- {name:'尖点柱面',short:'尖点柱面',tag:'沿奇异直线爆破',openLine:true,
-  note:'每个水平截面都是一条尖点曲线。沿奇异直线爆破，同时解消各个截面上的尖点。',
-  ring:ring('y^2-x^3'),
-  main:[T`\pi^*\colon R\longrightarrow\mathbb R[t,s]`,T`(x,y,z)\longmapsto(t^2,t^3,s)`],
-  point(t,r){
-   return [1.42*r*r-.62,r**3,t/PI-1,0,r-r**3,0];
+ {name:'单椭圆奇点',short:'单椭圆奇点',tag:'Ẽ₇ 型 · 加权爆破',weighted:true,
+  note:'此曲面正规，原点是唯一的奇点。按权重 (2, 1, 1) 爆破，原点的原像是一条光滑的椭圆曲线。',
+  ring:ring('x^2+y^4-z^4'),
+  main:chart('z',quotient('r,u,v','u^2+v^4-1'),'(r^2u,rv,r)'),
+  other:chart('y',quotient('r,u,v','u^2+1-v^4'),'(r^2u,r,rv)'),
+  point(t,r,R){
+   // z chart: u^2=1-v^4. Project the graph (x,y,z,u,v) linearly
+   // to (x-Rv,y+Ru,1.37z); r=0 retains the whole real exceptional oval.
+   const v=sin(t),u=cos(t)*sqrt(1+v*v);
+   return [r*r*u,r*v,1.37*r,-R*v,R*u,0];
   }},
  {name:'结点三次曲面',short:'有理三次面',tag:'有理曲面',
   note:'爆破这个三次曲面的结点，所有切方向组成一条光滑二次曲线。',

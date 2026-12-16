@@ -432,6 +432,20 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .resControls .resPlay{color:var(--paper);background:var(--ink);box-shadow:0 2px 5px #102a471e}
 .resControls button:hover{background:var(--tone);color:#fff}
 .resControls svg{height:1.22em;width:1.22em}
+.resControls .sectionSwitch[hidden],.sectionCopy[hidden],.blowupCopy[hidden]{display:none}
+.resControls .sectionSwitch{flex:none;width:auto;height:2.34em;border:1px solid #b2c2c8;border-radius:1.4em;color:#154566;font-size:.84em;padding:0 .95em;margin-left:.56em;transition:color .32s,background .32s}
+.resolution .sectionFormula{margin:.81em auto .46em;font-size:.95em}
+.resolution .sectionEquation{font-size:1.2em;color:#116c64;margin:.60em 0}
+.resolution .sectionCopy .resolutionNote{margin-top:.97em}
+.resolution.complexSection .modelViewport:before{background:radial-gradient(ellipse closest-side at 49% 53%,#4695b8,transparent);opacity:.11}
+.resolution.complexSection .sectionCopy .coneInfo{font-size:1.03em}
+.resolution .previousSurface{pointer-events:none}
+@media(max-width:760px) and (orientation:portrait){
+ .resolution[data-model="6"] .projection{font-size:0}
+ .resolution[data-model="6"] .projection::after{content:"拖动旋转";font-size:10px}
+ .resolution .sectionEquation{font-size:1.05em}
+ .resolution .sectionFormula{font-size:.94em}
+}
 @media(max-aspect-ratio:13/10) and (min-width:761px){
  .resolution.finished{grid-template-rows:minmax(0,1fr) 12vw}
  .caption{font-size:1.8vw}
