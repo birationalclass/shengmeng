@@ -95,7 +95,7 @@ article .mathRun,article .katex:not(.katex-display > .katex){display:inline-bloc
 .singleStatement{padding-block:1.06em 1.15em}
 .singleStatement .statementRef{margin-bottom:.62em}
 .singleStatement .hypothesis{margin-bottom:0;padding-bottom:0;line-height:1.68}
-.reading .formalPlace>div{transform:translate(var(--cx,0),var(--cy,0)) scale(var(--zoom,1));cursor:pointer}
+.reading .formalPlace>div{transform:translate(var(--cx,0),var(--cy,0)) scale(var(--zoom,1))}
 .settled .formalPlace>div{transition:transform 1.23s cubic-bezier(.25,.66,.23,1)}
 .settled.reading .formalPlace>div{transition-duration:.98s;transition-delay:80ms}
 .reading .readingPart.pending{opacity:.39}
@@ -103,7 +103,8 @@ article .mathRun,article .katex:not(.katex-display > .katex){display:inline-bloc
 .hypothesis{padding:0 .28em .31em;margin-bottom:.14em;font-weight:500}
 .standard .formal .katex-display{color:#fff0bf}
 .hypothesis .katex-display{margin:.32em 0 0}
-.clause{cursor:pointer;position:relative;padding:.2em .28em;transition:color .55s ease,background .57s ease;border-radius:.26em}
+.clause[role="button"]{cursor:pointer}
+.clause{position:relative;padding:.2em .28em;transition:color .55s ease,background .57s ease;border-radius:.26em}
 .clause:before{content:"";position:absolute;left:-.41em;top:12%;bottom:12%;width:.13em;border-radius:.18em;background:currentColor;opacity:0;transform:scaleY(.04);transition:transform .59s var(--ease),opacity .35s}
 .clause .katex-display,.proof .katex-display{margin:.18em 0}
 .explaining .clause:is(:hover,.linked,:focus-visible){background:#ffffff16}

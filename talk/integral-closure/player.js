@@ -220,15 +220,37 @@ document.addEventListener('click',e=>{
  if(linked){const target=Number(linked.dataset.clause||linked.dataset.jump);if(target!==step)paint(ix,target);return}
  if(b?.dataset.page!=null){if(menu.open)menu.close();paint(+b.dataset.page)}
 });
-let touch=null,ignoreUntil=0;
+let touch=null;
 const control='[data-jump],button,a,input,select,[role="slider"],[role="button"],.figure:not(.still)';
 page.addEventListener('touchstart',e=>{touch=e.target.closest(control)||e.touches.length!==1?null:e.touches[0]},{passive:true});
 page.addEventListener('touchend',e=>{
  if(!touch)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
- if(Math.abs(dx)>54&&Math.abs(dx)>1.6*Math.abs(dy)){ignoreUntil=Date.now()+500;move(dx<0?1:-1)}touch=null;
+ if(Math.abs(dx)>54&&Math.abs(dx)>1.6*Math.abs(dy)){move(dx<0?1:-1)}touch=null;
 },{passive:true});
-// A diagram may replace the clicked formula while handling its button press.
-$('#stage').onclick=e=>{if(!e.composedPath().some(el=>el.matches?.(control))&&!e.target.closest('header')&&Date.now()>ignoreUntil&&!getSelection().toString())move(e.clientX<innerWidth*.22?-1:1)};
+// Treat a burst of wheel events (including a trackpad's inertial tail) as
+// one step. Reversing the wheel starts a new gesture immediately.
+let wheelTime=-Infinity,wheelDirection=0,wheelTravel=0,wheelUsed=false;
+document.addEventListener('wheel',e=>{
+ if(menu.open||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.buttons||
+    !e.deltaY||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+ const now=performance.now(),direction=Math.sign(e.deltaY);
+ if(now-wheelTime>180||direction!==wheelDirection){
+  wheelTravel=0;wheelUsed=false;
+ }
+ wheelTime=now;wheelDirection=direction;
+ // When a portrait page overflows, let the reader scroll to the edge first.
+ const doc=document.scrollingElement;
+ if(doc&&doc.scrollHeight>doc.clientHeight+2&&
+    (direction<0?doc.scrollTop>1:doc.scrollTop+doc.clientHeight<doc.scrollHeight-1)){
+  wheelUsed=true;return;
+ }
+ if(e.cancelable)e.preventDefault();
+ if(wheelUsed)return;
+ wheelTravel+=Math.abs(e.deltaY)*(e.deltaMode===1?40:e.deltaMode===2?innerHeight:1);
+ if(wheelTravel<35)return;
+ wheelUsed=true;
+ move(direction);
+},{passive:false});
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
  const k=e.key.toLowerCase();
