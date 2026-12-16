@@ -13,7 +13,7 @@ add('integral','整元与首一方程','定义 1.1',3,'powers',
 add('closure','整闭包取决于所选的域','定义 1.2 · 1.3',4,'inside',
  s`设 $L$ 是包含整环 $R$ 的域。`,
  s`在 $L$ 中收集所有在 $R$ 上整的元素，称为 $R$ 在 $L$ 中的整闭包。§\bar R^{\,L}=\{u\in L:u\text{ 在 } R \text{ 上整}\}.`,
- s`通常把范围限定在 $R$ 自己的分式域中，简记为§\bar R=\bar R^{\,Q(R)}.`,
+ s`每个 $a\in R$ 都是首一多项式 $T-a$ 的根，故 $a\in\bar R$。所得的自然嵌入称为 $R$ 的正规化。§R\hookrightarrow\bar R,\qquad a\longmapsto a.`,
  s`若分式域中每个在 $R$ 上整的元素都属于 $R$，就称 $R$ 为整闭整环。§\bar R=R`
 );
 add('fractions','中间环的分式域','引理 1.4',2,'field',
@@ -143,12 +143,12 @@ add('valuation-ring','同阶的元素与单位','备注 4.5 · 离散赋值环',
 );
 add('cusp-ring','尖点曲线的正规化','实例二 · 坐标环',7,'cuspLift','',
  s`$O=(0,0)$§y^2=x^3,\qquad \mathfrak m_O=(x,y).`,
- s`在 $x\ne 0$ 处记录斜率 $t=y/x$，再取闭包。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2,\quad y=tx.\\[.3em]\nu:(a^2,a^3,a)\longmapsto (a^2,a^3).\end{gathered}`,
+ s`在 $x\ne 0$ 处记录斜率 $t=y/x$ 后取闭包。<br>嵌入 $R\hookrightarrow\bar R$ 对应正规化映射 $\nu$。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2,\quad y=tx.\\[.3em]\nu:(a^2,a^3,a)\longmapsto (a^2,a^3).\end{gathered}`,
  s`尖点上方只有一个实点 $Q_0$。`
 );
 add('node-ring','结点曲线的正规化','实例三 · 坐标环',8,'nodeLift','',
  s`$O=(0,0)$§y^2=x^2(x+1),\qquad \mathfrak m_O=(x,y).`,
- s`在 $x\ne 0$ 处记录斜率 $t=y/x$，再取闭包。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2-1,\quad y=tx.\\[.3em]\nu:(x,y,t)\longmapsto(x,y).\end{gathered}`,
+ s`在 $x\ne 0$ 处记录斜率 $t=y/x$ 后取闭包。<br>嵌入 $R\hookrightarrow\bar R$ 对应正规化映射 $\nu$。§\begin{gathered}\bar R=\mathbb R[t],\quad x=t^2-1,\quad y=tx.\\[.3em]\nu:(x,y,t)\longmapsto(x,y).\end{gathered}`,
  s`结点上方的 $Q_{-1},Q_1$ 都映到 $O$。`
 );
 add('resolution','曲面奇点的解消','尾声',4,'resolution','');

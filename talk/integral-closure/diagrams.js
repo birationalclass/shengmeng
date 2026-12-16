@@ -316,7 +316,7 @@ window.mountDiagram=function(host,kind,initial){
    sigil('domain',495,step?'Q(R)':'L',27,navy);
    sigil('mid',closed?248:365,closed?'R=@bar R':step?'@bar R':'@bar R^{@,L}',30,'#104e48');
    sigil('core',192,'R',35,'#643d0a',closed?'fused':'');
-   label('result',300,354,at('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','R=@bar R@subseteq Q(R)'),28,navy,false,505);
+   label('result',300,354,at('R@subseteq@bar R^{@,L}@subseteq L','R@xhookrightarrow{@text{正规化}}@bar R@subseteq Q(R)','R=@bar R@subseteq Q(R)'),28,navy,false,505);
    const elm=id=>layers.get(id);
    const extent=(el,t)=>{
     el.style.left=(192+56*t)/6+'%';
