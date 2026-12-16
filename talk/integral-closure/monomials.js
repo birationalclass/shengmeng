@@ -2,10 +2,10 @@
 (() => {
   'use strict';
   const NS='http://www.w3.org/2000/svg';
-  const blue='#102a47', green='#21665c', rust='#a4502b', gold='#ad833a';
+  const blue='#102a47', green='#21665c', rust='#a4502b', gold='#ae8443';
   const grey='#536779', shade='#718292', paper='#fbf8f1';
-  const song='"Songti SC",STSong,SimSun,"Noto Serif CJK SC",serif';
-  const math='Georgia,"Cambria Math","Times New Roman",serif';
+  const song='"Noto Serif SC","Songti SC",STSong,"Noto Serif CJK SC",SimSun,serif';
+  const math='KaTeX_Main,Georgia,"Cambria Math","Times New Roman",serif';
   const cap=x=>Math.max(0,Math.min(1,x));
   const ease=x=>(x=cap(x), x*x*(3-2*x));
   const lerp=(a,b,t)=>a+(b-a)*t;
@@ -69,7 +69,8 @@
   }
   function footer(p,s,hint,c=green) {
     const g=group(p);
-    line(g,10,346,590,346,blue,1,.18);
+    line(g,10,346,590,346,gold,1,.48);
+    tag(g,'path',{d:'M10 346l3.25 -3.25l3.25 3.25l-3.25 3.25Z',fill:gold});
     formula(g,218,371,s,c,21,416,45,'flex-start');
     label(g,589,370,hint,grey,16,'end');
     return g;
@@ -83,10 +84,15 @@
     return update;
   }
   function hit(p,x,y,w,h,name,activate) {
-    const el=rect(p,x,y,w,h,'transparent',1);
+    const el=rect(p,x,y,w,h,gold,0);
+    el.setAttribute('rx',h>46&&w<61?h/2:2);
     el.setAttribute('role','button'); el.setAttribute('aria-label',name);
     el.style.cursor='pointer'; el.style.outline='none';
-    function border(on) {el.setAttribute('stroke',on?gold:'none');}
+    function border(on) {
+      el.setAttribute('fill-opacity',on?.095:0);
+      el.setAttribute('stroke',on?gold:'none');
+      el.setAttribute('stroke-opacity',.56);
+    }
     el.addEventListener('pointerenter',()=>border(true));
     el.addEventListener('pointerleave',()=>border(false));
     el.addEventListener('focus',()=>border(true));
@@ -107,7 +113,7 @@
       el.setAttribute('tabindex',tab);
       el.setAttribute('aria-hidden',String(!on));
       el.style.pointerEvents=on?'all':'none';
-      if(!on) el.setAttribute('stroke','none');
+      if(!on) {el.setAttribute('stroke','none');el.setAttribute('fill-opacity',0);}
     }
   }
 
@@ -119,19 +125,22 @@
     const reduced=n=>co[n].map(term).reverse().filter(Boolean).join('+');
     const X=i=>45+i*67,Y=175;
     formula(root,300,36,'1\\cdot u^3-u-1=0',blue,30);
-    line(root,26,Y,571,Y,shade,1,.46); arrow(root,573,Y,0,grey);
-    line(root,212,119,212,235,gold,1.25,.75,'3 5');
+    line(root,23,Y+27,572,Y+27,shade,1.1,.55); arrow(root,576,Y+27,0,grey);
+    const cursor=group(root);
+    tag(cursor,'path',{d:'M-5 0L0 -5L5 0L0 5Z',fill:rust});
+    const cursorRing=dot(cursor,0,-27,23.1,rust,.065,rust,1.28);
+    line(root,212,133,212,238,gold,1.15,.74,'3 5');
     const stems=group(root), routes=group(root), dots=[], buttons=[];
     for(let i=0;i<=7;i++) {
       const g=group(root,X(i),Y);
-      dot(g,0,0,25,paper);
-      const disk=dot(g,0,0,24,i<3?green:shade,i<3?.085:.03,i<3?green:'#b2bebc',1.25);
-      const word=formula(g,0,0,pow('u',i)||'1',i<3?green:blue,24,62,50);
-      dots.push({g,disk,word});
+      const disk=dot(g,0,27,i<3?3.6:2.65,i<3?green:shade);
+      const tick=line(g,0,17,0,23,i<3?green:grey,1,.56);
+      const word=formula(g,0,0,pow('u',i)||'1',i<3?green:blue,27,62,50);
+      dots.push({g,disk,word,tick});
       if(i>=3) buttons.push(hit(root,X(i)-29,Y-28,58,56,'演示 u 的 '+i+' 次幂降次',()=>choose(i)));
     }
     label(root,549,Y-4,'…',grey,21);
-    brace(root,20,200,214,green); brace(root,224,558,214,grey);
+    brace(root,22,201,215,green); brace(root,223,566,215,shade);
     label(root,110,250,'次数小于 3',green,17);
     label(root,391,250,'次数至少为 3',grey,17);
     const layer0=group(root);
@@ -143,7 +152,7 @@
     const read=group(root);
     const foot1=footer(root,'u^3\\in R+Ru','移项即可降次');
     const foot2=footer(root,'u^n\\in R+Ru+Ru^2','点选高次幂');
-    let previous=-1,paths=[];
+    let previous=-1,paths=[],cursorX=X(3),startX=cursorX;
     function branch(n) {
       routes.replaceChildren(); read.replaceChildren(); paths=[];
       let s=pow('u',n)+'=';
@@ -157,9 +166,18 @@
         const tip=arrow(routes,b,y+1,90,rust,8);
         const token=dot(routes,a,y,3.7,gold);
         const length=draw.curve.getTotalLength();
+        const coeff=c>1?group(routes,b+7,0):null;
+        if(coeff){
+          const loc=draw.curve.getPointAtLength(length*.67);
+          shift(coeff,loc.x,loc.y);
+          dot(coeff,0,0,10.5,paper);
+          label(coeff,0,0,String(c),rust,17);
+        }
         paths.push(t=>{
           const v=ramp(t,.07*i,.84+.07*i);
-          draw(v); alpha(tip,ramp(v,.94,1)); alpha(token,Math.sin(v*Math.PI));
+          draw(v);
+          if(coeff)alpha(coeff,ramp(v,.65,.89));
+          alpha(tip,ramp(v,.94,1)); alpha(token,Math.sin(v*Math.PI));
           const point=draw.curve.getPointAtLength(length*v);
           token.setAttribute('cx',point.x);
           token.setAttribute('cy',point.y);
@@ -168,24 +186,30 @@
     }
     return (p,intro,key,pulse,step)=>{
       const active=p>=1.38?(key??4):3;
-      if(previous!==active) {branch(active); previous=active;}
+      if(previous!==active) {
+        branch(active);startX=cursorX;previous=active;
+      }
+      const dest=key??4;
+      cursorX=step===2&&key!=null ?
+        lerp(startX,X(active),ramp(pulse,0,.50)) : lerp(X(3),X(dest),ramp(p,1.12,1.63));
+      shift(cursor,cursorX,Y+27);alpha(cursor,ramp(intro,0,.62));
+      cursorRing.setAttribute('fill-opacity',.05+.05*(1-pulse));
+      alpha(cursorRing,ramp(Math.abs(cursorX-X(active)),19,2));
       const t=p<1?ease(p):p<1.38?ramp(p,1.38,1):ramp(p,1.38,2);
       const flow=t*pulse;
-      for(const [i,{g,disk,word}] of dots.entries()) {
+      for(const [i,{g,disk,word,tick}] of dots.entries()) {
         const f=ramp(intro,.065*i,.5+.065*i);
         shift(g,X(i),Y+(1-f)*10); alpha(g,f);
         const on=i===active, to=i<3 && co[active][i];
-        disk.setAttribute('fill',on?rust:i<3?green:shade);
-        disk.setAttribute('stroke',on?rust:i<3?green:'#b2bebc');
-        disk.setAttribute('fill-opacity',on?.13:to?.08+.13*flow:i<3?.08:.03);
-        disk.setAttribute('stroke-width',on?2.2:1.25);
+        disk.setAttribute('r',i<3?3.6+(to?flow*1.8:0):2.8);
+        alpha(disk,on?0:1);alpha(tick,on?0:.63);
         word.firstChild.style.color=on?rust:i<3?green:blue;
       }
       paths.forEach(f=>f(flow));
       alpha(routes,ramp(flow,0,.18));
       alpha(stems,ramp(p,.37,0)*intro);
-      alpha(layer0,ramp(p,.42,0)); alpha(read,ramp(flow,.16,.9));
-      alpha(foot1,ramp(p,.5,.95)*ramp(p,1.38,1)); alpha(foot2,ramp(p,1.45,1.95));
+      alpha(layer0,ramp(p,.45,.1)); alpha(read,ramp(p,.41,.88)*(.5+.5*flow));
+      alpha(foot1,ramp(p,.41,.76)*ramp(p,1.4,1.22));alpha(foot2,ramp(p,1.39,1.61));
       buttons.forEach(el=>enable(el,step===2));
     };
   }
@@ -197,12 +221,19 @@
       const x=102+i*198,b=300+(i-1)*106;
       const c=i===1?rust:green;
       const g=group(span,x,112);
-      dot(g,0,0,29,c,.065,c,1.35);
+      dot(g,0,0,28,c,.04,c,1.2);
+      dot(g,0,28,3.2,c);
       formula(g,0,0,'e_'+(i+1),c,25,56);
       const draw=trace(span,'M'+x+' 145 C'+x+' 185 '+b+' 165 '+b+' 211',c);
+      const bead=dot(span,x,145,3.75,gold);
+      const len=draw.curve.getTotalLength();
       const tip=arrow(span,b,214,90,c);
       const factor=formula(span,x+(i===0?-29:i===1?33:29),174,'\\times r_'+(i+1),c,20,65);
-      fan.push(t=>{alpha(g,ramp(t,0,.39));draw(ramp(t,.19,.76));
+      fan.push(t=>{alpha(g,ramp(t,0,.39));
+        const u=ramp(t,.19,.76);draw(u);
+        const q=draw.curve.getPointAtLength(u*len);
+        bead.setAttribute('cx',q.x);bead.setAttribute('cy',q.y);
+        alpha(bead,Math.sin(u*Math.PI));
         alpha(tip,ramp(t,.7,.8));alpha(factor,ramp(t,.32,.6));});
     }
     const sum=group(span);
@@ -212,9 +243,10 @@
     footer(span,'S=R[e_1,e_2,e_3]','模生成元也生成代数');
 
     const ox=75,oy=295,w=77,h=52;
-    const bound=rect(board,ox,oy-2*h,3*w,2*h,green,.085);
+    const bound=rect(board,ox,oy-2*h,3*w,2*h,green,.072);
+    const band=rect(board,ox,oy-h,3*w,h,green,.055);
     for(let i=0;i<=6;i++) {
-      line(board,ox+i*w,oy,ox+i*w,oy-h*4,grey,.9,.33);
+      line(board,ox+i*w,oy,ox+i*w,oy-h*4,grey,.93,.29);
       if(i<6) label(board,ox+(i+.5)*w,317,String(i),grey,18);
     }
     for(let j=0;j<=4;j++) {
@@ -225,7 +257,7 @@
     axis(board,ox,oy,ox,60);
     label(board,581,294,'i',blue,23,'middle',true);
     label(board,74,39,'j',blue,23,'middle',true);
-    const stroke=rect(board,ox,oy-2*h,3*w,2*h,'none',0,green,2);
+    const stroke=rect(board,ox,oy-2*h,3*w,2*h,'none',0,green,1.7);
     const border=group(board), note=group(board), extras=group(board);
     for(let j=0;j<4;j++) for(let i=0;i<6;i++) {
       const x=ox+i*w,y=oy-(j+1)*h;
@@ -234,7 +266,7 @@
       const el=hit(board,x+2,y+2,w-4,h-4,'取次数上界 m = '+(i+1)+'，n = '+(j+1),()=>choose(i+6*j));
       cells.push({i,j,word,el});
     }
-    let prev='',m0=3,n0=2,mm=3,nn=2;
+    let prev='',m0=3,n0=2,mm=3,nn=2,firstArrow,secondArrow;
     function setSize(m,n,last) {
       border.replaceChildren();note.replaceChildren();extras.replaceChildren();
       const x=ox+m*w,y=oy-n*h;
@@ -242,8 +274,10 @@
       line(border,x,y,ox+w*6+9,y,gold,1.4,.85,'4 4');
       formula(note,300,35,'m='+m+',\\quad n='+n+',\\quad S=R[u,v]',blue,25,413);
       if(!last) {
-        axis(extras,ox+5.5*w,oy-h,x+10,oy-h,rust);
-        axis(extras,ox+w,oy-3.75*h,ox+w,y-10,rust);
+        firstArrow=group(extras);secondArrow=group(extras);
+        axis(firstArrow,ox+5.5*w,oy-h,x+10,oy-h,rust);
+        axis(secondArrow,ox+w,oy-3.75*h,ox+w,y-10,rust);
+        firstArrow.setAttribute('transform','translate(0 -.5)');
         footer(note,'0\\le i<3,\\quad 0\\le j<2','沿两个方向降次');
       } else {
         dot(extras,x,y,4.4,rust);
@@ -251,13 +285,21 @@
       }
     }
     return (p,intro,key,pulse,step)=>{
-      const t=ramp(p,.28,.97), last=p>=1.33, idx=key??15;
+      const t=ramp(p,.18,.86), last=p>=1.33, idx=key??15;
       const m=last?1+idx%6:3,n=last?1+Math.floor(idx/6):2;
       const id=m+':'+n+':'+last;
-      if(id!==prev) {m0=mm;n0=nn;mm=m;nn=n;setSize(m,n,last);prev=id;}
+      if(id!==prev) {m0=mm;n0=nn;setSize(m,n,last);prev=id;}
       const f=last?ramp(p,1.33,1.94)*pulse:1;
-      const a=lerp(m0,m,f),b=lerp(n0,n,f);
-      alpha(span,ramp(p,.39,0)); shift(span,0,-14*ease(p));
+      const a=lerp(m0,m,ramp(f,0,.79)),b=lerp(n0,n,ramp(f,.2,1));
+      mm=a;nn=b;
+      band.setAttribute('width',a*w);
+      band.setAttribute('y',oy-b*h);
+      if(!last){
+        const dx=ramp(p,.48,.84),dy=ramp(p,.64,1);
+        shift(firstArrow,(1-dx)*27,0);alpha(firstArrow,dx);
+        shift(secondArrow,0,-(1-dy)*17);alpha(secondArrow,dy);
+      }
+      alpha(span,ramp(p,.49,.09)); shift(span,0,-7*ease(p));
       fan.forEach((fn,i)=>fn(ramp(intro,.07*i,.86+.07*i)));
       alpha(sum,ramp(intro,.63,.98));alpha(board,t);
       shift(board,0,16*(1-t));
@@ -267,13 +309,14 @@
         el.setAttribute('height',b*h);
       }
       alpha(stroke,1-.72*Math.sin(f*Math.PI));
-      alpha(border,ramp(f,.65,1));alpha(note,last?ramp(p,1.33,1.8):ramp(p,1.33,1));
-      alpha(extras,last?ramp(f,.6,1):ramp(p,.8,1)*ramp(p,1.33,1));
+      alpha(border,ramp(f,.65,1));alpha(note,last?ramp(f,.42,.94):ramp(p,1.33,1));
+      alpha(extras,last?ramp(f,.7,1):ramp(p,.4,.67)*ramp(p,1.33,1));
       for(const {i,j,word,el} of cells) {
         const inside=i+.5<a && j+.5<b;
         const show=ramp(t,.04*(i+j),.59+.04*(i+j));
         word.firstChild.style.color=inside?green:shade;
-        alpha(word,show*(inside?1:last?.46:.34));
+        const fade=ramp(p,.59,.91);
+        alpha(word,show*(inside?1:last?.58:lerp(.84,.47,fade)));
         enable(el,step===2 && last);
       }
     };
@@ -284,44 +327,58 @@
     formula(head0,300,38,'n=2,\\qquad d_0=3,\\quad d_1=2',blue,25);
     formula(head1,300,38,'z^2+c_1z+c_0=0',blue,27);
     formula(head2,300,38,'C[z]=C+Cz',blue,27);
-    const bases=[],pairs=[];
+    const bases=[],pairs=[],levels=[];
     const w=83,h=60,W=3*w;
     const term=(i,k)=>pow('c_0',i)+pow('c_1',k);
     for(let j=0;j<2;j++) {
       const g=group(root),c=j?rust:green;
-      const title=group(g);
-      formula(title,W/2,-28,'j='+j,c,22,120,45);
-      rect(g,0,0,W,h*2,c,.035,c,1.35);
+      const title=group(g),indices=group(g);
+      formula(title,W/2,-29,j?'j=1\\quad Cz':'j=0\\quad C',c,22,206,45);
+      if(!j) {
+        for(let i=0;i<3;i++) formula(indices,w*(i+.5),-16,'i='+i,grey,14,w,29);
+        for(let k=0;k<2;k++) formula(indices,-27,h*(1.5-k),'k='+k,grey,14,50,39);
+      }
+      rect(g,0,0,W,h*2,c,.026,c,1.35);
       line(g,0,h,W,h,c,1,.45);
       for(const i of [1,2]) line(g,i*w,0,i*w,h*2,c,1,.45);
       for(let k=0;k<2;k++) for(let i=0;i<3;i++) {
         const x=i*w,y=(1-k)*h;
-        const tile=rect(g,x+1,y+1,w-2,h-2,c,.16);
+        const tile=rect(g,x+1,y+1,w-2,h-2,c,.125);
+        const edge=line(g,x+12,y+h-7,x+w-12,y+h-7,c,1.5,.82);
         const txt=product(term(i,k),j?'z':'');
         formula(g,x+w/2,y+h/2,txt,c,22,w,h);
         const el=hit(g,x+2,y+2,w-4,h-4,'显示指数 i = '+i+'，k = '+k+'，j = '+j,()=>choose(i+3*k));
-        pairs.push({tile,el,j,i,k});
+        pairs.push({tile,el,j,i,k,edge});
       }
-      bases.push({g,title});
+      bases.push({g,title,indices});
     }
     const captions=group(root),link=group(root),focus=group(root);
     formula(captions,300,296,'0\\le i<3,\\quad 0\\le k<2',green,23);
     footer(captions,'C=R[c_0,c_1]','至多 6 个模生成元');
-    axis(link,272,185,328,185,gold);
+    axis(link,273,182,327,182,gold);
+    const flowing=dot(link,273,182,3.5,rust);
+    for(let i=0;i<6;i++) {
+      const x=142+(i%3-1)*w, y=i<3?213:153;
+      const token=group(root);
+      dot(token,0,0,14,paper,1);
+      dot(token,0,0,13,rust,.065,rust,1);
+      formula(token,0,-1,'z',rust,19,35,34);
+      levels.push({token,x,y,i});
+    }
     formula(link,300,161,'\\times z',rust,19,57);
     const inspect=group(link);
     footer(link,'c_0^i c_1^k z^j','点选单项式查看对应项');
     const result=group(root);
     const t0=trace(result,'M286 286 Q142 285 142 244',green);
-    const t1=trace(result,'M314 286 C334 286 321 154 340 154',rust);
+    const t1=trace(result,'M314 286 C353 286 286 153 347 153',rust);
     const leftTip=arrow(result,142,244,-90,green);
-    const rightTip=arrow(result,340,154,0,rust);
+    const rightTip=arrow(result,347,153,0,rust);
     formula(result,300,285,'z^2',blue,23,39);
     formula(result,300,322,'z^2=-c_0-c_1z',rust,22);
     footer(result,'z\\in C[z],\\quad C[z]\\text{ 是 }R\\text{ 的有限扩张}','至多 12 个模生成元');
     let prev=-1;
     return (p,intro,key,pulse,step)=>{
-      const spread=ramp(p,.03,.94), z=ramp(p,1.18,1.92);
+      const spread=ramp(p,.02,.69), z=ramp(p,1.18,1.92);
       const active=key??5;
       if(prev!==active) {
         prev=active; inspect.replaceChildren();
@@ -329,23 +386,34 @@
         const a=term(i,k);
         formula(inspect,300,298,'(i,k)=('+i+','+k+'),\\qquad '+(a||'1')+'\\ \\longmapsto\\ '+a+'z',blue,24);
       }
-      alpha(head0,ramp(p,.45,0));alpha(head1,ramp(p,.45,.9)*ramp(p,1.44,1));
-      alpha(head2,ramp(p,1.46,1.92));alpha(captions,ramp(p,.47,0));
-      for(const [j,{g,title}] of bases.entries()) {
-        const scale=lerp(1.48,1,spread);
+      alpha(head0,ramp(p,.39,.19));alpha(head1,ramp(p,.37,.58)*ramp(p,1.43,1.23));
+      alpha(head2,ramp(p,1.41,1.69));alpha(captions,ramp(p,.55,.24));
+      for(const [j,{g,title,indices}] of bases.entries()) {
+        const scale=lerp(1.225,1,spread);
         const cx=lerp(300,j?458:142,spread);
         shift(g,cx-W*scale/2,183-h*scale,scale);
-        alpha(g,j?ramp(p,.58,.94):ramp(intro,0,.79));
-        alpha(title,ramp(p,.62,1));
+        alpha(g,j?ramp(p,.56,.89):ramp(intro,0,.68));
+        alpha(title,ramp(p,.54,.88));alpha(indices,ramp(p,.31,.05));
       }
-      for(const {tile,el,j,i,k} of pairs) {
+      for(const {token,x,y,i} of levels) {
+        const q=ramp(p,.46+(i%3)*.037+Math.floor(i/3)*.08,.84+(i%3)*.037+Math.floor(i/3)*.08);
+        const enter=ramp(q,0,.24),exit=ramp(q,.76,1);
+        shift(token,x+316*ramp(q,.09,.91),y+(183-y)*(enter-exit),.89);
+        // Only the selected entry is multiplied before the learner's eyes.
+        alpha(token,i===active?Math.sin(q*Math.PI):0);
+      }
+      for(const {tile,el,j,i,k,edge} of pairs) {
         const match=active===i+3*k;
         const target=(j===0 && i===1 && k===0)||(j===1 && i===0 && k===1);
-        alpha(tile,lerp(match?pulse*ramp(p,.72,1):0,target?1:0,z));
+        const highlight=lerp(match?pulse*ramp(p,j?.84:.54,j?1:.81):0,target?1:0,z);
+        alpha(tile,highlight);alpha(edge,highlight);
+        edge.setAttribute('stroke-dasharray',(highlight*(w-24))+' '+w);
         enable(el,step===1 && spread>.92 && z<.1);
       }
-      alpha(link,ramp(p,.71,1)*ramp(p,1.37,1));alpha(inspect,pulse);
-      alpha(result,z);t0(ramp(p,1.28,1.75));t1(ramp(p,1.4,1.93));
+      alpha(link,ramp(p,.61,.92)*ramp(p,1.34,1.12));alpha(inspect,.32+.68*pulse);
+      flowing.setAttribute('cx',273+52*pulse);
+      alpha(flowing,Math.sin(pulse*Math.PI));
+      alpha(result,ramp(p,1.32,1.73));t0(ramp(p,1.28,1.75));t1(ramp(p,1.4,1.93));
       alpha(leftTip,ramp(p,1.72,1.77));alpha(rightTip,ramp(p,1.91,1.96));
     };
   }
@@ -357,7 +425,7 @@
     formula(start,300,74,'X\\mapsto t^2,\\qquad Y\\mapsto t^3',grey,22);
     label(start,32,146,'A',green,24,'middle',true);
     label(start,32,249,'YB',rust,22,'middle',true);
-    line(start,62,112,62,278,shade,1,.36);
+    line(start,62,112,62,278,shade,1,.38);
     label(start,573,145,'⋯',green,22);
     label(start,527,249,'⋯',rust,22);
     footer(start,'A(t^2)+t^3 B(t^2)','按 Y 降次，保留两项');
@@ -366,10 +434,13 @@
     label(middle,564,311,'奇次幂',rust,18,'end');
     footer(middle,'A(t^2)+t^3B(t^2)=0\\ \\Longrightarrow\\ A=B=0','次数没有交集');
     formula(finish,300,36,'R=\\mathbb R+t^2\\mathbb R[t]',blue,27);
-    brace(finish,x(2)-21,x(11)+21,203,green);
+    brace(finish,x(2)-21,x(11)+21,209,green);
     label(finish,347,248,'所有次数至少为 2 的幂',green,18);
     const note=group(finish);
     footer(finish,'F\\in R\\ \\Longleftrightarrow\\ F^\\prime(0)=0','点选各次幂');
+    const lanes=group(tracks);
+    line(lanes,79,172,573,172,green,1,.28);
+    line(lanes,79,274,573,274,rust,1,.28);
     const numberLine=group(tracks);
     axis(numberLine,12,190,588,190);
     const items=[];
@@ -383,20 +454,26 @@
       if(!missing) line(guide,pos,y1+(even?22:-22),pos,even?190:228,c,1.35,.63,'3 4');
       dot(numberLine,pos,190,4,missing?paper:c,1,missing?gold:c,1.2);
       label(numberLine,pos,214,''+n,missing?gold:grey,16);
-      const old=missing?null:formula(root,x0,y0,product(pow('X',i),even?'':'Y'),c,23,76,56);
+      const old=missing?null:group(root);
+      if(old) {
+        formula(old,0,0,product(pow('X',i),even?'':'Y'),c,24,78,58);
+        dot(lanes,x0,y0+26,3.4,c);
+      }
       const g=group(root);
-      const ring=dot(g,0,0,21,c,.07,missing?gold:c,1.1);
+      const ring=dot(g,0,0,20.5,c,.065,missing?gold:c,1.1);
+      const mark=dot(g,0,24,2.7,c);
+      const tick=line(g,-13,23,13,23,c,1.1);
       if(missing) ring.setAttribute('stroke-dasharray','4 4');
       formula(g,0,0,pow('t',n)||'1',missing?gold:c,n>=10?19:22,46,54);
       const el=hit(root,pos-22,148,44,48,'查看 '+n+' 次幂是否在 R 中',()=>choose(n));
-      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing});
+      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick});
     }
     const missingLine=group(finish);
     label(missingLine,x(1),94,'缺少一次项',rust,18);
     axis(missingLine,x(1),114,x(1),140,rust);
     let prev=-1;
     return (p,intro,key,pulse,step)=>{
-      const fold=ramp(p,1.18,1.9),active=key??1;
+      const fold=ramp(p,1.15,1.92),active=key??1;
       if(prev!==active) {
         prev=active;note.replaceChildren();
         let s=pow('t',active)||'1';
@@ -407,20 +484,30 @@
         }
         formula(note,300,300,s,active===1?rust:green,26);
       }
-      alpha(start,ramp(p,.49,0));alpha(middle,ramp(p,.49,.93)*ramp(p,1.42,1));
-      alpha(finish,ramp(p,1.68,1.98));alpha(note,pulse);
-      alpha(numberLine,ramp(p,.56,.95)*ramp(p,1.43,1));
-      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing} of items) {
+      alpha(start,ramp(p,.46,.24));alpha(middle,ramp(p,.44,.66)*ramp(p,1.48,1.2));
+      alpha(lanes,ramp(p,.35,.03)*ramp(intro,.02,.83));
+      alpha(finish,ramp(p,1.48,1.89));alpha(note,pulse*ramp(p,1.62,1.96));
+      alpha(numberLine,ramp(p,.45,.86)*ramp(p,1.41,1));
+      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick} of items) {
         const stagger=.013*n;
-        const change=ramp(p,.22+stagger,.9+stagger);
+        const change=ramp(p,.02+stagger,.847+stagger);
         const drop=ramp(p,1.14+stagger,1.84+stagger);
-        if(old) alpha(old,ramp(change,.44,0)*ramp(intro,stagger*3,.45+stagger*3));
-        alpha(g,missing?ramp(p,1.58,1.95):ramp(change,.4,.91));
-        const y=missing?172:lerp(lerp(y0,y1,change),172,drop);
-        shift(g,missing?pos:lerp(x0,pos,change),y);
-        alpha(guide,ramp(p,.58,.95)*ramp(p,1.41,1));
-        ring.setAttribute('fill-opacity',missing?0:.035+.065*fold);
-        ring.setAttribute('stroke-width',active===n && p>1.84?2.25:1.05);
+        const qx=missing?pos:lerp(x0,pos,change);
+        const qy=missing?172:lerp(lerp(y0,y1,change),172,drop);
+        if(old) {
+          const shrink=ramp(change,.24,.55);
+          shift(old,qx,qy,1-.13*shrink);
+          alpha(old,(1-shrink)*ramp(intro,stagger*3,.45+stagger*3));
+        }
+        const appear=missing?ramp(p,1.63,1.95):ramp(change,.36,.67);
+        alpha(g,appear);shift(g,qx,qy,.90+.10*appear);
+        alpha(guide,ramp(p,.74,.98)*ramp(p,1.35,1));
+        ring.setAttribute('fill-opacity',missing?0:.037+.027*fold);
+        const selected=active===n&&p>1.6;
+        ring.setAttribute('stroke-width',selected?1.8:1.05);
+        ring.setAttribute('stroke-opacity',missing||selected?1:.68*(1-fold));
+        alpha(mark,missing||selected?0:fold);
+        alpha(tick,selected&&!missing?fold:0);
         enable(el,step===2 && fold>.9);
       }
     };
@@ -442,7 +529,7 @@
     const stage=n=>Math.max(0,Math.min(2,Math.round(n)||0));
     let step=stage(initial),p=step,from=step,selected=null,raf=0,dead=false;
     const birth=performance.now();
-    let start=birth-2000,press=birth-2000;
+    let start=birth-3000,press=birth-3000;
     const draw=scenes[kind](svg,key=>{
       selected=key;press=performance.now();render(press);
     });
@@ -451,7 +538,7 @@
       if(dead)return;
       const r=motion.matches;
       const intro=r || initial ? 1 : cap((now-birth)/800);
-      const t=r?1:cap((now-start)/(Math.max(.48,Math.abs(step-from))*950));
+      const t=r?1:cap((now-start)/(Math.max(.45,Math.abs(step-from))*(kind==='stack'?1210:1100)));
       const pulse=r?1:ease((now-press)/520);
       p=lerp(from,step,t);
       draw(p,intro,selected,pulse,step);
@@ -462,7 +549,11 @@
       update(next) {
         next=stage(next);
         if(dead||step===next)return;
-        from=p;step=next;selected=null;
+        from=p;
+        step=next;
+        // Keep a selected term intact on reversal. Reset only on a new pass.
+        if((next===2 && kind!=='stack' && from<=1) ||
+            (next===1 && kind==='stack' && from<1)) selected=null;
         start=performance.now();press=start-2000;
         render(start);
       },

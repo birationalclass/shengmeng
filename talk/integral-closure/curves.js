@@ -1,11 +1,12 @@
 /* Coordinate rings and their normalisations. All plot coordinates are real. */
 (() => {
   'use strict';
-  const ink = '#102a47', green = '#21665c', rust = '#a4502b', gold = '#ad833a';
+  const ink = '#102a47', green = '#21665c', rust = '#a4502b', gold = '#ae8443';
   const paper = '#fbf8f1', text = '#4f6373';
   const serif = 'Georgia,"Cambria Math","Times New Roman","Songti SC",SimSun,serif';
   const clamp = (n, a=0, b=1) => Math.min(b,Math.max(a,n));
   const ease = n => (n=clamp(n), n*n*(3-2*n));
+  const settle = n => (n=clamp(n), n*n*n*(10+n*(6*n-15)));
   const mix = (a,b,u) => a+(b-a)*u;
   const tex = String.raw, W=620, H=398;
   const number = v => (Math.abs(v)<.005?0:v).toFixed(2).replace('-', '−');
@@ -42,7 +43,7 @@
         'left:'+x+'px;top:'+y+'px;color:'+color+';font-size:'+size+'px;';
       el.innerHTML=window.katex.renderToString(source,{throwOnError:true,output:'htmlAndMathml'});
       frame.appendChild(el);
-      types.push({stage,el});
+      types.push({stage,el,size});
     }
     if(cusp){
       formula(0,310,35,tex`R=\mathbb R[t^2,t^3]`);
@@ -76,7 +77,8 @@
     const sample=phase=>values ? .6 : both ? [0,-1,1][phase] : [.74,1,-1][phase];
     let t=sample(mode);
     let old=t, target=t, moving=false, raf=0, disposed=false, born=performance.now();
-    let density=1, focus=false;
+    let density=1, focus=false, compact=false, reveal=still.matches?1:0;
+    let lastState=-1;
     const slider=document.createElement('input'), lo=90, hi=400;
     if(!cusp) {
       slider.type='range';slider.min=-limit;slider.max=limit;slider.step='.01';
@@ -100,12 +102,28 @@
       }else{ctx.fillStyle=col;ctx.fill();}
     }
     function jewel(p,col,a=1,r=5) {
-      dot(...p,paper,r+2,a);dot(...p,col,r,a);dot(...p,col,r+3.1,a*.82,1.2);
+      if(a<.001)return;
+      dot(...p,col,r+8,a*.076);
+      dot(...p,paper,r+2.2,a);
+      dot(...p,col,r,a);
+      const shade=ctx.createRadialGradient(p[0]-r*.32,p[1]-r*.46,0,p[0],p[1],r);
+      shade.addColorStop(0,'rgba(255,255,238,.62)');
+      shade.addColorStop(.49,'rgba(255,253,236,0)');
+      shade.addColorStop(1,'rgba(12,30,45,.23)');
+      dot(...p,shade,r,a);
+      dot(...p,col,r+3.1,a*.8,1.05);
+    }
+    function wash(x,y,rx,ry,c,a) {
+      if(a<.001)return;
+      ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);
+      const g=ctx.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,c);g.addColorStop(1,c+'00');
+      ctx.fillStyle=g;ctx.globalAlpha=a;ctx.fillRect(-1,-1,2,2);ctx.restore();
     }
     function label(val,x,y,col=ink,size=18,a=1,italic=false,align='center') {
       if(a<=.001)return;
       ctx.fillStyle=col;ctx.globalAlpha=clamp(a);
-      ctx.font=(italic?'italic ':'')+size+'px '+serif;
+      ctx.font=(italic?'italic ':'')+(compact?Math.max(21,size):size)+'px '+serif;
       ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(val,x,y);
     }
     function arrow(p,q,col=ink,width=1.1,a=.65,dashes=[],head=7){
@@ -114,32 +132,75 @@
       const arm=v=>[q[0]-head*Math.cos(v),q[1]-head*Math.sin(v)];
       stroke([arm(u-.44),q,arm(u+.44)],col,width,a);
     }
+    // All coordinates on these slides are polynomials of degree at most 3.
+    // Invert the cubic Bernstein interpolation at 0, 1/3, 2/3 and 1.
+    function bezier(f,from,to,join=false){
+      const p=f(from),a=f(mix(from,to,1/3)),b=f(mix(from,to,2/3)),q=f(to);
+      const A=[0,0],B=[0,0];
+      for(let j=0;j<2;j++){
+        const u=27*a[j]-8*p[j]-q[j],v=27*b[j]-p[j]-8*q[j];
+        A[j]=(2*u-v)/18;B[j]=(2*v-u)/18;
+      }
+      if(join)ctx.lineTo(...p);else ctx.moveTo(...p);
+      ctx.bezierCurveTo(...A,...B,...q);
+    }
     function path(f,from,to,col,width=2.7,alpha=1,dashes=[]){
       if(alpha<=.001)return;
-      const pts=[];
-      for(let j=0;j<=192;j++)pts.push(f(mix(from,to,j/192)));
-      stroke(pts,col,width,alpha,dashes);
+      ctx.beginPath();bezier(f,from,to);
+      ctx.setLineDash(dashes);ctx.strokeStyle=col;
+      if(!dashes.length && width>=2){
+        ctx.lineWidth=width+4;ctx.globalAlpha=alpha*.075;ctx.stroke();
+      }
+      ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.stroke();
+      if(!dashes.length&&width>=2){
+        ctx.save();ctx.translate(-.5,-.4);ctx.beginPath();bezier(f,from,to);
+        ctx.strokeStyle=paper;ctx.lineWidth=.61;ctx.globalAlpha=alpha*.34;ctx.stroke();ctx.restore();
+      }
     }
-    function rule(y,alpha=1){stroke([[16,y],[604,y]],gold,1,.44*alpha);}
+    function ribbon(f,g,from,to,col,alpha=1){
+      if(alpha<.001)return;
+      ctx.beginPath();bezier(f,from,to);bezier(g,to,from,true);ctx.closePath();
+      const a=f(to),b=g(to);
+      const grad=ctx.createLinearGradient(...a,...b);
+      grad.addColorStop(0,col+'36');grad.addColorStop(1,col+'06');
+      ctx.fillStyle=grad;ctx.globalAlpha=alpha;ctx.fill();
+    }
+    function rule(y,alpha=1){
+      const fade=ctx.createLinearGradient(16,y,604,y);
+      fade.addColorStop(0,gold+'00');fade.addColorStop(.5,gold);fade.addColorStop(1,gold+'00');
+      stroke([[16,y],[604,y]],fade,1.2,.64*alpha);
+    }
     function control(a,caption){
-      slider.style.display=a>.8?'block':'none';
+      const display=a>.8?'block':'none';
+      if(slider.style.display!==display)slider.style.display=display;
       if(a<=.001)return;
       slider.value=t;
       const x=u=>mix(lo,hi,(u/limit+1)/2), y=368;
       const c=values?green:hue(t);
       rule(339,a);
-      label('拖动',42,y,text,17,a);
-      stroke([[lo,y],[x(0),y]],values?green:rust,3,.64*a);
-      stroke([[x(0),y],[hi,y]],green,3,.64*a);
-      for(const u of [-1,0,1])stroke([[x(u),y-6],[x(u),y+6]],ink,1,.56*a);
-      dot(x(t),y,paper,8,a);dot(x(t),y,c,6.1,a);
-      if(focus)dot(x(t),y,gold,11,a,1);
-      label(caption,507,y,c,18,a);
+      label('拖动',42,y,text,18,a);
+      stroke([[lo,y],[x(0),y]],values?green:rust,2.7,.5*a);
+      stroke([[x(0),y],[hi,y]],green,2.7,.5*a);
+      stroke([[x(0),y],[x(t),y]],c,3.4,a);
+      for(let i=-5;i<=5;i++){
+        const len=i%5?2.7:6.5;
+        stroke([[x(i/5),y-len],[x(i/5),y+len]],ink,1,(i%5 ? .34 : .69)*a);
+      }
+      jewel([x(t),y],c,a,6.8);
+      if(focus)dot(x(t),y,gold,13,a,1.1);
+      label(caption,507,y,c,20,a);
     }
     function powers(s) {
       const split=ease(s), join=ease(s-1), spread=split-join;
       const x=j=>132+j*60, y=j=>mix(176,j%2?230:130,spread);
       const powers=['1','t','t²','t³','t⁴','t⁵','t⁶','t⁷'];
+      wash(311,178,294,144,gold,.09);
+      for(let i=0;i<8;i++){
+        const u=x(i), col=i===1?gold:i%2?rust:green;
+        const a=ease((s-.1-i*.029)/.48)-ease((s-1.12-i*.024)/.58);
+        stroke([[u,176],[u,mix(176,y(i),a)]],col,1.3,.6*a,[1.6,4]);
+        dot(u,176,col,3,.37*spread);
+      }
       const guide=(j,op)=>{
         const v=y(j);
         arrow([107,v],[593,v],ink,1.15,op*.54);
@@ -150,29 +211,42 @@
       label('R',64,176,ink,29,1-split,true);
       label('B',64,176,ink,29,join,true);
       for(let i=0;i<8;i++){
-        const col=i===1?gold:i%2?rust:green, v=y(i);
-        const a=i===1?split:1;
+        const k=ease((s-.03*i)/.75)-ease((s-1.01-.026*i)/.77);
+        const col=i===1?gold:i%2?rust:green, v=mix(176,i%2?230:130,k);
+        const a=(i===1?split:1)*ease(reveal*2.1-i*.13);
         if(i===1){
           dot(x(i),176,paper,10,1-split);
           dot(x(i),176,rust,8,1-split,1.45);
-          label('缺项',x(i),211,rust,17,1-split);
+          dot(x(i),176,rust,13,.29*(1-split),1);
+          label('缺项',x(i),211,rust,17,1-ease(s*3));
         }
-        dot(x(i),v,col,i===1?6.6:4.8,a);
-        label(powers[i],x(i),v-31,col,25,a,i!==0);
+        jewel([x(i),v],col,a,i===1?6.6:4.5);
+        const drop=i%2?ease(k):0;
+        if(drop<1)label(powers[i],x(i),v-31,col,26,a*(1-ease(2*drop)),i!==0);
+        if(drop>0)label(powers[i],x(i),v+30,col,26,a*ease(2*drop-1),i!==0);
       }
-      const a=1-split;
-      stroke([[x(2),128],[x(2),105],[x(3),105],[x(3),128]],gold,1.55,a);
-      arrow([x(2.5),105],[x(1),105],gold,1.45,a);
-      arrow([x(1),105],[x(1),155],gold,1.45,a,[2,4]);
-      label('相除',x(1.88),84,rust,16,a);
+      const a=1-ease(s*2.9);
+      ctx.beginPath();
+      ctx.moveTo(x(3),125);
+      ctx.bezierCurveTo(x(3),84,x(1),65,x(1),150);
+      ctx.strokeStyle=gold;ctx.lineWidth=1.6;ctx.globalAlpha=a;ctx.setLineDash([]);ctx.stroke();
+      arrow([x(1),149],[x(1),157],gold,1.6,a);
+      label('÷ t²',245,72,rust,21,a,true);
       label('多项式环整闭',310,243,text,19,join);
-      label('添入一次项',310,353,rust,18,join);
+      stroke([[x(1),192],[x(1),229],[225,229]],gold,1.4,join);
+      label('添入 t',194,249,rust,17,join);
     }
     function evaluate(s) {
       const blend=ease(s), contrast=ease(s-1), c=t;
       const p=(u,v)=>[310+173*u,189-58*v];
       const x=u=>u*u-1, y=u=>u*x(u), f=u=>c+(x(u)+y(u))/2;
       const max=1.41;
+      wash(310,189,259,145,green,.052);
+      for(let j=-14;j<=14;j++){
+        const len=j%5===0?4:2;
+        const X=p(j/10,0)[0];
+        stroke([[X,189-len],[X,189+len]],ink,.85,.34);
+      }
       for(const u of [-2,-1,1,2])stroke([p(-1.43,u),p(1.43,u)],ink,.85,.17,[2,5]);
       for(const u of [-1,1]){
         stroke([p(u,-2.1),p(u,2.16)],ink,1.1,.38,[3,5]);
@@ -181,9 +255,17 @@
       arrow(p(-1.48,0),p(1.48,0));
       arrow(p(0,-2.09),p(0,2.25));
       label('t',583,188,ink,20,1,true);
-      path(u=>p(u,mix(x(u),f(u),blend)),-max,max,green,2.9);
-      path(u=>p(u,mix(y(u),f(u),blend)),-max,max,rust,2.7,1-blend);
+      const G=u=>p(u,mix(x(u),f(u),blend)), K=u=>p(u,mix(y(u),f(u),blend));
+      const end=1+(max-1)*reveal;
       const v=c*blend;
+      for(const side of [-1,1]){
+        ribbon(G, K, 0, side, side<0?green:rust, (1-blend)*.85);
+        const height=side*contrast;
+        stroke([p(side,v),p(side,height)],rust,5.4,.16*contrast);
+      }
+      path(G,-end,end,green,3.15);
+      path(K,-end,end,rust,2.95,1-blend);
+      stroke([p(-1,v),p(1,v)],green,6,blend*.10);
       stroke([p(-1.41,v),p(1.41,v)],green,1.55,blend*.74,[4,4]);
       label('c',44,p(0,v)[1],green,20,blend,true);
       path(u=>p(u,u),-max,max,rust,2.1,contrast,[6,4]);
@@ -192,7 +274,7 @@
         const [a,b]=p(u,v);
         jewel([a,b],blend>.1?green:gold);
         const h=p(u,u);
-        dot(...h,rust,7.4,contrast,2.2);
+        dot(...h,rust,9.1,contrast,2);
         label(u<0?'−1':'1',h[0]-u*19,h[1]-u*15,rust,17,contrast);
       }
       label('偶函数',160,364,green,20,1-blend);
@@ -202,26 +284,33 @@
     function lifted(s) {
       const lift=ease(s), project=ease(s-1);
       // Linear projection of the graph (x,y,t). The old plane is z=0.
-      const chart=(x,y,z)=>[312+136*x+37*y,194-8*x-57*y-50*z];
+      const chart=(x,y,z)=>[309+(152-12*lift)*x+(18+29*lift-10*project)*y,
+        194-8*lift*x-(101-47*lift)*y-50*z];
       const curve=(v,h=lift)=>chart(v*v-1,v*(v*v-1),h*v);
       const O=chart(0,0,0);
-      for(let j=-3;j<=3;j++){
-        const m=j*.4;
-        stroke([chart(m,-1.45,0),chart(m,1.45,0)],ink,.7,.12);
-        stroke([chart(-1.3,m,0),chart(1.3,m,0)],ink,.7,.12);
+      const ext=1.2+.23*lift;
+      wash(309,195,233,145,gold,.115);
+      for(let j=-6;j<=6;j++){
+        const m=j*.20, a=j%2 ? .08 : .16;
+        stroke([chart(m,-ext,0),chart(m,ext,0)],ink,.8,a);
+        stroke([chart(-1.3,m,0),chart(1.3,m,0)],ink,.8,a);
       }
       arrow(chart(-1.52,0,0),chart(1.53,0,0),ink,1.15,.55);
-      arrow(chart(0,-1.98,0),chart(0,2.1,0),ink,1.15,.55);
-      label('x',534,182,ink,18,1,true);label('y',395,60,ink,18,1,true);
+      const reach=124/(101-47*lift);
+      arrow(chart(0,-reach,0),chart(0,reach,0),ink,1.15,.55);
+      label('x',chart(1.53,0,0)[0]+15,194-12*lift,ink,19,1,true);
+      label('y',chart(0,reach,0)[0]+12,60,ink,19,1,true);
       arrow(chart(0,0,-2.4),chart(0,0,2.4),ink,1.12,lift*.61);
       label('t',297,78,ink,20,lift,true);
       for(const sign of [-1,1]){
         const color=hue(sign);
+        ribbon(v=>curve(v),v=>curve(v,0),0,sign*limit,color,lift);
         path(v=>curve(v,0),0,sign*limit,color,2.25,lift*(.23+.46*project));
-        for(const u of [.35,.58,.8,1,1.16]){
-          stroke([curve(sign*u),curve(sign*u,0)],color,1,lift*.32,[2,4]);
+        for(let j=1;j<=35;j++){
+          const u=limit*j/35;
+          stroke([curve(sign*u),curve(sign*u,0)],color,j%5 ? .55 : 1,lift*(j%5 ? .14 : .39));
         }
-        path(v=>curve(v),0,sign*limit,color,2.95);
+        path(v=>curve(v),0,sign*limit,color,3.25);
       }
       const selected=curve(t), floor=curve(t,0);
       if(Math.abs(t)>.01 && lift>.02){
@@ -248,31 +337,56 @@
     function compare(s) {
       const b=ease(s), closure=ease(s-1);
       stroke([[310,14],[310,320]],gold,1,.36);
+      function connect(p,q,col,a,extend=1){
+        const d=(p[1]-q[1])*.46;
+        ctx.beginPath();ctx.moveTo(...p);ctx.bezierCurveTo(p[0],p[1]-d,q[0],q[1]+d,...q);
+        ctx.strokeStyle=col;ctx.globalAlpha=a;ctx.lineWidth=1.45;ctx.setLineDash([2.15,4]);ctx.stroke();
+        if(extend>.4){
+          const x=(p[0]+q[0])/2,y=(p[1]+q[1])/2;
+          const theta=Math.atan2(q[1]-p[1]+d,q[0]-p[0]);
+          ctx.setLineDash([]);ctx.save();ctx.translate(x,y);ctx.rotate(theta);
+          ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(-4,3.6);ctx.lineTo(-2,0);ctx.lineTo(-4,-3.6);
+          ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore();
+        }
+      }
       for(const node of [false,true]){
-        const a=node ? .48+.52*b : 1-.15*(b-closure);
+        const a=node ? .58+.42*b : 1-.15*(b-closure);
         const mid=node?462:157, origin=node?456:107, y=171, k=node?72:74;
         const pt=u=>{const x=u*u-(+node);return [origin+x*k,y-x*u*k];};
         const rail=u=>[mid+88*u,286];
         const points=node?[-1,1]:[0];
-        label(node?'结点':'尖点',mid,18,ink,21,a);
+        wash(mid,163,136,126,gold,.10*a);
+        label(node?'结点':'尖点',mid,18,ink,22,a);
         arrow([mid-118,y],[mid+119,y],ink,1,a*.38);
         arrow([origin,247],[origin,86],ink,1,a*.38);
-        for(const u of [-1,1])path(pt,0,u*(node?1.36:1.105),hue(u),2.6,a);
-        label('O',origin+(node?-36:-16),y-(node?11:14),ink,17,a,true);
+        for(let j=-4;j<=4;j++){
+          const x=origin+j*k/4;
+          if(x<mid+116&&x>mid-116)stroke([[x,y-3],[x,y+3]],ink,1,.28*a);
+        }
+        if(node){
+          ctx.beginPath();bezier(pt,-1,1);ctx.closePath();ctx.fillStyle=green;ctx.globalAlpha=.062*a;ctx.fill();
+        }
+        for(const u of [-1,1]){
+          path(pt,0,u*(node?1.36:1.105),hue(u),3,a);
+          if(node||u===1)stroke([[origin-47,y+(node?47*u:0)],[origin+48,y-(node?48*u:0)]],
+            node?hue(u):gold,1.5,.77*closure,[5,4]);
+        }
+        label('O',origin+(node?-34:-16),y-(node?11:14),ink,17,a,true);
         arrow([mid-119,286],[mid+118,286],ink,1.1,a*.66);
         label('t',mid+129,286,ink,17,a,true);
         for(const u of points){
           const p=rail(u), col=hue(u);
           const dist=node?Math.abs(t-u):Math.abs(t);
           const active=1-ease(dist/.27);
-          stroke([p,[origin,y]],col,1.35,a*(.5+.45*active),[2,4]);
-          jewel(p,col,a,4);
-          label(u<0?'−1':String(u),p[0],310,col,17,a);
+          connect(p,[origin,y],col,a*(.65+.35*active));
+          jewel(p,col,a,4.6);
+          label(u<0?'−1':String(u),p[0],312,col,19,a);
         }
-        jewel([origin,y],gold,a,4);
+        jewel([origin,y],gold,a,4.7);
         const p=rail(t), q=pt(t);
-        stroke([p,q],hue(t),1.15,a*.56,[5,4]);
-        dot(...p,hue(t),10,a*.83,1.5);
+        const far=ease(Math.min(...points.map(v=>Math.abs(t-v)))/.27);
+        connect(p,q,hue(t),a*.68*far,0);
+        dot(...p,hue(t),11,a*.83,1.35);
         dot(...p,hue(t),4.5,a);
         jewel(q,hue(t),a,5);
       }
@@ -280,43 +394,48 @@
     }
     const draw=cusp?powers:values?evaluate:both?compare:lifted;
     function paint(now=performance.now()){
-      const u=still.matches?1:ease((now-born)/670);
+      reveal=still.matches?1:ease((now-born)/800);
       ctx.setTransform(density,0,0,density,0,0);
       ctx.clearRect(0,0,W,H);
       ctx.lineCap='round';ctx.lineJoin='round';
-      for(const {el,stage} of types){
+      if(state!==lastState)for(const {el,stage} of types){
         const dist=stage-state;
         el.style.opacity=String(ease(1-2*Math.abs(dist)));
         el.style.transform='translate(-50%,-50%) translateY('+(dist*7)+'px)';
       }
-      frame.style.opacity=String(.35+.65*u);
+      lastState=state;
       draw(state);
     }
     function animate(now){
       raf=0;
       if(disposed)return;
-      const p=still.matches?1:clamp((now-start)/880);
+      const p=still.matches?1:clamp((now-start)/(cusp||values?960:1110));
       if(moving){
-        state=mix(initial,mode,ease(p));
-        if(!values&&!cusp)t=mix(old,target,ease(p));
+        state=mix(initial,mode,settle(p));
+        if(!values&&!cusp)t=mix(old,target,settle(p));
         if(p>=1){moving=false;state=mode;t=target;}
       }
       paint(now);
-      if(moving || (!still.matches&&now-born<680))raf=requestAnimationFrame(animate);
+      if(moving || (!still.matches&&(cusp||values)&&now-born<810))raf=requestAnimationFrame(animate);
     }
     function refresh(){
       const k=Math.min(root.clientWidth/W,root.clientHeight/H);
       if(!k)return;
+      compact=k<.76;
+      for(const {el,size} of types)el.style.fontSize=(compact?Math.max(19,size):size)+'px';
       frame.style.transform='translate('+((root.clientWidth-k*W)/2)+'px,'+((root.clientHeight-k*H)/2)+'px) scale('+k+')';
       density=Math.min(4,Math.max(2,devicePixelRatio*k));
-      canvas.width=Math.ceil(W*density);canvas.height=Math.ceil(H*density);
+      if(canvas.width!==Math.ceil(W*density))canvas.width=Math.ceil(W*density);
+      if(canvas.height!==Math.ceil(H*density))canvas.height=Math.ceil(H*density);
       paint();
     }
     const size=new ResizeObserver(refresh);
     size.observe(root);
     function change(v){
-      state=mode;moving=false;
-      t=clamp(Math.round(v*100)/100,-limit,limit);
+      state=mode;moving=false;reveal=1;born=-1000;
+      const next=clamp(Math.round(v*100)/100,-limit,limit);
+      if(next===t && lastState===state)return;
+      t=next;
       paint();
     }
     if(!cusp){
@@ -345,7 +464,36 @@
       on(slider,'lostpointercapture',()=>{pointer=null;});
       for(const event of ['pointerdown','pointermove','pointerup','click','dblclick','touchstart','touchend'])
         on(slider,event,e=>e.stopPropagation());
+      // The two little parameter axes and the horizontal c-line are handles too.
+      if(values||both){
+        let hand=null;
+        const coord=e=>{
+          const r=canvas.getBoundingClientRect();
+          return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];
+        };
+        const hit=([x,y])=>both ? Math.abs(y-286)<21 && Math.abs(x-(x<310?157:462))<123 :
+          mode>0&&Math.abs(y-189+58*t)<21;
+        const pull=ev=>{
+          if(!hand||ev.pointerId!==hand.id)return;
+          const [x,y]=coord(ev);
+          const v=values?(189-y)/58:(x-hand.origin)/88;
+          change(Math.abs(v-Math.round(v))<.035?Math.round(v):v);
+        };
+        on(canvas,'pointerdown',e=>{
+          const pos=coord(e);
+          if(hand||e.button!==0||!hit(pos))return;
+          e.preventDefault();canvas.setPointerCapture(e.pointerId);
+          hand={id:e.pointerId,origin:pos[0]<310?157:462};pull(e);
+        });
+        on(canvas,'pointermove',e=>{
+          canvas.style.cursor=hand||hit(coord(e))?(values?'ns-resize':'ew-resize'):'';
+          pull(e);
+        });
+        on(canvas,'lostpointercapture',()=>{hand=null;});
+        canvas.style.touchAction=both?'pan-y':'pan-x';
+      }
     }
+    on(still,'change',()=>{if(still.matches){cancelAnimationFrame(raf);animate(performance.now());}});
     refresh();
     if(!still.matches)raf=requestAnimationFrame(animate);
     const controller={

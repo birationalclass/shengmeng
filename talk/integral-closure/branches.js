@@ -1,9 +1,9 @@
 /* A cubic parametrisation and its real fibres. The two axes use the same unit. */
 (() => {
   'use strict';
-  const ink = '#102a47', green = '#21665c', rust = '#a4502b', gold = '#ad833a';
+  const ink = '#102a47', green = '#21665c', rust = '#a4502b', gold = '#ae8443';
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const ease = u => (u = clamp(u, 0, 1), u*u*(3 - 2*u));
+  const ease = u => (u = clamp(u, 0, 1), u*u*u*(10 + u*(6*u-15)));
   const mix = (a, b, u) => a + u * (b - a);
   const fmt = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('-', '−');
   const mounts = new WeakMap();
@@ -50,6 +50,12 @@
         label(rail-15,hudY(n)+6,m,'text-anchor="end" fill="'+c+'"');
     };
     const singular = node ? [-1,1] : [0];
+    const tint=v=>{
+      if(Math.abs(v)>.11)return v<0?rust:green;
+      const a=ease(Math.abs(v)/.11),zero=node?[16,42,71]:[174,132,67];
+      const to=v<0?[164,80,43]:[33,102,92];
+      return 'rgb('+zero.map((z,i)=>Math.round(mix(z,to[i],a))).join(',')+')';
+    };
     const links = singular.map(t => {
       const c = !node ? gold : t<0 ? rust : green;
       return '<path class="fibre" d="'+route(t,X,Y)+'" stroke="'+c+
@@ -60,9 +66,38 @@
     const trackMarks = [-1,0,1].map(t => line(railPos(t),361,railPos(t),375,
       'stroke="'+(t===0 ? ink : t<0 ? rust : green)+'" stroke-width="1.2" opacity=".55"')).join('');
     const tLimit = node ? 1.379 : 1.119;
-    const marks = [-1,1].map(u => {
-      const xx = X+u*scale, yy = Y-u*scale;
-      return line(xx,31,xx,307)+line(237,yy,584,yy);
+    // Short engraved divisions, with major ticks at 0 and ±1.
+    let marks='', graduations='';
+    for(let j=-15;j<=20;j++){
+      const xx=X+j*scale/10, yy=Y-j*scale/10, len=j%5===0?4:1.9;
+      if(j && xx>234 && xx<578){
+        graduations+=line(xx,Y-len,xx,Y+len);
+        if(j%5===0)marks+=line(xx,28,xx,310);
+      }
+      if(j && yy>30 && yy<309){
+        graduations+=line(X-len,yy,X+len,yy);
+        if(j%5===0)marks+=line(234,yy,577,yy);
+      }
+      if(j%10 && Math.abs(j/10)<limit)graduations+=line(rail-len,hudY(j/10),rail+len,hudY(j/10));
+    }
+    const strokes=[-1,1].map(u=>{
+      const c=u<0?rust:green,d=cubic(0,u*tLimit);
+      return '<path d="'+d+'" stroke="'+c+'" stroke-width="7.5" opacity=".066"/>'+
+        '<path d="'+d+'" stroke="'+c+'" stroke-width="3.25"/>'+
+        '<path d="'+d+'" stroke="#fff9e6" transform="translate(-.66 -.44)" stroke-width=".72" opacity=".36"/>';
+    }).join('');
+    const slopeGuides=(node?[-1,1]:[0]).map(u=>{
+      const c=u<0?rust:u>0?green:gold;
+      let layer='';
+      for(let j=1;j<=7;j++){
+        const v=u+(u<0?-1:1)*j*.025;
+        const size=node?92:159;
+        layer+=line(X-(node?size:0),Y+(node?size*v:0),X+size,Y-size*v,
+          'stroke="'+c+'" stroke-width=".82" opacity="'+(.21-j*.02)+'"');
+        if(!node)layer+=line(X,Y,X+size,Y+size*v,
+          'stroke="'+c+'" stroke-width=".82" opacity="'+(.21-j*.02)+'"');
+      }
+      return layer;
     }).join('');
     const xticks = [-1,1].filter(u => node || u>0).map(u => {
       const x = X+u*scale;
@@ -84,7 +119,9 @@
       '<style>',
       ':host{min-width:0;min-height:0;color:'+ink+'} .arena{width:100%;max-width:100%;position:relative;aspect-ratio:620/398;user-select:none;-webkit-user-select:none}',
       'svg{display:block;width:100%;height:100%;overflow:visible;font:18px Georgia,"Times New Roman","Songti SC",SimSun,serif;fill:currentColor;outline:none}',
-      'text{pointer-events:none;stroke:none}.math{font-style:italic;font-size:19px}.tick{font-size:14px;opacity:.67}.body{font:17px "Songti SC",SimSun,serif}.digits{font-variant-numeric:tabular-nums;font-family:Georgia,serif;font-size:17px}',
+      'text{pointer-events:none;stroke:none}.math{font-style:italic;font-size:20px}.tick{font-size:15px;opacity:.69}.body{font:18px "Songti SC",SimSun,serif}.digits{font-variant-numeric:lining-nums tabular-nums;font-family:Cambria,Georgia,serif;font-size:19px}',
+      '.ink{paint-order:stroke;stroke:#fbf8f1;stroke-width:4;stroke-linejoin:round}.aside{font-style:italic;font-size:20px}.aside tspan{font-size:18px}',
+      '.small svg{font-size:20px}.small .body,.small .digits{font-size:20px}.small .aside,.small .math{font-size:22px}.small .tick{font-size:17px}',
       '.touch{cursor:grab;touch-action:none;pointer-events:all}.touch:active{cursor:grabbing}',
       'button,input{position:absolute;box-sizing:border-box;display:block;background:transparent;border:0;margin:0;cursor:pointer;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}',
       'button{left:1%;width:15%;top:86%;height:13%;border-radius:5px;padding:0}button:focus-visible{outline:2px solid '+gold+'}button:hover~svg #playGlyph{fill:'+rust+'}',
@@ -94,8 +131,17 @@
       '<input type="range" aria-label="参数 t" min="'+(-limit)+'" max="'+limit+'" step="0.001">',
       '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+
         (node?'结点曲线，参数负一和一都映到原点，切线斜率分别为负一和一。':'尖点曲线，参数零映到原点，两侧的极限切线都为横轴。')+'">',
-      '<defs><clipPath id="plot"><rect x="224" y="14" width="374" height="310" rx="4"/></clipPath></defs>',
-      '<g stroke="'+ink+'" stroke-width=".8" stroke-dasharray="2 5" opacity=".155" fill="none">'+marks+'</g>',
+      '<defs><clipPath id="plot"><rect x="224" y="14" width="374" height="310" rx="4"/></clipPath>',
+      '<radialGradient id="light" cx="36%" cy="25%" r="74%"><stop stop-color="#fffcdf" stop-opacity=".65"/><stop offset=".42" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#071c34" stop-opacity=".2"/></radialGradient>',
+      '<radialGradient id="wash"><stop stop-color="#bca573" stop-opacity=".13"/><stop offset="1" stop-color="#bca573" stop-opacity="0"/></radialGradient>',
+      '<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+green+'" stop-opacity=".11"/><stop offset=".5" stop-color="#c3af7c" stop-opacity=".04"/><stop offset="1" stop-color="'+rust+'" stop-opacity=".10"/></linearGradient>',
+      '<linearGradient id="trail"><stop stop-color="'+gold+'" stop-opacity="0"/><stop offset=".5" stop-color="'+gold+'"/><stop offset="1" stop-color="'+gold+'" stop-opacity="0"/></linearGradient>',
+      '</defs>',
+      '<ellipse cx="'+X+'" cy="'+Y+'" rx="182" ry="159" fill="url(#wash)"/>',
+      (node?'<path d="'+cubic(-1,1)+' Z" fill="url(#under)"/>':''),
+      '<g stroke="'+ink+'" stroke-width=".8" stroke-dasharray="1.3 5" opacity=".16" fill="none">'+marks+'</g>',
+      '<g stroke="'+ink+'" stroke-width=".85" opacity=".34">'+graduations+'</g>',
+      '<g id="proj" clip-path="url(#plot)"><path id="projection" fill="none" stroke-dasharray="3 4" stroke-width="1.2"/><path id="area" stroke="none" opacity=".053"/><path id="slope" stroke-width="1.4" stroke-dasharray="4 3"/></g>',
       '<g stroke="'+ink+'" stroke-width="1.2" opacity=".66" fill="none">',
         line(225,Y,590,Y),line(X,323,X,16),
         '<path d="M582 165 l8 4 -8 4 M'+(X-4)+' 24 l4 -8 4 8"/>',
@@ -105,32 +151,36 @@
       label(rail,20,'参数 <tspan font-family="Georgia" font-style="italic">t</tspan>','text-anchor="middle" class="body"'),
       axis(-1,'−1'),axis(0,'0'),axis(1,'1'),
       label(599,Y+6,'x','class="math"'),label(X+11,24,'y','class="math"'),
-      label(node?X+17:X-21,Y+(node?43:29),'O','id="origin" class="math" text-anchor="middle"'),
+      '<g id="annotation">'+
+        label(116,29,'ν(t) = '+(node?'(t² − 1, t³ − t)':'(t², t³)'),'class="aside"')+'</g>',
+      '<g id="preimage">'+label(116,29,node?'ν⁻¹(O) = {−1, 1}':'ν⁻¹(O) = {0}','class="aside" fill="'+green+'"')+'</g>',
+      '<g id="limits">'+label(116,29,node?'y / x → ±1':'y / x → 0','class="aside" fill="'+rust+'"')+'</g>',
       '<g id="xMarks">'+xticks+'</g>',
       '<g id="fibre" opacity="0">'+links+'</g>',
       '<g id="currentRoute" fill="none" stroke-linecap="round"><path id="guide" stroke-width="1.45" opacity=".48" stroke-dasharray="3 5"/><path id="trace" stroke="none" d="M-5 -4 L4 0 -5 4 -3 0 Z"/></g>',
-      '<g id="tanContainer" transform="translate('+X+' '+Y+')" opacity="0"><g id="tans" fill="none" stroke-dasharray="7 4" stroke-width="1.75" stroke-linecap="round">'+tangentLines+'</g></g>',
+      '<g id="fan" opacity="0">'+slopeGuides+'</g>',
+      '<g id="tanContainer" transform="translate('+X+' '+Y+')" opacity="0"><g id="tans" fill="none" stroke-dasharray="7 4" stroke-width="2" stroke-linecap="round">'+tangentLines+'</g></g>',
       '<g clip-path="url(#plot)" fill="none" stroke-linecap="round" stroke-linejoin="round">',
-        '<path d="'+cubic(-tLimit,0)+'" stroke="'+rust+'" stroke-width="2.8"/>',
-        '<path d="'+cubic(0,tLimit)+'" stroke="'+green+'" stroke-width="2.8"/>',
+        strokes,
         '<path id="tail" stroke-width="4.1"/>',
         '<path id="tangent" stroke-width="1.8" stroke="'+gold+'"/>',
       '</g>',
       reference,
+      label(node?X-11:X-23,Y+(node?-25:29),'O','id="origin" class="math ink" text-anchor="middle"'),
       '<circle cx="'+X+'" cy="'+Y+'" r="3.35" fill="'+ink+'"/>',
       '<g id="meeting" transform="translate('+X+' '+Y+')" opacity="0">',
         '<circle r="8" fill="#fffaf0" stroke="'+gold+'" stroke-width="1.4"/>',
         node?'<path d="M0 -5 A5 5 0 0 1 0 5 Z" fill="'+green+'"/><path d="M0 5 A5 5 0 0 1 0 -5 Z" fill="'+rust+'"/>':'<circle r="4.8" fill="'+gold+'"/>',
       '</g>',
-      '<g id="point"><circle r="8.8" fill="none" stroke-width="1.1" stroke="currentColor" opacity=".52"/><circle r="5.9" stroke="#fffbf4" stroke-width="1.9" fill="currentColor"/></g>',
-      '<g id="param"><circle r="8.3" fill="#fffaf1" stroke="currentColor" stroke-width="1.2"/><circle r="5.4" fill="currentColor"/></g>',
+      '<g id="point"><circle r="14" fill="currentColor" opacity=".085"/><circle r="9.2" fill="none" stroke-width="1.1" stroke="currentColor" opacity=".85"/><circle r="6.9" stroke="#fffbf4" stroke-width="2" fill="currentColor"/><circle r="5.9" fill="url(#light)"/></g>',
+      '<g id="param"><circle r="14" fill="currentColor" opacity=".085"/><circle r="9" fill="#fffaf1" stroke="currentColor" stroke-width="1.2"/><circle r="6.2" fill="currentColor"/><circle r="6.2" fill="url(#light)"/></g>',
       '<rect id="inputRail" class="touch" x="9" y="25" width="103" height="292" fill="transparent"/>',
       '<path id="hit" d="'+cubic(-tLimit,tLimit)+'" fill="none" stroke="transparent" stroke-width="38" style="pointer-events:stroke" class="touch"/>',
-      '<g stroke="'+gold+'" stroke-width="1" opacity=".45">'+line(16,337,604,337)+'</g>',
+      '<g stroke="url(#trail)" stroke-width="1.2" opacity=".7"><path d="M16 337 L604 337.01"/></g>',
       '<g id="playGlyph" fill="'+green+'"><path id="icon" transform="translate(23 368)"/>'+label(42,374,'','class="body" id="playText"')+'</g>',
       '<g stroke-width="3" stroke-linecap="round">'+line(start,368,(end+start)/2,368,'stroke="'+rust+'" opacity=".65"')+line((end+start)/2,368,end,368,'stroke="'+green+'" opacity=".65"')+'</g>',
       trackMarks,
-      '<g id="knob"><circle class="focus" r="12" fill="none" stroke="'+gold+'" stroke-width="2"/><circle r="6.8" stroke="#faf5eb" stroke-width="2" fill="currentColor"/></g>',
+      '<g id="knob"><circle class="focus" r="13" fill="none" stroke="'+gold+'" stroke-width="1.5"/><circle r="9" stroke="#fbf8f1" stroke-width="2" fill="currentColor"/><circle r="8" fill="url(#light)"/></g>',
       label(344,374,'','id="value" class="digits"'),label(444,374,'','id="xy" class="digits"'),
       '</svg></div>'
     ].join('');
@@ -153,11 +203,27 @@
     let t = mode ? Number(node) : node ? -0.78 : -0.88;
     let focus = +(mode>0), tangent = +(mode===2), tween = null;
     let active = !mode && !motion.matches, visible = true, destroyed = false;
-    let phi = Math.asin(t/limit), direction = 1, drift = 0, frame = 0, last;
-    let drag = null;
+    let direction = 1, drift = 0, frame = 0, last, segment=null;
+    const anchors=[-limit,-1,0,1,limit];
+    let drag = null, lastStage='', lastButton, lastXY='', lastT='', lastReadout=0;
+    function stage(){
+      const key=focus+':'+tangent;
+      if(lastStage===key)return;
+      lastStage=key;
+      dom.fibre.style.opacity=focus*(1-tangent*.55);
+      dom.meeting.style.opacity=focus;
+      dom.tanContainer.style.opacity=tangent;
+      dom.fan.style.opacity=tangent;
+      dom.tans.setAttribute('transform','scale('+(0.55+tangent*.45)+')');
+      dom.xMarks.style.opacity=1-tangent*.91;
+      dom.annotation.style.opacity=ease(1-1.86*focus);
+      dom.preimage.style.opacity=ease(1.86*focus-.86)*ease(1-1.86*tangent);
+      dom.limits.style.opacity=ease(1.86*tangent-.86);
+    }
     function paint() {
+      stage();
       const [px,py] = at(t);
-      const c = Math.abs(t)<.0001 ? (node ? ink : gold) : t<0 ? rust : green;
+      const c=tint(t);
       const near = Math.min(1,Math.hypot(px-X,py-Y)/12);
       const d = route(t,px,py);
       dom.guide.setAttribute('d',d);
@@ -166,36 +232,67 @@
       dom.trace.setAttribute('fill',c);
       dom.currentRoute.setAttribute('stroke',c);
       dom.currentRoute.style.opacity = (1-focus)+focus*near*.75;
-      dom.fibre.style.opacity = focus*(1-tangent*.62);
-      dom.fibre.querySelectorAll('path').forEach(item => item.setAttribute('stroke-dashoffset',6*(1-focus)));
-      dom.meeting.style.opacity = focus;
-      dom.origin.style.opacity = 1-tangent*near;
+      dom.proj.style.opacity=near*(1-.38*focus);
+      dom.projection.setAttribute('d','M'+X+' '+py+' H'+px+' V'+Y);
+      dom.projection.setAttribute('stroke',c);
+      dom.projection.style.opacity=.62;
+      dom.area.setAttribute('d','M'+X+' '+Y+' L'+px+' '+py+' V'+Y+' Z');
+      dom.area.setAttribute('fill',c);
+      dom.slope.setAttribute('d','M'+X+' '+Y+' L'+px+' '+py);
+      dom.slope.setAttribute('stroke',c);
+      dom.slope.style.opacity=.33+.66*focus;
+      dom.origin.style.opacity = (1-tangent*near)*(node?ease((Math.hypot(px-X+11,py-Y+30)-12)/18):1);
       dom.point.style.opacity = 1-focus*(1-near);
-      dom.tanContainer.style.opacity = tangent;
-      dom.tans.setAttribute('transform','scale('+(0.60+tangent*.40)+')');
       dom.tangent.style.opacity = tangent*near*.92;
       dom.tangent.setAttribute('d',tan(t,63));
-      dom.tail.setAttribute('d',cubic(clamp(t-direction*.105,-limit,limit),t));
+      const length=direction*Math.min(Math.abs(t),.105*(segment?.speed||0));
+      dom.tail.setAttribute('d',cubic(clamp(t-length,-limit,limit),t));
       dom.tail.setAttribute('stroke',c);
       dom.tail.style.opacity = active ? '.68' : '0';
-      dom.xMarks.style.opacity = 1-tangent*.85;
       place(dom.param,rail,hudY(t),c);
       place(dom.point,px,py,c);
       place(dom.knob,railPos(t),368,c);
-      dom.value.setAttribute('fill',c);
-      dom.value.textContent = 't = '+fmt(t);
-      const exact = Math.abs(t-Math.round(t))<1e-8;
-      const xy='('+fmt(t*t-Number(node))+', '+fmt(t*(t*t-Number(node)))+')';
-      dom.xy.textContent = (exact?'P = ':'P ≈ ')+xy;
-      range.value = String(t);
-      range.setAttribute('aria-valuetext',fmt(t)+'，对应点 '+xy);
-      dom.icon.setAttribute('d',active?'M-5 -7h3v14h-3z M2 -7h3v14h-3z':'M-5 -8L7 0 -5 8Z');
-      dom.playText.textContent = active?'暂停':'演示';
-      button.setAttribute('aria-label',active?'暂停参数变化':'演示参数变化');
+      if(active!==lastButton){
+        dom.icon.setAttribute('d',active?'M-5 -7h3v14h-3z M2 -7h3v14h-3z':'M-5 -8L7 0 -5 8Z');
+        dom.playText.textContent = active?'暂停':'演示';
+        button.setAttribute('aria-label',active?'暂停参数变化':'演示参数变化');
+        lastButton=active;
+      }
+      const now=performance.now(),exact=Math.abs(t-Math.round(t))<1e-8;
+      if(active&&!exact&&now-lastReadout<64&&Math.abs(t)!==limit)return;
+      lastReadout=now;
+      const value=fmt(t),xy='('+fmt(t*t-Number(node))+', '+fmt(t*(t*t-Number(node)))+')';
+      const point=(exact?'P = ':'P ≈ ')+xy;
+      if(value!==lastT){
+        dom.value.setAttribute('fill',c);
+        dom.value.textContent='t = '+value;
+        lastT=value;
+      }
+      if(lastXY!==point){dom.xy.textContent=point;lastXY=point;}
+      range.value=String(t);
+      range.setAttribute('aria-valuetext',value+'，对应点 '+xy);
     }
     function sync() {
-      phi = Math.asin(clamp(t/limit,-1,1));
-      if(direction<0) phi = Math.PI - phi;
+      segment=null;
+    }
+    // Travel more slowly on the steep parts. Actually reach the distinguished
+    // parameters, including both preimages of the node, before moving on.
+    function travel(dt) {
+      if(!segment){
+        if(t>=limit-1e-7)direction=-1;
+        if(t<=-limit+1e-7)direction=1;
+        const next=(direction<0?anchors.slice().reverse():anchors).find(u=>(u-t)*direction>1e-8);
+        const p=at(t),q=at(next),span=Math.abs(next-t);
+        const distance=Math.hypot(p[0]-q[0],p[1]-q[1],railUnit*span);
+        const duration=clamp(290+distance*8,400,2120);
+        segment={start:t,next,duration,elapsed:0,rest:singular.includes(next)?740:230};
+      }
+      const m=segment;
+      m.elapsed+=dt;
+      const p=clamp(m.elapsed/m.duration,0,1);
+      m.speed=4*p*(1-p);
+      t=p===1?m.next:mix(m.start,m.next,p*p*(3-2*p));
+      if(m.elapsed>=m.duration+m.rest)segment=null;
     }
     function request() {
       if (!frame && visible && !document.hidden && !destroyed && (active||tween))
@@ -208,15 +305,15 @@
       last = now;
       if (tween) {
         const u = tween.elapsed += dt;
-        t = mix(tween.t,tween.end,ease(u/690));
-        focus = mix(tween.focus,+(mode>0),ease(u/520));
-        tangent = mix(tween.tangent,+(mode===2),ease((u-(mode===2?110:0))/660));
-        if (u>=780) { tween = null; sync(); }
+        t = mix(tween.t,tween.end,ease(u/820));
+        focus = mix(tween.focus,+(mode>0),ease(u/690));
+        tangent = mix(tween.tangent,+(mode===2),ease((u-(mode===2?110:0))/770));
+        if (u>=890) { t=tween.end;tween = null; sync(); }
       } else if (active) {
-        phi += dt*2*Math.PI/12800;
-        t = limit*Math.sin(phi);
-        direction = Math.cos(phi)<0 ? -1 : 1;
-        drift = (drift+dt/1400)%1;
+        const prev=t;
+        travel(dt);
+        drift = (drift+dt/900)%1;
+        if(prev===t && dt>0){request();return;}
       }
       paint();
       request();
@@ -297,7 +394,11 @@
     });
     function resize() {
       const w = root.clientWidth, h = root.clientHeight;
-      if (w>0 && h>0) arena.style.width = Math.min(w,h*W/H)+'px';
+      if(w>0&&h>0){
+        const width=Math.min(w,h*W/H);
+        arena.style.width=width+'px';
+        arena.classList.toggle('small',width<480);
+      }
     }
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(root);
@@ -306,6 +407,7 @@
       last=null; request();
     });
     observer.observe(root);
+    on(motion,'change',()=>{if(motion.matches)manual(tween?.end??t);});
     on(document,'visibilitychange',()=>{ last=null; request(); });
     resize(); paint(); request();
     const controller = {

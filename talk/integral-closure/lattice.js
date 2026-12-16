@@ -4,10 +4,12 @@
 (() => {
   'use strict';
   const h = Math.sqrt(3) / 2;
-  const navy = '#102a47', teal = '#21665c', clay = '#a4502b', gold = '#ad833a';
+  const navy = '#102a47', teal = '#21665c', clay = '#a4502b', gold = '#ae8443';
   const muted = '#526474', paper = '#fbf8f1', tau = Math.PI * 2;
-  const serif = 'Georgia, "Cambria Math", "Times New Roman", "Songti SC", SimSun, serif';
-  const han = '"Songti SC", STSong, SimSun, "Noto Serif CJK SC", serif';
+  const serif = 'KaTeX_Main, Georgia, "Cambria Math", "Times New Roman", "Songti SC", SimSun, serif';
+  const han = '"Noto Serif SC", "Songti SC", STSong, "Noto Serif CJK SC", SimSun, serif';
+  const fontFace = (s, italic) => /[\u4e00-\u9fff]/.test(s) ? han :
+    italic ? '"KaTeX_Math", Georgia, serif' : serif;
   const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
   const ease = v => (v = clamp(v), v * v * (3 - 2 * v));
   const pair = (a, b) => [a + b / 2, b * h];
@@ -39,14 +41,19 @@
       ? '拖动复数 z，或用左右键改变 x、上下键改变 y。按 R 复位。'
       : '点击格点或用方向键选择格点，查看坐标。按 R 复位。';
     canvas.setAttribute('aria-label', help);
-    host.replaceChildren(canvas);
+    const stage=document.createElement('div');
+    stage.style.cssText='position:relative;width:100%;height:100%';
+    const value=document.createElement('div');
+    value.style.cssText='position:absolute;left:1.8%;width:78%;display:flex;align-items:center;white-space:nowrap;pointer-events:none';
+    stage.append(canvas,value);
+    host.replaceChildren(stage);
 
     let step = clamp(Number(initial) || 0, 0, 2);
     let start = performance.now(), from = Math.max(0, step - 1), progress = from;
     const born = step === 0 ? start : start - 10000;
     let W, H, ph, font, unit, origin, pts = [], taken = [];
     let raf = 0, disposed = false, visible = true, selected = null;
-    let x = 1.32, y = 0.34, drag = null, hover = null;
+    let x = 1.32, y = 0.34, drag = null, hover = null, radiusSide = -1;
     let camera = [0.65, 0.13], panFrom = camera, panTo = camera, panTime = -500;
 
     function opacity(a) { ctx.globalAlpha = clamp(a); }
@@ -100,7 +107,7 @@
     function ink(s, pos, color, size, align = 'center', a = 1, italic = false, halo = false) {
       if (a < .01) return;
       opacity(a);
-      ctx.font = (italic ? 'italic ' : '') + size + 'px ' + (/[\u4e00-\u9fff]/.test(s) ? han : serif);
+      ctx.font = (italic ? 'italic ' : '') + size + 'px ' + fontFace(s,italic);
       ctx.textBaseline = 'middle';
       ctx.textAlign = align;
       if (halo) {
@@ -110,12 +117,18 @@
       }
       ctx.fillStyle = color;
       ctx.fillText(s, ...pos);
+      // Canvas draws a naked radical glyph without the vinculum.
+      if(s==='√3/2') {
+        const x=pos[0]-ctx.measureText(s).width/2+ctx.measureText('√').width;
+        const y=pos[1]-.39*size;
+        line([[x-.8,y],[x+ctx.measureText('3').width,y]],color,.95,a);
+      }
     }
     function reserve(p, r) { taken.push([p[0]-r,p[1]-r,p[0]+r,p[1]+r]); }
     function textAt(s, p, color, dirs = [[1,-1],[-1,-1],[1,1],[-1,1]], opts = {}) {
       const { a = 1, offset = 8, italic = true, size = font } = opts;
       if (a < .01) return;
-      ctx.font = (italic ? 'italic ' : '') + size + 'px ' + (/[\u4e00-\u9fff]/.test(s) ? han : serif);
+      ctx.font = (italic ? 'italic ' : '') + size + 'px ' + fontFace(s,italic);
       const w = ctx.measureText(s).width / 2 + 2, d = size * .55;
       for (const [dx,dy] of dirs) {
         const cx = p[0] + dx * (offset + w), cy = p[1] + dy * (offset + d);
@@ -151,6 +164,7 @@
         textAt('Im',top,muted,[[1,1],[-1,1]], { a:alpha+.2, size:font*.8, italic:false,offset:5 });
       }
     }
+    let previousValue='', renderWidth=0, lastMeasure='';
     function readout(s, hint, color, alt) {
       const baseline = (ph + H) / 2 + 3;
       const side = 10, hSize = font * .80;
@@ -158,14 +172,50 @@
       const hintW = ctx.measureText(hint).width;
       ctx.font = font + 'px ' + serif;
       const size = Math.min(font,(W - 2*side - hintW - 14) / ctx.measureText(s).width * font);
-      line([[side,ph+3],[W-side,ph+3]],navy,1,.16);
-      ink(s,[side,baseline],color,size,'left');
+      const y0=ph+3;
+      line([[side,y0],[W-side,y0]],gold,1,.48);
+      line([[side,y0],[side+3.3,y0+3.3],[side+6.6,y0],[side+3.3,y0-3.3]],gold,0,1,[],true);
+      if (window.katex) {
+        if (previousValue!==s || renderWidth!==W) {
+          const tex=s.replace(/−/g,'-').replace(/²/g,'^2').replace(/ω/g,'\\omega ')
+            .replace(/ℤ/g,'\\mathbb Z ').replace(/√\(-3\)/g,'\\sqrt{-3}').replace(/⊔/g,'\\sqcup ')
+            .replace(/∉/g,'\\notin ').replace(/∈/g,'\\in ').replace(/≤/g,'\\le ')
+            .replace(/\s{4,}/g,'\\qquad ');
+          value.innerHTML=window.katex.renderToString(tex,{throwOnError:false,output:'html'});
+          value.style.color=color;
+          previousValue=s;
+          // All decimal figures in KaTeX_Main have equal width. During a
+          // drag, reuse the fitted size until the shape of the readout changes.
+          const measure=s.replace(/[0-9]/g,'0');
+          if(renderWidth!==W||measure!==lastMeasure) {
+            value.style.fontSize=(font/1.16*canvas.clientWidth/W)+'px';
+            const textW=value.firstElementChild.getBoundingClientRect().width;
+            const room=value.getBoundingClientRect().width;
+            if (textW>room && room>0) value.style.fontSize=(font/1.16*canvas.clientWidth/W*room/textW)+'px';
+            lastMeasure=measure;
+            renderWidth=W;
+          }
+        }
+      } else ink(s,[side,baseline],color,size,'left');
       ink(hint,[W-side,baseline],muted,hSize,'right');
       const description = help + (alt || s);
       if (canvas.getAttribute('aria-label') !== description) canvas.setAttribute('aria-label', description);
     }
 
     // Only straight segments parallel to 1, ω or ω−1 are drawn.
+    function softenGrid() {
+      ctx.save();
+      ctx.globalCompositeOperation='destination-in';opacity(1);
+      for(const [x,y,fade] of [[W,0,.085],[0,ph,.09]]) {
+        const wash=ctx.createLinearGradient(0,0,x,y);
+        wash.addColorStop(0,'rgba(0,0,0,0)');
+        wash.addColorStop(fade,'black');
+        wash.addColorStop(1-fade,'black');
+        wash.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=wash;ctx.fillRect(0,0,W,ph);
+      }
+      ctx.restore();
+    }
     function triangularGrid(alpha) {
       if (alpha < .005) return;
       const n = Math.ceil(Math.max(W,ph) / unit) + 3;
@@ -183,7 +233,9 @@
 
     function tile(corners, fill, edge, alpha, dash = []) {
       if (alpha < .001) return;
-      line(corners,fill,1,.115*alpha,[],true);
+      const wash=ctx.createLinearGradient(...corners[0],...corners[2]);
+      wash.addColorStop(0,fill+'a0');wash.addColorStop(1,fill+'27');
+      line(corners,wash,1,.26*alpha,[],true);
       line([...corners,corners[0]],edge,1.55,alpha,dash);
     }
 
@@ -204,21 +256,22 @@
         line([[6,py],[W-6,py]],teal,1,.21*(1-reveal));
       }
       triangularGrid(reveal);
-      tile([O,one,b,s],teal,teal,.37*(1-reveal),[4,4]);
+      softenGrid();
+      tile([O,one,b,s],teal,teal,(.72+.16*u)*(1-reveal),[4,4]);
       const diag = ease(progress*1.65)*(1-reveal);
       if (diag > 0) {
         const t = ease(progress*1.5);
         for (const p of [O,one,b,s]) line([p,mix(p,om,t)],gold,1.35,.85*diag,[5,4]);
       }
       // The unit rectangle of the old grid shears into the half-area rhombus.
-      const cell = ease((v-.2)/.8);
+      const cell = ease((v-.08)/.84);
       if (cell > 0) tile([O,one,mix(b,c,cell),mix(s,om,cell)],gold,clay,cell);
       const r = clamp(unit*.052,3.25,5.4);
       axes(.64);
       const t = ease(intro*1.6);
       vector(O,mix(O,one,t),teal,1,2);
       vector(O,mix(O,s,ease(intro*1.25)),teal,1-cell*.79,2);
-      vector(O,om,clay,u,2.05);
+      vector(O,mix(O,om,ease(progress*1.13)),clay,u,2.1);
 
       for (let j = -2; j <= 2; j++) {
         for (let i = -count - 2; i <= count + 2; ++i) {
@@ -230,7 +283,7 @@
             const time = ease((intro - Math.min(.62, distance(p,O)/unit*.126))/.35);
             point(p,teal,r, .3 + .7*time);
           } else if (anchor) {
-            const t = ease((u-.3)/.7);
+            const t = ease((u-.58)/.42);
             mark(p,clay,t,r*1.15);
             if (t <= .75) continue;
           } else {
@@ -239,6 +292,7 @@
             const phase = ease((v-.24*Math.min(1,distance(src,O)/(3*unit)))/.76);
             const q = mix(src,p,phase);
             const a = Math.sin(phase*Math.PI);
+            if(a>0) disk(src,r+2,clay,.46*a,true,.95);
             line([src,q],clay,1.45,.63*a);
             point(q,clay,r,clamp(phase*3));
             if (phase < .95) continue;
@@ -253,6 +307,11 @@
         const {p,i,j} = picked;
         const color = even(j) ? teal : clay;
         if (i || j) {
+          if (p[0]!==O[0] && p[1]!==O[1]) {
+            const foot=[p[0],O[1]], side=[O[0],p[1]];
+            line([foot,p,side],gold,1.25,.94,[3,4]);
+            for(const q of [side,foot]) disk(q,2.8,gold);
+          }
           line([O,p],color,1.6,.85,[4,3]);
           mark(p,color,1,r+1);
         } else mark(O,color,1,r+1);
@@ -288,16 +347,22 @@
       const q = at(m,n), z = at(x,y);
       const d = u*u + u*v + v*v;
       const corners = [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([i,j]) => at(m+i,n+j));
-      triangularGrid(.83);
+      triangularGrid(.84);
+      softenGrid();
       const unitSweep = ease((progress-1)*1.43);
       if (bound > 0) {
-        disk(q,unit,teal,.052*bound);
+        const sweep=unitSweep*tau-Math.PI/2;
+        const pen=[q[0]+unit*Math.cos(sweep),q[1]+unit*Math.sin(sweep)];
+        const tracing=Math.sin(Math.PI*unitSweep);
+        disk(q,unit,teal,.045*bound);
+        line([q,pen],teal,1.2,.66*tracing);
+        disk(pen,3.8,teal,tracing);
         disk(q,unit,teal,.9,true,1.65,unitSweep);
         disk(q,h*unit,gold,.92*bound,true,1.25,ease((progress-1.2)/.8),[4.5,4]);
       }
       if (choose) {
-        const t = .77 + .23 * choose;
-        tile(corners.map(p => mix(q,p,t)),gold,clay,choose);
+        const t = ease((progress-.47)/.52);
+        tile(corners.map(p => mix(q,p,.72+.28*t)),gold,clay,t);
         if (choose > .5) for (const p of corners) reserve(p,5);
         for (const i of [0,2]) {
           line([q,corners[i]],gold,1.25,.8*bound,[4,3]);
@@ -305,34 +370,50 @@
         }
       }
       axes(.60);
-      const projection = (1-choose)*ease(intro*1.2);
-      const footX = at(x,0), footY = at(0,y);
-      if (projection > .002) {
-        line([O,footX,z,footY,O],clay,1.45,.8*projection,[4,4]);
-        for (const p of [footX,footY]) disk(p,3,clay,projection);
+      // Carry the two oblique coordinates to the rounded pair before
+      // drawing the error vector and its cell. The original point stays put.
+      const roundT=ease(progress/.67);
+      const projection = (1-ease((progress-.57)/.43))*ease(intro*1.2);
+      const footX = at(x-u*roundT,0), footY = at(0,y-v*roundT);
+      const crossing=mix(z,q,roundT);
+      if(projection>.002) {
+        line([O,footX,crossing,footY,O],clay,1.4,.72*projection,[4,4]);
+        if (progress>0) {
+          line([z,crossing],clay,1.5,projection);
+          disk(crossing,4.8,teal,projection);
+        }
       }
       const basis = (1-choose) * ease(intro*1.44);
-      vector(O,a,teal,basis);
-      vector(O,b,teal,basis);
+      vector(O,mix(O,a,basis),teal,basis);
+      vector(O,mix(O,b,basis),teal,basis);
 
       const left = -origin[0]/unit;
       const ymin = (origin[1]-ph)/unit/h;
       for (let j = Math.ceil(ymin); j <= origin[1]/unit/h; ++j) {
         for (let i = Math.ceil(left-j/2); i <= left + W/unit - j/2; ++i) {
           const p = at(i,j);
-          if (p[0] < 7 || p[0] > W-7 || p[1] < 7 || p[1] > ph-7) continue;
+          if (p[0] < 5 || p[0] > W-5 || p[1] < 5 || p[1] > ph-5) continue;
           const near = distance(p,q)/unit;
-          const alpha = near > 1.01 ? .44 : .83;
-          point(p,teal,font*.218,alpha);
+          const weight=1-ease((near-1)/2);
+          const alpha = (.38+.45*weight)*(.25+.75*ease((intro-.075*Math.min(near,4))/.63));
+          const edge=ease(Math.min(p[0],W-p[0],p[1],ph-p[1])/23);
+          point(p,teal,font*.218,alpha*edge);
           reserve(p,4);
         }
       }
-      if (choose > 0) {
+      if (projection > .002) {
+        for (const p of [footX,footY]) {
+          point(p,clay,3.6,projection);
+          reserve(p,4);
+        }
+      }
+      const error=ease((progress-.46)/.54);
+      if (error > 0) {
         const [uEnd,vEnd] = [at(m+u,n),at(m,n+v)];
         const p = z;
-        line([q,uEnd,p,vEnd,q],navy,1.12,choose*(.57-.20*bound),[3,3]);
-        vector(q,mix(q,z,ease(progress*1.3)),clay,choose,2);
-        mark(q,teal,choose,font*.29);
+        line([q,uEnd,p,vEnd,q],navy,1.12,error*(.57-.20*bound),[3,3]);
+        vector(q,mix(q,z,error),clay,error,2);
+        mark(q,teal,error,font*.29);
       }
       mark(z,clay,1,font*.32);
       disk(z,font*.32 + (drag ? 12 : 9),clay,drag ? .15 : .32,true,1.2);
@@ -346,16 +427,23 @@
         {size:font*1.1, offset:font*.35+8});
       if (d > 1e-8) textAt('q',q,teal,
         [[-right,-up],[-right,0],[0,-up],[right,-up],[-right,up],[right,up]],
-        {size:font*1.08,offset:font*.36+(d*unit*unit < 100 ? 9 : 5),a:choose});
+        {size:font*1.08,offset:font*.36+(d*unit*unit < 100 ? 9 : 5),a:error});
       if (choose < .99) {
         textAt('1',a,teal,[[0,1],[1,1],[-1,1]], {a:1-choose,italic:false});
         textAt('ω',b,teal,[[0,-1],[-1,-1],[1,-1]],{a:1-choose});
       }
       textAt('0',O,navy,[[-1,1],[1,1],[-1,-1],[1,-1]],{offset:5,italic:false,a:m===0&&n===0 ? 1-choose : 1});
+      if(projection>.01) {
+        if(distance(footX,O)>26 && distance(footX,a)>24)
+          textAt('x',footX,clay,[[0,1],[1,1],[-1,1]],{a:1-roundT,offset:8});
+        if(distance(footY,O)>24 && distance(footY,b)>24)
+          textAt('yω',footY,clay,[[-1,0],[-1,-1],[-1,1]],{a:1-roundT,offset:8});
+      }
       if (bound > .01) {
         textAt('半径 1',[q[0],q[1]-unit],teal,
           [[0,-1],[1,-1],[-1,-1],[0,1]],{a:bound,size:font*.87,offset:5,italic:false});
-        const sign = u+v >= 0 ? -1 : 1;
+        if(Math.abs(u+v)>.10) radiusSide=u+v>0?-1:1;
+        const sign=radiusSide;
         const corner = corners[sign === 1 ? 2 : 0];
         const lead = mix(q,corner,1.33);
         line([corner,lead],gold,1.15,bound);
@@ -375,7 +463,7 @@
       raf = 0;
       if (disposed || !visible) return;
       if (!W || !H) return;
-      const t = motion.matches ? 1 : clamp((time-start)/(Math.max(.45,Math.abs(step-from))*(norm?910:1130)));
+      const t = motion.matches ? 1 : clamp((time-start)/(Math.max(.45,Math.abs(step-from))*(norm?1180:1270)));
       progress = from + (step-from) * t;
       const intro = motion.matches ? 1 : clamp((time-born)/880);
       const pan = motion.matches ? 1 : ease((time-panTime)/360);
@@ -400,7 +488,7 @@
     function sizeCanvas() {
       const width = canvas.clientWidth, height = canvas.clientHeight;
       if (width < 2 || height < 2) return;
-      const density = clamp(window.devicePixelRatio || 1,1,3);
+      const density = clamp(window.devicePixelRatio || 1,2,3);
       // Some slides start out collapsed. Never derive the lattice spacing
       // from a plot smaller than its labels during that transition.
       const scale = Math.min(width/400,height/220,clamp(Math.min(width/560,height/360),.65,1.6));
@@ -408,6 +496,9 @@
       H = height / scale;
       font = clamp(Math.min(W/26,H/16.5),15,19.5);
       ph = H - font * 2.16 - 8;
+      renderWidth=0;
+      value.style.top=((ph+4)*100/H)+'%';
+      value.style.bottom='0';
       const cw = Math.round(width*density), ch = Math.round(height*density);
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
@@ -534,6 +625,7 @@
     });
     watcher.observe(canvas);
     sizeCanvas();
+    document.fonts?.ready.then(()=>{ if(!disposed){renderWidth=0;requestPaint();} });
     return {
       update(next) {
         next = clamp(Number(next)||0,0,2);
@@ -551,7 +643,7 @@
         resize.disconnect();
         watcher.disconnect();
         cancelAnimationFrame(raf);
-        canvas.remove();
+        stage.remove();
       }
     };
   };

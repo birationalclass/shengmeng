@@ -1,199 +1,304 @@
-/* Chalkboard figures are typeset in the same coordinate space as the paths. */
+/* A retained figure: text, connectors and geometric objects stay mounted across
+   proof steps. Every animated edge owns a distance, including during reversal. */
 (() => {
-const ink='#102a47',pine='#21665c',rust='#a4502b',gold='#9e752f',quiet='#627682';
-const math=t=>katex.renderToString(t.replaceAll('@','\\'),{strict:false});
-window.mountDiagram=(host,kind,first)=>{
- let step=first;
- host.innerHTML='<div class="diagram"></div>';
- const root=host.firstChild;
+'use strict';
+const navy='#142f4d', pine='#22685d', gold='#925913', muted='#48627c',clay='#a64e2a';
+const svgNS='http://www.w3.org/2000/svg';
+const clamp=x=>Math.max(0,Math.min(x,1));
+const raw=(x)=>katex.renderToString(x.replaceAll('@','\\'),{strict:false,throwOnError:true});
+function part(type,attrs,parent){
+ const el=document.createElementNS(svgNS,type);
+ for(const [a,b] of Object.entries(attrs))el.setAttribute(a,b);
+ parent.append(el);return el;
+}
+window.mountDiagram=function(host,kind,initial){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const root=document.createElement('div');root.className='diagram';
+ host.replaceChildren(root);
+ const svg=part('svg',{viewBox:'0 0 600 395','aria-hidden':'true',class:'wires'},root);
+ svg.innerHTML='<defs>'+
+ '<linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="64" x2="536" y1="60" y2="295"><stop stop-color="#a06615"/><stop offset=".4" stop-color="#e6bb64"/><stop offset=".7" stop-color="#a97325"/><stop offset="1" stop-color="#c18f3d"/></linearGradient>'+
+ '<linearGradient id="cold" gradientUnits="userSpaceOnUse" x1="32" x2="536" y1="42" y2="345"><stop stop-color="#30597d"/><stop offset=".5" stop-color="#699eac"/><stop offset="1" stop-color="#214a67"/></linearGradient>'+
+ '<radialGradient id="point"><stop stop-color="#fffcea"/><stop offset=".3" stop-color="#ffcd66"/><stop offset="1" stop-color="#c6821e" stop-opacity="0"/></radialGradient>'+
+ '</defs>';
+ const shapes=part('g',{},svg), wires=part('g',{},svg), accents=part('g',{},svg);
+ const layers=new Map(),edges=new Map(),timers=new Map();
+ let step=initial,enter=true,used,edgeSet;
+ const at=(...v)=>v[step],tone=n=>step>n?'gold':step===n?'navy':'mist';
+ function motion(key,duration,delay,fn){
+  cancelAnimationFrame(timers.get(key));
+  if(reduced.matches){fn(1);return}
+  const start=performance.now()+delay;
+  function frame(t){
+   const u=clamp((t-start)/duration);
+   fn(u<.5?4*u*u*u:1-4*(1-u)**3);
+   if(u<1)timers.set(key,requestAnimationFrame(frame));else timers.delete(key);
+  }
+  frame(start);
+ }
+ function inkNode(id,x,y,width,height,style,markup,size,delay=0){
+  used.add(id);
+  let el=layers.get(id);
+  if(!el){
+   el=document.createElement('div');root.append(el);layers.set(id,el);
+   el.className='inscription';
+  }
+  el.style.cssText='left:'+x/6+'%;top:'+y/3.95+'%;font-size:'+size/6+'cqw;'+(width?'width:'+width/6+'%;height:'+height/3.95+'%;':'');
+  el.className='inscription '+style;
+  if(el.dataset.key!==markup){
+   el.dataset.key=markup;
+   el.innerHTML='<div class="inkContent">'+markup+'</div>';
+   if(!reduced.matches)el.firstChild.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:435,delay:enter?delay:Math.min(135,delay),easing:'cubic-bezier(.22,.65,.18,1)',fill:'backwards'});
+  }
+ }
+ const label=(id,x,y,v,size=25,c=navy,plain=false,delay=0)=>inkNode(id,x,y,0,0,'free','<span style="color:'+c+'">'+(plain?v:raw(v))+'</span>',size,delay);
+ const note=(id,x,y,v,size=18,c=muted,delay=0)=>label(id,x,y,v,size,c,true,delay);
+ function panel(id,x,y,w,h,style,head,expr,size=24,delay=0){
+  const markup=(head?'<div class="inkCap">'+head+'</div>':'')+(expr?'<div class="inkMath">'+raw(expr)+'</div>':'');
+  inkNode(id,x,y,w,h,'plaque '+style,markup,size,delay);
+ }
+ function edge(name,d,active,delay=0,blue=false,arrow=true,width=2.6,track=true){
+  edgeSet.add(name);
+  let a=edges.get(name);
+  if(!a){
+   const group=part('g',{},wires);
+   const rail=part('path',{d,fill:'none',stroke:'#a9b8c4','stroke-opacity':track?.59:0,'stroke-width':1.25,'stroke-dasharray':'3 5'},group);
+   const path=part('path',{d,fill:'none',stroke:blue?'url(#cold)':'url(#metal)','stroke-width':width,'stroke-linecap':'round'},group);
+   const len=path.getTotalLength();
+   path.style.strokeDasharray=len+' '+(len+5);
+   const tip=part('g',{},group);
+   part('path',{fill:blue?'#275170':'#b78431',d:arrow?'M0 0 L-13 -5.3 L-10 0 L-13 5.3 Z':''},tip);
+   const glow=part('circle',{r:11,fill:'url(#point)'},tip);
+   a={group,path,len,rail,glow,tip,ratio:0};edges.set(name,a);
+  }
+  if(a.active===active)return;
+  a.active=active;
+  const {path,tip,len,glow}=a,start=a.ratio,finish=active?1:0;
+  function render(t){
+   a.ratio=start+(finish-start)*t;
+   const dist=len*a.ratio;
+   path.style.strokeDashoffset=len-Math.max(0,dist-(arrow?8:0));
+   path.style.opacity=dist>1?'1':'0';
+   tip.style.opacity=String(Math.min(1,dist/12));
+   const p=path.getPointAtLength(dist),q=path.getPointAtLength(Math.max(0,dist-1.5));
+   tip.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+Math.atan2(p.y-q.y,p.x-q.x)*180/Math.PI+')');
+   glow.style.opacity=String(Math.sin(Math.PI*t));
+  }
+  if(start===finish){render(1);return}
+  motion(name,active?Math.max(490,Math.min(890,len*2.45)):360,active?(enter?delay:60):0,render);
+ }
+ function shape(id,tag,attrs,layer=shapes){
+  let el=layer.querySelector('[data-key="'+id+'"]');
+  if(!el)el=part(tag,{'data-key':id},layer);
+  for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);
+  return el;
+ }
+ function bead(id,x,y,c,r=4.6){
+  shape(id+'r','circle',{cx:x,cy:y,r:r+3.2,fill:'#fffaf0',stroke:c,'stroke-opacity':.6,'stroke-width':1},accents);
+  shape(id,'circle',{cx:x,cy:y,r,fill:c},accents);
+ }
+ function oval(id,x,y,rx,ry,c,opacity=.15){
+  const el=shape(id,'ellipse',{cx:x,cy:y,rx,ry,stroke:c,'stroke-width':1.6,fill:c,'fill-opacity':opacity});
+  el.style.transition='cx .68s var(--ease),rx .68s var(--ease),ry .68s var(--ease),fill .55s,stroke .55s';
+ }
+ function reveal(id,x,y,exp,sz=25,c=navy){label(id,x,y,exp,sz,c,false,235)}
+ const line=(id,d,color='#bca680',stroke=1,dash='')=>shape(id,'path',{d,fill:'none',stroke:color,'stroke-width':stroke,'stroke-dasharray':dash});
  function draw(){
-  let svg='',html='';
-  const now=(...items)=>items[step],color=i=>step===i?rust:step>i?pine:quiet;
-  function label(x,y,txt,size=26,c=ink,plain=false,anim=false){
-   html+='<div class="inscription'+(anim?' enter':'')+'" style="left:'+x/6+'%;top:'+y/3.95+'%;font-size:'+size/6+'cqw;color:'+c+'">'+(plain?txt:math(txt))+'</div>';
-  }
-  function note(x,y,txt,size=19,c=quiet,anim=false){label(x,y,txt,size,c,true,anim)}
-  function trace(d,c=gold,width=1.6,anim=true,dash=false){
-   svg+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+width+'" fill="none" '+(dash?'stroke-dasharray="5 6"':anim?'class="trace" pathLength="1"':'')+'/>';
-  }
-  function disk(x,y,r,c=rust,outlined=false){
-   svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" fill-opacity="'+(outlined?.06:1)+'" stroke="'+c+'" stroke-width="1.6"/>';
-  }
-  function arrow(x,y,X,Y,c=gold,anim=true){
-   const a=Math.atan2(Y-y,X-x);
-   trace('M'+x+' '+y+'L'+X+' '+Y,c,1.8,anim);
-   svg+='<path d="M-10 -4 L0 0 L-10 4" fill="none" stroke="'+c+'" stroke-width="1.8" transform="translate('+X+' '+Y+') rotate('+a*180/Math.PI+')"/>';
-  }
-  function oval(x,y,rx,ry,c,active){
-   svg+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" stroke="'+c+'" fill="'+c+'" fill-opacity="'+(active?.074:.021)+'" stroke-width="'+(active?2.3:1.2)+'" '+(active?'class="trace" pathLength="1"':'')+'/>';
-  }
-  function eq(y,txt,c=pine,size=27){label(300,y,txt,size,c,false,true)}
-  function legend(title){note(300,28,title,20,gold)}
-  function band(txt,y=344){trace('M115 '+(y-31)+' h370','#cbb995',1,false);eq(y,txt,ink,23)}
-  function chain(labels,words,active){
-   const xs=labels.length===4?[66,215,374,530]:[95,300,505];
-   xs.forEach((x,i)=>{
-    const n=active===i, c=n?rust:i<active?pine:ink;
-    if(i)arrow(xs[i-1]+52,177,x-52,177,i===active?rust:gold,i===active);
-    disk(x,177,n?47:42,c,true);label(x,177,labels[i],24,c);
-    note(x,257,words[i],18,c);
-   });
-  }
+  used=new Set();edgeSet=new Set();
   switch(kind){
-  case 'inside':{
-   const rings=step===0?['L','@bar R^{@,L}','R']:['Q(R)','@bar R','R'];
-   for(let i=0;i<3;i++){
-    const shrink=i===1&&step===2;
-    if(i===2&&step===2)continue;
-    oval(shrink?213:300-i*41,175,shrink?94:252-i*76,shrink?67:142-i*37,[ink,pine,gold][i],i===1);
-    label(shrink?213:[482,372,218][i],175,shrink?'R=@bar R':rings[i],shrink?25:27,[ink,pine,gold][i]);
-   }
-   eq(354,now('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','R@text{ 整闭}'),pine,25);
+  case 'test':{
+   // The three implications are drawn in order; the previous ones stay visible.
+   panel('top',300,74,238,101,tone(0),'Ⅰ　首一方程','u^d+@cdots+a_0=0',23);
+   panel('left',119,286,206,107,tone(1),'Ⅱ　有限扩张','R@subseteq R[u]',25,115);
+   panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'A=Re_1+@cdots+Re_m',19,210);
+   edge('down','M181 74 H142 Q119 74 119 97 V228',true,280);
+   edge('across','M222 286 H373',step>=1,450);
+   edge('up','M481 233 V97 Q481 74 458 74 H423',step===2,680,true);
+   note('decrease',181,167,'首一降次',20,gold);
+   label('choose',300,260,'A=R[u]',20,step>=1?gold:muted);
+   note('det',427,167,'行列式',20,step===2?navy:muted);
+   bead('pin1',181,74,gold);bead('pin2',222,286,step>=1?gold:'#8c9eaa');bead('pin3',481,233,step===2?navy:'#8c9eaa');
    break;
   }
-  case 'field':
-  case 'minimal':
-  case 'closed':{
-   const minimal=kind==='minimal', closed=kind==='closed';
-   legend(closed?'先把分式放回环境域':minimal?'任取一个整闭的中间环':'两次包含，同一个分式域');
-   const r=closed?['R','A','Q(A)','L']:minimal?['R','@bar R','B','Q(R)']:['R','B'];
-   const pos=r.length===4?[66,210,366,530]:[125,474];
-   if(!closed&&!minimal){
-    disk(125,110,39,pine,true);disk(474,110,39,pine,true);
-    label(125,110,'R');label(474,110,'B');
-    label(300,110,'@subseteq',27,gold);
-    arrow(125,157,125,224);arrow(474,157,474,224);
-    label(125,254,'Q(R)');label(474,254,'Q(B)');
-    if(step!==2)arrow(195,254,402,254,pine,step===0);
-    if(step===1)arrow(402,274,195,274,rust);
-    if(step===2)label(300,254,'=',37,rust,false,true);
-    eq(349,now('@dfrac ab@in Q(R)@Rightarrow @dfrac ab@in Q(B)','a,b@in B,@ b@ne0@Rightarrow a/b@in Q(R)','Q(R)=Q(B)'),rust,23);
-   }else{
-    pos.forEach((x,i)=>{disk(x,178,43,i===1?pine:ink,true);label(x,178,r[i],24,i===1?pine:ink);if(i)label((pos[i-1]+x)/2,178,'@subseteq',20,gold)});
-    const u=closed?'z':'u';
-    if(!step){trace('M68 123 Q295 8 530 123',gold,1.7);eq(82,closed?'Q(A)@subseteq L':'Q(B)=Q(R)',pine,21)}
-    else{
-      const j=closed?2:1,k=closed?1:2;
-      trace('M'+pos[j]+' 123 Q285 30 '+pos[k]+' 123',rust);
-      disk(pos[step===1?j:k],123,6,rust);label(288,63,u,26,rust,false,true);
-    }
-    eq(295,closed?now('A=@bar R^{@,L}','z @text{ 在 }A@text{ 上整 }@Rightarrow z@text{ 在 }R@text{ 上整}','z@in L,@quad z@in@bar R^{@,L}=A'):now('Q(B)=Q(R)','u@in@bar R@Rightarrow u@text{ 在 }B@text{ 上整}','u@in Q(B),@quad u@in B'),pine,23);
+  case 'inside':{
+   const closed=step===2;
+   oval('outer',300,162,267,144,'#6488a3',.078);
+   oval('middle',closed?216:254,162,closed?129:190,closed?88:109,'#2e786b',.10);
+   oval('inner',216,162,closed?129:103,closed?88:72,closed?'transparent':'#ae7b32',closed?0:.12);
+   label('domain',499,163,step?'Q(R)':'L',26,navy);
+   if(closed)label('coincide',218,163,'R=@bar R',31,pine);
+   else{
+    label('core',215,163,'R',34,gold);
+    label('mid',381,163,step?'@bar R':'@bar R^{@,L}',28,pine);
    }
+   panel('result',300,350,397,63,closed?'navy':'gold','',at('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','@bar R=R'),26,250);
+   break;
+  }
+  case 'field':{
+   panel('r',127,67,146,78,'gold','','R',30);
+   panel('b',473,67,146,78,'gold','','B',30);
+   label('subset',300,67,'@subseteq',31,gold);
+   edge('left','M127 107 V213',true,110,true);
+   edge('right','M473 107 V213',true,110,true);
+   note('fracL',191,157,'取分式',18);note('fracR',409,157,'取分式',18);
+   panel('qr',127,259,168,79,'navy','','Q(R)',29,150);
+   panel('qb',473,259,168,79,'navy','','Q(B)',29,150);
+   edge('inc','M214 246 H383',step<2,320);
+   edge('rev','M386 273 H217',step===1,430,true);
+   if(step===2)label('equal',300,260,'=',44,gold);
+   reveal('eq',300,355,at('@frac{a}{b}@in Q(R)@Rightarrow @frac{a}{b}@in Q(B)','a,b@in B,@ b@ne0@Rightarrow a/b@in Q(R)','Q(R)=Q(B)'),24);
+   break;
+  }
+  case 'closed':case 'minimal':{
+   const closed=kind==='closed';
+   const names=closed?['R','A','Q(A)','L']:['R','@bar R','B','Q(R)'];
+   const pos=[65,209,356,519];
+   const from=closed?356:209,to=closed?209:356;
+   for(let i=0;i<4;i++){
+    const x=pos[i];
+    panel('s'+i,x,195,i===3?128:103,81,i===1?'navy':i===2?'gold':'mist','',names[i],26,95*i);
+    if(i)label('op'+i,(pos[i-1]+x)/2-(i===3?6:0),195,'@subseteq',20,muted);
+   }
+   if(!step){
+    note('intro',300,41,closed?'分式仍在域内':'分式域不变',21,gold);
+    edge('bound',closed?'M356 152 V118 Q356 93 380 93 H495 Q519 93 519 118 V149':'M519 152 V118 Q519 92 491 92 H89 Q65 92 65 117 V149',true,160);
+   }else{
+    const dir=closed?'M356 153 C356 38 209 38 209 149':'M209 153 C209 38 356 38 356 149';
+    edge('lift',dir,step===2,190);
+    label('element',step===1?from:to,step===1?124:267,closed?'z':'u',27,clay);
+    if(step===2)note('help',284,39,closed?'整性传递':'利用整闭性',20,gold);
+   }
+   const result=closed?at('A=@bar R^{@,L}','z @text{ 在 }A@text{ 上整 }@Rightarrow z@text{ 在 }R@text{ 上整}','z@in L,@quad z@in@bar R^{@,L}=A'):at('Q(B)=Q(R)','u@in@bar R@Rightarrow u@text{ 在 }B@text{ 上整}','u@in Q(B),@quad u@in B');
+   panel('result',299,336,458,77,step===2?'navy':'gold','',result,23,245);
    break;
   }
   case 'denominator':
-   legend('清除分母');
-   eq(97,'@left(@frac{a}{b}@right)^d+c_{d-1}@left(@frac{a}{b}@right)^{d-1}+@cdots+c_0=0',ink,24);
-   arrow(300,143,300,201);label(356,172,'@times b^d',22,rust);
-   label(114,244,'a^d',33,pine);label(165,244,'=',28);
-   label(210,244,'-b',32,rust);label(369,244,'(c_{d-1}a^{d-1}+@cdots+c_0b^{d-1})',21);
-   trace('M190 272 h320',rust,2);
-   eq(335,now('b@mid a^d','p@mid b@quad@Longrightarrow@quad p@mid a','b@in R^@times'),pine);
+   panel('eq',300,65,541,102,'mist','','@left(@frac{a}{b}@right)^d+c_{d-1}@left(@frac{a}{b}@right)^{d-1}+@cdots+c_0=0',25);
+   edge('reduction','M300 119 V187',true,140);
+   label('times',354,149,'@times b^d',22,gold);
+   label('first',93,228,'a^d',33,pine);label('sep',141,228,'=',29);
+   label('b',188,228,'-b',33,clay);label('terms',368,228,'(c_{d-1}a^{d-1}+@cdots+c_0b^{d-1})',23);
+   edge('factor','M170 258 h38',true,580,false,false,2.5,false);
+   panel('conclude',300,332,412,74,step===2?'navy':'gold','',at('b@mid a^d','p@mid b@quad@Longrightarrow@quad p@mid a','b@in R^@times'),27,425);
    break;
   case 'span':{
-   legend(step===2?'次数无上界':'有限个生成元，任意环系数');
    if(step===2){
+    note('intro',300,38,'有限个多项式的次数有上界',21,navy);
     for(let i=0;i<8;i++){
-     let x=65+i*65;
-     trace('M'+x+' 259 v-'+(35+20*i),i<5?pine:rust,7);
-     label(x,285,i===7?'@cdots':i?'T^'+i:'1',22);
+     const x=67+i*66;
+     edge('bar'+i,'M'+x+' 258 v-'+(28+21*i),true,65*i,i<=4,false,9,false);
+     label('exp'+i,x,288,i===7?'@cdots':i?'T^'+i:'1',22);
     }
-    trace('M39 139H553',gold,1.5,false,true);
-    note(175,107,'固定生成元的次数上界');
-    eq(356,'R[T]=R+RT+RT^2+@cdots',rust,23);
+    line('upper','M41 135H555','#b18039',1.5,'5 5');note('upperNote',126,110,'次数上界',18,gold);
+    reveal('power',300,356,'R[T]=R+RT+RT^2+@cdots',25);
    }else{
-    [105,300,495].forEach((x,i)=>{
-     const e=['1','2','m'][i];disk(x,112,45,pine,true);label(x,112,'e_'+e,29,pine);
-     arrow(x,164,300+(i-1)*48,261,gold);
-     label(x+(i===1?48:(i-1)*18),202,'r_'+e,24,rust);
+    shapes.querySelector('[data-key="upper"]')?.remove();
+    const list=[102,300,498];
+    list.forEach((x,i)=>{
+     const e=['1','2','m'][i];
+     panel('generator'+i,x,78,130,77,'gold','','e_'+e,30,i*110);
+     edge('combine'+i,'M'+x+' 118 V181 Q'+x+' 213 '+(x+(1-i)*38)+' 213 H'+(300+(i-1)*88)+' Q'+(300+(i-1)*60)+' 213 '+(300+(i-1)*60)+' 239 V264',true,260,true);
+     label('scalar'+i,x+35,160,'r_'+e,23,gold);
     });
-    label(397,112,'@cdots',23,quiet);eq(308,step?'s@in Re_1+@cdots+Re_m':'s=r_1e_1+r_2e_2+@cdots+r_me_m',ink,25);
+    label('etc',399,78,'@cdots',24);
+    panel('sum',300,315,468,90,'navy','',step?'S=Re_1+@cdots+Re_m':'s=r_1e_1+r_2e_2+@cdots+r_me_m',25,490);
    }break;
   }
-  case 'test':{
-   legend('定理 2.2 的证明顺序');
-   const xs=[300,120,480],ys=[97,282,282],f=['u@text{ 整}','R[u]','A@ni u'];
-   for(let i=0;i<3;i++){
-    const c=color(i);disk(xs[i],ys[i],55,c,true);label(xs[i],ys[i],f[i],24,c);
-   }
-   arrow(254,139,164,235,color(0),step===0);
-   arrow(189,282,410,282,color(1),step===1);
-   arrow(440,235,347,139,color(2),step===2);
-   note(139,170,'首一降次',19,color(0));label(300,251,'A=R[u]',21,color(1));note(453,170,'行列式',19,color(2));
-   note(120,365,'有限扩张');note(480,365,'有限扩张');break;
-  }
   case 'matrix':{
-   legend('先看两个生成元的情形');
-   eq(93,'@begin{cases}ue_1=a_{11}e_1+a_{12}e_2@@ue_2=a_{21}e_1+a_{22}e_2@end{cases}',ink,24);
-   arrow(300,150,300,185);
+   note('head',300,25,'两个生成元的情形',20,gold);
+   panel('system',300,104,436,105,'gold','','@begin{cases}ue_1=a_{11}e_1+a_{12}e_2@@ue_2=a_{21}e_1+a_{22}e_2@end{cases}',23);
+   edge('derive','M300 158 V207',true,170,true);
    const mat='@begin{pmatrix}u-a_{11}&-a_{12}@@-a_{21}&u-a_{22}@end{pmatrix}';
-   eq(243,step===0?mat+'@binom{e_1}{e_2}=0':step===1?'@det(uI_2-M)@binom{e_1}{e_2}=0':'1=r_1e_1+r_2e_2',pine,25);
-   eq(348,now('P(T)=@det(TI_2-M)','P(u)e_1=P(u)e_2=0','P(u)@cdot1=0'),rust,24);break;
+   reveal('target',300,258,at(mat+'@binom{e_1}{e_2}=0','@det(uI_2-M)@binom{e_1}{e_2}=0','1=r_1e_1+r_2e_2'),25);
+   panel('answer',300,351,443,71,'navy','',at('P(T)=@det(TI_2-M)','P(u)e_1=P(u)e_2=0','P(u)@cdot1=0'),25,420);
+   break;
   }
-  case 'subring':
-   legend('在同一个有限扩张中做运算');
-   oval(300,195,255,138,ink,false);
-   label(466,119,'L',25);oval(277,195,171,108,pine,step>=1);
-   label(277,129,'R[u,v]',25,pine);
-   [195,360].forEach((x,i)=>{disk(x,189,5,rust);label(x+24,189,i?'v':'u',23,rust)});
-   if(step===2){trace('M195 195Q210 258 275 236T360 195',gold);label(279,265,'u-v,@ uv',23,rust,false,true)}
-   eq(365,now('R@subseteq@bar R^{@,L}','R@subseteq R[u,v]@subseteq L','R[u,v]@subseteq@bar R^{@,L}'),pine,24);break;
-  case 'coeff':
-   legend('从方程中提取系数');
-   eq(89,'z^n+c_{n-1}z^{n-1}+@cdots+c_1z+c_0=0',ink,25);
-   [136,300,464].forEach((x,i)=>{
-    arrow([222,375,435][i],120,x,194,step?rust:gold);
-    disk(x,231,33,step?rust:pine,true);
-    label(x,231,['c_{n-1}','c_1','c_0'][i],23,step?rust:pine);
-   });label(208,232,'@cdots',22);
-   eq(324,now('c_i@in A','C=R[c_0,@ldots,c_{n-1}]','f_i(c_i)=0,@quad@deg f_i=d_i'),pine,25);break;
 
+  case 'subring':{
+   oval('field',300,171,262,148,'#6c8ca3',.084);
+   oval('small',275,171,168,111,'#267264',.088);
+   label('L',490,115,'L',26);label('ring',275,91,'R[u,v]',26,pine);
+   bead('u',196,161,gold);bead('v',354,161,gold);
+   label('u',196,132,'u',23,gold);label('v',354,132,'v',23,gold);
+   edge('a','M196 171 Q196 209 235 209',step===2,160);
+   edge('b','M354 171 Q354 209 315 209',step===2,210);
+   if(step===2)label('results',275,213,'u-v,@ uv',19,gold);
+   reveal('conclusion',300,357,at('R@subseteq@bar R^{@,L}','R@subseteq R[u,v]@subseteq L','R[u,v]@subseteq@bar R^{@,L}'),26);break;
+  }
+  case 'coeff':{
+   // Terms and drop lines share the same abscissas.
+   const tex=['z^n+','c_{n-1}','z^{n-1}+@cdots+','c_1','z+','c_0','=0'];
+   const slots=[68,121,206,289,322,362,408];
+   tex.forEach((item,i)=>label('term'+i,slots[i]+60,65,item,23,[1,3,5].includes(i)?clay:navy));
+   const centers=[110,300,490];
+   centers.forEach((x,i)=>{
+    const j=2*i+1,X=slots[j]+60;
+    edge('drop'+i,'M'+X+' 92 C'+X+' 133 '+x+' 118 '+x+' 159',true,155+100*i);
+    panel('token'+i,x,205,126,76,step?'gold':'mist','',tex[j],26,360+90*i);
+   });
+   label('dots',205,205,'@cdots',20);
+   edge('brace','M110 255 V264 Q110 277 128 277 H274 Q300 277 300 298',step>0,450,true,false,2,false);
+   edge('braceR','M490 255 V264 Q490 277 472 277 H326 Q300 277 300 298',step>0,450,true,false,2,false);
+   panel('coefficients',300,339,448,75,step===2?'navy':'mist','',at('c_i@in A','C=R[c_0,@ldots,c_{n-1}]','f_i(c_i)=0,@quad@deg f_i=d_i'),25,500);
+   break;
+  }
   case 'route':
-   legend('同一个判别法');
    ['u','u-v,@ uv','z'].forEach((v,i)=>{
-    const y=94+105*i,c=color(i);disk(44,y,6,c);
-    label(139,y,v,24,c);arrow(223,y,297,y,c,i===step);
-    label(430,y,['R[u]','R[u,v]','R[c_0,@ldots,c_{n-1},z]'][i],23,c);
-   });trace('M44 100 V193 M44 205 V297',gold,1.3,false);break;
+    const y=70+i*125;
+    panel('input'+i,94,y,159,79,'gold','',v,24,110*i);
+    edge('apply'+i,'M174 '+y+' H272',step>=i,i*180,true);
+    panel('value'+i,424,y,290,91,tone(i),['降次','整元的差与积','整性传递'][i],['R[u]','R[u,v]','R[c_0,@ldots,c_{n-1},z]'][i],23,i*180+130);
+   });break;
   case 'criterion':
-   legend('在同一个分式域中做两次包含');
-   disk(134,181,68,pine,true);disk(466,181,68,rust,true);label(134,181,'B',39,pine);label(466,181,'@bar R',39,rust);
-   if(step!==2)arrow(212,161,386,161,pine,step===0);
-   if(step===1)arrow(386,207,212,207,rust);
-   if(step===2)label(300,181,'=',52,gold,false,true);
-   note(300,122,'整扩张',21,pine);
-   if(step)note(300,244,'整闭性',21,rust);
-   band(now('B@subseteq@bar R','@bar R@subseteq B','B=@bar R'));break;
-  case 'tower':
-   legend('代数整数的次数可以任意大');
+   panel('ring',111,186,163,110,'gold','中间环','B',33);
+   panel('closure',489,186,163,110,'navy','整闭包','@bar R',33);
+   edge('contained','M111 130 V99 Q111 72 137 72 H463 Q489 72 489 98 V126',true,125);
+   edge('contains','M489 242 V278 Q489 306 463 306 H137 Q111 306 111 278 V246',step>0,400,true);
+   note('captionUp',300,42,'整扩张',21,gold);
+   note('captionBottom',300,341,'利用最小性',21,step>0?pine:muted);
+   reveal('sign',300,186,at('@subseteq','@supseteq','='),40,navy);
+   break;
+  case 'tower':{
+   note('title',300,31,'代数整数的次数可以任意大',20,navy);
    for(let i=1;i<=6;i++){
-    const x=29+74*i;
-    for(let j=0;j<i;j++)disk(x,268-34*j,9,step===2&&i>4?rust:pine,true);
-    label(x,310,'@sqrt['+i+']{2}',20);
+    const x=41+74*i;
+    for(let j=0;j<i;j++){
+     const c=step===2&&i>4?gold:pine;
+     const pt=shape('d'+i+'-'+j,'circle',{cx:x,cy:254-33*j,r:10,fill:c,'fill-opacity':.14,stroke:c,'stroke-width':1.6});
+     if(enter&&!reduced.matches)pt.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:440,delay:i*51+j*60,fill:'backwards'});
+    }
+    label('root'+i,x,291,i===1?'2':'@sqrt['+i+']{2}',21);
    }
-   if(step===2){trace('M50 148H555',rust,1.5,false,true);note(149,116,'假设上界为 4',17,rust)}
-   eq(367,now('@alpha_n^n=2','1,@alpha_n,@ldots,@alpha_n^{n-1}','n>m'),pine,23);break;
+   edge('threshold','M54 138 H549',step===2,260,false,false,1.8,false);
+   if(step===2)note('cutoff',159,105,'假设上界为 4',18,gold);
+   panel('total',300,354,357,62,'navy','',at('@alpha_n^n=2','1,@alpha_n,@ldots,@alpha_n^{n-1}','n>m'),23,450);break;
+  }
   case 'basis':
-   legend('首一最小多项式决定幂基');
-   eq(97,'g(T)=q(T)f(T)+r(T)',ink,28);
-   trace('M230 123H398',rust,1.8);label(310,145,'f(@alpha)=0',19,rust);
-   arrow(300,176,300,212,pine);eq(246,'g(@alpha)=r(@alpha)',pine,29);
-   if(step===2){trace('M105 304H495',gold);[106,227,357,494].forEach((x,i)=>{disk(x,304,5,pine);label(x,345,['1','@alpha','@cdots','@alpha^{d-1}'][i],24,pine)})}
-   else eq(328,step?'@deg r<d':'f@in@mathbb Z[T]',rust,23);break;
+   panel('longdiv',300,59,492,90,'gold','','g(T)=q(T)f(T)+r(T)',28);
+   edge('sub','M300 106 V178',true,170,true);label('f',380,141,'f(@alpha)=0',22,gold);
+   reveal('evaluation',300,213,'g(@alpha)=r(@alpha)',29,pine);
+   if(step===2){
+    [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,324,106,82,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,330+i*72));
+   }else panel('poly',300,322,344,83,'navy','',step?'@deg r<d':'f@in@mathbb Z[T]',26,410);
+   break;
   case 'integers':
-   legend('沿着整扩张传递');
-   chain(['@mathbb Z','R','@bar R'],['整数','添加代数整数','整数环'],step+1>2?2:step+1);
-   eq(341,now('@mathcal O_{@mathbb Q(@alpha)}@subseteq@bar R','@bar R@subseteq@mathcal O_{@mathbb Q(@alpha)}','@mathbb Z[@sqrt{-3}]@subseteq@mathcal O_{@mathbb Q(@sqrt{-3})}'),pine,25);break;
+   panel('a',88,182,134,104,'mist','整数','@mathbb Z',28);
+   panel('b',300,182,149,104,'gold','添加整元','R',28);
+   panel('c',512,182,139,104,'navy','整数环','@bar R',28);
+   edge('int1','M155 182 H221',true,110);
+   edge('int2','M375 182 H439',true,290);
+   edge('arc','M88 129 C88 16 512 16 512 125',step>0,420,true);
+   if(step)note('trans',300,25,'整性的传递',19,pine);
+   reveal('incls',300,319,at('@mathcal O_{@mathbb Q(@alpha)}@subseteq@bar R','@bar R@subseteq@mathcal O_{@mathbb Q(@alpha)}','@mathbb Z[@sqrt{-3}]@subseteq@mathcal O_{@mathbb Q(@sqrt{-3})}'),26);
+   break;
   }
-  const layer=document.createElement('div');
-  layer.className='figureLayer';layer.innerHTML='<svg viewBox="0 0 600 395" aria-hidden="true">'+svg+'</svg>'+html;
-  const old=root.firstChild;
-  root.replaceChildren(layer);
-  if(old&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   layer.animate([{opacity:.34},{opacity:1}],{duration:360,easing:'ease-out'});
+  for(const [key,e]of layers)if(!used.has(key)){layers.delete(key);e.remove()}
+  for(const [key,e]of edges)if(!edgeSet.has(key)){
+   cancelAnimationFrame(timers.get(key));e.group.remove();edges.delete(key);
   }
+  enter=false;
  }
  draw();
- return{update(s){step=s;draw()},destroy(){host.replaceChildren()}};
+ return {update(s){if(s===step)return;step=s;draw()},destroy(){timers.forEach(id=>cancelAnimationFrame(id));root.remove()}};
 };
 })();
