@@ -42,12 +42,15 @@ nav button[aria-current]:before{content:"";position:absolute;width:1em;height:1e
 .sheet{padding:3.7vh 0 7.6vh}
 #stage{position:relative}
 #folio{position:absolute;bottom:0;right:.94%;width:calc(49.53 * var(--u));aspect-ratio:1902/168;
- pointer-events:none;user-select:none;color:#102a47ca;
+ pointer-events:none;user-select:none;color:#102a47;--brush:url(feibai.png);
  font:italic 400 calc(2.12 * var(--u))/1.12 Didot,"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums proportional-nums}
-#folio:before,#folio:after{content:"";position:absolute;inset:0;background:url(feibai.png) center/100% 100% no-repeat}
-#folio:before{mask-image:linear-gradient(to right,#0005 0% 84%,black 92%)}
-#folio:after{opacity:.77;mask-image:linear-gradient(to right,black 0 98%,transparent 100%);mask-size:var(--read) 100%;mask-repeat:no-repeat;transition:mask-size .93s var(--ease)}
-#folio span{position:absolute;left:95.54%;top:45.8%;transform:translate(-50%,-50%)}
+/* Build up the translucent ink in place, keeping the brush fibres and open ring. */
+#folio:before,#folio:after{content:"";position:absolute;inset:0;
+ background-image:var(--brush),var(--brush),var(--brush),var(--brush),var(--brush),var(--brush);
+ background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+#folio:before{mask-image:linear-gradient(to right,#0008 0% 84%,black 92%)}
+#folio:after{opacity:.87;mask-image:linear-gradient(to right,black 0 98%,transparent 100%);mask-size:var(--read) 100%;mask-repeat:no-repeat;transition:mask-size .93s var(--ease)}
+#folio span{position:absolute;left:95.54%;top:45.8%;transform:translate(-50%,-50%);-webkit-text-stroke:.017em currentColor}
 .heading{padding:0 .2vw 1.75vh;animation:heading .64s var(--ease) both}
 .heading h1{font:650 calc(3.05 * var(--u))/1.32 var(--sans);letter-spacing:.012em}
 .columns{display:grid;grid-template-columns:51.65% 45%;justify-content:space-between;align-items:center;flex:1;min-height:0}
