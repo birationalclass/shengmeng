@@ -521,17 +521,24 @@ window.mountDiagram=function(host,kind,initial){
    break;
   }
   case 'valuation':{
-   if(step<2){
-    const fraction=step===1;
-    note('vExample',300,26,'有理数域中的赋值',20,gold);
-    label('factor',300,97,fraction?'@dfrac{12}{5}=2^2@cdot 3^1@cdot 5^{-1}':'12=2^2@cdot 3^1@cdot 5^0',30);
-    [2,3,5].forEach((p,i)=>{
-     const value=[2,1,fraction?-1:0][i];
-     const x=102+i*198;
-     panel('prime'+p,x,222,162,108,value<0?'navy':'mist','','v_'+p+'@!@left('+(fraction?'@tfrac{12}{5}':'12')+'@right)='+value,22,220*i);
+   if(step===0){
+    label('chainStart',300,26,'@mathcal O_K=@mathbb Z,@quad @mathfrak p=(2),@quad a=12',26);
+    ['@mathbb Z','2@mathbb Z','4@mathbb Z','8@mathbb Z'].forEach((ideal,n)=>{
+     const x=75+n*150,delay=100+345*n;
+     if(n)label('inclusion'+n,x-75,139,'@supsetneq',22,muted,false,delay-75);
+     panel('ideal'+n,x,132,108,104,n===2?'navy':'mist',raw('n='+n),ideal,27,delay);
+     label('division'+n,x,223,['12=1@cdot12','12=2@cdot6','12=4@cdot3','8@nmid 12'][n],21,n===3?clay:pine,false,delay+130);
     });
-    label('vAnswer',300,342,fraction?'v_5(12/5)=-1<0@quad@Longrightarrow@quad 12/5@notin@mathbb Z':
-     'v_2(12)=2,@qquad 2^2@mid 12,@quad 2^3@nmid 12',24,fraction?clay:pine,false,750);
+    label('lastPower',300,293,'12@in(2)^2,@qquad 12@notin(2)^3',28,navy,false,1480);
+    label('vAnswer',300,363,'v_2(12)=2',32,gold,false,1800);
+   }else if(step===1){
+    note('vExample',300,26,'有理数域中的赋值',20,gold);
+    label('factor',300,97,'@dfrac{12}{5}=2^2@cdot 3^1@cdot 5^{-1}',30);
+    [2,3,5].forEach((p,i)=>{
+     const value=[2,1,-1][i];
+     panel('prime'+p,102+i*198,222,162,108,value<0?'navy':'mist','','v_'+p+'@!@left(@tfrac{12}{5}@right)='+value,22,220*i);
+    });
+    label('vAnswer',300,342,'v_5(12/5)=-1<0@quad@Longrightarrow@quad 12/5@notin@mathbb Z',24,clay,false,750);
    }else{
     label('quadratic',300,25,'s=@sqrt{-3},@quad @omega=@tfrac{1+s}{2},@quad B=@mathbb Z[@omega]',25);
     label('modTwo',300,91,'B/2B@simeq@mathbb F_2[T]/(T^2+T+1)',25,navy,false,160);

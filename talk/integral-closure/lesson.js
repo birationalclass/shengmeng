@@ -131,8 +131,8 @@ add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
 );
 add('valuation','用赋值判断代数整数','定义 4.4 · 离散赋值',2,'valuation',
  s`设 $K$ 为数域，$\mathfrak p$ 为 $\mathcal O_K$ 的非零素理想。`,
- s`$\mathcal O_K$ 是一维诺特整闭整环，故每个非零理想都能唯一分解为素理想的乘积。在 $\mathbb Z$ 中，赋值记录素因子出现的次数。`,
- s`相乘时指数相加，相除时指数相减。在 $12/5$ 中，分子不含因子 $5$，分母中恰有一个。§v_5(12/5)=v_5(12)-v_5(5)=0-1=-1.`,
+ s`沿着递降的理想链，找到最后一个含 $a$ 的理想。§v_{\mathfrak p}(a)=n\iff a\in\mathfrak p^n,\quad a\notin\mathfrak p^{n+1}.`,
+ s`$\mathcal O_K$ 是一维诺特整闭整环。由理想的唯一分解，这个最大值就是 $(a)$ 中 $\mathfrak p$ 的指数。相除时指数相减。§v_5(12/5)=v_5(12)-v_5(5)=0-1=-1.`,
  s`给定 $x\in K$，只要有一处赋值为负，就能断定它不在整数环中。§x\in\mathcal O_K\iff v_{\mathfrak p}(x)\ge0\quad(\forall\,\mathfrak p\ne0).`
 );
 add('cusp-ring','从商环到多项式子环','实例二 · 坐标环',3,'parity',
