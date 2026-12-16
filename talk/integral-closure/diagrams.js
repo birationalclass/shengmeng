@@ -87,7 +87,7 @@ window.mountDiagram=function(host,kind,initial){
  svg.innerHTML='<defs>'+
  '<linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="64" x2="536" y1="60" y2="295"><stop stop-color="#a06615"/><stop offset=".4" stop-color="#e6bb64"/><stop offset=".7" stop-color="#a97325"/><stop offset="1" stop-color="#c18f3d"/></linearGradient>'+
  '<linearGradient id="cold" gradientUnits="userSpaceOnUse" x1="32" x2="536" y1="42" y2="345"><stop stop-color="#30597d"/><stop offset=".5" stop-color="#699eac"/><stop offset="1" stop-color="#214a67"/></linearGradient>'+
- '<radialGradient id="coolPulse"><stop stop-color="#efffff"/><stop offset=".23" stop-color="#a3efff"/><stop offset="1" stop-color="#2284b3" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="solder" cx=".32" cy=".22" r=".81"><stop stop-color="#ffffff" stop-opacity=".85"/><stop offset=".4" stop-color="#e2f8ff" stop-opacity=".22"/><stop offset=".74" stop-color="#b8def1" stop-opacity=".12"/><stop offset="1" stop-color="#132d49" stop-opacity=".53"/></radialGradient>'+
  '</defs>';
  // Silver-blue conductor and titanium terminals from slide 9 of the defense.
  const defs=svg.querySelector('defs');
@@ -137,15 +137,8 @@ window.mountDiagram=function(host,kind,initial){
   const markup=(head?'<div class="inkCap">'+head+'</div>':'')+(expr?'<div class="inkMath">'+raw(expr)+'</div>':'');
   inkNode(id,x,y,w,h,'plaque '+style,markup,size,delay);
  }
- // A signal follows arc length, including around bends. Earlier implications
- // remain connected, but only the current one carries the moving highlight.
- const receivers={
-  test:{down:'left',across:'right',up:'top'},field:{left:'qr',right:'qb',inc:'qb',rev:'qr'},
-  closed:{bound:'s3',lift:'s1'},minimal:{bound:'s0',lift:'s2'},
-  span:{combine1:'sum'},coeff:{drop0:'token0',drop1:'token1',drop2:'token2'},
-  route:{apply0:'value0',apply1:'value1',apply2:'value2'},
-  criterion:{contained:'closure',contains:'ring'},integers:{int1:'b',int2:'c',arc:'c'}
- };
+ // Illuminate the conductor itself. Each stroke grows from the source and
+ // remains lit through arrival. Neither terminal ever travels along the wire.
  function conductor(name,group,d){
   const draw=(stroke,w,alpha=1)=>part('path',{d,fill:'none',stroke,'stroke-width':w,'stroke-opacity':alpha,'stroke-linecap':'round'},group);
   const line=draw('#456788',7,.10),len=line.getTotalLength();
@@ -155,62 +148,59 @@ window.mountDiagram=function(host,kind,initial){
    part('linearGradient',{id,href:'#'+material,gradientUnits:'userSpaceOnUse',x1:from.x,y1:from.y,x2:to.x,y2:to.y},group);
    draw('url(#'+id+')',w);
   }
-  const dot=(pt,r,fill,stroke='none',w=1,parent=group)=>part('circle',{cx:pt.x,cy:pt.y,r,fill,stroke,'stroke-width':w},parent);
-  for(const [pt,metal] of [[from,'silverTerminal'],[to,'titaniumTerminal']]){
-   const radius=len>94?6.65:5.25;
-   dot({x:pt.x,y:pt.y+1},radius+.65,'#142f491a');
-   dot(pt,radius,'url(#'+metal+')');
-  }
-  const tail=Math.min(56,len*.34),glint='#50cdea';
-  const streak=[1,.74,.51,.33,.18].map((fraction,i)=>{
-   const segment=tail*fraction,el=draw(i<2?glint:'#ffffe0',i<2?5:2.7,[.18,.38,.36,.51,.86][i]);
-   el.setAttribute('stroke-dasharray',segment+' '+(len+tail*2));
-   return {el,segment};
+  const current=[['#2fbae8',9,.16],['#18d2f2',5.4,.44],['#38f5ff',3.3,.87],['#f1ffff',1.62,1]].map(([color,width,alpha])=>{
+   const el=draw(color,width,alpha);
+   el.setAttribute('class','current');
+   el.setAttribute('stroke-linecap','butt');
+   el.setAttribute('stroke-dasharray',len+' '+(len+1));
+   el.setAttribute('stroke-dashoffset',len);
+   el.setAttribute('opacity',0);
+   return el;
   });
-  const head=part('g',{'class':'pulseHead',opacity:0},group);
-  dot({x:0,y:0},14,'url(#coolPulse)','none',0,head);
-  dot({x:0,y:0},3.6,'#ffffff','#367c9e',.85,head);
-  const halo=dot(to,6,'none','#2d8db8',1.5);
-  let frame,repeat,flash;
-  function stop(){
-   cancelAnimationFrame(frame);clearTimeout(repeat);flash?.cancel();
-   head.setAttribute('opacity',0);halo.setAttribute('opacity',0);
-   streak.forEach(({el})=>el.setAttribute('opacity',0));
+  const radius=len>94?6.1:5.1;
+  function weld(pt,metal){
+   const joint=part('g',{class:'solderJoint'},group);
+   const disc=(r,fill,dy=0)=>part('circle',{cx:pt.x,cy:pt.y+dy,r,fill},joint);
+   disc(radius+.6,'#102f4f29',.75);
+   disc(radius,'url(#'+metal+')');
+   disc(radius,'url(#solder)');
+   const shine=disc(radius-.45,'#affaff');
+   shine.setAttribute('opacity',0);
+   return shine;
   }
-  function send(){
-   if(reduced.matches || !group.isConnected)return;
-   const duration=Math.min(2360,1040+len*2.95),start=performance.now();
-   let arrived=false;
-   function tick(now){
-    const t=clamp((now-start)/duration),s=t-.56*Math.sin(2*Math.PI*t)/(2*Math.PI);
-    const dist=len*s,p=line.getPointAtLength(dist);
-    const after=clamp((now-start-duration)/590);
-    head.setAttribute('transform','translate('+p.x+' '+p.y+')');
-    head.setAttribute('opacity',Math.min(1,t*9)*(1-after)**2);
-    for(const {el,segment}of streak){
-     el.setAttribute('stroke-dashoffset',segment-dist-after*tail);
-     el.setAttribute('opacity',Math.min(1,t*9)*(1-after));
-    }
-    if(t===1){
-     if(!arrived){
-      arrived=true;
-      const target=layers.get(receivers[kind]?.[name]);
-      if(target){
-       const base=getComputedStyle(target).boxShadow,shadow=base==='none'?'':', '+base;
-       flash=target.animate([0,1,0].map(on=>({boxShadow:'0 0 '+(on?16:0)+'px '+(on?2:0)+'px #328ebd'+(on?'69':'00')+shadow})),{duration:760,easing:'ease-out'});
-      }
-     }
-     halo.setAttribute('r',6+after*11);halo.setAttribute('opacity',.86*(1-after)**2);
-    }
-    if(after<1)frame=requestAnimationFrame(tick);
-    else repeat=setTimeout(send,1650);
-   }
-   frame=requestAnimationFrame(tick);
+  const inset=radius*.7;
+  // The subring picture already has fixed u and v contacts. Free formulas
+  // have no panel edge, so leave the corresponding joint clear of the type.
+  const source=kind==='subring'?null:weld(line.getPointAtLength(kind==='coeff'?0:inset),'silverTerminal');
+  const intoFormula=['subring','denominator','basis'].includes(kind);
+  const sink=weld(line.getPointAtLength(intoFormula?len:len-inset),'titaniumTerminal');
+  const animations=[];
+  function stop(){for(const a of animations)a.cancel();animations.length=0}
+  function energize(delay){
+   const travel=Math.min(2000,880+len*2.7),period=travel+2180;
+   const play=(element,keys)=>animations.push(element.animate(keys,{duration:period,delay,iterations:Infinity}));
+   current.forEach((el,i)=>{
+    const begin=90+i*72,at=begin+travel;
+    play(el,[
+     {offset:0,strokeDashoffset:String(len),opacity:0},
+     {offset:begin/period,strokeDashoffset:String(len),opacity:1,easing:'cubic-bezier(.32,.15,.6,.92)'},
+     {offset:at/period,strokeDashoffset:'0',opacity:1},
+     {offset:(travel+540)/period,strokeDashoffset:'0',opacity:1,easing:'ease-in-out'},
+     {offset:(travel+1320)/period,strokeDashoffset:'0',opacity:0},
+     {offset:1,strokeDashoffset:'0',opacity:0}
+    ]);
+   });
+   const light=(joint,ms)=>play(joint,[
+    {offset:0,opacity:0},{offset:ms/period,opacity:0},
+    {offset:(ms+220)/period,opacity:.72},{offset:(ms+850)/period,opacity:0},{offset:1,opacity:0}
+   ]);
+   if(source)light(source,0);
+   light(sink,travel+60);
   }
   return {stop,set(active,flow,delay){
    stop();group.style.opacity=active?(flow?'1':'.65'):'0';
    group.dataset.flow=active&&flow?'on':'off';
-   if(active&&flow&&!reduced.matches)repeat=setTimeout(send,delay);
+   if(active&&flow&&!reduced.matches)energize(delay);
   }};
  }
  function edge(name,d,active,delay=0,blue=false,wire=true,width=2.6,track=true){
@@ -224,6 +214,7 @@ window.mountDiagram=function(host,kind,initial){
     a={group,signal:conductor(name,inner,d)};edges.set(name,a);
    }
    const flow=kind==='test'?name===at('down','across','up'):
+    kind==='field'&&step===1?name==='rev':
     kind==='route'?name==='apply'+step:kind==='integers'?name===(step?'arc':'int2'):true;
    if(a.active!==active||a.flow!==flow){
     a.active=active;a.flow=flow;
@@ -275,9 +266,9 @@ window.mountDiagram=function(host,kind,initial){
    panel('top',300,74,238,101,tone(0),'Ⅰ　首一方程','u^d+@cdots+a_0=0',23);
    panel('left',119,286,206,107,tone(1),'Ⅱ　有限扩张','R@subseteq R[u]',25,115);
    panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'A=Re_1+@cdots+Re_m',19,210);
-   edge('down','M170 74 H135 C126.16 74 119 81.16 119 90 V222',true,440);
-   edge('across','M233 286 H367',step>=1,940);
-   edge('up','M481 222 V90 C481 81.16 473.84 74 465 74 H430',step===2,1460);
+   edge('down','M181 74 H135 C126.16 74 119 81.16 119 90 V232.5',true,440);
+   edge('across','M222 286 H378',step>=1,940);
+   edge('up','M481 232.5 V90 C481 81.16 473.84 74 465 74 H419',step===2,1460);
    note('decrease',181,167,'首一降次',20,gold);
    label('choose',300,260,'A=R[u]',20,step>=1?gold:muted);
    note('det',427,167,'行列式',20,step===2?navy:muted);
@@ -301,13 +292,13 @@ window.mountDiagram=function(host,kind,initial){
    panel('r',127,67,146,78,'gold','','R',30);
    panel('b',473,67,146,78,'gold','','B',30);
    label('subset',300,67,'@subseteq',31,gold);
-   edge('left','M127 116 V209',true,110);
-   edge('right','M473 116 V209',true,110);
+   edge('left','M127 106 V219.5',true,110);
+   edge('right','M473 106 V219.5',true,110);
    note('fracL',191,157,'取分式',18);note('fracR',409,157,'取分式',18);
    panel('qr',127,259,168,79,'navy','','Q(R)',29,150);
    panel('qb',473,259,168,79,'navy','','Q(B)',29,150);
-   edge('inc','M221 246 H379',step<2,320);
-   edge('rev','M379 273 H221',step===1,430);
+   edge('inc','M211 246 H389',step<2,570);
+   edge('rev','M389 273 H211',step===1,430);
    if(step===2)label('equal',300,260,'=',44,gold);
    reveal('eq',300,355,at('@frac{a}{b}@in Q(R)@Rightarrow @frac{a}{b}@in Q(B)','a,b@in B,@ b@ne0@Rightarrow a/b@in Q(R)','Q(R)=Q(B)'),24);
    break;
@@ -324,9 +315,9 @@ window.mountDiagram=function(host,kind,initial){
    }
    if(!step){
     note('intro',300,41,closed?'分式仍在域内':'分式域不变',21,gold);
-    edge('bound',closed?'M356 145 V118 Q356 93 380 93 H495 Q519 93 519 118 V145':'M519 145 V118 Q519 92 491 92 H89 Q65 92 65 117 V145',true,160);
+    edge('bound',closed?'M356 154.5 V118 Q356 93 380 93 H495 Q519 93 519 118 V154.5':'M519 154.5 V118 Q519 92 491 92 H89 Q65 92 65 117 V154.5',true,160);
    }else{
-    const dir=closed?'M356 145 C356 38 209 38 209 145':'M209 145 C209 38 356 38 356 145';
+    const dir=closed?'M356 154.5 C356 38 209 38 209 154.5':'M209 154.5 C209 38 356 38 356 154.5';
     edge('lift',dir,step===2,190);
     label('element',step===1?from:to,step===1?124:267,closed?'z':'u',27,clay);
     if(step===2)note('help',284,39,closed?'整性传递':'利用整闭性',20,gold);
@@ -337,7 +328,7 @@ window.mountDiagram=function(host,kind,initial){
   }
   case 'denominator':
    panel('eq',300,65,541,102,'mist','','@left(@frac{a}{b}@right)^d+c_{d-1}@left(@frac{a}{b}@right)^{d-1}+@cdots+c_0=0',25);
-   edge('reduction','M300 125 V187',true,140);
+   edge('reduction','M300 116 V187',true,140);
    label('times',354,149,'@times b^d',22,gold);
    label('first',93,228,'a^d',33,pine);label('sep',141,228,'=',29);
    label('b',188,228,'-b',33,clay);label('terms',368,228,'(c_{d-1}a^{d-1}+@cdots+c_0b^{d-1})',23);
@@ -360,7 +351,7 @@ window.mountDiagram=function(host,kind,initial){
     list.forEach((x,i)=>{
      const e=['1','2','m'][i];
      panel('generator'+i,x,78,130,77,'gold','','e_'+e,30,i*110);
-     edge('combine'+i,'M'+x+' 126 V181 Q'+x+' 213 '+(x+(1-i)*38)+' 213 H'+(300+(i-1)*88)+' Q'+(300+(i-1)*60)+' 213 '+(300+(i-1)*60)+' 239 V260',true,260);
+     edge('combine'+i,'M'+x+' 116.5 V181 Q'+x+' 213 '+(x+(1-i)*38)+' 213 H'+(300+(i-1)*88)+' Q'+(300+(i-1)*60)+' 213 '+(300+(i-1)*60)+' 239 V270',true,260);
      label('scalar'+i,x+35,160,'r_'+e,23,gold);
     });
     label('etc',399,78,'@cdots',24);
@@ -373,8 +364,8 @@ window.mountDiagram=function(host,kind,initial){
    label('L',490,115,'L',26);label('ring',275,91,'R[u,v]',26,pine);
    bead('u',196,161,gold);bead('v',354,161,gold);
    label('u',196,132,'u',23,gold);label('v',354,132,'v',23,gold);
-   edge('a','M196 178 Q196 209 230 209',step===2,160);
-   edge('b','M354 178 Q354 209 320 209',step===2,210);
+   edge('a','M196 161 Q196 209 230 209',step===2,160);
+   edge('b','M354 161 Q354 209 320 209',step===2,210);
    if(step===2)label('results',275,213,'u-v,@ uv',19,gold);
    reveal('conclusion',300,357,at('R@subseteq@bar R^{@,L}','R@subseteq R[u,v]@subseteq L','R[u,v]@subseteq@bar R^{@,L}'),26);break;
   }
@@ -386,7 +377,7 @@ window.mountDiagram=function(host,kind,initial){
    const centers=[110,300,490];
    centers.forEach((x,i)=>{
     const j=2*i+1,X=slots[j]+60;
-    edge('drop'+i,'M'+X+' 96 C'+X+' 133 '+x+' 118 '+x+' 157',true,155+100*i);
+    edge('drop'+i,'M'+X+' 96 C'+X+' 133 '+x+' 118 '+x+' 167',true,155+100*i);
     panel('token'+i,x,205,126,76,step?'gold':'mist','',tex[j],26,360+90*i);
    });
    label('dots',205,205,'@cdots',20);
@@ -399,14 +390,14 @@ window.mountDiagram=function(host,kind,initial){
    ['u','u-v,@ uv','z'].forEach((v,i)=>{
     const y=70+i*125;
     panel('input'+i,94,y,159,79,'gold','',v,24,110*i);
-    edge('apply'+i,'M184 '+y+' H269',step>=i,i*180);
+    edge('apply'+i,'M173.5 '+y+' H279',step>=i,i*180);
     panel('value'+i,424,y,290,91,tone(i),['降次','整元的差与积','整性传递'][i],['R[u]','R[u,v]','R[c_0,@ldots,c_{n-1},z]'][i],23,i*180+130);
    });break;
   case 'criterion':
    panel('ring',111,186,163,110,'gold','中间环','B',33);
    panel('closure',489,186,163,110,'navy','整闭包','@bar R',33);
-   edge('contained','M111 121 V99 Q111 72 137 72 H463 Q489 72 489 98 V121',true,125);
-   edge('contains','M489 251 V278 Q489 306 463 306 H137 Q111 306 111 278 V251',step>0,400);
+   edge('contained','M111 131 V99 Q111 72 137 72 H463 Q489 72 489 98 V131',true,125);
+   edge('contains','M489 241 V278 Q489 306 463 306 H137 Q111 306 111 278 V241',step>0,400);
    note('captionUp',300,42,'整扩张',21,gold);
    note('captionBottom',300,341,'利用最小性',21,step>0?pine:muted);
    reveal('sign',300,186,at('@subseteq','@supseteq','='),40,navy);
@@ -428,7 +419,7 @@ window.mountDiagram=function(host,kind,initial){
   }
   case 'basis':
    panel('longdiv',300,59,492,90,'gold','','g(T)=q(T)f(T)+r(T)',28);
-   edge('sub','M300 114 V178',true,170);label('f',380,141,'f(@alpha)=0',22,gold);
+   edge('sub','M300 104 V178',true,170);label('f',380,141,'f(@alpha)=0',22,gold);
    reveal('evaluation',300,213,'g(@alpha)=r(@alpha)',29,pine);
    if(step===2){
     [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,324,106,82,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,330+i*72));
@@ -438,9 +429,9 @@ window.mountDiagram=function(host,kind,initial){
    panel('a',88,182,134,104,'mist','整数','@mathbb Z',28);
    panel('b',300,182,149,104,'gold','添加整元','R',28);
    panel('c',512,182,139,104,'navy','整数环','@bar R',28);
-   edge('int1','M165 182 H216',true,110);
-   edge('int2','M384 182 H433',true,290);
-   edge('arc','M88 120 C88 18 512 18 512 120',step>0,420);
+   edge('int1','M155 182 H225.5',true,110);
+   edge('int2','M374.5 182 H442.5',true,290);
+   edge('arc','M88 130 C88 18 512 18 512 130',step>0,420);
    if(step)note('trans',300,25,'整性的传递',19,pine);
    reveal('incls',300,319,at('@mathcal O_{@mathbb Q(@alpha)}@subseteq@bar R','@bar R@subseteq@mathcal O_{@mathbb Q(@alpha)}','@mathbb Z[@sqrt{-3}]@subseteq@mathcal O_{@mathbb Q(@sqrt{-3})}'),26);
    break;

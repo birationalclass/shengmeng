@@ -56,26 +56,32 @@ article .katex-display .katex{font-size:1.14em}
 /* Both materials reflect the same curved light at the upper right.
    Keep the brushed surface behind the text, fixed to the moving plane. */
 .mainTheorem{
- --label:#582e07;color:#271b0d;border-color:transparent;
+ --label:#583a12;color:#291f13;border-color:transparent;
  background:
-  radial-gradient(ellipse 74% 260% at 135% -109%,#fff9d4cc 20%,#ffe79947 83%,#fffbe8a6 88%,#ffefb14a 89.5%,transparent 91%) padding-box,
-  linear-gradient(119deg,#cb9742 0%,#edc670 11%,#ffebac 23%,#f8db88 33%,#ebc066 51%,#d7a449 71%,#f7ce76 88%,#ffeba5 100%) padding-box,
-  linear-gradient(129deg,#bd8e3c,#fff5bc 19%,#b77b25 42%,#ffeca6 78%,#a36d20) border-box;
- box-shadow:inset 0 1.5px 1px #fff9d8e6,inset 1px 0 1px #ffefb29e,inset 0 -1.5px 1.5px #7f481966,
-  0 1.2px 0 #986229,0 3px 5px #68421224,0 13px 27px #75450920
+  radial-gradient(ellipse 74% 260% at 135% -109%,#fffae393 20%,#fff2b637 81%,#fff8e078 87%,#fff3b730 90%,transparent 93%) padding-box,
+  linear-gradient(119deg,#d4a758 0%,#efcf85 12%,#ffedb8 24%,#f7dd9b 35%,#ebc777 52%,#dfb463 72%,#f7d68c 87%,#ffebae 100%) padding-box,
+  linear-gradient(129deg,#ba8c44,#ffefbf 19%,#b8883c 42%,#ffedc2 78%,#ae7b37) border-box;
+ box-shadow:inset 0 1px 1px #fff9dcaa,inset 0 -1px 1px #8552243d,0 2px 4px #7246121f,0 11px 27px #6749261c;
+ border-radius:.82em;padding:1.02em 1.15em 1em;
 }
 .mainTheorem:before{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;pointer-events:none;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='192'%3E%3Cfilter id='brush' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .78' numOctaves='3' stitchTiles='stitch' seed='22'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath filter='url(%23brush)' d='M0 0h480v192H0z'/%3E%3C/svg%3E");
- background-size:384px 144px;opacity:.14;mix-blend-mode:soft-light
+ background-size:384px 144px;opacity:.09;mix-blend-mode:soft-light
 }
 .statementRef{display:flex;align-items:center;gap:.75em;margin:0 .25em .42em;color:var(--label);font:650 1.03em/1.35 var(--sans);letter-spacing:.035em}
 .statementRef:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,currentColor,transparent);opacity:.54}
-/* The top lip of each engraved stroke is shaded; the lower rim catches light. */
-.mainTheorem{text-shadow:0 -.022em .025em #49250173,0 .048em .022em #fffbd7df}
-.mainTheorem .statementRef{text-shadow:0 -.032em .026em #3a1b00a6,0 .06em .025em #fff9ca}
-.mainTheorem .katex{text-shadow:0 -.014em .02em #5230085c,0 .034em .018em #fffbd7ce}
-.mainTheorem .katex .sizing{text-shadow:0 .025em .015em #fffbd7ad}
+.mainTheorem .statementRef{font:600 .98em/1.4 "Times New Roman","Songti SC",SimSun,serif;letter-spacing:.045em;margin-bottom:.55em;text-shadow:0 .38px .55px #fff4ca7a}
+.mainTheorem .statementRef:after{opacity:.40}
+.mainTheorem .hypothesis{font-weight:400}
+.mainTheorem .clause.numbered{display:grid;grid-template-columns:2.3em minmax(0,1fr);column-gap:.32em;padding-block:.23em}
+.mainTheorem .numbered>span:last-child{text-wrap:balance}
+.mainTheorem .numbered .katex{display:inline-block;white-space:nowrap}
+.mainTheorem .ordinal{font-family:Georgia,serif;color:#684414;text-align:center}
 .stepLabel{font-weight:650;color:#ffdc90;letter-spacing:.025em;white-space:nowrap;padding-right:.56em;border-right:1px solid #ffdc9080;margin-right:.54em}
+.proofLabel{font-weight:650;color:#7c4f17;white-space:nowrap;margin-right:.68em}
+.singleStatement{padding-block:1.06em 1.15em}
+.singleStatement .statementRef{margin-bottom:.62em}
+.singleStatement .hypothesis{margin-bottom:0;padding-bottom:0;line-height:1.68}
 .reading .formal{transform:translate(var(--cx,0),var(--cy,0)) scale(var(--zoom,1));cursor:pointer}
 .settled .formal{transition:transform 1.23s cubic-bezier(.25,.66,.23,1)}
 .settled.reading .formal{transition-duration:.98s;transition-delay:80ms}

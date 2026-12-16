@@ -40,22 +40,27 @@ const lastStepLabels={
  route:'整性传递',finiteness:'反证',basis:'幂基',integers:'算例',norm:'判别',
  cusp:'切线',node:'切线','node-normal':'几何意义',compare:'归纳'
 };
+const firstStepLabels={finiteness:'定义 4.1',coefficients:'证明 · 第一步',transitivity:'证明 · 第二步'};
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
+ const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
  const formal=clauses.map((clause,index)=>{
+  const item=featured&&clause.match(/^（(i{1,3})）(.+)$/);
+  if(item)return '<div class="clause numbered" data-clause="'+(index+1)+'"><span class="ordinal">('+item[1]+')</span><span>'+tex(item[2])+'</span></div>';
   const line=clause.startsWith('§')?math(clause.slice(1),true):tex(clause);
   return '<div class="clause" data-clause="'+(index+1)+'">'+line+'</div>';
  }).join('');
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
- const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
  const details=p.steps.map((line,j)=>{
   const [prose,equation]=line.split('§');
-  const label=!featured && j===p.steps.length-1 ? '<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>' : '';
+  let label='';
+  if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
+  else if(j===0 && !clauses.length)label='<strong class="proofLabel">'+(firstStepLabels[p.id]||'证明')+'</strong>';
   return '<div class="proof"><div>'+label+tex(prose)+(equation?math(equation,true):'')+'</div></div>';
  }).join('');
  page.innerHTML='<section class="sheet '+(featured?'keyResult':'standard')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
-  '<div class="formalPlace"><div class="formal '+(featured?'mainTheorem':'')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+tex(hypothesis)+'</div>'+formal+'</div></div>'+
+  '<div class="formalPlace"><div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+tex(hypothesis)+'</div>'+formal+'</div></div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
 }
 function attachFigure(p){
