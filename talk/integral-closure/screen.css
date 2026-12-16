@@ -250,10 +250,13 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
  border-top:.13cqw solid #ffffffc9;border-bottom:.19cqw solid #ffffffad}
 .setGlass.integrals{--rim:#447770;--deep:#77a49b;--wash:#b4d6ce;--top:#e9f6ef;--light:#d3ece3;--arrival:.21s}
 .setGlass.baseRing{--rim:#ac7735;--deep:#ca9751;--wash:#eac17d;--top:#fff0c9;--light:#fce6b5;--arrival:.42s}
-.setGlass.merged{opacity:0}
+.setGlass.growing,.setGlass.seed{animation:none;transition:none}
+.setGlass.growing.baseRing{opacity:0}
+.setGlass.seed.merged{opacity:0}
 @keyframes settleGlass{from{opacity:0;transform:translate(-50%,-57%) scale(.97)}}
 .setSymbol{font-weight:500;text-shadow:0 .1cqw .24cqw #fffc;transition:left 1.36s var(--ease),opacity .45s ease}
 .setSymbol.fused{opacity:0}
+.setSymbol.closureMark{transition:none}
 .spanModel .generatorRow button:disabled{opacity:1}
 .spanModel .generatorRow button:enabled[aria-pressed=true]:hover{color:#ffecaf}
 .spanModel .combinationIdentity{animation:reveal .81s var(--ease) .84s backwards}
@@ -387,6 +390,13 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .coneInfo .katex{font-size:1.1em}
 .blowMap,.curveInfo{font-size:.96em}
 .resolution .caption{min-width:0;line-height:1.61}
+.resolutionNote{width:95%;margin:.92em auto 0;text-align:left;font-size:.81em;line-height:1.67;color:#2b4660;text-wrap:pretty}
+.resolutionNote strong{color:#885316;font-weight:600}
+.resolutionNote p{margin:.38em 0 0}
+.resolution .coneInfo{margin:.65em auto .58em;padding:.36em 0}
+.resolution.finished .caption{font-size:calc(1.56 * var(--u));line-height:1.48}
+.resolution.finished .resolutionNote{margin-top:.65em;line-height:1.53}
+.resolution.finished .curveInfo{margin-top:.56em}
 .resolution .caption .katex{white-space:nowrap;font-size:1.06em}
 .resolution .caption .coneInfo>div+div{font-size:.94em}
 .blowMap>div:nth-child(2){color:#166358}
@@ -416,16 +426,11 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .contactSheet button[aria-pressed=true]:before{transform:scaleX(1)}
 .contactSheet button[aria-pressed=true]{color:var(--tone)}
 .contactSheet button:hover canvas{transform:translateY(-3%) scale(1.07)}
-.resControls{display:flex;align-items:center;gap:.38em;width:90%;margin:0 auto 1.12vh;font-size:calc(1.33 * var(--u));line-height:1.35}
+.resControls{display:flex;align-items:center;justify-content:center;gap:.38em;width:90%;margin:0 auto 1.12vh;font-size:calc(1.33 * var(--u));line-height:1.35}
 .resControls button{flex:0 0 2.1em;width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
 .resControls .resPlay{color:var(--paper);background:var(--ink);box-shadow:0 2px 5px #102a471e}
 .resControls button:hover{background:var(--tone);color:#fff}
 .resControls svg{height:1.22em;width:1.22em}
-.resScrub{flex:1;min-width:0;padding:.38em 0 0 .6em}
-.resScrub>div{display:flex;justify-content:space-between;color:#465f70;font-size:.75em}
-.resScrub input{display:block;appearance:none;cursor:ew-resize;width:100%;margin:0;height:1.5em;background:linear-gradient(to right,var(--tone) var(--progress),#cec6b6 var(--progress)) 0 50%/100% 2px no-repeat;font-size:.79em}
-.resScrub input::-webkit-slider-thumb{appearance:none;width:.95em;height:.95em;border-radius:50%;border:2px solid var(--paper);background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
-.resScrub input::-moz-range-thumb{width:.8em;height:.8em;border-radius:50%;border:2px solid var(--paper);background:var(--tone);box-shadow:0 0 0 1px var(--tone)}
 @media(max-aspect-ratio:13/10) and (min-width:761px){
  .resolution.finished{grid-template-rows:minmax(0,1fr) 12vw}
  .caption{font-size:1.8vw}
@@ -435,7 +440,8 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 @media(max-width:760px) and (orientation:portrait){
  .resolution,.resolution.finished{padding:14px 0 36px;grid-template-rows:auto auto}
  .exhibit{display:flex;flex-direction:column;align-items:stretch}
- .resolution .caption{font-size:clamp(13.8px,3.94vw,21px);display:block;line-height:1.56}
+ .resolution .caption,.resolution.finished .caption{font-size:clamp(13.8px,3.94vw,21px);display:block;line-height:1.56}
+ .resolution .resolutionNote{font-size:.98em}
  .caption h1{font-size:1.49em}
  .caption h1,.coneInfo,.indexBound{grid-column:1/-1}
  .coneInfo{margin:.62em auto .55em;padding:.32em 0}

@@ -94,9 +94,9 @@ window.formalStatements = {
   '设 $v$ 是域 $K$ 上的离散赋值，$A=\\{x\\in K\\mid v(x)\\ge 0\\}$ 是它的赋值环。对 $a,b\\in K^\\times$，有§v(a)=v(b)\\iff a/b\\in A^\\times.'
  ],
  'cusp-ring':[
-  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^3)\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2,t^3]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2,\\qquad y\\longmapsto t^3\\end{gathered}'
+  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^3)\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2,t^3]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2,\\qquad y\\longmapsto t^3\\\\[.47em]t=\\frac{t^3}{t^2}=\\frac{y}{x}\\in Q(R)\\\\[.38em]t^2-x=0,\\qquad t\\text{ 在 }R\\text{ 上整。}\\end{gathered}'
  ],
  'node-ring':[
-  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^2(X+1))\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2-1,t(t^2-1)]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2-1,\\qquad y\\longmapsto t(t^2-1)\\end{gathered}'
+  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^2(X+1))\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2-1,t(t^2-1)]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2-1,\\qquad y\\longmapsto t(t^2-1)\\\\[.47em]t=\\frac{t(t^2-1)}{t^2-1}=\\frac{y}{x}\\in Q(R)\\\\[.38em]t^2-(x+1)=0,\\qquad t\\text{ 在 }R\\text{ 上整。}\\end{gathered}'
  ]
 };

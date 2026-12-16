@@ -304,17 +304,38 @@ window.mountDiagram=function(host,kind,initial){
   }
   case 'inside':{
    const closed=step===2;
-   // Separate the symbolic labels from the disks so they stay crisp during motion.
+   // Sweep the original ring out to the boundary of its integral closure.
+   // Keep the ambient field and the labels independent of the moving glass.
    const disk=(key,x,w,h,tone)=>inkNode(key,x,153,w,h,'setGlass '+tone,'',20);
-   const sigil=(key,x,tex,size,color,extra='')=>inkNode(key,x,153,0,0,'setSymbol '+extra,
+   const sigil=(key,x,tex,size,color,extra='')=>inkNode(key,x,153,0,0,'setSymbol closureMark '+extra,
     '<span style="color:'+color+'">'+raw(tex)+'</span>',size,195);
    disk('outer',300,540,275,'ambient');
-   disk('middle',closed?208:248,closed?245:384,closed?153:209,'integrals');
-   disk('inner',closed?208:192,closed?245:224,closed?153:143,'baseRing'+(closed?' merged':''));
-   sigil('domain',closed?448:495,step?'Q(R)':'L',27,navy);
-   sigil('mid',closed?208:365,step?'@bar R':'@bar R^{@,L}',30,'#104e48',closed?'fused':'');
-   sigil('core',closed?208:192,closed?'R=@bar R':'R',closed?30:35,closed?'#104e48':'#643d0a');
+   disk('middle',248,384,209,'integrals growing');
+   disk('expansion',248,384,209,'baseRing growing');
+   disk('inner',192,224,143,'baseRing seed'+(closed?' merged':''));
+   sigil('domain',495,step?'Q(R)':'L',27,navy);
+   sigil('mid',closed?248:365,closed?'R=@bar R':step?'@bar R':'@bar R^{@,L}',30,'#104e48');
+   sigil('core',192,'R',35,'#643d0a',closed?'fused':'');
    label('result',300,354,at('R@subseteq@bar R^{@,L}@subseteq L','R@subseteq@bar R@subseteq Q(R)','R=@bar R@subseteq Q(R)'),28,navy,false,505);
+   const elm=id=>layers.get(id);
+   const extent=(el,t)=>{
+    el.style.left=(192+56*t)/6+'%';
+    el.style.width=(224+160*t)/6+'%';
+    el.style.height=(143+66*t)/3.95+'%';
+   };
+   const fade=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)};
+   const first=enter;
+   motion('ringGrowth',2350,first?510:90,t=>{
+    const reveal=fade(t,.56,.98);
+    extent(elm('middle'),closed?1:t);
+    extent(elm('expansion'),t);
+    elm('expansion').style.opacity=1-fade(t,.15,.99);
+    elm('inner').style.opacity=closed?0:reveal;
+    elm('core').style.left=(192+56*t*(closed?1:1-reveal))/6+'%';
+    elm('core').style.opacity=closed?1-fade(t,.52,.8):1;
+    elm('mid').style.opacity=closed?fade(t,.8,.98):reveal;
+    elm('result').style.opacity=fade(t,.68,1);
+   });
    break;
   }
   case 'field':{

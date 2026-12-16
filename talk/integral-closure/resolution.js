@@ -47,15 +47,15 @@ window.mountResolution=(page)=>{
  const gallery=samples.map((v,i)=>'<button data-model="'+(i+1)+'" title="'+names[i]+' · '+v[0]+'" aria-label="'+names[i]+'，'+v[0]+'"><canvas aria-hidden="true"></canvas><span>'+catalogue[i].short+'</span></button>').join('');
  page.innerHTML='<section class="resolution">'+
  '<div class="exhibit"><div class="caption"><h1>曲面奇点的解消</h1>'+
+ '<div class="resolutionNote"><strong>正规化只是开始。</strong>在高维情形，整闭并不保证光滑。<span class="modelNote"></span>'+
+ '<p>爆破映射 '+tex('\\pi')+' 把原曲面上的函数拉回，<wbr>在仿射图上给出<span style="white-space:nowrap">环同态 '+tex('\\pi^*(f)=f\\circ\\pi')+'。</span></p></div>'+
  '<div class="coneInfo"></div><div class="blowMap"></div><div class="curveInfo"></div><div class="indexBound"></div></div>'+
  '<div class="sculpture"><div class="modelName" aria-live="polite"><span></span><b></b><small></small></div>'+
  '<div class="modelViewport"><canvas class="master" aria-label="实点的三维投影，拖动旋转，双击恢复视角"></canvas></div>'+
  '<div class="resControls"><button class="resPlay"></button><button class="resReplay" aria-label="重播本例" title="重播本例">'+playAgain+'</button>'+
- '<div class="resScrub"><div><span></span><span></span></div>'+
- '<input type="range" aria-label="爆破进度" min="0" max="1000" step="1"></div>'+
  '<span class="projection">实点投影 · 拖动旋转</span></div></div></div>'+
  '<div class="contactSheet" hidden role="group" aria-label="十个曲面奇点"></div></section>';
- const $=q=>page.querySelector(q),root=$('.resolution'),range=$('.resScrub input'),play=$('.resPlay');
+ const $=q=>page.querySelector(q),root=$('.resolution'),play=$('.resPlay');
  let canvas=$('.master'),renderer=null;
  try{renderer=window.createResolutionGL(canvas)}
  catch(e){console.warn('GPU surface preview unavailable',e)}
@@ -91,9 +91,6 @@ window.mountResolution=(page)=>{
  }
  function setProgress(position){
   h=clamp(position);
-  range.value=Math.round(h*1000);
-  range.style.setProperty('--progress',h*100+'%');
-  range.setAttribute('aria-valuetext',h===0?(scene.openLine&&!scene.cross?'奇异直线':'奇点'):h===1?'解消曲面':Math.round(100*h)+'%');
   dirty=true;request();
  }
  function select(i,animate=true){
@@ -114,6 +111,7 @@ window.mountResolution=(page)=>{
   $('.modelName span').textContent=String(i+1).padStart(2,'0')+' / 10';
   $('.modelName b').textContent=names[i];
   $('.modelName small').textContent=spec.tag;
+  $('.modelNote').textContent=spec.note;
   const formula=(cls,lines=[])=>{
    const el=$(cls);
    el.hidden=!lines.length;
@@ -122,10 +120,8 @@ window.mountResolution=(page)=>{
   formula('.coneInfo',spec.ring);formula('.blowMap',spec.main);formula('.curveInfo',spec.other);
   formula('.indexBound',spec.bound?[spec.bound]:[]);
   const along=!!spec.openLine&&!spec.cross;
-  $('.resScrub>div>span:first-child').innerHTML=along?'奇异直线':'奇点 '+tex('O');
-  $('.resScrub>div>span:last-child').innerHTML=along?'奇异直线的原像':spec.cross?tex('E_1\\cup E_2'):'例外曲线 '+tex('E');
   $('.projection').textContent=spec.cross?'z 图实点 · 拖动旋转':along?'参数化实点 · 拖动旋转':'实点投影 · 拖动旋转';
-  if(!reduced.matches)for(const view of root.querySelectorAll('.coneInfo,.blowMap,.curveInfo,.modelName,.indexBound')){
+  if(!reduced.matches)for(const view of root.querySelectorAll('.coneInfo,.blowMap,.curveInfo,.modelName,.modelNote,.indexBound')){
    view.animate([{opacity:.22,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],{duration:580,easing:'ease-out'});
   }
   yaw=row[4];pitch=row[5];clock=0;elapsed=animate?0:finish;
@@ -146,7 +142,6 @@ window.mountResolution=(page)=>{
    h=ease((elapsed-enter)/rise);
    if(playing)yaw+=dt*.000087;
    dirty=true
-   if(+range.value!==Math.round(1000*h))setProgress(h);
   }
   if(dirty){
    if(renderer)renderer.render(scene,h,yaw,pitch,clock);
@@ -174,12 +169,6 @@ window.mountResolution=(page)=>{
  play.onclick=togglePlay;
  $('.resReplay').onclick=()=>{single=buttons.length>0;select(current);control(true)};
 
- range.oninput=()=>{
-  control(false);setProgress(+range.value/1000);
-  let low=0,high=1;
-  for(let i=0;i<15;i++){const mid=(low+high)/2;if(ease(mid)<h)low=mid;else high=mid}
-  elapsed=enter+rise*(low+high)/2;
- };
  canvas.onpointerdown=e=>{
   if(e.button!==0||drag)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};

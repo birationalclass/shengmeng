@@ -29,12 +29,16 @@
     p.appendChild(el);
     return el;
   }
-  const group=(p,x=0,y=0)=>tag(p,'g',{transform:'translate('+x+' '+y+')'});
+  function group(p,x=0,y=0) {
+    const g=tag(p,'g');shift(g,x,y);return g;
+  }
   function alpha(el,a) {
+    el.monoAlpha=cap(a);
     el.setAttribute('opacity',cap(a));
     el.style.visibility=a<.001?'hidden':'visible';
   }
   function shift(el,x,y,scale=1) {
+    el.monoPose={x,y,scale};
     el.setAttribute('transform','translate('+x+' '+y+') scale('+scale+')');
   }
   function path(p,d,c,w=1,a=1,dash='') {
@@ -55,13 +59,49 @@
     el.textContent=s;
     return el;
   }
+  // WebKit paints positioned descendants of foreignObject outside translated
+  // groups. Put KaTeX in a sibling HTML layer with the same 600 × 395 viewBox.
+  // The SVG anchor tracks group movement, opacity and removal without layout reads.
+  function mathLayer(host,svg) {
+    const clip=document.createElement('div'),layer=document.createElement('div');
+    clip.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none';
+    layer.className='monoMath';
+    layer.style.cssText='position:absolute;left:0;top:0;width:600px;height:395px;transform-origin:0 0;-webkit-text-size-adjust:none;text-size-adjust:none';
+    clip.append(layer);host.append(clip);
+    const labels=svg.monoLabels=new Set();
+    function resize(w,h) {
+      const k=Math.min(w/600,h/395);
+      layer.style.transform='matrix('+[k,0,0,k,(w-600*k)/2,(h-395*k)/2].join(',')+')';
+    }
+    const observer=new ResizeObserver(([item])=>resize(item.contentRect.width,item.contentRect.height));
+    observer.observe(host);resize(host.clientWidth,host.clientHeight);
+    return {
+      sync(){
+        for(const anchor of labels){
+          const d=anchor.glyph;
+          if(!svg.contains(anchor)){d.remove();labels.delete(anchor);continue;}
+          if(!d.parentNode)layer.append(d);
+          let x=0,y=0,k=1,a=1;
+          for(let g=anchor;g&&g!==svg;g=g.parentNode){
+            const pose=g.monoPose;
+            if(pose){x=pose.x+pose.scale*x;y=pose.y+pose.scale*y;k*=pose.scale;}
+            a*=g.monoAlpha??1;
+          }
+          const matrix='matrix('+[k,0,0,k,x,y].join(',')+')';
+          if(d.monoMatrix!==matrix){d.style.transform=matrix;d.monoMatrix=matrix;}
+          if(d.monoOpacity!==a){d.style.opacity=a;d.hidden=a<.001;d.monoOpacity=a;}
+        }
+      },
+      destroy(){observer.disconnect();labels.clear();clip.remove();}
+    };
+  }
   function formula(p,x,y,s,color=blue,size=23,w=560,h=64,align='center') {
-    const el=tag(p,'foreignObject',{x:x-w/2,y:y-h/2,width:w,height:h,'pointer-events':'none'});
+    const el=group(p,x-w/2,y-h/2);
     const d=document.createElement('div');
-    d.style.cssText='width:100%;height:100%;display:flex;align-items:center;justify-content:'+align+
+    d.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;width:'+w+'px;height:'+h+'px;display:flex;align-items:center;justify-content:'+align+
       ';white-space:nowrap;padding:0;margin:0;line-height:normal;letter-spacing:normal;color:'+color+
       ';font-size:'+size/1.21+'px;text-align:center';
-    el.appendChild(d);
+    el.glyph=d;el.ownerSVGElement.monoLabels.add(el);
     d.innerHTML=window.katex.renderToString(s,{output:'html',throwOnError:true,strict:'ignore'});
     return el;
   }
@@ -264,7 +304,7 @@
         const on=i===active, to=i<3 && co[active][i];
         disk.setAttribute('r',i<3?3.6+(to?flow*1.8:0):2.8);
         alpha(disk,on?0:1);alpha(tick,on?0:.63);
-        word.firstChild.style.color=on?(dock>.54?'#fffdf2':rust):i<3?green:blue;
+        word.glyph.style.color=on?(dock>.54?'#fffdf2':rust):i<3?green:blue;
       }
       paths.forEach(f=>f(flow));
       alpha(routes,ramp(flow,0,.18));
@@ -424,7 +464,7 @@
       for(const {i,j,word,el} of cells) {
         const inside=i+.5<a && j+.5<b;
         const show=ramp(t,.052*(i+j),.47+.052*(i+j));
-        word.firstChild.style.color=inside?green:shade;
+        word.glyph.style.color=inside?green:shade;
         const fade=ramp(p,.59,.91);
         alpha(word,show*(inside?1:last?.58:lerp(.84,.47,fade)));
         enable(el,step===2 && last);
@@ -576,7 +616,7 @@
         const progress=ramp(p,.24+delay,.67+delay),on=n===active;
         alpha(term,progress);shift(term,x,y+12*(1-progress),.92+.08*progress+(on ? .05*Math.sin(pulse*Math.PI) : 0));
         alpha(normal,on?0:1);alpha(selected,on?1:0);
-        tex.firstChild.style.color=on?'#fffdf1':c;
+        tex.glyph.style.color=on?'#fffdf1':c;
         enable(button,step===1&&progress>.94);
       }
     };
@@ -593,6 +633,7 @@
     const svg=tag(host,'svg',{viewBox:'0 0 600 395',width:'100%',height:'100%',
       role:'group','aria-label':titles[kind],preserveAspectRatio:'xMidYMid meet'});
     host.replaceChildren(svg);
+    const math=mathLayer(host,svg);
     svg.style.cssText='display:block;width:100%;height:100%;user-select:none;overflow:visible;';
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const stage=n=>Math.max(0,Math.min(2,Math.round(n)||0));
@@ -614,6 +655,7 @@
       const pulse=r?1:cap((now-press)/(kind==='grid'&&step===0?2360:onPick));
       p=lerp(from,step,t);
       draw(p,intro,selected,pulse,step);
+      math.sync();
       if(t<1||intro<1||pulse<1) raf=requestAnimationFrame(render);
     }
     render(birth);
@@ -634,7 +676,7 @@
         start=performance.now();press=start-3000;
         render(start);
       },
-      destroy() {dead=true;cancelAnimationFrame(raf);svg.remove();}
+      destroy() {dead=true;cancelAnimationFrame(raf);math.destroy();svg.remove();}
     };
   };
 })();

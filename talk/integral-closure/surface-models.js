@@ -40,13 +40,16 @@ function nodal(d){
 }
 const catalogue=[
  {name:'二次锥面',short:'二次锥',tag:'普通二重点',...veronese(2),
+  note:'二次锥面的坐标环已经整闭，锥顶却仍是奇点。爆破把锥顶展开成一条射影直线。',
   point(t,r,R){return [-.88*r*sin(t),.88*r*cos(t),1.03*r,R*cos(t),R*sin(t),0]}},
  {name:'扭三次曲线锥',short:'扭三次锥',tag:'有理曲线锥',...veronese(3),
+  note:'爆破锥顶后，每条母线的方向对应扭三次曲线上的一个点。',
   point(t,r,R){
    const a=.92*r*cos(t/2),b=.29*r*sin(t/2);
    return [a*cos(t)-b*sin(t),a*sin(t)+b*cos(t),1.15*r*sin(t/2),R*cos(t),R*sin(t),0];
   }},
  {name:'惠特尼伞',short:'惠特尼伞',tag:'沿奇异直线爆破',openLine:true,
+  note:'沿奇异直线爆破，伞面相交的两支分开，在伞尖上方只剩一个点。',
   ring:[ring,'F=x^2-y^2z'],
   main:[T`\pi^*\colon R\longrightarrow\mathbb R[u,v]`,T`(x,y,z)\longmapsto (uv,u,v^2)`],
   point(t,r){
@@ -54,12 +57,14 @@ const catalogue=[
    return [r*v,r,1.48*v*v-.66,v-r*v,0,0];
   }},
  {name:'费马四次曲线锥',short:'费马曲线锥',tag:'例外曲线亏格 3',
+  note:'爆破锥顶后，锥顶的原像是整条费马四次曲线，亏格为 3。',
   ...plane('x^4+y^4-z^4','u^4+v^4-1','1+u^4-v^4'),
   point(t,r,R){
    const a=cos(t),b=sin(t),p=r/Math.pow(a**4+b**4,.25);
    return [p*a,p*b,.92*r,-R*b,R*a,0];
   }},
  {name:'椭圆曲线锥',short:'椭圆曲线锥',tag:'例外曲线亏格 1',
+  note:'穿过锥顶的母线由椭圆曲线参数化。爆破后，这条椭圆曲线就是锥顶的原像。',
   ...plane('y^2z-x^3-xz^2','v^2-u^3-u','v-u^3-uv^2','y'),
   point(t,r,R){
    const a=cos(t/2),b=sin(t/2),x=b*b*a,y=b*sqrt(a**4+b**4),z=a**3;
@@ -67,6 +72,7 @@ const catalogue=[
    return [q*(z-x),1.8*q*x,q*y,R*cos(t),R*sin(t),0];
   }},
  {name:'K3 曲面',short:'K3 曲面',tag:'射影四次曲面的结点解消',...nodal(4),
+  note:'这个四次曲面只有一个结点。爆破后，结点展开成一条光滑二次曲线，所得曲面是 K3 曲面。',
   point(t,r,R){
    // z=w, x=w f cos(t), y=w f sin(t). Solve the quadratic in f²
    // without cancellation. Both real caps close up at w=±1/√2.
@@ -75,18 +81,21 @@ const catalogue=[
    return [2.7*w*f*a,2.7*w*f*b,1.70*w,-R*f*b,R*f*a,0];
   }},
  {name:'尖点柱面',short:'尖点柱面',tag:'沿奇异直线爆破',openLine:true,
+  note:'每个水平截面都是一条尖点曲线。沿奇异直线爆破，同时解消各个截面上的尖点。',
   ring:[ring,'F=y^2-x^3'],
   main:[T`\pi^*\colon R\longrightarrow\mathbb R[t,s]`,T`(x,y,z)\longmapsto(t^2,t^3,s)`],
   point(t,r){
    return [1.42*r*r-.62,r**3,t/PI-1,0,r-r**3,0];
   }},
  {name:'结点三次曲面',short:'有理三次面',tag:'有理曲面',
+  note:'爆破这个三次曲面的结点，所有切方向组成一条光滑二次曲线。',
   ...plane('x^2+y^2-z^2-2xyz','u^2+v^2-1-2ruv','1+u^2-v^2-2ruv'),
   point(t,r,R){
    const z=.83*r,a=cos(t),b=sin(t),f=z/sqrt(1-2*z*a*b);
    return [f*a,f*b,z,-R*b,R*a,0];
   }},
  {name:'A₂ 曲面奇点',short:'A₂ 奇点',tag:'两条例外曲线相交',openLine:true,cross:true,
+  note:'爆破原点后，原点的原像由两条射影直线组成。它们在一点横截相交。',
   ring:[ring,'F=xy-z^3'],
   main:chart('z',T`\mathbb R[u,v]`,'(u^2v,uv^2,uv)'),
   other:[T`\pi_x^*,\ \pi_y^*\colon R\longrightarrow\mathbb R[a,t]`,
@@ -97,6 +106,7 @@ const catalogue=[
    return [u*z,v*z,z,u-u*z,v-v*z,0];
   }},
  {name:'一般型曲面',short:'一般型曲面',tag:'射影五次曲面的结点解消',...nodal(5),
+  note:'这个五次曲面的结点也展开成一条光滑二次曲线，但解消后得到一般型曲面。',
   point(t,r,R){
    // x=s cos(t), y=s sin(t), z=s q. The root connected to q=1
    // at s=0 is simple and bracketed by [0,1.4] on this patch.
