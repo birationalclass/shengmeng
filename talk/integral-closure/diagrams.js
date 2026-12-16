@@ -168,7 +168,7 @@ window.mountDiagram=function(host,kind,initial){
   }
   // Free formulas have no edge. The subring diagram already marks u and v.
   const source=['subring','coeff'].includes(kind)?null:weld(from,line.getPointAtLength(1));
-  const sink=['subring','denominator','basis'].includes(kind)?null:weld(to,line.getPointAtLength(len-1));
+  const sink=['subring','denominator'].includes(kind)?null:weld(to,line.getPointAtLength(len-1));
   const animations=[];
   function stop(){for(const a of animations)a.cancel();animations.length=0}
   function energize(delay){
@@ -412,14 +412,58 @@ window.mountDiagram=function(host,kind,initial){
    if(step===2)note('cutoff',159,105,'假设上界为 4',18,gold);
    panel('total',300,354,357,62,'navy','',at('@alpha_n^n=2','1,@alpha_n,@ldots,@alpha_n^{n-1}','n>m'),23,450);break;
   }
-  case 'basis':
-   panel('longdiv',300,59,492,90,'gold','','g(T)=q(T)f(T)+r(T)',28);
-   edge('sub','M300 104 V178',true,170);label('f',380,141,'f(@alpha)=0',22,gold);
-   reveal('evaluation',300,213,'g(@alpha)=r(@alpha)',29,pine);
-   if(step===2){
-    [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,324,106,82,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,330+i*72));
-   }else panel('poly',300,322,344,83,'navy','',step?'@deg r<d':'f@in@mathbb Z[T]',26,410);
+  case 'basis':{
+   if(step===0){
+    note('integral',300,45,'代数整数的首一方程',20,gold);
+    label('monic',300,99,'F(@alpha)=0,@quad F@in@mathbb Z[T]',28);
+    note('minimal',300,177,'最小多项式整除它',20,gold,170);
+    label('factor',300,231,'F=fh,@quad f,h@in@mathbb Q[T]',28,navy,false,240);
+    reveal('gauss',300,330,'f,h@text{ 首一}@quad@Longrightarrow@quad f,h@in@mathbb Z[T]',26,pine);
+   }else if(step<=4){
+    label('example',300,32,'@alpha=@sqrt{2},@qquad f(T)=T^2-2',25,gold);
+    if(step<=2){
+     // Add the negative multiple in its own row. Keep the first subtraction
+     // mounted while the second one starts directly from its remainder.
+     const row=(id,y,style,terms,lead=-1)=>{
+      const cells=terms.map((term,i)=>'<span'+(i===lead?' class="opposites"':'')+'>'+(term?raw(term):'')+'</span>').join('');
+      inkNode(id,300,y,540,52,'polyRow '+style,cells,26);
+     };
+     label('leading',300,90,step===1?'3T^3@div T^2=3T':'2T^2@div T^2=2',26,pine);
+     const previous=step===2?' complete':'';
+     row('dividend',150,previous,['g','=','3T^3','+2T^2','-5T','+1'],2);
+     row('subtract1',199,'subtract'+previous,['-3Tf','=','-3T^3','','+6T',''],2);
+     row('partial',251,'difference'+previous,['g_1','=','', '2T^2','+T','+1']);
+     if(step===1){
+      label('first',300,338,'g_1=g-3Tf=2T^2+T+1',26,pine,false,360);
+     }else{
+      row('subtract2',300,'subtract',['-2f','=','', '-2T^2','','+4'],3);
+      row('remainder',352,'difference',['r','=','', '','T','+5']);
+     }
+    }else{
+     label('dividendFull',300,107,'g(T)=3T^3+2T^2-5T+1',27);
+     label('decomposition',300,186,'g(T)=(3T+2)(T^2-2)+(T+5)',27);
+     if(step===3){
+      note('quotient',170,270,'商',20,gold);note('rest',430,270,'余式',20,gold);
+      reveal('q',170,320,'q=3T+2',29,pine);reveal('r',430,320,'r=T+5',29,pine);
+     }else{
+      label('zero',300,265,'g(@sqrt2)=(3@sqrt2+2)@underbrace{(2-2)}_{0}+(@sqrt2+5)',25,muted);
+      reveal('eval',300,351,'g(@sqrt2)=@sqrt2+5',30,pine);
+     }
+    }
+   }else if(step===5){
+    note('map',300,40,'代入同态',20,gold);
+    label('phi',300,97,'@varphi:@mathbb Z[T]@longrightarrow@mathbb Z[@alpha],@quad g@longmapsto g(@alpha)',25);
+    label('kernel',300,183,'g(@alpha)=0@iff r(@alpha)=0',28);
+    label('zeroPoly',300,249,'@iff r=0@iff g@in(f)',28);
+    reveal('ker',300,343,'@ker@varphi=(f)',31,pine);
+   }else{
+    note('unique',300,48,'每个元素都有唯一的整数系数表示',20,gold);
+    label('poly',300,122,'a_0+a_1@alpha+@cdots+a_{d-1}@alpha^{d-1}',29);
+    [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,227,106,74,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,160+i*85));
+    reveal('quadratic',300,342,'@mathbb Z[@sqrt2]=@mathbb Z@oplus@mathbb Z@sqrt2',29,pine);
+   }
    break;
+  }
   case 'integers':
    panel('a',88,182,134,104,'mist','整数','@mathbb Z',28);
    panel('b',300,182,149,104,'gold','添加整元','R',28);

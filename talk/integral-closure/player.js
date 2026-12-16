@@ -16,6 +16,11 @@ const lastCue=pages.map(p=>p.steps.length?window.formalStatements[p.id].join('¦
 let cue=0;
 const math=(x,displayMode=false)=>katex.renderToString(x,{displayMode,strict:false,throwOnError:true});
 const tex=text=>text.split('$').map((part,i)=>i%2?math(part):part).join('');
+// A clause can introduce a displayed formula without adding a reading cue.
+function typeset(line){
+ const [prose,equation]=line.split('§');
+ return tex(prose)+(equation?math(equation,true):'');
+}
 const icons=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
 $('#chapters').innerHTML=chapters.map((name,n)=>'<button data-page="'+starts[n]+'"><span>'+icons[n]+'</span> '+name+'</button>').join('');
 const outline=pages.map((p,i)=>{
@@ -54,17 +59,17 @@ function slide(p){
  const formal=clauses.map((clause,index)=>{
   const item=featured&&clause.match(/^（(i{1,3})）(.+)$/);
   if(item)return '<div class="clause numbered readingPart" data-clause="'+(index+1)+'"><span class="ordinal">('+item[1]+')</span><span>'+tex(item[2])+'</span></div>';
-  const line=clause.startsWith('§')?math(clause.slice(1),true):tex(clause);
-  return '<div class="clause readingPart" data-clause="'+(index+1)+'">'+line+'</div>';
+  const target=p.id==='basis'?p.steps.length-1+index:index+1;
+  return '<div class="clause readingPart" data-clause="'+target+'">'+typeset(clause)+'</div>';
  }).join('');
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
  const details=p.steps.map((line,j)=>{
-  const [prose,equation]=line.split('§');
   let label='';
-  if(board)label='<strong class="proofLabel">'+['写出矩阵','左乘伴随矩阵','得到首一方程'][j]+'</strong>';
+  if(p.id==='basis')label='<strong class="proofLabel">'+['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'][j]+'</strong>';
+  else if(board)label='<strong class="proofLabel">'+['写出矩阵','左乘伴随矩阵','得到首一方程'][j]+'</strong>';
   else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
   else if(j===0 && !clauses.length)label='<strong class="proofLabel">'+(firstStepLabels[p.id]||'证明')+'</strong>';
-  return '<div class="proof"><div>'+label+tex(prose)+(equation?math(equation,true):'')+'</div></div>';
+  return '<div class="proof"><div>'+label+typeset(line)+'</div></div>';
  }).join('');
  const intro=board?'<div class="proofIntro"><h2>定理 2.2 的证明　'+math('\\mathrm{(iii)}\\Rightarrow\\mathrm{(i)}')+'</h2><div>'+tex(hypothesis)+'</div></div>':
   '<div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+opening+'</div>'+formal+'</div>';
@@ -82,7 +87,7 @@ function attachFigure(p){
 }
 function bindFigures(host,k){
  // Link diagram panes back to the clauses they illustrate.
- const links={test:['top','left','right'],field:['r','b','qb'],matrix:['system','target','answer'],route:['value0','value1','value2'],coeff:['term1','token0','coefficients'],integers:['a','b','c'],basis:['longdiv','evaluation','poly'],criterion:['ring','closure','sign']};
+ const links={test:['top','left','right'],field:['r','b','qb'],matrix:['system','target','answer'],route:['value0','value1','value2'],coeff:['term1','token0','coefficients'],integers:['a','b','c'],criterion:['ring','closure','sign']};
  host.querySelectorAll('[data-mark]').forEach(el=>{
   const j=links[k]?.indexOf(el.dataset.mark);
   if(j>=0){el.dataset.jump=String(j+1);el.classList.add('coupled')}
@@ -117,9 +122,10 @@ function synchronize(p,newPage,oldStep){
  if(newPage||docking)sheet.classList.toggle('docking',docking);
  host.inert=!opened;host.setAttribute('aria-hidden',String(!opened));
  page.querySelectorAll('.readingPart').forEach((el,j)=>el.classList.toggle('pending',!opened&&j>cue));
- page.querySelectorAll('.clause').forEach((el,j)=>{
-  el.classList.toggle('selected',j+1===step);
-  if(opened){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-pressed',String(j+1===step))}
+ page.querySelectorAll('.clause').forEach(el=>{
+  const selected=Number(el.dataset.clause)===step;
+  el.classList.toggle('selected',selected);
+  if(opened){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-pressed',String(selected))}
   else{el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-pressed')}
  });
  page.querySelectorAll('.proof').forEach((el,j)=>{

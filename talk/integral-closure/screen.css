@@ -75,7 +75,8 @@ article .katex-display .katex{font-size:1.14em}
 .mainTheorem .hypothesis{font-weight:400}
 .mainTheorem .clause.numbered{display:grid;grid-template-columns:2.3em minmax(0,1fr);column-gap:.32em;padding-block:.23em}
 .mainTheorem .numbered>span:last-child{text-wrap:balance}
-.mainTheorem .numbered .katex{display:inline-block;white-space:nowrap}
+/* Keep an inline expression on the same line, including across KaTeX atoms. */
+article .katex:not(.katex-display > .katex){display:inline-block;white-space:nowrap;overflow-wrap:normal}
 .mainTheorem .ordinal{font-family:Georgia,serif;color:#684414;text-align:center}
 .stepLabel{font-weight:650;color:#ffdc90;letter-spacing:.025em;white-space:nowrap;padding-right:.56em;border-right:1px solid #ffdc9080;margin-right:.54em}
 .proofLabel{font-weight:650;color:#7c4f17;white-space:nowrap;margin-right:.68em}
@@ -143,6 +144,16 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .conductor{transition:opacity .55s ease;pointer-events:none}
 .inscription{line-height:1.25;white-space:nowrap;position:absolute;transform:translate(-50%,-50%);transition:left .64s var(--ease),top .64s var(--ease),color .34s ease}
 .inscription .katex{font-size:1em}
+.polyRow .inkContent{display:grid;grid-template-columns:21% 6% 19% 20% 18% 16%;height:100%;align-items:center;text-align:center}
+.polyRow .inkContent>span:first-child{text-align:right;padding-right:.5em}
+.polyRow .opposites,.polyRow.complete.difference .inkContent>span:nth-child(4){color:#945010;position:relative}
+.polyRow .opposites:after,.polyRow.complete.difference .inkContent>span:nth-child(4):after{content:"";position:absolute;inset:50% 6% auto;height:1.6px;background:#ae641c;transform:rotate(-13deg);animation:cancelTerm .72s var(--ease) 1.25s backwards}
+.polyRow.subtract .inkContent>span{animation:reveal .78s var(--ease) .47s backwards}
+.polyRow.difference{color:var(--green);border-top:1px solid #b09970}
+.polyRow.difference .inkContent>span{animation:reveal .85s var(--ease) 1.99s backwards}
+.polyRow.complete .opposites:after,.polyRow.complete .inkContent>span{animation:none}
+.inscription[data-mark="first"] .inkContent>span{display:inline-block;animation:reveal .88s var(--ease) 2.62s backwards}
+@keyframes cancelTerm{from{transform:rotate(-13deg) scaleX(0)}}
 .inscription.free{font-weight:500}
 .inscription.plaque{display:grid;place-items:center;border-radius:1.85cqw;border:1px solid transparent;text-align:center;isolation:isolate;transition:background-color .35s,color .48s,box-shadow .4s,border-color .5s}
 .inkCap{font-weight:600;font-size:3.04cqw;line-height:1.35;margin-bottom:.3em;letter-spacing:.02em;transition:color .5s}

@@ -103,9 +103,13 @@ add('finiteness','整扩张与有限扩张的边界','定理 3.6',3,'tower',
 );
 add('basis','添加一个代数整数','命题 4.2',3,'basis',
  s`设 $\alpha$ 为代数整数，$f$ 为它在 $\mathbb Q$ 上的首一最小多项式，$d=\deg f$。`,
- s`$f$ 整除一个整系数首一多项式。由高斯引理，$f\in\mathbb Z[T]$。`,
- s`用首一的 $f$ 除 $g\in\mathbb Z[T]$，余式仍有整数系数。代入 $\alpha$ 后只剩余式。§g(\alpha)=a_0+\cdots+a_{d-1}\alpha^{d-1}.`,
- s`由最小性，余式在 $\alpha$ 处为零时必为零多项式。故代入同态的核是 $(f)$，且 $1,\alpha,\ldots,\alpha^{d-1}$ 构成一组 $\mathbb Z$ 基。§\mathbb Z[\alpha]=\bigoplus_{i=0}^{d-1}\mathbb Z\alpha^i.`
+ s`$\alpha$ 是代数整数，故有首一的 $F\in\mathbb Z[T]$ 使 $F(\alpha)=0$。最小多项式 $f$ 在 $\mathbb Q[T]$ 中整除 $F$。由高斯引理，首一因子 $f$ 也在 $\mathbb Z[T]$ 中。`,
+ s`设 $g\in\mathbb Z[T]$ 的首项为 $a_nT^n$，$n\ge d$。因 $f$ 的首项是 $T^d$，用 $a_nT^{n-d}$ 乘 $f$ 就得到相同的首项。两式相减，首项抵消。§g_1=g-a_nT^{n-d}f.`,
+ s`$a_n$ 是整数，$f$ 的系数也都是整数，故 $g_1$ 仍是整系数多项式。若 $g_1\ne0$，则 $\deg g_1<n$。次数仍不低于 $d$ 时，重复这一步。`,
+ s`次数逐次下降，故有限步后余式为零或次数小于 $d$。把各步乘在 $f$ 前的单项式相加得到商 $q$。若无需消项，就取 $q=0$，$r=g$。§g=qf+r,\qquad q,r\in\mathbb Z[T].`,
+ s`代入 $T=\alpha$。由 $f(\alpha)=0$，整项 $q(\alpha)f(\alpha)$ 消失。余式只含次数小于 $d$ 的幂，故§g(\alpha)=r(\alpha)=a_0+a_1\alpha+\cdots+a_{d-1}\alpha^{d-1}.`,
+ s`代入同态 $\varphi:g\mapsto g(\alpha)$ 的像是 $\mathbb Z[\alpha]$。若 $g(\alpha)=0$，则 $r(\alpha)=0$。由 $f$ 的最小性，必有 $r=0$，故 $g=qf$。反之，$f$ 的倍式都在核中。由环同态基本定理得§\mathbb Z[T]/\ker\varphi=\mathbb Z[T]/(f)\cong\mathbb Z[\alpha].`,
+ s`若下面的整数线性组合为零，就得到一个次数小于 $d$ 的多项式在 $\alpha$ 处取零值。由最小性，它只能是零多项式。因此表示唯一。§\sum_{i=0}^{d-1}b_i\alpha^i=0\ \Longrightarrow\ b_0=\cdots=b_{d-1}=0.`
 );
 add('integers','数域中的整数环','命题 4.3',3,'integers',
  s`设 $\alpha$ 为代数整数，$R=\mathbb Z[\alpha]$。把 $\mathbb Q(\alpha)$ 中的全体代数整数记作 $\mathcal O_{\mathbb Q(\alpha)}$。`,

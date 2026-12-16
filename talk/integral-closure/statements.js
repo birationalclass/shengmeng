@@ -10,7 +10,7 @@ window.formalStatements = {
  closure:[
   '设 $R$ 是域 $L$ 的子环。$R$ 在 $L$ 中的整闭包为',
   '§\\bar R^{\\,L}=\\{u\\in L:u\\text{ 在 }R\\text{ 上整}\\}.',
-  '取 $L=Q(R)$，即 $R$ 的分式域，简记 $\\bar R=\\bar R^{\\,Q(R)}$。',
+  '取 $L$ 为 $R$ 的分式域 $Q(R)$，简记为§\\bar R=\\bar R^{\\,Q(R)}.',
   '若 $\\bar R=R$，则称 $R$ 为整闭整环。'
  ],
  fractions:[
