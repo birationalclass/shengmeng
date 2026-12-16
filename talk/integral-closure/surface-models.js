@@ -4,17 +4,17 @@
 (() => {
 'use strict';
 const {cos,sin,sqrt,PI}=Math, tau=2*PI, T=String.raw;
-const ring=T`R=\mathbb R[x,y,z]/(F)`;
-const poly=T`\mathbb R[r,u,v]`;
+const quotient=(variables,relation)=>T`\dfrac{\mathbb R[`+variables+']}{('+relation+')}';
+const ring=relation=>['R='+quotient('x,y,z',relation)];
 const xyz='(x,y,z)';
-const chart=(key,target,image,eq='')=>[
- T`\pi_{`+key+T`}^*\colon R\longrightarrow `+target,
- xyz+T`\,\longmapsto\,`+image,eq
-].filter(Boolean);
-const plane=(F,U,V,second='x')=>({
- ring:[ring,'F='+F],
- main:chart('z',poly+'/(G)','(ru,rv,r)','G='+U),
- other:chart(second,poly+'/(H)',second==='x'?'(r,ru,rv)':'(ru,r,rv)','H='+V)
+const chart=(key,target,image)=>[
+ T`\pi_{`+key+T`}^*\colon R\to `+target,
+ xyz+T`\,\longmapsto\,`+image
+];
+const plane=(relation,main,other,second='x')=>({
+ ring:ring(relation),
+ main:chart('z',quotient('r,u,v',main),'(ru,rv,r)'),
+ other:chart(second,quotient('r,u,v',other),second==='x'?'(r,ru,rv)':'(ru,r,rv)')
 });
 function veronese(n){
  const term=n===2?'u^{2-i}v^i':'u^{3-i}v^i';
@@ -50,7 +50,7 @@ const catalogue=[
   }},
  {name:'惠特尼伞',short:'惠特尼伞',tag:'沿奇异直线爆破',openLine:true,
   note:'沿奇异直线爆破，伞面相交的两支分开，在伞尖上方只剩一个点。',
-  ring:[ring,'F=x^2-y^2z'],
+  ring:ring('x^2-y^2z'),
   main:[T`\pi^*\colon R\longrightarrow\mathbb R[u,v]`,T`(x,y,z)\longmapsto (uv,u,v^2)`],
   point(t,r){
    const v=t/PI-1;
@@ -82,7 +82,7 @@ const catalogue=[
   }},
  {name:'尖点柱面',short:'尖点柱面',tag:'沿奇异直线爆破',openLine:true,
   note:'每个水平截面都是一条尖点曲线。沿奇异直线爆破，同时解消各个截面上的尖点。',
-  ring:[ring,'F=y^2-x^3'],
+  ring:ring('y^2-x^3'),
   main:[T`\pi^*\colon R\longrightarrow\mathbb R[t,s]`,T`(x,y,z)\longmapsto(t^2,t^3,s)`],
   point(t,r){
    return [1.42*r*r-.62,r**3,t/PI-1,0,r-r**3,0];
@@ -96,7 +96,7 @@ const catalogue=[
   }},
  {name:'A₂ 曲面奇点',short:'A₂ 奇点',tag:'两条例外曲线相交',openLine:true,cross:true,
   note:'爆破原点后，原点的原像由两条射影直线组成。它们在一点横截相交。',
-  ring:[ring,'F=xy-z^3'],
+  ring:ring('xy-z^3'),
   main:chart('z',T`\mathbb R[u,v]`,'(u^2v,uv^2,uv)'),
   other:[T`\pi_x^*,\ \pi_y^*\colon R\longrightarrow\mathbb R[a,t]`,
    T`\pi_x^*\colon (x,y,z)\mapsto(a,a^2t^3,at)`,

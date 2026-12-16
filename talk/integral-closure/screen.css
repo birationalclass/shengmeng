@@ -398,9 +398,10 @@ button.idealTag:hover:not(:disabled),button.idealTag[aria-pressed=true]{color:#1
 .resolution.finished .resolutionNote{margin-top:.65em;line-height:1.53}
 .resolution.finished .curveInfo{margin-top:.56em}
 .resolution .caption .katex{white-space:nowrap;font-size:1.06em}
-.resolution .caption .coneInfo>div+div{font-size:.94em}
+.resolution .caption :is(.coneInfo,.blowMap,.curveInfo) .katex{display:inline-block}
+.resolution .caption :is(.blowMap,.curveInfo)>div:has(.mfrac)+div{margin-top:.36em}
 .blowMap>div:nth-child(2){color:#166358}
-.blowMap>div:nth-child(3),.curveInfo>div:nth-child(3){font-size:.92em}
+.curveInfo>div:nth-child(3){font-size:.92em}
 .curveInfo{margin:.88em 0 .21em;font-size:.86em;color:#80858a}
 .resolution .caption .curveInfo .katex{color:inherit}
 .resolution .caption .indexBound{margin-top:.52em}
