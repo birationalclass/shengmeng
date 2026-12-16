@@ -3,7 +3,7 @@ window.lesson = (() => {
 const pages=[];
 const add=(id,title,ref,min,fig,lead,...steps)=>pages.push({id,title,ref,min,fig,lead,steps});
 const s=String.raw;
-add('start','整闭包与有限扩张','代数学 I',1,'cover','');
+add('start','整闭整环','代数学 I',1,'cover','');
 add('integral','整元与首一方程','定义 1.1',3,'powers',
  s`本讲只讨论交换整环，子环与原环有相同的单位元。设 $R\subseteq S$，取 $u\in S$。`,
  s`若存在 $d\ge1$ 及 $a_i\in R$，使得§u^d+a_{d-1}u^{d-1}+\cdots+a_0=0`,
@@ -141,52 +141,16 @@ add('valuation-ring','同阶的元素与单位','备注 4.5 · 离散赋值环',
  s`取 $s=\sqrt{-3}$，$\omega=(1+s)/2$，$B=\mathbb Z[\omega]$。在 $R=\mathbb Z[s]=\mathbb Z+2B$ 中取极大理想§\mathfrak m=(2,1+s)=2B,\quad R/\mathfrak m\simeq\mathbb F_2.`,
  s`按 $\mathfrak m$ 的幂计算，$2$ 与 $1+s$ 同为一阶。但 $\omega$ 与 $\omega^{-1}=1-\omega$ 均不在 $R_{\mathfrak m}$ 中。赋值环必含二者之一，故 $R_{\mathfrak m}$ 不是赋值环。`
 );
-add('cusp-ring','尖点曲线的坐标环','实例二 · 环同构',2,'parity',
- s`记 $x,y$ 为 $X,Y$ 在商环 $R$ 中的像。`,
- s`因 $(t^3)^2=(t^2)^3$，代入给出环同态。像含 $t^2,t^3$，故为满射。§\varphi(F(x,y))=F(t^2,t^3).`,
- s`由 $y^2=x^3$，每个元素可写成 $A(x)+yB(x)$。其像 $A(t^2)+t^3B(t^2)$ 的两项分别只含偶次幂和奇次幂，和为零必有 $A=B=0$。故 $\varphi$ 是同构。§R\xrightarrow{\ \sim\ }\mathbb R[t^2,t^3].`
+add('cusp-ring','尖点曲线的正规化','实例二 · 坐标环',7,'cuspLift','',
+ s`$O=(0,0)$§y^2=x^3,\qquad \mathfrak m_O=(x,y).`,
+ s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}B=\bar R=\mathbb R[t],\quad x=t^2,\quad y=tx.\\[.3em]\nu:(a^2,a^3,a)\longmapsto (a^2,a^3).\end{gathered}`,
+ s`尖点上方只有一个实点 $Q_0$。`
 );
-add('cusp-normal','添入分式得到整闭包','实例二 · 整闭包',3,'cuspNormal',
- s`在 $R=\mathbb R[t^2,t^3]$ 中，记 $x=t^2$，$y=t^3$。`,
- s`$R$ 中没有一次项，故 $t\notin R$。但 $x\ne0$，所以 $t=y/x\in Q(R)$。结合 $R\subseteq\mathbb R[t]$，得§Q(R)=\mathbb R(t).`,
- s`$t$ 满足首一方程 $T^2-x=0$，在 $R$ 上整。按奇偶次幂分组，得有限扩张§B=R[t]=R+Rt=\mathbb R[t].`,
- s`域上的一元多项式环是唯一分解整环，故 $B$ 整闭。由判别法 3.5，§\overline{\mathbb R[t^2,t^3]}=\mathbb R[t].`
+add('node-ring','结点曲线的正规化','实例三 · 坐标环',8,'nodeLift','',
+ s`$O=(0,0)$§y^2=x^2(x+1),\qquad \mathfrak m_O=(x,y).`,
+ s`在 $x\ne 0$ 处添坐标 $t=y/x$，再取闭包。§\begin{gathered}B=\bar R=\mathbb R[t],\quad x=t^2-1,\quad y=tx.\\[.3em]\nu:(x,y,t)\longmapsto(x,y).\end{gathered}`,
+ s`结点上方的 $Q_{-1},Q_1$ 都映到 $O$。`
 );
-add('cusp','整闭包对应的几何映射','实例二 · 尖点曲线',3,'cusp',
- s`由坐标环的包含得到参数映射。`,
- s`包含 $R\subseteq\bar R=\mathbb R[t]$ 把 $x,y$ 写成 $t$ 的多项式。反过来，给定实数 $t$，就得到曲线上的点§\nu(t)=(t^2,t^3).`,
- s`当 $x\ne0$ 时，可由 $t=y/x$ 恢复参数。原点上方也只有一个点，因为 $t^2=0$ 只能有 $t=0$。§\nu^{-1}(0,0)=\{0\}.`,
- s`当 $t$ 从两侧趋于 $0$，割线斜率都趋于 $0$，两侧有同一条切线。§y/x=t\ \longrightarrow\ 0.`
-);
-add('node-ring','第二个商环及其整闭包','实例三 · 坐标环与整闭包',2,'nodeAlgebra',
- s`设 $x,y$ 为 $X,Y$ 在商环中的剩余类。`,
- s`代入后关系式成立。按 $Y$ 降次，余式为 $A(X)+YB(X)$。代入后两项分别只含偶次幂和奇次幂。和为零必有 $A=B=0$，故代入给出单射。`,
- s`因 $x\ne0$，有 $t=y/x\in Q(R)$。又 $R\subseteq\mathbb R[t]$，故 $Q(R)=\mathbb R(t)$。`,
- s`由首一方程 $t^2=x+1$ 降次，$R[t]=R+Rt$ 在 $R$ 上有限。又 $\mathbb R[t]$ 是唯一分解整环，故整闭。由判别法 3.5 得 $\bar R=\mathbb R[t]$。`
-);
-add('node-values','原环里的多项式不能区分两个参数','实例三 · 两点取值',2,'values',
- s`在 $\mathbb R[t]$ 中识别 $R$。`,
- s`$x=t^2-1$ 和 $y=tx$ 在 $\pm1$ 处都取零值。因此每个 $F\in R$ 在这两点取值相同。`,
- s`由 $t^2=x+1$，每个多项式都能写成 $A(x)+tB(x)$。乘以 $x$ 后得到 $xA(x)+yB(x)\in R$，故§R=\mathbb R+(t^2-1)\mathbb R[t].`,
- s`若 $F(-1)=F(1)=c$，则 $F-c$ 被 $t^2-1$ 整除，故 $F\in R$。而 $t$ 在两点取值不同，所以 $t\in\bar R\setminus R$。`
-);
-add('node','结点的两条分支','实例三 · 结点曲线',2,'node',
- s`由坐标环的包含得到参数映射。`,
- s`将环包含 $R\subseteq\mathbb R[t]$ 中的 $x,y$ 同时在实数 $t$ 处取值，得到§\nu(t)=(t^2-1,t(t^2-1)).`,
- s`原点要求 $t^2-1=0$。参数轴上的两个点对应同一个原点。§\nu(-1)=\nu(1)=(0,0).`,
- s`沿两支趋近原点，$y/x=t$ 分别趋于 $-1$ 和 $1$。两条切线不同。§y=-x,\qquad y=x.`
-);
-add('node-normal','正规化与极大理想的原像','实例三 · 正规化',3,'nodeNormal',
- s`结点曲线的正规化以 $t$ 为参数。`,
- s`点 $Q_a=(x_0,y_0,a)$ 投影到 $P=(x_0,y_0)$。两点分别对应极大理想§\mathfrak n_a=(t-a),\qquad\mathfrak m_P=(x-x_0,y-y_0).`,
- s`$\varphi(x)=t^2-1$，$\varphi(y)=t(t^2-1)$。对 $F\in R$，§F\in\varphi^{-1}(\mathfrak n_a)\iff\varphi(F)(a)=0\iff F(P)=0.`,
- s`$\nu^{-1}(O)=\{Q_1,Q_{-1}\}$。两极大理想的原像相同。§\varphi^{-1}((t-1))=\varphi^{-1}((t+1))=(x,y).`
-);
-add('compare','同一个整闭包，不同的奇点','第二课时 · 归纳',2,'compare',
- s`两个坐标环都嵌入 $\mathbb R[t]$，都可添入同一个分式 $t=y/x$。`,
- s`尖点处的函数缺少一次项。添入参数后，原点上方仍只有一个点。§F'(0)=0\qquad(t=0)`,
- s`结点处的函数无法区分两个参数。添入参数后，原点上方有两个点。§F(-1)=F(1)\qquad(t=-1,1)`,
- s`两次计算都用到同一判别法。先在分式域内找到整元，再证明添入它所得的环整闭。§\bar R=R[t]=\mathbb R[t].`
-);
+add('resolution','曲面奇点的解消','尾声',4,'resolution','');
 return pages;
 })();

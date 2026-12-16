@@ -87,12 +87,6 @@ window.formalStatements = {
   '§\\alpha=\\beta q+r,\\qquad N(r)\\le\\tfrac34N(\\beta).',
   '因此 $B$ 是欧几里得整环，且 $B=\\bar R$。'
  ],
- cusp:[
-  '设 $C$ 为实平面曲线 $y^2=x^3$。下列映射给出参数化。',
-  '§\\nu(t)=(t^2,t^3),\\quad t\\in\\mathbb R.',
-  '当 $x\\ne 0$ 时，$t=y/x$。尖点 $O=(0,0)$ 只有一个原像 $t=0$。',
-  '曲线在 $O$ 处的切线为 $y=0$。'
- ],
  valuation:[
   '设 $K$ 为数域，$\\mathfrak p$ 为 $\\mathcal O_K$ 的非零素理想。约定 $\\mathfrak p^0=\\mathcal O_K$。对非零的 $a,b\\in\\mathcal O_K$，定义§\\begin{gathered}v_{\\mathfrak p}(a)=\\max\\{n\\in\\mathbb Z_{\\ge 0}\\mid a\\in\\mathfrak p^n\\},\\\\[.32em]v_{\\mathfrak p}(a/b)=v_{\\mathfrak p}(a)-v_{\\mathfrak p}(b),\\quad v_{\\mathfrak p}(0)=+\\infty.\\end{gathered}'
  ],
@@ -100,39 +94,9 @@ window.formalStatements = {
   '设 $v$ 是域 $K$ 上的离散赋值，$A=\\{x\\in K\\mid v(x)\\ge 0\\}$ 是它的赋值环。对 $a,b\\in K^\\times$，有§v(a)=v(b)\\iff a/b\\in A^\\times.'
  ],
  'cusp-ring':[
-  '设 $R=\\mathbb R[X,Y]/(Y^2-X^3)$，记 $x,y$ 为 $X,Y$ 在 $R$ 中的像。定义环同态§\\begin{gathered}\\varphi:R\\longrightarrow\\mathbb R[t^2,t^3],\\\\[.3em]x\\longmapsto t^2,\\qquad y\\longmapsto t^3.\\end{gathered}'
- ],
- 'cusp-normal':[
-  '在 $R=\\mathbb R[t^2,t^3]$ 中记 $x=t^2$，$y=t^3$。',
-  '§t=y/x\\in Q(R),\\qquad Q(R)=\\mathbb R(t).',
-  '$t^2=x$，故 $t$ 在 $R$ 上整。',
-  '§\\bar R=R[t]=R+Rt=\\mathbb R[t].'
- ],
- node:[
-  '设 $C$ 为实平面曲线 $y^2=x^2(x+1)$。下列映射给出参数化。',
-  '§\\nu(t)=(t^2-1,\\ t(t^2-1)).',
-  '结点 $O=(0,0)$ 恰有两个原像 $t=-1$ 和 $t=1$。',
-  '两条分支在 $O$ 处的切线分别为 $y=-x$ 和 $y=x$。'
+  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^3)\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2,t^3]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2,\\qquad y\\longmapsto t^3\\end{gathered}'
  ],
  'node-ring':[
-  '记 $x,y$ 为 $X,Y$ 在下列商环中的剩余类。§R=\\mathbb R[X,Y]/\\bigl(Y^2-X^2(X+1)\\bigr).',
-  '由 $x\\mapsto t^2-1$，$y\\mapsto t(t^2-1)$ 得§R\\simeq\\mathbb R[t^2-1,t(t^2-1)].',
-  '§Q(R)=\\mathbb R(t),\\qquad t=y/x.',
-  '§\\bar R=R[t]=R+Rt=\\mathbb R[t].'
- ],
- 'node-values':[
-  '设 $x=t^2-1$，$y=tx$，$R=\\mathbb R[x,y]$。',
-  '若 $F\\in R$，则 $F(-1)=F(1)$。',
-  '§R=\\mathbb R+(t^2-1)\\mathbb R[t].',
-  '§R=\\{F\\in\\mathbb R[t]:F(-1)=F(1)\\}.'
- ],
- 'node-normal':[
-  '设 $C$ 为结点曲线，$R=\\mathbb R[C]$，$B=\\bar R=\\mathbb R[t]$。用 $Q_a$ 表示正规化曲线上参数为 $a$ 的点。§\\begin{aligned}\\nu:\\widetilde C&\\longrightarrow C,\\quad Q_a\\longmapsto(a^2-1,a(a^2-1)),\\\\[.35em]\\varphi=\\nu^*:R&\\hookrightarrow B,\\quad F\\longmapsto F\\circ\\nu.\\end{aligned}'
- ],
- compare:[
-  '在 $\\mathbb R[t]$ 中，尖点与结点的坐标环分别为',
-  '§R_{\\text{尖}}=\\{F\\in\\mathbb R[t]:F^{\\prime}(0)=0\\},',
-  '§R_{\\text{结}}=\\{F\\in\\mathbb R[t]:F(-1)=F(1)\\}.',
-  '它们的分式域同为 $\\mathbb R(t)$，整闭包同为 $\\mathbb R[t]$。'
+  '记 $x,y$ 为 $X,Y$ 在商环中的像。§\\begin{gathered}R=\\mathbb R[X,Y]/(Y^2-X^2(X+1))\\\\[.38em]\\varphi:R\\xrightarrow{\\sim}\\mathbb R[t^2-1,t(t^2-1)]\\subset\\mathbb R[t]\\\\[.3em]x\\longmapsto t^2-1,\\qquad y\\longmapsto t(t^2-1)\\end{gathered}'
  ]
 };

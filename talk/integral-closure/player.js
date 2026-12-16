@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=sel=>document.querySelector(sel), pages=window.lesson, menu=$('#menu'),page=$('#page');
-const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线的整闭包'];
+const chapters=['整元与整闭包','有限扩张','整性与整闭性','代数整数','整闭性在数论中的优势','曲线与曲面'];
 const starts=['integral','finite','subring','basis','valuation','cusp-ring'].map(id=>pages.findIndex(p=>p.id===id));
 const pause=pages.findIndex(p=>p.id==='pause');
 const period=k=>k===pause?1:k>pause?2:0;
@@ -38,17 +38,17 @@ function toc(){
 $('#close').onclick=()=>menu.close();$('#toc').onclick=toc;
 menu.addEventListener('click',e=>{if(e.target===menu){const r=menu.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()}});
 function cover(p){
+ if(p.fig==='resolution'){graph=window.mountResolution(page);return}
  const br=p.id==='pause';
- page.innerHTML='<section class="cover"><div class="kicker">'+(br?'代数学 I　 ·　 整闭包与有限扩张':'华东师范大学　 ·　 代数学 I　 ·　 第 21 次课')+
- '</div><h1>'+p.title+'</h1><div class="en">'+(br?'Intermission':'Integral Closure and Finite Extensions')+'</div><canvas id="knot" aria-hidden="true"></canvas><div class="signature"></div><h2>'+(br?'下节课':'孟　晟')+'</h2><div class="info">'+(br?'整闭包的判别、二次整数环与曲线':'2026 年 12 月 17 日　 ·　 闵四教 221')+'</div></section>';
+ page.innerHTML='<section class="cover"><div class="kicker">'+(br?'代数学 I　 ·　 整闭整环':'华东师范大学　 ·　 代数学 I　 ·　 第 21 次课')+
+ '</div><h1>'+p.title+'</h1><div class="en">'+(br?'Intermission':'Integrally Closed Domains')+'</div><canvas id="knot" aria-hidden="true"></canvas><div class="signature"></div><h2>'+(br?'下节课':'孟　晟')+'</h2><div class="info">'+(br?'整闭包的判别、二次整数环与曲线':'2026 年 12 月 17 日　 ·　 闵四教 221')+'</div></section>';
  graph=mountFrontispiece($('#knot'),br);
 }
 const mobile=matchMedia('(max-width:760px) and (orientation:portrait)');
 // A consequence or an example in the lower panel is distinct from the
 // numbered statement that stays on screen throughout the explanation.
 const lastStepLabels={
- integral:'降次',closure:'定义 1.3',finite:'反例',route:'整性传递',norm:'判别',
- cusp:'切线',node:'切线',compare:'归纳'
+ integral:'降次',closure:'定义 1.3',finite:'反例',route:'整性传递',norm:'判别'
 };
 const proofLabels={
  fractions:['证明','反向包含','结论'],ufd:['证明','素因子','消去分母'],
@@ -61,14 +61,40 @@ const proofLabels={
  finiteness:['适用范围','反例','反证'],
  basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
  integers:['证明','反向包含','有限性'],
- valuation:['整元','分式','扩展事实'],'valuation-ring':['单位','非整闭环','反例'],
- 'cusp-ring':['满射','单射'],'cusp-normal':['分式域','整性','整闭包'],
- 'node-normal':['点与理想','取原像','结点'],
- 'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']
+ valuation:['整元','分式','扩展事实'],'valuation-ring':['单位','非整闭环','反例']
 };
+// Work in hundredths so an ideal displayed for a decimal slider value is exact.
+window.syncCurveIdeals=(sheet,kind,a)=>{
+ const out=sheet.querySelector('.idealReadout'),k=Math.round(100*a);
+ if(!out||out.dataset.a===String(k/100))return;
+ const node=kind==='nodeLift',u=k*k-(node?10000:0),x=u/10000,y=k*u/1e6;
+ const gen=(v,n)=>v+(n>0?'-'+n:n<0?'+'+(-n):'');
+ const n='('+gen('t',k/100)+')',m='('+gen('x',x)+','+gen('y',y)+')';
+ Object.assign(out.dataset,{a:k/100,n,m});
+ const source='Q_{'+k/100+'}',target=u?'P=('+x+','+y+')':'O=(0,0)';
+ out.querySelector('.pointMap').innerHTML=math(source+String.raw`\ \xmapsto{\nu}\ `+target);
+ out.querySelector('.sourceIdeal').innerHTML=math(String.raw`\mathfrak n_{`+k/100+'}='+n+String.raw`\subset B`);
+ out.querySelector('.imageIdeal').innerHTML=math(String.raw`(\nu^*)^{-1}(\mathfrak n_{`+k/100+'})='+String.raw`\mathfrak m_`+(u?'P':'O')+'='+m+String.raw`\subset R`);
+ for(const row of out.querySelectorAll('.changing')){
+  const expr=row.firstElementChild;
+  expr.style.fontSize='';
+  const w=expr.getBoundingClientRect().width;
+  if(w>row.clientWidth&&row.clientWidth>0)expr.style.fontSize=(1.08*(row.clientWidth-3)/w)+'em';
+ }
+};
+function curveReadout(p){
+ const node=p.fig==='nodeLift';
+ const pullback=String.raw`\nu^*:R\hookrightarrow B=\bar R=\mathbb R[t]`;
+ return '<div class="proof"><div class="idealReadout" aria-live="off">'+
+ '<div class="contraction"><strong class="proofLabel">极大理想的原像</strong>'+math(pullback)+'</div>'+
+ '<div class="pointMap changing"></div>'+
+ '<div class="sourceIdeal changing"></div>'+
+ '<div class="imageIdeal changing"></div>'+
+ '<div class="fiberNote">'+(node?math(String.raw`(\nu^*)^{-1}((t-1))=(\nu^*)^{-1}((t+1))=(x,y)`):math(String.raw`(\nu^*)^{-1}((t))=(x,y)`))+'</div></div></div>';
+}
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
- const board=p.id==='determinant';
+ const board=p.id==='determinant',geometry=['cuspLift','nodeLift'].includes(p.fig);
  const theorem=Object.hasOwn(proofLabels,p.id)||/^(定理|判别法|引理|命题)/.test(p.ref);
  const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
  const opening=hypothesis.split('¦').map(part=>'<span class="readingPart">'+typeset(part)+'</span>').join('');
@@ -80,6 +106,7 @@ function slide(p){
  }).join('');
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
  const details=p.steps.map((line,j)=>{
+  if(geometry)return j===2?curveReadout(p):'<div class="proof"><div><strong class="proofLabel">'+(j?'正规化':'奇异点')+'</strong>'+typeset(line)+'</div></div>';
   let label='';
   if(theorem)label='<strong class="proofLabel">'+(proofLabels[p.id]?.[j]??(j===0?'证明':''))+'</strong>';
   else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
@@ -88,15 +115,16 @@ function slide(p){
  }).join('');
  const intro=board?'<div class="proofIntro"><h2>定理 2.2 的证明　'+math('\\mathrm{(iii)}\\Rightarrow\\mathrm{(i)}')+'</h2><div>'+tex(hypothesis)+'</div></div>':
   '<div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+opening+'</div>'+formal+'</div>';
- page.innerHTML='<section class="sheet '+(board?'proofPage':(featured?'keyResult':'standard')+(theorem?' hasProof':''))+(p.id==='basis'?' extendedProof':'')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
+ page.innerHTML='<section class="sheet '+(board?'proofPage':(featured?'keyResult':'standard')+(theorem?' hasProof':''))+(geometry?' geometry':'')+(p.id==='basis'?' extendedProof':'')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
   '<div class="formalPlace">'+intro+'</div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
+ if(geometry)window.syncCurveIdeals($('.sheet'),p.fig,p.fig==='nodeLift'?1:0);
 }
 function attachFigure(p){
  const host=$('.figure'),k=p.fig;
- host.classList.toggle('still',!['cusp','node','norm','lattice','powers','grid','stack','parity','cuspNormal','nodeNormal','values','compare'].includes(k));
- const mount=['cusp','node'].includes(k)?window.mountBranches:['norm','lattice'].includes(k)?window.mountLattice:['powers','grid','stack','parity'].includes(k)?window.mountMonomials:['cuspNormal','nodeNormal','values','compare'].includes(k)?window.mountCurves:window.mountDiagram;
+ host.classList.toggle('still',!['norm','lattice','powers','grid','stack','cuspLift','nodeLift'].includes(k));
+ const mount=['norm','lattice'].includes(k)?window.mountLattice:['powers','grid','stack'].includes(k)?window.mountMonomials:['cuspLift','nodeLift'].includes(k)?window.mountCurves:window.mountDiagram;
  graph=mount(host,k,step-1);
  bindFigures(host,k);
 }
@@ -183,16 +211,16 @@ function paint(i,s=0,replay=false,reading=0){
   clearTimeout(startFigure);clearTimeout(cleanup);clearTimeout(timeouts);
   graph?.destroy();graph=null;
   const folio=$('#folio');
-  folio.hidden=!p.steps.length;
+  folio.hidden=!p.steps.length&&p.fig!=='resolution';
   folio.firstElementChild.textContent=String(i+1);
   folio.setAttribute('aria-label','第 '+(i+1)+' 页');
   folio.style.setProperty('--read',((i+1)*86/pages.length).toFixed(2)+'%');
-  page.className=p.steps.length?'interior':'front';
-  document.body.classList.toggle('intro',!p.steps.length);
+  page.className=p.fig==='resolution'?'epilogue':p.steps.length?'interior':'front';
+  document.body.classList.toggle('intro',!p.steps.length&&p.fig!=='resolution');
   if(p.steps.length)slide(p);else cover(p);
   page.getAnimations().forEach(a=>a.cancel());
   if(!reduced.matches)page.animate([{opacity:.16},{opacity:1}],{duration:600,easing:'ease-out'});
-  document.title=p.title+' · 整闭包与有限扩张 · 孟晟';
+  document.title=(p.id==='start'?'':p.title+' · ')+'整闭整环 · 孟晟';
   window.scrollTo(0,0);
   for(const e of document.querySelectorAll('[data-page]')){
    const active=e.closest('nav')?+e.dataset.page===starts[chapter(ix)]&&ix!==pause:+e.dataset.page===ix;
@@ -221,7 +249,7 @@ document.addEventListener('click',e=>{
  if(b?.dataset.page!=null){if(menu.open)menu.close();paint(+b.dataset.page)}
 });
 let touch=null;
-const control='[data-jump],button,a,input,select,[role="slider"],[role="button"],.figure:not(.still)';
+const control='.master,[data-jump],button,a,input,select,[role="slider"],[role="button"],.figure:not(.still)';
 page.addEventListener('touchstart',e=>{touch=e.target.closest(control)||e.touches.length!==1?null:e.touches[0]},{passive:true});
 page.addEventListener('touchend',e=>{
  if(!touch)return;const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
@@ -268,7 +296,13 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('pointerdown',e=>{if(e.target.dataset)delete e.target.dataset.focused},true);
 function navigate(){
- const [id,n]=location.hash.slice(1).split('/');let i=pages.findIndex(p=>p.id===id);
+ let [id,n]=location.hash.slice(1).split('/');
+ // Keep bookmarks to the former multi-page examples usable.
+ if(['cusp','node','cusp-normal','node-normal','node-values','compare'].includes(id)){
+  n=id==='cusp'||id==='node'?1:id.endsWith('-normal')&&!(+n>=2)?2:3;
+  id=id.startsWith('cusp')?'cusp-ring':'node-ring';
+ }
+ let i=pages.findIndex(p=>p.id===id);
  const reading=/^read-(\d+)$/.exec(n||'');
  if(i<0)i=Number(id)-1||0;paint(Number.isInteger(i)?i:0,Math.floor(+n||0),false,reading?+reading[1]:0);
 }
