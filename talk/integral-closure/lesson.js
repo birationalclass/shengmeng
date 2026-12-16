@@ -123,7 +123,7 @@ add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',4,'la
  s`取矩形中心 $\omega=(1+s)/2$，它属于 $Q(R)$，两个坐标都是 $1/2$，故 $\omega\notin R$。但它在 $R$ 上整。§\omega^2-\omega+1=\frac{s^2+3}{4}=0.`,
  s`令 $B=R[\omega]$。由 $s=2\omega-1$ 和 $\omega^2=\omega-1$，全部新格点恰为 $R$ 的一个平移。§B=\mathbb Z+\mathbb Z\omega=R\sqcup(\omega+R).`
 );
-add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
+add('norm','用格点做带余除法','算例 · 欧几里得范数',3,'norm',
  s`在 $B=\mathbb Z[\omega]$ 中取 $\alpha,\beta$，$\beta\ne0$。令 $N(a+b\omega)=a^2+ab+b^2$。`,
  s`以 $1,\omega$ 为基，$N(a+b\omega)=a^2+ab+b^2$。将商写成斜坐标。§z=\alpha/\beta=x+y\omega,\quad x,y\in\mathbb Q.`,
  s`将 $x,y$ 分别舍入最近的整数 $m,n$。记 $u=x-m,\ v=y-n$，则 $|u|,|v|\le1/2$。§q=m+n\omega,\quad r=\alpha-\beta q.`,
@@ -132,14 +132,19 @@ add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
 add('valuation','用赋值判断代数整数','定义 4.4 · 离散赋值',2,'valuation',
  s`设 $K$ 为数域，$\mathfrak p$ 为 $\mathcal O_K$ 的非零素理想。`,
  s`沿着递降的理想链，找到最后一个含 $a$ 的理想。§v_{\mathfrak p}(a)=n\iff a\in\mathfrak p^n,\quad a\notin\mathfrak p^{n+1}.`,
- s`$\mathcal O_K$ 是一维诺特整闭整环。由理想的唯一分解，这个最大值就是 $(a)$ 中 $\mathfrak p$ 的指数。相除时指数相减。§v_5(12/5)=v_5(12)-v_5(5)=0-1=-1.`,
- s`给定 $x\in K$，只要有一处赋值为负，就能断定它不在整数环中。§x\in\mathcal O_K\iff v_{\mathfrak p}(x)\ge0\quad(\forall\,\mathfrak p\ne0).`
+ s`由理想的唯一分解，这个最大值就是 $(a)$ 中 $\mathfrak p$ 的指数。相除时指数相减。§v_5(12/5)=v_5(12)-v_5(5)=0-1=-1.`,
+ s`数域的整数环 $\mathcal O_K$ 是诺特整闭整环，且 $\dim\mathcal O_K=1$。对 $x\in K$，有§x\in\mathcal O_K\iff v_{\mathfrak p}(x)\ge0\quad(\forall\,\mathfrak p\ne0).`
 );
-add('cusp-ring','从商环到多项式子环','实例二 · 坐标环',3,'parity',
- s`设 $x,y$ 分别为 $X,Y$ 在商环中的剩余类。`,
- s`取不定元 $t$。代入 $X=t^2$、$Y=t^3$，有 $(t^3)^2=(t^2)^3$，故代入同态在商环上有定义。`,
- s`按 $Y$ 除以首一多项式 $Y^2-X^3$。余式 $A(X)+YB(X)$ 的像为§A(t^2)+t^3 B(t^2).`,
- s`两项分别只含偶次幂和奇次幂。和为零必有 $A=B=0$，故映射单射。像含所有次数至少为 $2$ 的幂，唯独缺少一次项。§R\simeq\mathbb R+t^2\mathbb R[t].`
+add('valuation-ring','同阶的元素与单位','备注 4.5 · 离散赋值环',2,'valuationRing',
+ s`设 $v$ 是域 $K$ 上的离散赋值，$A$ 为它的赋值环。`,
+ s`令 $u=a/b$。两元素同阶等价于 $v(u)=0$，即 $u$ 和 $u^{-1}$ 的赋值都非负，故两者都属于 $A$。`,
+ s`取 $s=\sqrt{-3}$，$\omega=(1+s)/2$，$B=\mathbb Z[\omega]$。在 $R=\mathbb Z[s]=\mathbb Z+2B$ 中取极大理想§\mathfrak m=(2,1+s)=2B,\quad R/\mathfrak m\simeq\mathbb F_2.`,
+ s`按 $\mathfrak m$ 的幂计算，$2$ 与 $1+s$ 同为一阶。但 $\omega$ 与 $\omega^{-1}=1-\omega$ 均不在 $R_{\mathfrak m}$ 中。赋值环必含二者之一，故 $R_{\mathfrak m}$ 不是赋值环。`
+);
+add('cusp-ring','尖点曲线的坐标环','实例二 · 环同构',2,'parity',
+ s`记 $x,y$ 为 $X,Y$ 在商环 $R$ 中的像。`,
+ s`因 $(t^3)^2=(t^2)^3$，代入给出环同态。像含 $t^2,t^3$，故为满射。§\varphi(F(x,y))=F(t^2,t^3).`,
+ s`由 $y^2=x^3$，每个元素可写成 $A(x)+yB(x)$。其像 $A(t^2)+t^3B(t^2)$ 的两项分别只含偶次幂和奇次幂，和为零必有 $A=B=0$。故 $\varphi$ 是同构。§R\xrightarrow{\ \sim\ }\mathbb R[t^2,t^3].`
 );
 add('cusp-normal','添入分式得到整闭包','实例二 · 整闭包',3,'cuspNormal',
  s`在 $R=\mathbb R[t^2,t^3]$ 中，记 $x=t^2$，$y=t^3$。`,

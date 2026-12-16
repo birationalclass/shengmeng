@@ -549,6 +549,31 @@ window.mountDiagram=function(host,kind,initial){
    }
    break;
   }
+  case 'valuationRing':{
+   if(step===0){
+    label('same',300,40,'v(a)=v(b),@qquad u=a/b',29);
+    panel('u',153,147,243,90,'navy','','v(u)=0',27,210);
+    panel('inverse',447,147,243,90,'navy','','v(u^{-1})=0',27,510);
+    label('positive',153,241,'u@in A',29,pine,false,710);
+    label('negative',447,241,'u^{-1}@in A',29,pine,false,910);
+    label('both',300,333,'u@in A^@times',35,gold,false,1170);
+   }else if(step===1){
+    label('rings',300,30,'R=@mathbb Z[s]@subsetneq B=@mathbb Z[@omega],@quad 1+s=2@omega',25);
+    label('powers',300,97,'@mathfrak m^n=(2B)^n=2^nB@quad(n@ge1)',26,pine,false,180);
+    label('chain',300,162,'R@supsetneq @underbrace{2B}_{@mathfrak m}@supsetneq @underbrace{4B}_{@mathfrak m^2}',27,navy,false,380);
+    label('pair',300,245,'2,@ 1+s@in @mathfrak m@setminus @mathfrak m^2',29,gold,false,610);
+    label('values',300,308,'v_{2B}(2)=v_{2B}(1+s)=1',27,navy,false,850);
+    note('law',300,366,'在原环上算出的阶数仍满足乘法加性',19,pine,1140);
+   }else{
+    note('test',300,24,'检验分母能否避开极大理想',20,gold);
+    label('denom',300,82,'d=m+ns@in R@setminus@mathfrak m,@quad m,n@in@mathbb Z',25);
+    label('odd',300,139,'s@equiv 1@pmod{@mathfrak m}@quad@Longrightarrow@quad m+n@equiv 1@pmod 2',23,pine,false,240);
+    label('half',300,216,'d@omega=@dfrac{m-3n}{2}+@dfrac{m+n}{2}s@notin R',29,navy,false,570);
+    note('reason',300,283,'第二个系数不是整数',20,clay,860);
+    label('notlocal',300,353,'@omega=@dfrac{1+s}{2}@notin R_{@mathfrak m}',31,navy,false,1120);
+   }
+   break;
+  }
   case 'integers':
    panel('a',88,182,134,104,'mist','整数','@mathbb Z',28);
    panel('b',300,182,149,104,'gold','添加整元','R',28);

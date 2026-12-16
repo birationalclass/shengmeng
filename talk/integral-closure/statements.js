@@ -96,11 +96,11 @@ window.formalStatements = {
  valuation:[
   '设 $K$ 为数域，$\\mathfrak p$ 为 $\\mathcal O_K$ 的非零素理想。约定 $\\mathfrak p^0=\\mathcal O_K$。对非零的 $a,b\\in\\mathcal O_K$，定义§\\begin{gathered}v_{\\mathfrak p}(a)=\\max\\{n\\in\\mathbb Z_{\\ge 0}\\mid a\\in\\mathfrak p^n\\},\\\\[.32em]v_{\\mathfrak p}(a/b)=v_{\\mathfrak p}(a)-v_{\\mathfrak p}(b),\\quad v_{\\mathfrak p}(0)=+\\infty.\\end{gathered}'
  ],
+ 'valuation-ring':[
+  '设 $v$ 是域 $K$ 上的离散赋值，$A=\\{x\\in K\\mid v(x)\\ge 0\\}$ 是它的赋值环。对 $a,b\\in K^\\times$，有§v(a)=v(b)\\iff a/b\\in A^\\times.'
+ ],
  'cusp-ring':[
-  '记 $x,y$ 为 $X,Y$ 在下列商环中的剩余类。§R=\\mathbb R[X,Y]/(Y^2-X^3).',
-  '取代入同态 $x\\mapsto t^2$，$y\\mapsto t^3$。',
-  '它给出同构§R\\simeq\\mathbb R[t^2,t^3]\\subseteq\\mathbb R[t].',
-  '多项式 $F$ 属于像当且仅当 $F^{\\prime}(0)=0$。'
+  '设 $R=\\mathbb R[X,Y]/(Y^2-X^3)$，记 $x,y$ 为 $X,Y$ 在 $R$ 中的像。定义环同态§\\begin{gathered}\\varphi:R\\longrightarrow\\mathbb R[t^2,t^3],\\\\[.3em]x\\longmapsto t^2,\\qquad y\\longmapsto t^3.\\end{gathered}'
  ],
  'cusp-normal':[
   '在 $R=\\mathbb R[t^2,t^3]$ 中记 $x=t^2$，$y=t^3$。',

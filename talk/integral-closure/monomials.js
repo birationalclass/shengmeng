@@ -1,4 +1,4 @@
-/* Finite spans, exponent bounds and the missing linear term. */
+/* Finite spans, exponent bounds and the cusp ring isomorphism. */
 (() => {
   'use strict';
   const NS='http://www.w3.org/2000/svg';
@@ -18,7 +18,7 @@
     powers: [1460,1910,2210,1650],
     grid:   [4520,2070,1920,680],
     stack:  [1490,2250,2220,1440],
-    parity: [1540,2150,2190,320]
+    parity: [2280,2260,2190,510]
   };
   const pow=(a,n)=>!n?'':n===1?a:a+'^{'+n+'}';
   const product=(...parts)=>parts.join('')||'1';
@@ -532,107 +532,52 @@
     };
   }
 
+  // The same monomial sits on the source and target side of the isomorphism.
   function parity(root,choose) {
-    const lens=lenses(root);
-    const start=group(root), middle=group(root), finish=group(root), tracks=group(root);
-    const x=n=>37+47*n;
-    formula(start,300,30,'A(X)+YB(X)',blue,27);
-    formula(start,300,74,'X\\mapsto t^2,\\qquad Y\\mapsto t^3',grey,22);
-    label(start,32,146,'A',green,24,'middle',true);
-    label(start,32,249,'YB',rust,22,'middle',true);
-    line(start,62,112,62,278,shade,1,.38);
-    label(start,573,145,'⋯',green,22);
-    label(start,527,249,'⋯',rust,22);
-    footer(start,'A(t^2)+t^3 B(t^2)','按 Y 降次，保留两项');
-    formula(middle,300,34,'A(t^2)+t^3 B(t^2)',blue,26);
-    label(middle,31,70,'偶次幂',green,18,'start');
-    label(middle,564,311,'奇次幂',rust,18,'end');
-    footer(middle,'A(t^2)+t^3B(t^2)=0\\ \\Longrightarrow\\ A=B=0','次数没有交集');
-    formula(finish,300,36,'R=\\mathbb R+t^2\\mathbb R[t]',blue,27);
-    brace(finish,x(2)-21,x(11)+21,209,green);
-    label(finish,347,248,'所有次数至少为 2 的幂',green,18);
-    const note=group(finish);
-    footer(finish,'F\\in R\\ \\Longleftrightarrow\\ F^\\prime(0)=0','点选各次幂');
-    const lanes=group(tracks);
-    line(lanes,79,172,573,172,green,1,.28);
-    line(lanes,79,274,573,274,rust,1,.28);
-    const numberLine=group(tracks);
-    axis(numberLine,12,190,588,190);
-    const items=[];
-    for(let n=0;n<=11;n++) {
-      const even=n%2===0,missing=n===1;
-      const c=even?green:rust;
-      const i=even?n/2:(n-3)/2;
-      const x0=96+86*i,y0=even?146:249,y1=even?106:274;
-      const pos=x(n);
-      const guide=group(tracks);
-      if(!missing) line(guide,pos,y1+(even?22:-22),pos,even?190:228,c,1.35,.63,'3 4');
-      dot(numberLine,pos,190,4,missing?paper:c,1,missing?gold:c,1.2);
-      label(numberLine,pos,214,''+n,missing?gold:grey,16);
-      const old=missing?null:group(root);
-      if(old) {
-        formula(old,0,0,product(pow('X',i),even?'':'Y'),c,24,78,58);
-        dot(lanes,x0,y0+26,3.4,c);
+    const lens=lenses(root),opening=group(root),image=group(root),terms=[],detail=group(root);
+    formula(opening,300,36,'\\varphi:R\\longrightarrow\\mathbb R[t^2,t^3]',blue,29);
+    formula(opening,300,305,'y^2=x^3\\quad\\longmapsto\\quad (t^3)^2=(t^2)^3',green,25);
+    footer(opening,'\\varphi(R)=\\mathbb R[t^2,t^3]','两个生成元都有原像');
+    formula(image,300,36,'A(x)+yB(x)\\longmapsto A(t^2)+t^3B(t^2)',blue,25);
+    footer(image,'\\ker\\varphi=0,\\qquad R\\simeq\\mathbb R[t^2,t^3]','点选各次幂');
+    for(const odd of [false,true]){
+      const y=odd?218:119,c=odd?rust:green;
+      const row=group(opening,0,y);
+      formula(row,186,0,odd?'y':'x',c,37,82,74);
+      formula(row,300,0,'\\longmapsto',grey,32,115,64);
+      formula(row,414,0,odd?'t^3':'t^2',c,37,86,74);
+      label(image,47,y,odd?'奇次幂':'偶次幂',c,18);
+      line(image,93,y,562,y,c,1,.32);
+      for(let i=0;i<5;i++){
+        const n=2*i+(odd?3:0),x=128+i*107;
+        const term=group(root,x,y);
+        const normal=lens(term,0,0,30,odd?'honey':'mint');
+        const selected=lens(term,0,0,30,odd?'navy':'jade');
+        const tex=formula(term,0,0,pow('t',n)||'1',c,25,84,68);
+        const button=hit(root,x-37,y-36,74,72,'查看 '+n+' 次幂的原像',()=>choose(n));
+        terms.push({term,normal,selected,tex,c,n,x,y,button,delay:.044*i+(odd ? .13 : 0)});
       }
-      const g=group(root);
-      const ring=missing?dot(g,0,0,20.5,'none',0,gold,1.1):
-        lens(g,0,0,19.85,even?'mint':'honey');
-      const chosen=missing?null:lens(g,0,0,20.3,even?'jade':'navy');
-      const mark=dot(g,0,24,2.7,c);
-      const tick=line(g,-13,23,13,23,c,1.1);
-      if(missing) ring.setAttribute('stroke-dasharray','4 4');
-      const substituted=formula(g,0,0,pow('t',n)||'1',missing?'#906126':c,n>=10?19:22,46,54);
-      const el=hit(root,pos-22,148,44,48,'查看 '+n+' 次幂是否在 R 中',()=>choose(n));
-      items.push({g,ring,chosen,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted});
     }
-    const missingLine=group(finish);
-    label(missingLine,x(1),94,'缺少一次项',rust,18);
-    axis(missingLine,x(1),114,x(1),140,rust);
-    let prev=-1;
+    let prev;
     return (p,intro,key,pulse,step)=>{
-      const fold=ramp(p,1.15,1.92),active=key??1;
+      const active=key??3;
       if(prev!==active) {
-        prev=active;note.replaceChildren();
-        let s=pow('t',active)||'1';
-        if(active===1) s+='\\notin R';
-        else {
-          if(active>=4) s+='='+(active%2?'t^3':'')+pow('(t^2)',active%2?(active-3)/2:active/2);
-          s+='\\in R';
-        }
-        formula(note,300,300,s,active===1?rust:green,26);
+        prev=active;detail.replaceChildren();
+        const source=product(pow('x',active%2?(active-3)/2:active/2),active%2?'y':'');
+        formula(detail,300,307,'\\varphi('+source+')='+(pow('t',active)||'1'),active%2?rust:green,27);
       }
-      alpha(start,ramp(p,.46,.24));alpha(middle,ramp(p,.44,.66)*ramp(p,1.48,1.2));
-      alpha(lanes,ramp(p,.35,.03)*ramp(intro,.02,.83));
-      alpha(finish,ramp(p,1.48,1.89));alpha(note,pulse*ramp(p,1.62,1.96));
-      alpha(numberLine,ramp(p,.45,.86)*ramp(p,1.41,1));
-      for(const {g,ring,chosen,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted} of items) {
-        const stagger=.016*Math.floor(n/2)+(n%2?.093:0);
-        const change=ramp(p,.03+stagger,.825+stagger);
-        const drop=ramp(p,1.078+stagger,1.823+stagger);
-        const qx=missing?pos:lerp(x0,pos,change);
-        const qy=missing?172:lerp(lerp(y0,y1,change),172,drop);
-        if(old) {
-          const shrink=ramp(change,.245,.465);
-          shift(old,qx,qy,1-.13*shrink);
-          alpha(old,(1-shrink)*ramp(intro,stagger*3,.465+stagger*3));
-        }
-        // The circle carries continuity while the old and new glyphs
-        // appear in succession, never superimposed on the same baseline.
-        const appear=missing?ramp(p,1.63,1.95):ramp(change,.26,.46);
-        alpha(substituted,missing?1:ramp(change,.465,.69));
-        alpha(g,appear);shift(g,qx,qy,.90+.10*appear);
-        alpha(guide,ramp(p,.74,.98)*ramp(p,1.35,1));
-        const selected=active===n&&p>1.6;
-        if(missing)ring.setAttribute('stroke-width',selected?1.95:1.4);
-        else{
-          alpha(ring,selected?0:1);
-          alpha(chosen,selected?1:0);
-          if(selected)shift(chosen,0,0,1+.037*Math.sin(pulse*Math.PI));
-          substituted.firstChild.style.color=selected?'#fffdf2':n%2?'#82441f':'#174f4b';
-        }
-        alpha(mark,missing||selected?0:fold);
-        alpha(tick,selected&&!missing?fold:0);
-        enable(el,step===2 && fold>.9);
+      for(const [i,g] of Array.from(opening.children).entries()){
+        const delay=[0,.52,.66,.12,.31][i];
+        alpha(g,ramp(intro,delay,delay+.33));
+      }
+      alpha(opening,ramp(p,.37,0));alpha(image,ramp(p,.28,.64));
+      alpha(detail,ramp(p,.8,1));
+      for(const {term,normal,selected,tex,c,n,x,y,button,delay} of terms){
+        const progress=ramp(p,.24+delay,.67+delay),on=n===active;
+        alpha(term,progress);shift(term,x,y+12*(1-progress),.92+.08*progress+(on ? .05*Math.sin(pulse*Math.PI) : 0));
+        alpha(normal,on?0:1);alpha(selected,on?1:0);
+        tex.firstChild.style.color=on?'#fffdf1':c;
+        enable(button,step===1&&progress>.94);
       }
     };
   }
@@ -642,7 +587,7 @@
     powers:'用三次首一方程把高次幂降到二次以下',
     grid:'系数围绕对应的模生成元运动，随后展示两个指数的范围',
     stack:'系数单项式与乘 z 后的单项式',
-    parity:'偶次幂与从三次开始的奇次幂'
+    parity:'尖点坐标环同构及各次幂的原像'
   };
   window.mountMonomials=function mountMonomials(host,kind,initial=0) {
     const svg=tag(host,'svg',{viewBox:'0 0 600 395',width:'100%',height:'100%',

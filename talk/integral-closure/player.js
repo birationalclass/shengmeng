@@ -61,8 +61,8 @@ const proofLabels={
  finiteness:['适用范围','反例','反证'],
  basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
  integers:['证明','反向包含','有限性'],
- valuation:['整元','分式','判别'],
- 'cusp-ring':['代入','带余除法','核与像'],'cusp-normal':['分式域','整性','整闭包'],
+ valuation:['整元','分式','扩展事实'],'valuation-ring':['单位','非整闭环','反例'],
+ 'cusp-ring':['满射','单射'],'cusp-normal':['分式域','整性','整闭包'],
  'node-ring':['单射','分式域','整闭包'],'node-values':['必要性','奇偶分解','充分性']
 };
 function slide(p){
