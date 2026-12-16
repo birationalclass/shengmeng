@@ -42,9 +42,9 @@ add('test','单个整元的三个等价条件','定理 2.2',4,'test',
 );
 add('determinant','从有限个生成元得到首一方程','定理 2.2 · 证明',5,'matrix',
  s`设中间环 $A=Re_1+\cdots+Re_m$ 含有 $u$。记 $E=(e_1,\ldots,e_m)^{\mathsf T}$。`,
- s`每个 $ue_i$ 都是生成元的 $R$ 线性组合。取 $M=(a_{ij})$ 使 $ue_i=\sum_j a_{ij}e_j$。记 $B=uI_m-M$。§BE=0,\qquad \det B=P(u).`,
- s`记 $B=uI_m-M=(b_{ij})$，代数余子式为 $C_{ki}$。则 $\operatorname{adj}(B)_{ik}=C_{ki}$。按列展开，$\sum_k C_{ki}b_{kj}$ 在 $i=j$ 时为 $\det B$，否则因两列相同而为零。故§\operatorname{adj}(B)B=\det(B)I_m=P(u)I_m.`,
- s`左乘 $\operatorname{adj}(B)$ 得 $P(u)E=0$。由 $1=\sum_i r_i e_i$，其中 $r_i\in R$，得§P(u)=\sum_{i=1}^m r_iP(u)e_i=0.`
+ s`令 $E=(e_1,\ldots,e_m)^{\mathsf T}$。将各 $ue_i$ 写成生成元的线性组合，得 $uE=ME$，其中 $M\in M_m(R)$。记 $P(T)=\det(TI_m-M)$。§B=uI_m-M=(b_{ij}),\qquad BE=0.`,
+ s`记 $C_{ki}$ 为 $b_{ki}$ 的代数余子式，则 $\operatorname{adj}(B)_{ik}=C_{ki}$。按列展开，$\sum_k C_{ki}b_{kj}$ 在 $i=j$ 时为 $\det B$，否则因两列相同而为零。故§0=\operatorname{adj}(B)BE=\det(B)E.`,
+ s`$P(T)\in R[T]$ 是 $m$ 次首一多项式。因 $P(u)=\det B$，故 $P(u)E=0$。由 $1=\sum_i r_i e_i$，$r_i\in R$，得§P(u)=\sum_i r_i P(u)e_i=0.`
 );
 add('generators','把每个指数限制在有限范围内','定理 2.3',4,'grid',
  s`整环扩张 $R\subseteq S$ 有限，当且仅当 $S$ 是有限生成的 $R$ 代数且在 $R$ 上整。`,

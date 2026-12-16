@@ -10,6 +10,10 @@ const chapter=k=>starts.filter(a=>a<=k).length-1, count=k=>pages[k].steps.length
 const pad=n=>String(n).padStart(2,'0');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let ix=-1,step=0,graph=null,historyKey='',elapsed=[0,0,0],timeouts=0,startFigure=0,cleanup=0;
+// Reading cues have separate addresses so previously shared /1, /2, /3 links
+// always open the same illustrations, even when the statement is expanded.
+const lastCue=pages.map(p=>p.steps.length?window.formalStatements[p.id].join('¦').split('¦').length-1:0);
+let cue=0;
 const math=(x,displayMode=false)=>katex.renderToString(x,{displayMode,strict:false,throwOnError:true});
 const tex=text=>text.split('$').map((part,i)=>i%2?math(part):part).join('');
 const icons=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'];
@@ -43,24 +47,30 @@ const lastStepLabels={
 const firstStepLabels={finiteness:'定义 4.1',coefficients:'证明 · 第一步',transitivity:'证明 · 第二步'};
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
+ const board=p.id==='determinant';
+ const theorem=/^(定理|判别法|引理|命题)/.test(p.ref);
  const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
+ const opening=hypothesis.split('¦').map(part=>'<span class="readingPart">'+tex(part)+'</span>').join('');
  const formal=clauses.map((clause,index)=>{
   const item=featured&&clause.match(/^（(i{1,3})）(.+)$/);
-  if(item)return '<div class="clause numbered" data-clause="'+(index+1)+'"><span class="ordinal">('+item[1]+')</span><span>'+tex(item[2])+'</span></div>';
+  if(item)return '<div class="clause numbered readingPart" data-clause="'+(index+1)+'"><span class="ordinal">('+item[1]+')</span><span>'+tex(item[2])+'</span></div>';
   const line=clause.startsWith('§')?math(clause.slice(1),true):tex(clause);
-  return '<div class="clause" data-clause="'+(index+1)+'">'+line+'</div>';
+  return '<div class="clause readingPart" data-clause="'+(index+1)+'">'+line+'</div>';
  }).join('');
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
  const details=p.steps.map((line,j)=>{
   const [prose,equation]=line.split('§');
   let label='';
-  if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
+  if(board)label='<strong class="proofLabel">'+['写出矩阵','左乘伴随矩阵','得到首一方程'][j]+'</strong>';
+  else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
   else if(j===0 && !clauses.length)label='<strong class="proofLabel">'+(firstStepLabels[p.id]||'证明')+'</strong>';
   return '<div class="proof"><div>'+label+tex(prose)+(equation?math(equation,true):'')+'</div></div>';
  }).join('');
- page.innerHTML='<section class="sheet '+(featured?'keyResult':'standard')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
+ const intro=board?'<div class="proofIntro"><h2>定理 2.2 的证明　'+math('\\mathrm{(iii)}\\Rightarrow\\mathrm{(i)}')+'</h2><div>'+tex(hypothesis)+'</div></div>':
+  '<div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+opening+'</div>'+formal+'</div>';
+ page.innerHTML='<section class="sheet '+(board?'proofPage':(featured?'keyResult':'standard')+(theorem?' hasProof':''))+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
-  '<div class="formalPlace"><div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+tex(hypothesis)+'</div>'+formal+'</div></div>'+
+  '<div class="formalPlace">'+intro+'</div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
 }
 function attachFigure(p){
@@ -80,7 +90,7 @@ function bindFigures(host,k){
 }
 function fit(){
  const a=$('article');if(!a)return;
- const seat=$('.formalPlace'),card=$('.formal'),columns=$('.columns');
+ const seat=$('.formalPlace'),card=seat.firstElementChild,columns=$('.columns');
  a.style.fontSize='';
  const base=parseFloat(getComputedStyle(a).fontSize);
  for(const e of a.querySelectorAll('.katex-display')){
@@ -106,6 +116,7 @@ function synchronize(p,newPage,oldStep){
  sheet.classList.toggle('explaining',opened);
  if(newPage||docking)sheet.classList.toggle('docking',docking);
  host.inert=!opened;host.setAttribute('aria-hidden',String(!opened));
+ page.querySelectorAll('.readingPart').forEach((el,j)=>el.classList.toggle('pending',!opened&&j>cue));
  page.querySelectorAll('.clause').forEach((el,j)=>{
   el.classList.toggle('selected',j+1===step);
   if(opened){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-pressed',String(j+1===step))}
@@ -114,7 +125,9 @@ function synchronize(p,newPage,oldStep){
  page.querySelectorAll('.proof').forEach((el,j)=>{
   const active=j+1===step;
   el.classList.toggle('active',active);el.classList.toggle('show',active);
-  el.setAttribute('aria-hidden',String(!active));
+  const earlier=p.id==='determinant'&&j+1<step;
+  el.classList.toggle('earlier',earlier);
+  el.setAttribute('aria-hidden',String(!active&&!earlier));
  });
  clearTimeout(startFigure);clearTimeout(cleanup);clearTimeout(timeouts);
  if(!opened){
@@ -136,11 +149,12 @@ function synchronize(p,newPage,oldStep){
   if(target.getBoundingClientRect().bottom>innerHeight-15)requestAnimationFrame(()=>target.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'}));
  }
 }
-function paint(i,s=0,replay=false){
+function paint(i,s=0,replay=false,reading=0){
  i=Math.min(pages.length-1,Math.max(0,i));
  const p=pages[i],oldStep=step,newPage=ix!==i||replay;
  ix=i;step=Math.max(0,Math.min(s,count(ix)-1));
- const hash='#'+p.id+(step?'/'+step:'');
+ cue=step?lastCue[ix]:Math.max(0,Math.min(reading,lastCue[ix]));
+ const hash='#'+p.id+(step?'/'+step:cue?'/read-'+cue:'');
  historyKey=hash;if(location.hash!==hash)history.replaceState(null,'',hash);
  if(newPage){
   clearTimeout(startFigure);clearTimeout(cleanup);clearTimeout(timeouts);
@@ -160,7 +174,9 @@ function paint(i,s=0,replay=false){
  if(p.steps.length)synchronize(p,newPage,oldStep);
 }
 function move(sign){
- if(step+sign>=count(ix)){if(ix+1<pages.length)paint(ix+1)}
+ if(step===0&&cue+sign>=0&&cue+sign<=lastCue[ix])paint(ix,0,false,cue+sign);
+ else if(step===1&&sign<0)paint(ix,0,false,lastCue[ix]);
+ else if(step+sign>=count(ix)){if(ix+1<pages.length)paint(ix+1)}
  else if(step+sign<0){if(ix>0)paint(ix-1,count(ix-1)-1)}
  else paint(ix,step+sign);
 }
@@ -202,7 +218,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('pointerdown',e=>{if(e.target.dataset)delete e.target.dataset.focused},true);
 function navigate(){
  const [id,n]=location.hash.slice(1).split('/');let i=pages.findIndex(p=>p.id===id);
- if(i<0)i=Number(id)-1||0;paint(Number.isInteger(i)?i:0,Math.floor(+n||0));
+ const reading=/^read-(\d+)$/.exec(n||'');
+ if(i<0)i=Number(id)-1||0;paint(Number.isInteger(i)?i:0,Math.floor(+n||0),false,reading?+reading[1]:0);
 }
 page.addEventListener('pointerover',e=>{
  const link=e.target.closest('[data-jump]');if(link)page.querySelector('[data-clause="'+link.dataset.jump+'"]')?.classList.add('linked');

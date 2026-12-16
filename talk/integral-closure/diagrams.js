@@ -87,9 +87,8 @@ window.mountDiagram=function(host,kind,initial){
  svg.innerHTML='<defs>'+
  '<linearGradient id="metal" gradientUnits="userSpaceOnUse" x1="64" x2="536" y1="60" y2="295"><stop stop-color="#a06615"/><stop offset=".4" stop-color="#e6bb64"/><stop offset=".7" stop-color="#a97325"/><stop offset="1" stop-color="#c18f3d"/></linearGradient>'+
  '<linearGradient id="cold" gradientUnits="userSpaceOnUse" x1="32" x2="536" y1="42" y2="345"><stop stop-color="#30597d"/><stop offset=".5" stop-color="#699eac"/><stop offset="1" stop-color="#214a67"/></linearGradient>'+
- '<radialGradient id="solder" cx=".32" cy=".22" r=".81"><stop stop-color="#ffffff" stop-opacity=".85"/><stop offset=".4" stop-color="#e2f8ff" stop-opacity=".22"/><stop offset=".74" stop-color="#b8def1" stop-opacity=".12"/><stop offset="1" stop-color="#132d49" stop-opacity=".53"/></radialGradient>'+
  '</defs>';
- // Silver-blue conductor and titanium terminals from slide 9 of the defense.
+ // Silver-blue conductor with the silver edge ports of the formalization map.
  const defs=svg.querySelector('defs');
  function finish(id,stops){
   const g=part('linearGradient',{id,x1:0,x2:0,y1:0,y2:1},defs);
@@ -98,8 +97,7 @@ window.mountDiagram=function(host,kind,initial){
  finish('wireBase',[[0,'1c4261',.82],[23,'1d557b',.74],[45,'146481',.68],[63,'405673',.72],[80,'2f435e',.78],[100,'1f354d',.85]]);
  finish('wireCore',[[0,'447fa6'],[18,'3189b6'],[36,'2d9bc7'],[50,'819ebb'],[67,'4d6e92'],[82,'7f9fbb'],[100,'365472']]);
  finish('wireLight',[[0,'bde2f5',.58],[22,'aedefb',.71],[38,'baf3fe',.82],[56,'e1f6fa',.86],[78,'d2e8f2',.86],[100,'aecfe2',.65]]);
- finish('silverTerminal',[[0,'356483'],[13,'88bcd1'],[25,'def7fc'],[39,'79b5d0'],[49,'2b749e'],[57,'468ebc'],[69,'a3dcf1'],[82,'4589a4'],[100,'204363']]);
- finish('titaniumTerminal',[[0,'26384f'],[14,'5c7894'],[27,'c5dae9'],[36,'7492a9'],[49,'243e59'],[62,'526f90'],[76,'93b4cc'],[88,'3f5e78'],[100,'1a2f45']]);
+ finish('silverTerminal',[[0,'f5fcff'],[22,'a5c1d2'],[39,'e6f7ff'],[55,'799cb4'],[72,'bed8e7'],[100,'57788f']]);
  const shapes=part('g',{},svg), wires=part('g',{},svg), accents=part('g',{},svg);
  const layers=new Map(),edges=new Map(),timers=new Map();
  let step=initial,enter=true,used,edgeSet;
@@ -157,23 +155,20 @@ window.mountDiagram=function(host,kind,initial){
    el.setAttribute('opacity',0);
    return el;
   });
-  const radius=len>94?6.1:5.1;
-  function weld(pt,metal){
-   const joint=part('g',{class:'solderJoint'},group);
-   const disc=(r,fill,dy=0)=>part('circle',{cx:pt.x,cy:pt.y+dy,r,fill},joint);
-   disc(radius+.6,'#102f4f29',.75);
-   disc(radius,'url(#'+metal+')');
-   disc(radius,'url(#solder)');
-   const shine=disc(radius-.45,'#affaff');
-   shine.setAttribute('opacity',0);
-   return shine;
+  function weld(pt,along){
+   // The flat diameter sits on the panel. Look one unit into the wire to
+   // orient the half-disc, keeping the metallic highlight vertical on all sides.
+   const dx=along.x-pt.x,dy=along.y-pt.y,horizontal=Math.abs(dx)>Math.abs(dy);
+   const side=horizontal?(dx>0?'right':'left'):(dy>0?'bottom':'top');
+   const x=horizontal?0:6*Math.sign(dy),y=horizontal?-6*Math.sign(dx):0;
+   const cap='M'+x+' '+y+' A6 6 0 0 1 '+(-x)+' '+(-y)+' Z';
+   const joint=part('g',{class:'solderJoint','data-side':side,transform:'translate('+pt.x+' '+pt.y+')'},group);
+   part('path',{d:cap,fill:'url(#silverTerminal)'},joint);
+   return part('path',{d:cap,fill:'#affaff',opacity:0},joint);
   }
-  const inset=radius*.7;
-  // The subring picture already has fixed u and v contacts. Free formulas
-  // have no panel edge, so leave the corresponding joint clear of the type.
-  const source=kind==='subring'?null:weld(line.getPointAtLength(kind==='coeff'?0:inset),'silverTerminal');
-  const intoFormula=['subring','denominator','basis'].includes(kind);
-  const sink=weld(line.getPointAtLength(intoFormula?len:len-inset),'titaniumTerminal');
+  // Free formulas have no edge. The subring diagram already marks u and v.
+  const source=['subring','coeff'].includes(kind)?null:weld(from,line.getPointAtLength(1));
+  const sink=['subring','denominator','basis'].includes(kind)?null:weld(to,line.getPointAtLength(len-1));
   const animations=[];
   function stop(){for(const a of animations)a.cancel();animations.length=0}
   function energize(delay){
@@ -195,7 +190,7 @@ window.mountDiagram=function(host,kind,initial){
     {offset:(ms+220)/period,opacity:.72},{offset:(ms+850)/period,opacity:0},{offset:1,opacity:0}
    ]);
    if(source)light(source,0);
-   light(sink,travel+60);
+   if(sink)light(sink,travel+60);
   }
   return {stop,set(active,flow,delay){
    stop();group.style.opacity=active?(flow?'1':'.65'):'0';
