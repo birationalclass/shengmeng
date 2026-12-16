@@ -79,16 +79,33 @@
       g.addColorStop(0,c);g.addColorStop(1,c+'00');
       ctx.fillStyle=g;ctx.globalAlpha=a;ctx.fillRect(-1,-1,2,2);ctx.restore();
     }
+    // The camera moves by fractions of a pixel. Rasterise moving glyphs
+    // and their outlines together once, then filter at the projected position
+    // instead of letting the browser grid-fit each text run on every frame.
+    const glyphs=new Map();
     function label(val,x,y,col=ink,size=18,a=1,italic=false,align='center') {
       if(a<=.001)return;
-      ctx.fillStyle=col;ctx.globalAlpha=clamp(a);
-      ctx.font=(italic?'italic ':'')+(compact?Math.max(21,size):size)+'px '+serif;
-      ctx.textAlign=align;ctx.textBaseline='middle';
-      if(italic){
-        ctx.setLineDash([]);ctx.strokeStyle=paper;ctx.lineWidth=4.4;
-        ctx.strokeText(val,x,y);
+      ctx.globalAlpha=clamp(a);
+      const font=(italic?'italic ':'')+(compact?Math.max(21,size):size)+'px '+serif;
+      if(!italic){
+        ctx.fillStyle=col;ctx.font=font;
+        ctx.textAlign=align;ctx.textBaseline='middle';
+        ctx.fillText(val,x,y);
+        return;
       }
-      ctx.fillText(val,x,y);
+      const key=val+'|'+font+'|'+col;
+      let glyph=glyphs.get(key);
+      if(!glyph){
+        // 5× keeps the source oversampled even on a 4× presentation canvas.
+        glyph=document.createElement('canvas');
+        glyph.width=320;glyph.height=220;
+        const g=glyph.getContext('2d');
+        g.scale(5,5);g.font=font;g.textAlign='center';g.textBaseline='middle';
+        g.strokeStyle=paper;g.lineWidth=4.4;g.lineJoin='round';
+        g.strokeText(val,32,22);g.fillStyle=col;g.fillText(val,32,22);
+        glyphs.set(key,glyph);
+      }
+      ctx.drawImage(glyph,x-32,y-22,64,44);
     }
     function arrow(p,q,col=ink,width=1.1,a=.65,dashes=[],head=7){
       stroke([p,q],col,width,a,dashes);
@@ -98,36 +115,47 @@
     }
     // All coordinates on these slides are polynomials of degree at most 3.
     // Invert the cubic Bernstein interpolation at 0, 1/3, 2/3 and 1.
-    function bezier(f,from,to,join=false){
+    function bezier(f,from,to,pen=new Path2D(),join=false){
       const p=f(from),a=f(mix(from,to,1/3)),b=f(mix(from,to,2/3)),q=f(to);
       const A=[0,0],B=[0,0];
       for(let j=0;j<2;j++){
         const u=27*a[j]-8*p[j]-q[j],v=27*b[j]-p[j]-8*q[j];
         A[j]=(2*u-v)/18;B[j]=(2*v-u)/18;
       }
-      if(join)ctx.lineTo(...p);else ctx.moveTo(...p);
-      ctx.bezierCurveTo(...A,...B,...q);
+      if(join)pen.lineTo(...p);else pen.moveTo(...p);
+      pen.bezierCurveTo(...A,...B,...q);
+      return pen;
     }
-    function path(f,from,to,col,width=2.7,alpha=1,dashes=[]){
+    // A single stroked cubic reverses tangent at the cusp. Some accelerated
+    // canvas renderers intermittently insert a chord there. Trace both arms
+    // outwards from the exact same origin, with fixed parameter subdivisions
+    // so no change of camera angle can switch the tessellation.
+    function cuspOutline(f){
+      const arms=new Path2D(),origin=f(0),segments=128;
+      for(const sign of [-1,1]){
+        arms.moveTo(...origin);
+        for(let j=1;j<=segments;j++)arms.lineTo(...f(sign*limit*j/segments));
+      }
+      return arms;
+    }
+    function path(outline,col,width,alpha=1){
       if(alpha<=.001)return;
-      ctx.beginPath();bezier(f,from,to);
-      ctx.setLineDash(dashes);ctx.strokeStyle=col;
-      if(!dashes.length && width>=2){
-        ctx.lineWidth=width+4;ctx.globalAlpha=alpha*.075;ctx.stroke();
-      }
-      ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.stroke();
-      if(!dashes.length&&width>=2){
-        ctx.save();ctx.translate(-.5,-.4);ctx.beginPath();bezier(f,from,to);
-        ctx.strokeStyle=paper;ctx.lineWidth=.61;ctx.globalAlpha=alpha*.34;ctx.stroke();ctx.restore();
-      }
+      // Stroke the same geometry for the halo, ink and fine highlight.
+      ctx.setLineDash([]);ctx.strokeStyle=col;
+      ctx.lineWidth=width+4;ctx.globalAlpha=alpha*.075;ctx.stroke(outline);
+      ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.stroke(outline);
+      ctx.save();ctx.translate(-.5,-.4);
+      ctx.strokeStyle=paper;ctx.lineWidth=.61;ctx.globalAlpha=alpha*.34;
+      ctx.stroke(outline);ctx.restore();
     }
     function ribbon(f,g,from,to,col,alpha=1){
       if(alpha<.001)return;
-      ctx.beginPath();bezier(f,from,to);bezier(g,to,from,true);ctx.closePath();
+      const curtain=bezier(f,from,to);
+      bezier(g,to,from,curtain,true);curtain.closePath();
       const a=f(to),b=g(to);
       const grad=ctx.createLinearGradient(...a,...b);
       grad.addColorStop(0,col+'36');grad.addColorStop(1,col+'06');
-      ctx.fillStyle=grad;ctx.globalAlpha=alpha;ctx.fill();
+      ctx.fillStyle=grad;ctx.globalAlpha=alpha;ctx.fill(curtain);
     }
     function rule(y,alpha=1){
       const fade=ctx.createLinearGradient(16,y,604,y);
@@ -342,9 +370,9 @@
       }
       const front=sb>=0?limit:-limit;
       const lifted=ease(height*7), flat=1-ease(tilt*2);
-      path(curve,-front,0,green,3.5,lifted);
-      path(base,-limit,limit,rust,3.28);
-      path(curve,0,front,green,3.5,lifted);
+      path(bezier(curve,-front,0),green,3.5,lifted);
+      path(node?bezier(base,-limit,limit):cuspOutline(base),rust,3.28);
+      path(bezier(curve,0,front),green,3.5,lifted);
       if(flat){
         jewel(O,rust,flat,6);
         label('O',O[0]-(node?-18:19),O[1]-(node?41:19),ink,21,flat,true);
@@ -543,7 +571,7 @@
       destroy(){
         if(disposed)return;
         disposed=true;
-        clearTimeout(view.restart);cancelAnimationFrame(raf);size.disconnect();stop.abort();root.remove();current.delete(host);
+        clearTimeout(view.restart);cancelAnimationFrame(raf);size.disconnect();stop.abort();glyphs.clear();root.remove();current.delete(host);
       }
     };
     current.set(host,controller);
