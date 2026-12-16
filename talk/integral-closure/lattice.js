@@ -12,6 +12,7 @@
     italic ? '"KaTeX_Math", Georgia, serif' : serif;
   const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
   const ease = v => (v = clamp(v), v * v * (3 - 2 * v));
+  const ramp = (t,a,b) => ease((t-a)/(b-a));
   const pair = (a, b) => [a + b / 2, b * h];
   const even = y => y % 2 === 0;
   const rounded = n => Math.round(n * 100) / 100;
@@ -51,6 +52,13 @@
     let step = clamp(Number(initial) || 0, 0, 2);
     let start = performance.now(), from = Math.max(0, step - 1), progress = from;
     const born = step === 0 ? start : start - 10000;
+    // Separate the time for mathematical construction from the short
+    // camera adjustment after a pointer release. Never queue transitions.
+    const pace = norm ? [1610,2240,2170] : [1570,1930,2240];
+    function duration() {
+      const edge = Math.max(from,step) > 1 ? 2 : 1;
+      return clamp(Math.abs(step-from)*pace[edge],80,2250);
+    }
     let W, H, ph, font, unit, origin, pts = [], taken = [];
     let raf = 0, disposed = false, visible = true, selected = null;
     let x = 1.32, y = 0.34, drag = null, hover = null, radiusSide = -1;
@@ -241,7 +249,7 @@
 
     function lattice(intro) {
       const u = ease(progress), v = clamp(progress-1);
-      const reveal = ease((v-.27)/.73);
+      const reveal = ramp(v,.37,.99);
       origin = [W/2,ph/2+3];
       unit = Math.min((W-38)/4.84, (ph-56)/(4*h));
       const O = at(0,0), one = at(1,0), s = at(-1,2), om = at(0,1);
@@ -258,20 +266,20 @@
       triangularGrid(reveal);
       softenGrid();
       tile([O,one,b,s],teal,teal,(.72+.16*u)*(1-reveal),[4,4]);
-      const diag = ease(progress*1.65)*(1-reveal);
+      const diag = ramp(progress,0,.42)*(1-reveal);
       if (diag > 0) {
-        const t = ease(progress*1.5);
+        const t = ramp(progress,0,.62);
         for (const p of [O,one,b,s]) line([p,mix(p,om,t)],gold,1.35,.85*diag,[5,4]);
       }
       // The unit rectangle of the old grid shears into the half-area rhombus.
-      const cell = ease((v-.08)/.84);
+      const cell = ramp(v,.13,.91);
       if (cell > 0) tile([O,one,mix(b,c,cell),mix(s,om,cell)],gold,clay,cell);
       const r = clamp(unit*.052,3.25,5.4);
       axes(.64);
-      const t = ease(intro*1.6);
+      const t = ramp(intro,.02,.64);
       vector(O,mix(O,one,t),teal,1,2);
-      vector(O,mix(O,s,ease(intro*1.25)),teal,1-cell*.79,2);
-      vector(O,mix(O,om,ease(progress*1.13)),clay,u,2.1);
+      vector(O,mix(O,s,ramp(intro,.23,.96)),teal,1-cell*.79,2);
+      vector(O,mix(O,om,ramp(progress,.18,.89)),clay,u,2.1);
 
       for (let j = -2; j <= 2; j++) {
         for (let i = -count - 2; i <= count + 2; ++i) {
@@ -283,13 +291,15 @@
             const time = ease((intro - Math.min(.62, distance(p,O)/unit*.126))/.35);
             point(p,teal,r, .3 + .7*time);
           } else if (anchor) {
-            const t = ease((u-.58)/.42);
+            const t = ramp(progress,.62,.93);
             mark(p,clay,t,r*1.15);
             if (t <= .75) continue;
           } else {
             // Each new point has a parent directly one ω step below it.
             const src = at(i,j-1);
-            const phase = ease((v-.24*Math.min(1,distance(src,O)/(3*unit)))/.76);
+            // Start near the exemplar, then continue into the second row.
+            const delay=.028+Math.min(.138,Math.abs(i)*.044)+(j<0?.125:0);
+            const phase=ramp(v,delay,delay+.70);
             const q = mix(src,p,phase);
             const a = Math.sin(phase*Math.PI);
             if(a>0) disk(src,r+2,clay,.46*a,true,.95);
@@ -319,8 +329,8 @@
       textAt('0',O,navy,[[-1,1],[-1,-1],[1,1]],{italic:false,offset:7});
       textAt('1',one,teal,[[1,1],[-1,1],[1,-1]],{italic:false,offset:7});
       textAt('s',s,teal,[[-1,0],[-1,-1],[1,0]],{offset:7,size:font*1.12});
-      textAt('ω',om,clay,[[1,-1],[0,-1],[-1,-1],[1,0]],{a:ease((u-.2)/.8),offset:9,size:font*1.16});
-      if (reveal > .03) textAt('1 + ω',c,clay,[[1,-1],[1,0],[0,-1]],{a:reveal,offset:7,size:font*.9});
+      textAt('ω',om,clay,[[1,-1],[0,-1],[-1,-1],[1,0]],{a:ramp(progress,.68,.995),offset:9,size:font*1.16});
+      if (reveal > .03) textAt('1 + ω',c,clay,[[1,-1],[1,0],[0,-1]],{a:ramp(v,.72,.965),offset:7,size:font*.9});
 
       if (picked) {
         const {i,j} = picked;
@@ -332,8 +342,8 @@
           (i || j !== 1 ? coords + ' = ω + (' + inR + ')' : 'ω = (1 + s)/2');
         return [text + suffix,'点选格点',even(j) ? teal : clay];
       }
-      if (progress < .53) return ['R = ℤ + ℤs      s = √(−3)', '点选格点',teal];
-      if (progress < 1.7) return ['ω = (1 + s)/2  ∉  R','点选格点',clay];
+      if (progress < .74) return ['R = ℤ + ℤs      s = √(−3)', '点选格点',teal];
+      if (progress < 1.82) return ['ω = (1 + s)/2  ∉  R','点选格点',clay];
       return ['ℤ[ω] = R ⊔ (ω + R)','点选格点',navy];
     }
 
@@ -349,7 +359,7 @@
       const corners = [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([i,j]) => at(m+i,n+j));
       triangularGrid(.84);
       softenGrid();
-      const unitSweep = ease((progress-1)*1.43);
+      const unitSweep = ramp(progress,1.01,1.755);
       if (bound > 0) {
         const sweep=unitSweep*tau-Math.PI/2;
         const pen=[q[0]+unit*Math.cos(sweep),q[1]+unit*Math.sin(sweep)];
@@ -358,10 +368,10 @@
         line([q,pen],teal,1.2,.66*tracing);
         disk(pen,3.8,teal,tracing);
         disk(q,unit,teal,.9,true,1.65,unitSweep);
-        disk(q,h*unit,gold,.92*bound,true,1.25,ease((progress-1.2)/.8),[4.5,4]);
+        disk(q,h*unit,gold,.92*bound,true,1.25,ramp(progress,1.29,1.98),[4.5,4]);
       }
       if (choose) {
-        const t = ease((progress-.47)/.52);
+        const t = ramp(progress,.54,.98);
         tile(corners.map(p => mix(q,p,.72+.28*t)),gold,clay,t);
         if (choose > .5) for (const p of corners) reserve(p,5);
         for (const i of [0,2]) {
@@ -372,10 +382,10 @@
       axes(.60);
       // Carry the two oblique coordinates to the rounded pair before
       // drawing the error vector and its cell. The original point stays put.
-      const roundT=ease(progress/.67);
-      const projection = (1-ease((progress-.57)/.43))*ease(intro*1.2);
-      const footX = at(x-u*roundT,0), footY = at(0,y-v*roundT);
-      const crossing=mix(z,q,roundT);
+      const roundX=ramp(progress,.013,.622),roundY=ramp(progress,.113,.725);
+      const projection = (1-ramp(progress,.67,1))*ramp(intro,.23,.94);
+      const footX = at(x-u*roundX,0), footY = at(0,y-v*roundY);
+      const crossing=at(x-u*roundX,y-v*roundY);
       if(projection>.002) {
         line([O,footX,crossing,footY,O],clay,1.4,.72*projection,[4,4]);
         if (progress>0) {
@@ -383,9 +393,9 @@
           disk(crossing,4.8,teal,projection);
         }
       }
-      const basis = (1-choose) * ease(intro*1.44);
-      vector(O,mix(O,a,basis),teal,basis);
-      vector(O,mix(O,b,basis),teal,basis);
+      const basis = 1-choose;
+      vector(O,mix(O,a,ramp(intro,.03,.65)),teal,basis);
+      vector(O,mix(O,b,ramp(intro,.18,.87)),teal,basis);
 
       const left = -origin[0]/unit;
       const ymin = (origin[1]-ph)/unit/h;
@@ -407,22 +417,22 @@
           reserve(p,4);
         }
       }
-      const error=ease((progress-.46)/.54);
+      const error=ramp(progress,.62,.996);
       if (error > 0) {
         const [uEnd,vEnd] = [at(m+u,n),at(m,n+v)];
         const p = z;
         line([q,uEnd,p,vEnd,q],navy,1.12,error*(.57-.20*bound),[3,3]);
         vector(q,mix(q,z,error),clay,error,2);
-        mark(q,teal,error,font*.29);
+        mark(q,teal,ramp(progress,.615,.826),font*.29);
       }
       mark(z,clay,1,font*.32);
       disk(z,font*.32 + (drag ? 12 : 9),clay,drag ? .15 : .32,true,1.2);
       reserve(z,font*.35+7);
-      if (choose > .4) reserve(q,font*.36+3);
+      if (error > .05) reserve(q,font*.36+3);
       // Place captions on the side opposite the residual vector.
       const right = z[0] >= q[0] ? 1 : -1;
       const up = z[1] <= q[1] ? -1 : 1;
-      textAt(d < 1e-8 && choose > .5 ? 'z = q' : 'z',z,clay,
+      textAt(d < 1e-8 && error > .25 ? 'z = q' : 'z',z,clay,
         [[right,up],[right,0],[0,up],[-right,up],[right,-up],[-right,-up],[0,-up],[-right,0]],
         {size:font*1.1, offset:font*.35+8});
       if (d > 1e-8) textAt('q',q,teal,
@@ -435,27 +445,27 @@
       textAt('0',O,navy,[[-1,1],[1,1],[-1,-1],[1,-1]],{offset:5,italic:false,a:m===0&&n===0 ? 1-choose : 1});
       if(projection>.01) {
         if(distance(footX,O)>26 && distance(footX,a)>24)
-          textAt('x',footX,clay,[[0,1],[1,1],[-1,1]],{a:1-roundT,offset:8});
+          textAt('x',footX,clay,[[0,1],[1,1],[-1,1]],{a:projection*(1-roundX),offset:8});
         if(distance(footY,O)>24 && distance(footY,b)>24)
-          textAt('yω',footY,clay,[[-1,0],[-1,-1],[-1,1]],{a:1-roundT,offset:8});
+          textAt('yω',footY,clay,[[-1,0],[-1,-1],[-1,1]],{a:projection*(1-roundY),offset:8});
       }
       if (bound > .01) {
         textAt('半径 1',[q[0],q[1]-unit],teal,
-          [[0,-1],[1,-1],[-1,-1],[0,1]],{a:bound,size:font*.87,offset:5,italic:false});
+          [[0,-1],[1,-1],[-1,-1],[0,1]],{a:ramp(progress,1.44,1.76),size:font*.87,offset:5,italic:false});
         if(Math.abs(u+v)>.10) radiusSide=u+v>0?-1:1;
         const sign=radiusSide;
         const corner = corners[sign === 1 ? 2 : 0];
         const lead = mix(q,corner,1.33);
-        line([corner,lead],gold,1.15,bound);
+        line([corner,lead],gold,1.15,ramp(progress,1.52,1.90));
         textAt('√3/2',lead,clay,[[sign,0],[0,-sign],[sign,-sign],[sign,sign],[-sign,-sign]],
-          {a:bound,size:font*.88,offset:4,italic:false});
+          {a:ramp(progress,1.66,2),size:font*.88,offset:4,italic:false});
       }
       const xy = 'x = ' + signed(x) + '      y = ' + signed(y);
       const qText = 'q = ' + form(m,n);
       const uv = 'u = ' + signed(u) + '     v = ' + signed(v);
       const result = '|z − q|² = ' + d.toFixed(4) + (d === .75 ? '  =  ' : '  ≤  ') + '3/4  <  1';
-      if (progress < .58) return [xy,'拖动 z',navy];
-      if (progress < 1.56) return [qText + '       ' + uv,'拖动 z',navy,xy+'，'+qText+'，'+uv];
+      if (progress < .72) return [xy,'拖动 z',navy];
+      if (progress < 1.79) return [qText + '       ' + uv,'拖动 z',navy,xy+'，'+qText+'，'+uv];
       return [(W >= 490 ? qText + '     ' : '') + result,'拖动 z',teal,xy+'，'+qText+'，'+result];
     }
 
@@ -463,9 +473,9 @@
       raf = 0;
       if (disposed || !visible) return;
       if (!W || !H) return;
-      const t = motion.matches ? 1 : clamp((time-start)/(Math.max(.45,Math.abs(step-from))*(norm?1180:1270)));
+      const t = motion.matches ? 1 : clamp((time-start)/duration());
       progress = from + (step-from) * t;
-      const intro = motion.matches ? 1 : clamp((time-born)/880);
+      const intro = motion.matches ? 1 : clamp((time-born)/pace[0]);
       const pan = motion.matches ? 1 : ease((time-panTime)/360);
       camera = mix(panFrom,panTo,pan);
       ctx.clearRect(0,0,W,H);

@@ -11,7 +11,75 @@ function part(type,attrs,parent){
  for(const [a,b] of Object.entries(attrs))el.setAttribute(a,b);
  parent.append(el);return el;
 }
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+/* The adjugate is built from a moving copy of the original matrix.
+   Locations are fractions of a 600 x 395 drawing area. */
+function mountAdjugate(host,initial){
+ const root=document.createElement('div');root.className='adjDemo';host.replaceChildren(root);
+ const m=tex=>'<span>'+raw(tex)+'</span>';
+ function matrix(which){
+  const adj=which==='adj';
+  return '<div class="mat '+which+'">'+
+   '<svg aria-hidden="true" viewBox="0 0 270 104"><path d="M19 3 C0 17 0 87 19 101 M251 3 C270 17 270 87 251 101"/></svg>'+
+   '<div class="elm d1">'+m(adj?'u-a_{22}':'u-a_{11}')+'</div>'+
+   '<div class="elm d2">'+m(adj?'u-a_{11}':'u-a_{22}')+'</div>'+
+   ['12','21'].map((ij,i)=>'<div class="elm o'+i+'">'+(adj?'<span class="minus">−</span>':'')+m((adj?'':'-')+'a_{'+ij+'}')+'</div>').join('')+'</div>';
+ }
+ const mult=m('@operatorname{adj}(B)B=@det(B)I_2=P(u)I_2');
+ root.innerHTML='<div class="equations"><div class="adjExample">当 '+raw('m=2')+' 时</div>'+
+  '<div class="given">'+m('@begin{cases}ue_1=a_{11}e_1+a_{12}e_2@@ue_2=a_{21}e_1+a_{22}e_2@end{cases}')+'</div>'+
+  '<div class="original">'+m('B=')+matrix('alone')+m(',@quad BE=0')+'</div>'+
+  '<div class="detBase">'+m('P(T)=@det(TI_2-M)')+'</div></div>'+
+  '<div class="product"><div class="adjRule"><b>主对角线两项互换</b><b>副对角线两项变号</b></div>'+
+  '<div class="matCaption"><span>伴随矩阵　'+raw('@operatorname{adj}(B)')+'</span><span>原矩阵　'+raw('B')+'</span></div>'+
+  '<div class="pair">'+matrix('adj')+'<div class="mul">·</div>'+matrix('source')+'</div>'+
+  '<div class="productEnd"><div class="adjIdentity">'+mult+'</div>'+
+  '<div class="expanded">'+m('P(u)=(u-a_{11})(u-a_{22})-a_{12}a_{21}')+'</div>'+
+  '<div class="annihilate">'+m('0=@operatorname{adj}(B)(BE)=P(u)E')+'</div></div></div>';
+ const get=sel=>root.querySelector(sel);
+ let stage=-1,running=[];
+ const ease='cubic-bezier(.28,.67,.2,1)';
+ function animate(sel,frames,delay,duration){
+  if(reduced.matches)return;
+  running.push(get(sel).animate(frames,{delay,duration,easing:ease,fill:'backwards'}));
+ }
+ function show(s){
+  if(stage===s)return;
+  const prev=stage;stage=s;
+  running.forEach(anim=>anim.cancel());running=[];
+  root.dataset.step=s;
+  if(s===0){
+   animate('.original',[{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],390,910);
+   animate('.detBase',[{opacity:0},{opacity:1}],1120,760);return;
+  }
+  const moving=prev<1;
+  if(moving){
+   const start=get('.source').getBoundingClientRect(),end=get('.adj').getBoundingClientRect();
+   const w=(start.x-end.x)/end.width*100;
+   animate('.source',[{opacity:.18,transform:'translateX(-53%)'},{opacity:1,transform:'none'}],0,760);
+   animate('.matCaption',[{opacity:0},{opacity:1}],340,620);
+   animate('.adj',[{opacity:0,transform:'translateX('+w+'%)'},{opacity:1,transform:'none'}],530,860);
+   // Both diagonals travel along opposite arcs around the centre.
+   for(const [i,sgn] of [['d1',1],['d2',-1]]){
+    const w1=get('.adj').offsetWidth,h1=get('.adj').offsetHeight;
+    const offset=(x,y)=>'translate('+x*w1*sgn+'px,'+y*h1*sgn+'px)';
+    animate('.adj .'+i,[{transform:offset(.436,.477)},{transform:offset(.12,.47),offset:.48},{transform:'none'}],1450,1280);
+   }
+   for(const cell of ['.o0','.o1']){
+    animate('.adj '+cell+' .minus',[{opacity:1,transform:'translateY(0)'},{opacity:1,offset:.3},{opacity:0,transform:'translateY(-65%)'}],2750,820);
+   }
+   animate('.adjRule b:first-child',[{opacity:.32},{opacity:1}],1210,700);
+   animate('.adjRule b:last-child',[{opacity:.32},{opacity:1}],2590,680);
+   animate('.mul',[{opacity:0},{opacity:1}],3400,580);
+   animate('.productEnd',[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],3580,870);
+  }
+  animate(s===1?'.expanded':'.annihilate',[{opacity:0},{opacity:1}],moving?4100:240,850);
+ }
+ show(initial);
+ return {update:show,destroy(){running.forEach(a=>a.cancel());root.remove()}};
+}
 window.mountDiagram=function(host,kind,initial){
+ if(kind==='matrix')return mountAdjugate(host,initial);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const root=document.createElement('div');root.className='diagram';
  host.replaceChildren(root);
@@ -43,12 +111,13 @@ window.mountDiagram=function(host,kind,initial){
    el=document.createElement('div');root.append(el);layers.set(id,el);
    el.className='inscription';
   }
+  el.dataset.mark=id;
   el.style.cssText='left:'+x/6+'%;top:'+y/3.95+'%;font-size:'+size/6+'cqw;'+(width?'width:'+width/6+'%;height:'+height/3.95+'%;':'');
   el.className='inscription '+style;
   if(el.dataset.key!==markup){
    el.dataset.key=markup;
    el.innerHTML='<div class="inkContent">'+markup+'</div>';
-   if(!reduced.matches)el.firstChild.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:435,delay:enter?delay:Math.min(135,delay),easing:'cubic-bezier(.22,.65,.18,1)',fill:'backwards'});
+   if(!reduced.matches)el.firstChild.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:790,delay:enter?delay*1.5:Math.min(245,delay),easing:'cubic-bezier(.22,.65,.18,1)',fill:'backwards'});
   }
  }
  const label=(id,x,y,v,size=25,c=navy,plain=false,delay=0)=>inkNode(id,x,y,0,0,'free','<span style="color:'+c+'">'+(plain?v:raw(v))+'</span>',size,delay);
@@ -85,7 +154,7 @@ window.mountDiagram=function(host,kind,initial){
    glow.style.opacity=String(Math.sin(Math.PI*t));
   }
   if(start===finish){render(1);return}
-  motion(name,active?Math.max(490,Math.min(890,len*2.45)):360,active?(enter?delay:60):0,render);
+  motion(name,active?Math.max(1030,Math.min(1810,len*5.1)):570,active?(enter?delay:60):0,render);
  }
  function shape(id,tag,attrs,layer=shapes){
   let el=layer.querySelector('[data-key="'+id+'"]');
@@ -111,9 +180,9 @@ window.mountDiagram=function(host,kind,initial){
    panel('top',300,74,238,101,tone(0),'Ⅰ　首一方程','u^d+@cdots+a_0=0',23);
    panel('left',119,286,206,107,tone(1),'Ⅱ　有限扩张','R@subseteq R[u]',25,115);
    panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'A=Re_1+@cdots+Re_m',19,210);
-   edge('down','M181 74 H142 Q119 74 119 97 V228',true,280);
-   edge('across','M222 286 H373',step>=1,450);
-   edge('up','M481 233 V97 Q481 74 458 74 H423',step===2,680,true);
+   edge('down','M181 74 H142 Q119 74 119 97 V228',true,440);
+   edge('across','M222 286 H373',step>=1,940);
+   edge('up','M481 233 V97 Q481 74 458 74 H423',step===2,1460,true);
    note('decrease',181,167,'首一降次',20,gold);
    label('choose',300,260,'A=R[u]',20,step>=1?gold:muted);
    note('det',427,167,'行列式',20,step===2?navy:muted);
@@ -204,16 +273,6 @@ window.mountDiagram=function(host,kind,initial){
     panel('sum',300,315,468,90,'navy','',step?'S=Re_1+@cdots+Re_m':'s=r_1e_1+r_2e_2+@cdots+r_me_m',25,490);
    }break;
   }
-  case 'matrix':{
-   note('head',300,25,'两个生成元的情形',20,gold);
-   panel('system',300,104,436,105,'gold','','@begin{cases}ue_1=a_{11}e_1+a_{12}e_2@@ue_2=a_{21}e_1+a_{22}e_2@end{cases}',23);
-   edge('derive','M300 158 V207',true,170,true);
-   const mat='@begin{pmatrix}u-a_{11}&-a_{12}@@-a_{21}&u-a_{22}@end{pmatrix}';
-   reveal('target',300,258,at(mat+'@binom{e_1}{e_2}=0','@det(uI_2-M)@binom{e_1}{e_2}=0','1=r_1e_1+r_2e_2'),25);
-   panel('answer',300,351,443,71,'navy','',at('P(T)=@det(TI_2-M)','P(u)e_1=P(u)e_2=0','P(u)@cdot1=0'),25,420);
-   break;
-  }
-
   case 'subring':{
    oval('field',300,171,262,148,'#6c8ca3',.084);
    oval('small',275,171,168,111,'#267264',.088);
@@ -265,7 +324,7 @@ window.mountDiagram=function(host,kind,initial){
     for(let j=0;j<i;j++){
      const c=step===2&&i>4?gold:pine;
      const pt=shape('d'+i+'-'+j,'circle',{cx:x,cy:254-33*j,r:10,fill:c,'fill-opacity':.14,stroke:c,'stroke-width':1.6});
-     if(enter&&!reduced.matches)pt.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:440,delay:i*51+j*60,fill:'backwards'});
+     if(enter&&!reduced.matches)pt.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:680,delay:i*96+j*103,fill:'backwards'});
     }
     label('root'+i,x,291,i===1?'2':'@sqrt['+i+']{2}',21);
    }

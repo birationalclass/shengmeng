@@ -12,6 +12,10 @@
   const number = v => (Math.abs(v)<.005?0:v).toFixed(2).replace('-', '−');
   const hue = v => v<0 ? rust : v>0 ? green : gold;
   const current = new WeakMap();
+  // Durations in milliseconds. The spatial views get time for the viewpoint
+  // change, the separation of the two points, and the return projection.
+  const revealTime=1420;
+  const duration={cuspNormal:1690,values:1640,nodeNormal:2110,compare:1960};
 
   window.mountCurves = function mountCurves(host,kind,step=0) {
     current.get(host)?.destroy();
@@ -282,13 +286,13 @@
       control(blend,'c = '+number(c));
     }
     function lifted(s) {
-      const lift=ease(s), project=ease(s-1);
+      const view=ease(s/.89), lift=ease((s-.115)/.885), project=ease(s-1);
       // Linear projection of the graph (x,y,t). The old plane is z=0.
-      const chart=(x,y,z)=>[309+(152-12*lift)*x+(18+29*lift-10*project)*y,
-        194-8*lift*x-(101-47*lift)*y-50*z];
+      const chart=(x,y,z)=>[309+(152-12*view)*x+(18+29*view-10*project)*y,
+        194-8*view*x-(101-47*view)*y-50*z];
       const curve=(v,h=lift)=>chart(v*v-1,v*(v*v-1),h*v);
       const O=chart(0,0,0);
-      const ext=1.2+.23*lift;
+      const ext=1.2+.23*view;
       wash(309,195,233,145,gold,.115);
       for(let j=-6;j<=6;j++){
         const m=j*.20, a=j%2 ? .08 : .16;
@@ -296,9 +300,9 @@
         stroke([chart(-1.3,m,0),chart(1.3,m,0)],ink,.8,a);
       }
       arrow(chart(-1.52,0,0),chart(1.53,0,0),ink,1.15,.55);
-      const reach=124/(101-47*lift);
+      const reach=124/(101-47*view);
       arrow(chart(0,-reach,0),chart(0,reach,0),ink,1.15,.55);
-      label('x',chart(1.53,0,0)[0]+15,194-12*lift,ink,19,1,true);
+      label('x',chart(1.53,0,0)[0]+15,194-12*view,ink,19,1,true);
       label('y',chart(0,reach,0)[0]+12,60,ink,19,1,true);
       arrow(chart(0,0,-2.4),chart(0,0,2.4),ink,1.12,lift*.61);
       label('t',297,78,ink,20,lift,true);
@@ -394,7 +398,7 @@
     }
     const draw=cusp?powers:values?evaluate:both?compare:lifted;
     function paint(now=performance.now()){
-      reveal=still.matches?1:ease((now-born)/800);
+      reveal=still.matches?1:ease((now-born)/revealTime);
       ctx.setTransform(density,0,0,density,0,0);
       ctx.clearRect(0,0,W,H);
       ctx.lineCap='round';ctx.lineJoin='round';
@@ -409,14 +413,14 @@
     function animate(now){
       raf=0;
       if(disposed)return;
-      const p=still.matches?1:clamp((now-start)/(cusp||values?960:1110));
+      const p=still.matches?1:clamp((now-start)/duration[kind]);
       if(moving){
         state=mix(initial,mode,settle(p));
         if(!values&&!cusp)t=mix(old,target,settle(p));
         if(p>=1){moving=false;state=mode;t=target;}
       }
       paint(now);
-      if(moving || (!still.matches&&(cusp||values)&&now-born<810))raf=requestAnimationFrame(animate);
+      if(moving || (!still.matches&&(cusp||values)&&reveal<1))raf=requestAnimationFrame(animate);
     }
     function refresh(){
       const k=Math.min(root.clientWidth/W,root.clientHeight/H);
@@ -432,7 +436,8 @@
     const size=new ResizeObserver(refresh);
     size.observe(root);
     function change(v){
-      state=mode;moving=false;reveal=1;born=-1000;
+      if(raf){cancelAnimationFrame(raf);raf=0;}
+      state=mode;moving=false;reveal=1;born=-Infinity;
       const next=clamp(Math.round(v*100)/100,-limit,limit);
       if(next===t && lastState===state)return;
       t=next;

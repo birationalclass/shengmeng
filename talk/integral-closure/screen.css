@@ -46,25 +46,42 @@ nav button[aria-current]:before{content:"";position:absolute;width:1em;height:1e
 .heading .kicker{color:var(--metal);letter-spacing:.015em;white-space:nowrap;padding-right:calc(1.55 * var(--u));margin:0;border-right:1px solid #bb92597d;font:600 calc(1.86 * var(--u))/1.55 var(--sans)}
 .columns{display:grid;grid-template-columns:51.65% 45%;justify-content:space-between;align-items:center;flex:1;min-height:0}
 .figure{width:100%;aspect-ratio:600/395;max-height:100%;position:relative;container-type:inline-size;min-width:0;align-self:center}
-article{font-size:calc(1.53 * var(--u));line-height:1.63;min-width:0;position:relative;align-self:start;overflow-wrap:anywhere;transform:translateY(var(--lift,0));font-family:var(--sans);letter-spacing:.004em}
-article.settled{transition:transform .64s var(--ease)}
-article .katex{font-size:1.13em}
-article .katex-display .katex{font-size:1.18em}
-.lead{line-height:1.65;font-weight:500;color:#203f5b;margin:0 .45em .6em;padding:0 0 .64em;position:relative}
-.lead:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,#ad8040,#b5915d52);transform-origin:left;animation:unfold .66s var(--ease) both}
-.proof{position:relative;display:grid;grid-template-columns:1.69em minmax(0,1fr);padding:.6em .82em .64em .73em;visibility:hidden;opacity:0;transform:translateY(.42em);transition:opacity .42s ease,transform .64s var(--ease),visibility .35s,color .42s ease;color:#25435b;isolation:isolate}
-.proof>div,.lead{text-wrap:pretty}
-.proof i{font:500 .74em "DM Sans";color:var(--metal);margin-top:.4em;letter-spacing:.02em}
-.proof.show{opacity:1;transform:translateY(0);visibility:visible}
-.proof .katex-display{margin:.33em 0 .04em;color:var(--green);transition:color .36s ease}
-.proof.show .katex-display{animation:formula .69s var(--ease) .12s backwards}
-.proof:before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid #bc904879;background:var(--brass);border-radius:.57em;box-shadow:var(--lightshadow);opacity:0;transition:opacity .57s ease}
-.proof.active{color:#152f4b}
-.proof.active:before{opacity:1}
-.proof.active .katex-display{color:#855115}
-.proof:last-child:before{background:var(--navy);box-shadow:var(--darkshadow);border-color:#203c5a35}
-.proof:last-child.active{color:#fffdf7}
-.proof:last-child.active i,.proof:last-child.active .katex-display{color:#ffda86}
+article{font:400 calc(1.50 * var(--u))/1.57 var(--sans);min-width:0;position:relative;align-self:center;color:#18344f;letter-spacing:.002em}
+article .katex{font-size:1.08em}
+article .katex-display .katex{font-size:1.14em}
+.formalPlace{position:relative;z-index:2}
+.formal{isolation:isolate;position:relative;border:1px solid #fffdf9c9;border-radius:1em;padding:.96em 1.04em;
+ background:radial-gradient(ellipse at 4% -30%,#fff 0%,transparent 71%),linear-gradient(138deg,#f5f8fbe8,#e9f0f5ef 63%,#d2e2eff2);
+ backdrop-filter:blur(14px) saturate(112%);box-shadow:inset 0 1px 1px #fff, inset 0 -1px 1px #8194a22b,0 9px 28px #405c7b14,0 1px 3px #1034550d;
+ transform-origin:50% 50%;text-wrap:pretty;color:#142f4d}
+.mainTheorem{background:radial-gradient(ellipse at 10% 0,#fffff6f2,transparent 62%),linear-gradient(145deg,#fff8e3ee,#efdfb9e8 43%,#fff6ddf2 66%,#dbc38de0);
+ box-shadow:inset 0 1px 1px #fffdf1,inset 0 -1px 1px #a27e4238,0 5px 15px #8b75352b;border-color:#fff9e5ae;color:#392d1e}
+.reading .formal{transform:translate(var(--cx,0),var(--cy,0)) scale(var(--zoom,1));cursor:pointer}
+.reading .formal:not(.mainTheorem){box-shadow:inset 0 1px 2px white,0 22px 75px #405c7b25}
+.reading .mainTheorem{box-shadow:inset 0 1px 2px #fffff7,0 14px 48px #91744822,0 3px 10px #8260241a}
+.settled .formal{transition:transform 1.23s cubic-bezier(.25,.66,.23,1),box-shadow 1s ease}
+.settled.reading .formal{transition-duration:.98s;transition-delay:80ms}
+.hypothesis{padding:0 .28em .55em;margin-bottom:.34em;font-weight:500;border-bottom:1px solid #6e8ca73d}
+.mainTheorem .hypothesis{border-color:#9a72254f}
+.clause{cursor:pointer;position:relative;padding:.2em .28em;transition:color .55s ease,background .57s ease;border-radius:.26em}
+.clause:before{content:"";position:absolute;left:-.41em;top:12%;bottom:12%;width:.13em;border-radius:.18em;background:currentColor;opacity:0;transform:scaleY(.04);transition:transform .59s var(--ease),opacity .35s}
+.clause .katex-display,.proof .katex-display{margin:.18em 0}
+.explaining .clause.selected{background:#ffffffb0;color:#125b51}
+.explaining .mainTheorem .clause.selected{background:#fffcf1ad;color:#7a440d}
+.explaining .clause.selected:before{opacity:1;transform:scaleY(1)}
+.explaining .clause:is(:hover,.linked){background:#ffffffb0;color:#965415}
+.docking .clause{transition-delay:.8s}.docking .clause:before{transition-delay:.86s}
+.details{margin-top:.86em;display:grid;position:relative;align-items:start}
+.proof{grid-area:1/1;opacity:0;visibility:hidden;position:relative;background:var(--navy);border-radius:.62em;box-shadow:var(--darkshadow);padding:.77em 1em;overflow-wrap:anywhere;color:#fffefb;transform:translateY(.32em);transition:visibility .22s,opacity .22s ease,transform .3s ease;text-wrap:pretty}
+.proof.active{opacity:1;visibility:visible;transform:none;transition:visibility 0s .23s,opacity .65s ease .23s,transform .86s var(--ease) .23s}
+.proof .katex-display{margin:.44em 0 .06em;color:#ffdb92}
+.proof.active .katex-display{animation:formula .96s var(--ease) .57s backwards}
+.docking .proof.active{transition-delay:1.06s}
+.docking .proof.active .katex-display{animation-delay:1.32s}
+.reading .figure{visibility:hidden;opacity:0;pointer-events:none;transform:translateX(-2.3%);transition:opacity .34s ease,visibility .34s,transform .37s ease}
+.explaining .figure{transition:opacity .84s ease .53s,transform 1.03s var(--ease) .5s;opacity:1;transform:translateX(0)}
+.coupled{cursor:pointer}.coupled:hover{outline:1px solid #bd883b;outline-offset:3px}
+@media(prefers-reduced-transparency:reduce){.formal{backdrop-filter:none;background:#eff5fa}.mainTheorem{background:#fff2cf}}
 @keyframes formula{from{opacity:0;transform:translateY(.34em)}}
 @keyframes unfold{from{transform:scaleX(0)}}
 @keyframes heading{from{opacity:.24;transform:translateX(-.48em)}}
@@ -76,7 +93,7 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 @media(min-width:761px) and (max-height:850px){
  dialog{padding-block:10px 14px;max-height:96dvh}.top{height:30px}dialog h2{font-size:24px}dialog p{margin:6px 0}#outline{margin:10px 0}#outline h3{padding:6px 0;font-size:17px}#outline button{font-size:14px;padding:clamp(2px,calc(2.7vh - 15px),6px) 0}.help{font-size:12px;padding-top:9px}
 }
-@media(max-aspect-ratio: 13/10) and (min-width:761px){#stage{padding:0 3%}article{font-size:1.77vw}.heading h1{font-size:3.55vw}.heading .kicker{font-size:1.79vw}nav{gap:1.5vw}}
+@media(max-aspect-ratio: 13/10) and (min-width:761px){#stage{padding:0 3%}article{font-size:1.72vw}.heading h1{font-size:3.55vw}.heading .kicker{font-size:1.79vw}nav{gap:1.5vw}}
 @media(max-width:850px){nav button span{display:none}.utils{gap:1em}}
 @media(max-width:760px) and (orientation:portrait){
  #stage{display:block;height:auto;min-height:100dvh;padding:0 5vw 26px;overflow:visible}
@@ -84,8 +101,13 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
  .front{height:calc(100dvh - 65px);min-height:475px}.cover h1{font-size:8.3vw;margin:.45em 0 .2em}.en{font-size:4vw}.cover h2{font-size:5vw}#knot{width:88%;height:38%;margin:2.8vh 0}.signature{width:38vw}.kicker,.info{font-size:12px}
  .sheet{padding-top:20px}.columns{display:flex;flex-direction:column;gap:12px}
  .heading h1{font-size:clamp(22px,5.7vw,34px)}.heading>div{display:block}.heading .kicker{font-size:14px;border:0;padding:0;margin-bottom:.3em}
- .figure{width:100%;max-height:initial}article{transform:none;width:100%;font-size:clamp(16px,3.5vw,21px)}
- .proof:not(.show){display:none}.proof.active{animation:reveal .45s ease;scroll-margin-bottom:24px}
+ .columns{align-items:stretch}
+ .figure{width:100%;max-height:initial;order:2}
+ article{display:contents;font-size:clamp(16px,3.55vw,21px)}
+ .formalPlace{order:1}.formal{padding:.76em .79em}
+ .details{order:3;margin:0}
+ .reading .figure,.reading .details{position:absolute;pointer-events:none;visibility:hidden;top:0;left:0;width:100%;z-index:-1}
+ .proof.active{scroll-margin-bottom:20px}
  #outline{display:block}#outline section{margin:16px auto}dialog{padding:16px}.help{font-size:13px}
 }
 @media(orientation:landscape) and (max-height:520px){#stage{min-height:315px}.kicker,header,.info{font-size:10px}nav{gap:1.4vw}}
@@ -101,7 +123,7 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .plaque{background:linear-gradient(145deg,#fdfdfc,#e1edf5);box-shadow:var(--lightshadow)}
 .plaque.mist{border-color:#b7cbd9;color:#375770}
 .plaque.mist .inkCap{color:#536b80}
-.plaque:before{background:var(--brass);border-color:#c7a364ae}
+.plaque:before{background:linear-gradient(145deg,#fffefa,#e6ecf0);border-color:#b7c5ce}
 .plaque.gold:before,.plaque.navy:after{opacity:1}
 .plaque.gold .inkCap{color:#89530d}
 .plaque:after{background:var(--navy);border-color:#30476336}
@@ -109,3 +131,59 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .plaque.navy .inkCap{color:#ffda86}
 @keyframes reveal{from{opacity:0;transform:translateY(.4em)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* The left-hand calculation uses real, independently moving entries. */
+.adjDemo,.equations,.product{position:absolute;inset:0;text-align:center;line-height:1.25}
+.adjDemo{font-size:4cqw;font-family:var(--sans)}
+.adjDemo .katex{font-size:1em}
+.adjDemo[data-step="0"] .product,.adjDemo:not([data-step="0"]) .equations,.adjDemo[data-step="1"] .annihilate,.adjDemo[data-step="2"] .expanded{display:none}
+.adjDemo .given,.adjRule,.productEnd,.adjDemo .detBase{border-radius:1.8cqw;display:flex;justify-content:center;align-items:center;position:absolute}
+.adjDemo .given,.adjRule{background:linear-gradient(145deg,#fffffc,#e2ebf3);box-shadow:var(--lightshadow);border:1px solid #abbecb99}
+.adjDemo .given{left:10%;right:10%;top:1%;height:30%}
+.adjDemo .original{position:absolute;left:0;width:100%;top:39%;display:flex;align-items:center;justify-content:center;gap:1.6cqw}
+.adjDemo .detBase,.productEnd{background:var(--navy);box-shadow:var(--darkshadow);color:#fff9eb}
+.adjDemo .detBase{left:12%;right:12%;top:77%;height:20%;color:#ffda86;font-size:4.5cqw}
+.adjDemo .adjRule{left:4%;width:92%;height:15%;top:0;justify-content:space-around;font-size:3.42cqw}
+.adjRule b{font-weight:600;color:#155e56}
+.adjRule b+b{color:#974814}
+.matCaption{position:absolute;left:0;right:0;top:22%;display:grid;grid-template-columns:1fr 1fr;font-size:3.4cqw;color:#344c65}
+.matCaption .katex{font-size:1.18em}
+.matCaption>span:first-child{color:#926021}
+.pair{position:absolute;display:flex;align-items:center;justify-content:space-between;width:98%;left:1%;top:33%}
+.mat{width:45cqw;aspect-ratio:270/104;position:relative;color:#15334e}
+.mat svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:2.15;width:100%;height:100%}
+.elm{position:absolute;width:43.6%;height:47.7%;display:grid;place-items:center;line-height:1;font-size:3.97cqw}
+.elm.d1,.elm.o1{left:6.4%}.elm.d2,.elm.o0{left:50%}
+.elm.d1,.elm.o0{top:2.3%}.elm.d2,.elm.o1{top:50%}
+.elm.d1,.elm.d2{color:#16665c}.elm.o0,.elm.o1{color:#9b481b}
+.minus{position:absolute;left:12%;opacity:0;color:inherit}
+.adjDemo .productEnd{left:3%;width:94%;top:66.5%;height:32%;flex-direction:column;gap:1cqw}
+.adjIdentity{color:#ffda86;font-size:4.17cqw}
+.expanded,.annihilate{font-size:3.9cqw}
+.details,.proof,.formalPlace,.formal,.clause,.hypothesis{min-width:0;max-width:100%}
+.details{grid-template-columns:minmax(0,1fr)}
+.proof>.katex-display,.proof>div{min-width:0}
+
+.adjDemo .equations .given{top:10%;height:29%}
+.adjDemo .equations .original{top:44%}
+.adjExample{position:absolute;top:-1%;width:100%;font-size:3.5cqw;color:#885515}
+.adjDemo .minus{left:18%}
+.adjDemo .matCaption{top:21%}
+/* The central propositions keep their gold glass. Other statements start in
+   navy and yield the emphasis to their last deduction. */
+.standard.reading .formal,.standard .inkFace{
+ color:#fffef9;border-color:#fcfdff60;
+ background:radial-gradient(ellipse 74% 260% at 135% -109%,#a5c7d889 12%,#6998b433 80%,#a3c7da40 88%,transparent 91%),linear-gradient(119deg,#3f5c77 0%,#223c58 33%,#19324d 71%,#385975 100%);
+ box-shadow:inset 0 1px 1px #fff4,0 15px 36px #142d4a23,0 2px 5px #192f4617
+}
+.standard.reading .hypothesis,.standard .inkFace .hypothesis{color:#ffdf96;border-color:#e7d2a65e}
+.standard.reading .clause .katex-display,.standard .inkClause .katex-display{color:#fff0bf}
+.proof:not(:last-child),.keyResult .proof{background:transparent;border:0;border-top:1px solid #a7b8c8;border-radius:0;color:var(--ink);box-shadow:none;padding:.82em .42em .66em}
+.proof:not(:last-child) .katex-display,.keyResult .proof .katex-display{color:var(--green)}
+.keyResult .proof:last-child{color:var(--ink);background:linear-gradient(145deg,#ffffff88,#e4edf6cd);box-shadow:var(--lightshadow);border-radius:.54em;border:1px solid #a4b9cb59;padding-inline:.83em}
+.standard.explaining .formal{border:1px solid #acc3d45e}
+.plaque.gold .inkCap{color:#34605e}
+
+.inkFace{position:absolute;inset:-1px;pointer-events:none;border:1px solid transparent;padding:.96em 1.04em;border-radius:inherit;z-index:4;overflow:hidden}
+.inkClause{padding:.2em .28em}
+.inkClause .katex-display{margin:.18em 0}
+@media(max-width:760px) and (orientation:portrait){.inkFace{padding:.76em .79em}}

@@ -9,7 +9,17 @@
   const cap=x=>Math.max(0,Math.min(1,x));
   const ease=x=>(x=cap(x), x*x*(3-2*x));
   const lerp=(a,b,t)=>a+(b-a)*t;
-  const ramp=(t,a,b)=>ease((t-a)/(b-a));
+  const fraction=(t,a,b)=>cap((t-a)/(b-a));
+  const ramp=(t,a,b)=>ease(fraction(t,a,b));
+  // Time is linear here. Ease individual motions only once, so the middle
+  // of a long transfer is not accelerated by nesting multiple easing curves.
+  // Milliseconds: opening, first transition, second transition, point selection.
+  const pace={
+    powers: [1460,1910,2210,1650],
+    grid:   [1980,2070,1920,680],
+    stack:  [1490,2250,2220,1440],
+    parity: [1540,2150,2190,320]
+  };
   const pow=(a,n)=>!n?'':n===1?a:a+'^{'+n+'}';
   const product=(...parts)=>parts.join('')||'1';
 
@@ -162,6 +172,7 @@
       co[n].forEach((c,i)=>{
         if(!c) return;
         const a=X(n)+6-i*6,b=X(i), y=Y-28, top=64+i*24;
+        const order=paths.length;
         const draw=trace(routes,'M'+a+' '+y+' C'+a+' '+top+' '+b+' '+top+' '+b+' '+(y-2),rust);
         const tip=arrow(routes,b,y+1,90,rust,8);
         const token=dot(routes,a,y,3.7,gold);
@@ -174,7 +185,7 @@
           label(coeff,0,0,String(c),rust,17);
         }
         paths.push(t=>{
-          const v=ramp(t,.07*i,.84+.07*i);
+          const v=ramp(t,.108*order,.78+.108*order);
           draw(v);
           if(coeff)alpha(coeff,ramp(v,.65,.89));
           alpha(tip,ramp(v,.94,1)); alpha(token,Math.sin(v*Math.PI));
@@ -185,20 +196,21 @@
       });
     }
     return (p,intro,key,pulse,step)=>{
-      const active=p>=1.38?(key??4):3;
+      const active=p>=1.24?(key??4):3;
       if(previous!==active) {
         branch(active);startX=cursorX;previous=active;
       }
+      if(pulse===0) startX=cursorX;
       const dest=key??4;
       cursorX=step===2&&key!=null ?
-        lerp(startX,X(active),ramp(pulse,0,.50)) : lerp(X(3),X(dest),ramp(p,1.12,1.63));
+        lerp(startX,X(active),ramp(pulse,0,.285)) : lerp(X(3),X(dest),ramp(p,1.075,1.39));
       shift(cursor,cursorX,Y+27);alpha(cursor,ramp(intro,0,.62));
       cursorRing.setAttribute('fill-opacity',.05+.05*(1-pulse));
       alpha(cursorRing,ramp(Math.abs(cursorX-X(active)),19,2));
-      const t=p<1?ease(p):p<1.38?ramp(p,1.38,1):ramp(p,1.38,2);
-      const flow=t*pulse;
+      const t=p<1?fraction(p,.055,.98):p<1.24?fraction(p,1.24,1):fraction(p,1.245,2);
+      const flow=t*fraction(pulse,.10,1);
       for(const [i,{g,disk,word,tick}] of dots.entries()) {
-        const f=ramp(intro,.065*i,.5+.065*i);
+        const f=ramp(intro,.091*i,.35+.091*i);
         shift(g,X(i),Y+(1-f)*10); alpha(g,f);
         const on=i===active, to=i<3 && co[active][i];
         disk.setAttribute('r',i<3?3.6+(to?flow*1.8:0):2.8);
@@ -208,8 +220,9 @@
       paths.forEach(f=>f(flow));
       alpha(routes,ramp(flow,0,.18));
       alpha(stems,ramp(p,.37,0)*intro);
-      alpha(layer0,ramp(p,.45,.1)); alpha(read,ramp(p,.41,.88)*(.5+.5*flow));
-      alpha(foot1,ramp(p,.41,.76)*ramp(p,1.4,1.22));alpha(foot2,ramp(p,1.39,1.61));
+      alpha(layer0,ramp(p,.44,.10));
+      alpha(read,p<1.24?ramp(p,.48,.90)*ramp(p,1.24,1.045):ramp(p,1.25,1.73)*(.6+.4*pulse));
+      alpha(foot1,ramp(p,.54,.88)*ramp(p,1.24,1.02));alpha(foot2,ramp(p,1.29,1.62));
       buttons.forEach(el=>enable(el,step===2));
     };
   }
@@ -285,35 +298,36 @@
       }
     }
     return (p,intro,key,pulse,step)=>{
-      const t=ramp(p,.18,.86), last=p>=1.33, idx=key??15;
+      const t=fraction(p,.14,.91), last=p>=1.18, idx=key??15;
       const m=last?1+idx%6:3,n=last?1+Math.floor(idx/6):2;
       const id=m+':'+n+':'+last;
       if(id!==prev) {m0=mm;n0=nn;setSize(m,n,last);prev=id;}
-      const f=last?ramp(p,1.33,1.94)*pulse:1;
-      const a=lerp(m0,m,ramp(f,0,.79)),b=lerp(n0,n,ramp(f,.2,1));
+      if(pulse===0) {m0=mm;n0=nn;}
+      const f=last?fraction(p,1.18,1.98)*pulse:1;
+      const a=lerp(m0,m,ramp(f,0,.72)),b=lerp(n0,n,ramp(f,.28,1));
       mm=a;nn=b;
       band.setAttribute('width',a*w);
       band.setAttribute('y',oy-b*h);
       if(!last){
-        const dx=ramp(p,.48,.84),dy=ramp(p,.64,1);
+        const dx=ramp(p,.4,.77),dy=ramp(p,.625,1);
         shift(firstArrow,(1-dx)*27,0);alpha(firstArrow,dx);
         shift(secondArrow,0,-(1-dy)*17);alpha(secondArrow,dy);
       }
-      alpha(span,ramp(p,.49,.09)); shift(span,0,-7*ease(p));
-      fan.forEach((fn,i)=>fn(ramp(intro,.07*i,.86+.07*i)));
-      alpha(sum,ramp(intro,.63,.98));alpha(board,t);
-      shift(board,0,16*(1-t));
+      alpha(span,ramp(p,.38,.05)); shift(span,0,-7*ease(p));
+      fan.forEach((fn,i)=>fn(fraction(intro,.115*i,.77+.115*i)));
+      alpha(sum,ramp(intro,.64,.99));alpha(board,ease(t));
+      shift(board,0,13*(1-ease(t)));
       for(const el of [bound,stroke]) {
         el.setAttribute('width',a*w);
         el.setAttribute('y',oy-b*h);
         el.setAttribute('height',b*h);
       }
-      alpha(stroke,1-.72*Math.sin(f*Math.PI));
-      alpha(border,ramp(f,.65,1));alpha(note,last?ramp(f,.42,.94):ramp(p,1.33,1));
-      alpha(extras,last?ramp(f,.7,1):ramp(p,.4,.67)*ramp(p,1.33,1));
+      alpha(stroke,1-.88*Math.sin(f*Math.PI));
+      alpha(border,ramp(f,.65,1));alpha(note,last?ramp(f,.39,.91):ramp(p,1.18,1));
+      alpha(extras,last?ramp(f,.7,1):ramp(p,.36,.64)*ramp(p,1.18,1));
       for(const {i,j,word,el} of cells) {
         const inside=i+.5<a && j+.5<b;
-        const show=ramp(t,.04*(i+j),.59+.04*(i+j));
+        const show=ramp(t,.052*(i+j),.47+.052*(i+j));
         word.firstChild.style.color=inside?green:shade;
         const fade=ramp(p,.59,.91);
         alpha(word,show*(inside?1:last?.58:lerp(.84,.47,fade)));
@@ -352,11 +366,10 @@
       }
       bases.push({g,title,indices});
     }
-    const captions=group(root),link=group(root),focus=group(root);
+    const captions=group(root),link=group(root);
     formula(captions,300,296,'0\\le i<3,\\quad 0\\le k<2',green,23);
     footer(captions,'C=R[c_0,c_1]','至多 6 个模生成元');
     axis(link,273,182,327,182,gold);
-    const flowing=dot(link,273,182,3.5,rust);
     for(let i=0;i<6;i++) {
       const x=142+(i%3-1)*w, y=i<3?213:153;
       const token=group(root);
@@ -368,17 +381,17 @@
     formula(link,300,161,'\\times z',rust,19,57);
     const inspect=group(link);
     footer(link,'c_0^i c_1^k z^j','点选单项式查看对应项');
-    const result=group(root);
+    const result=group(root),conclusion=group(root);
     const t0=trace(result,'M286 286 Q142 285 142 244',green);
     const t1=trace(result,'M314 286 C353 286 286 153 347 153',rust);
     const leftTip=arrow(result,142,244,-90,green);
     const rightTip=arrow(result,347,153,0,rust);
     formula(result,300,285,'z^2',blue,23,39);
-    formula(result,300,322,'z^2=-c_0-c_1z',rust,22);
-    footer(result,'z\\in C[z],\\quad C[z]\\text{ 是 }R\\text{ 的有限扩张}','至多 12 个模生成元');
+    formula(conclusion,300,322,'z^2=-c_0-c_1z',rust,22);
+    footer(conclusion,'z\\in C[z],\\quad C[z]\\text{ 是 }R\\text{ 的有限扩张}','至多 12 个模生成元');
     let prev=-1;
     return (p,intro,key,pulse,step)=>{
-      const spread=ramp(p,.02,.69), z=ramp(p,1.18,1.92);
+      const spread=ramp(p,.02,.615), z=ramp(p,1.08,1.55);
       const active=key??5;
       if(prev!==active) {
         prev=active; inspect.replaceChildren();
@@ -386,35 +399,40 @@
         const a=term(i,k);
         formula(inspect,300,298,'(i,k)=('+i+','+k+'),\\qquad '+(a||'1')+'\\ \\longmapsto\\ '+a+'z',blue,24);
       }
-      alpha(head0,ramp(p,.39,.19));alpha(head1,ramp(p,.37,.58)*ramp(p,1.43,1.23));
-      alpha(head2,ramp(p,1.41,1.69));alpha(captions,ramp(p,.55,.24));
+      alpha(head0,ramp(p,.37,.12));alpha(head1,ramp(p,.34,.66)*ramp(p,1.44,1.13));
+      alpha(head2,ramp(p,1.42,1.76));alpha(captions,ramp(p,.46,.18));
       for(const [j,{g,title,indices}] of bases.entries()) {
         const scale=lerp(1.225,1,spread);
         const cx=lerp(300,j?458:142,spread);
         shift(g,cx-W*scale/2,183-h*scale,scale);
-        alpha(g,j?ramp(p,.56,.89):ramp(intro,0,.68));
-        alpha(title,ramp(p,.54,.88));alpha(indices,ramp(p,.31,.05));
+        alpha(g,j?ramp(p,.495,.84):ramp(intro,0,.72));
+        alpha(title,ramp(p,.57,.89));alpha(indices,ramp(p,.31,.05));
       }
       for(const {token,x,y,i} of levels) {
-        const q=ramp(p,.46+(i%3)*.037+Math.floor(i/3)*.08,.84+(i%3)*.037+Math.floor(i/3)*.08);
-        const enter=ramp(q,0,.24),exit=ramp(q,.76,1);
-        shift(token,x+316*ramp(q,.09,.91),y+(183-y)*(enter-exit),.89);
-        // Only the selected entry is multiplied before the learner's eyes.
+        // Travel along the gap between the two rows. A new selection
+        // replays the multiplication while the two arrays stay in place.
+        const q=fraction(p,.318,.977)*pulse;
+        const enter=ramp(q,0,.22),exit=ramp(q,.78,1);
+        const startX=lerp(300,142,spread)+(x-142)*lerp(1.225,1,spread);
+        const startY=183+(y-183)*lerp(1.225,1,spread);
+        shift(token,lerp(startX,x+316,ramp(q,.075,.925)),lerp(startY,183,enter-exit),.89);
         alpha(token,i===active?Math.sin(q*Math.PI):0);
       }
       for(const {tile,el,j,i,k,edge} of pairs) {
         const match=active===i+3*k;
         const target=(j===0 && i===1 && k===0)||(j===1 && i===0 && k===1);
-        const highlight=lerp(match?pulse*ramp(p,j?.84:.54,j?1:.81):0,target?1:0,z);
+        const source=j?ramp(p,.75,.98)*ramp(pulse,.65,.95):ramp(p,.24,.52);
+        const arrival=j?ramp(p,1.59,1.92):ramp(p,1.39,1.70);
+        const highlight=(match?source*(1-z):0)+(target?arrival:0);
         alpha(tile,highlight);alpha(edge,highlight);
         edge.setAttribute('stroke-dasharray',(highlight*(w-24))+' '+w);
         enable(el,step===1 && spread>.92 && z<.1);
       }
-      alpha(link,ramp(p,.61,.92)*ramp(p,1.34,1.12));alpha(inspect,.32+.68*pulse);
-      flowing.setAttribute('cx',273+52*pulse);
-      alpha(flowing,Math.sin(pulse*Math.PI));
-      alpha(result,ramp(p,1.32,1.73));t0(ramp(p,1.28,1.75));t1(ramp(p,1.4,1.93));
-      alpha(leftTip,ramp(p,1.72,1.77));alpha(rightTip,ramp(p,1.91,1.96));
+      alpha(link,ramp(p,.57,.83)*ramp(p,1.22,1.02));alpha(inspect,ramp(p,.76,.99));
+      alpha(result,ramp(p,1.19,1.41));
+      t0(ramp(p,1.245,1.70));t1(ramp(p,1.405,1.90));
+      alpha(leftTip,ramp(p,1.665,1.715));alpha(rightTip,ramp(p,1.875,1.92));
+      alpha(conclusion,ramp(p,1.65,2));
     };
   }
 
@@ -464,9 +482,9 @@
       const mark=dot(g,0,24,2.7,c);
       const tick=line(g,-13,23,13,23,c,1.1);
       if(missing) ring.setAttribute('stroke-dasharray','4 4');
-      formula(g,0,0,pow('t',n)||'1',missing?gold:c,n>=10?19:22,46,54);
+      const substituted=formula(g,0,0,pow('t',n)||'1',missing?gold:c,n>=10?19:22,46,54);
       const el=hit(root,pos-22,148,44,48,'查看 '+n+' 次幂是否在 R 中',()=>choose(n));
-      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick});
+      items.push({g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted});
     }
     const missingLine=group(finish);
     label(missingLine,x(1),94,'缺少一次项',rust,18);
@@ -488,18 +506,21 @@
       alpha(lanes,ramp(p,.35,.03)*ramp(intro,.02,.83));
       alpha(finish,ramp(p,1.48,1.89));alpha(note,pulse*ramp(p,1.62,1.96));
       alpha(numberLine,ramp(p,.45,.86)*ramp(p,1.41,1));
-      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick} of items) {
-        const stagger=.013*n;
-        const change=ramp(p,.02+stagger,.847+stagger);
-        const drop=ramp(p,1.14+stagger,1.84+stagger);
+      for(const {g,ring,old,guide,el,pos,y0,y1,x0,n,missing,mark,tick,substituted} of items) {
+        const stagger=.016*Math.floor(n/2)+(n%2?.093:0);
+        const change=ramp(p,.03+stagger,.825+stagger);
+        const drop=ramp(p,1.078+stagger,1.823+stagger);
         const qx=missing?pos:lerp(x0,pos,change);
         const qy=missing?172:lerp(lerp(y0,y1,change),172,drop);
         if(old) {
-          const shrink=ramp(change,.24,.55);
+          const shrink=ramp(change,.245,.465);
           shift(old,qx,qy,1-.13*shrink);
-          alpha(old,(1-shrink)*ramp(intro,stagger*3,.45+stagger*3));
+          alpha(old,(1-shrink)*ramp(intro,stagger*3,.465+stagger*3));
         }
-        const appear=missing?ramp(p,1.63,1.95):ramp(change,.36,.67);
+        // The circle carries continuity while the old and new glyphs
+        // appear in succession, never superimposed on the same baseline.
+        const appear=missing?ramp(p,1.63,1.95):ramp(change,.26,.46);
+        alpha(substituted,missing?1:ramp(change,.465,.69));
         alpha(g,appear);shift(g,qx,qy,.90+.10*appear);
         alpha(guide,ramp(p,.74,.98)*ramp(p,1.35,1));
         ring.setAttribute('fill-opacity',missing?0:.037+.027*fold);
@@ -527,9 +548,12 @@
     svg.style.cssText='display:block;width:100%;height:100%;user-select:none;overflow:visible;';
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const stage=n=>Math.max(0,Math.min(2,Math.round(n)||0));
-    let step=stage(initial),p=step,from=step,selected=null,raf=0,dead=false;
+    // Enter a linked proof step from its immediate predecessor. This
+    // matches the lattice scenes without replaying earlier constructions.
+    let step=stage(initial),from=Math.max(0,step-1),p=from,selected=null,raf=0,dead=false;
     const birth=performance.now();
-    let start=birth-3000,press=birth-3000;
+    const [opening,first,second,onPick]=pace[kind];
+    let start=step?birth:birth-3000,press=birth-3000,duration=step===2?second:first;
     const draw=scenes[kind](svg,key=>{
       selected=key;press=performance.now();render(press);
     });
@@ -537,9 +561,9 @@
       cancelAnimationFrame(raf);
       if(dead)return;
       const r=motion.matches;
-      const intro=r || initial ? 1 : cap((now-birth)/800);
-      const t=r?1:cap((now-start)/(Math.max(.45,Math.abs(step-from))*(kind==='stack'?1210:1100)));
-      const pulse=r?1:ease((now-press)/520);
+      const intro=r || initial ? 1 : cap((now-birth)/opening);
+      const t=r?1:cap((now-start)/duration);
+      const pulse=r?1:cap((now-press)/onPick);
       p=lerp(from,step,t);
       draw(p,intro,selected,pulse,step);
       if(t<1||intro<1||pulse<1) raf=requestAnimationFrame(render);
@@ -554,7 +578,12 @@
         // Keep a selected term intact on reversal. Reset only on a new pass.
         if((next===2 && kind!=='stack' && from<=1) ||
             (next===1 && kind==='stack' && from<1)) selected=null;
-        start=performance.now();press=start-2000;
+        // Redirection starts at the last painted frame. A two-step jump
+        // never queues two complete animations.
+        const distance=Math.abs(from-step);
+        const base=Math.max(from,step)>1?second:first;
+        duration=Math.max(90,Math.min(2250,distance*base));
+        start=performance.now();press=start-3000;
         render(start);
       },
       destroy() {dead=true;cancelAnimationFrame(raf);svg.remove();}

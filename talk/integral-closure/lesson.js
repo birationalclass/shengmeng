@@ -32,7 +32,7 @@ add('finite','有限扩张中的“有限”','定义 2.1',3,'span',
  s`设 $R\subseteq S$ 为整环。把 $S$ 中元素看成可以用 $R$ 中系数相加的对象。`,
  s`若存在 $e_1,\ldots,e_m\in S$，使每个元素都可写成§s=r_1e_1+\cdots+r_me_m,\quad r_i\in R,`,
  s`就称 $S$ 是 $R$ 的有限扩张，即 $S$ 是有限生成的 $R$ 模。系数允许不唯一。§S=Re_1+\cdots+Re_m.`,
- s`作为对照，多项式环 $R[T]$ 作为代数只需 $T$。有限多个多项式的 $R$ 线性组合有次数上界，无法得到全部幂。`
+ s`例如多项式环 $R[T]$ 作为代数只需 $T$。有限多个多项式的 $R$ 线性组合有次数上界，无法得到全部幂。`
 );
 add('test','单个整元的三个等价条件','定理 2.2',4,'test',
  s`设 $R\subseteq S$ 为整环，$u\in S$。`,
@@ -42,9 +42,9 @@ add('test','单个整元的三个等价条件','定理 2.2',4,'test',
 );
 add('determinant','从有限个生成元得到首一方程','定理 2.2 · 证明',5,'matrix',
  s`设中间环 $A=Re_1+\cdots+Re_m$ 含有 $u$。记 $E=(e_1,\ldots,e_m)^{\mathsf T}$。`,
- s`每个 $ue_i$ 都在 $A$ 中。取 $a_{ij}\in R$ 使 $ue_i=\sum_j a_{ij}e_j$，令 $M=(a_{ij})$。§(uI_m-M)E=0.`,
- s`左乘伴随矩阵，得到一个同时消去全部生成元的标量。§\det(uI_m-M)\,e_i=0\quad(1\le i\le m).`,
- s`由于 $1$ 也是生成元的线性组合，这个标量乘 $1$ 等于零。故 $u$ 满足首一方程。§P(T)=\det(TI_m-M),\quad P(u)=0.`
+ s`每个 $ue_i$ 都是生成元的 $R$ 线性组合。取 $M=(a_{ij})$ 使 $ue_i=\sum_j a_{ij}e_j$。记 $B=uI_m-M$。§BE=0,\qquad \det B=P(u).`,
+ s`记代数余子式为 $C_{ki}$，则 $\operatorname{adj}(B)_{ik}=C_{ki}$。按列展开，$\sum_k C_{ki}b_{kj}$ 在 $i=j$ 时为 $\det B$，否则因两列相同而为零。故§\operatorname{adj}(B)B=\det(B)I_m=P(u)I_m.`,
+ s`左乘 $\operatorname{adj}(B)$ 得 $P(u)E=0$。由 $1=\sum_i r_i e_i$，其中 $r_i\in R$，得§P(u)=\sum_{i=1}^m r_iP(u)e_i=0.`
 );
 add('generators','把每个指数限制在有限范围内','定理 2.3',4,'grid',
  s`整环扩张 $R\subseteq S$ 有限，当且仅当 $S$ 是有限生成的 $R$ 代数且在 $R$ 上整。`,
@@ -55,7 +55,7 @@ add('generators','把每个指数限制在有限范围内','定理 2.3',4,'grid'
 add('subring','整元组成一个环','定理 3.1',3,'subring',
  s`设 $R$ 是域 $L$ 的子环。取 $u,v\in\bar R^{\,L}$，分别满足 $m,n$ 次首一方程。`,
  s`每个 $r\in R$ 都满足 $T-r=0$。所以 $R\subseteq\bar R^{\,L}$。`,
- s`用两个首一方程分别降次，得到一个同时含有 $u,v$ 的有限扩张。§A=R[u,v]=\sum_{0\le i<m,\,0\le j<n} R\,u^iv^j.`,
+ s`设 $u,v$ 满足的首一方程次数分别为 $m,n$。分别降次，得到一个有限扩张。§A=R[u,v]=\sum_{0\le i<m,\,0\le j<n} R\,u^iv^j.`,
  s`差与积都在 $A$ 中。由定理 2.2 的第三个条件，两者都在 $R$ 上整，故整元组成子环。§u-v,\ uv\in A\subseteq\bar R^{\,L}.`
 );
 add('coefficients','整性的传递从有限个系数开始','定理 3.2 · 第一步',4,'coeff',
@@ -66,7 +66,7 @@ add('coefficients','整性的传递从有限个系数开始','定理 3.2 · 第�
 );
 add('transitivity','写出两次降次后的生成元','定理 3.2 · 第二步',5,'stack',
  s`令 $C=R[c_0,\ldots,c_{n-1}]$。先对系数降次。`,
- s`对每个系数分别降次，$C$ 由下面的单项式作为 $R$ 模生成。§c_0^{i_0}\cdots c_{n-1}^{i_{n-1}},\qquad 0\le i_k<d_k.`,
+ s`令 $C=R[c_0,\ldots,c_{n-1}]$。对各系数降次，得到 $C$ 的一组 $R$ 模生成元。§c_0^{i_0}\cdots c_{n-1}^{i_{n-1}},\qquad 0\le i_k<d_k.`,
  s`再用 $z$ 的首一方程把 $z$ 的次数降到 $n$ 以下，$C[z]$ 的一组 $R$ 模生成元为§c_0^{i_0}\cdots c_{n-1}^{i_{n-1}}z^j,\qquad 0\le j<n.`,
  s`这些生成元可以有关系。$C[z]$ 是含 $z$ 的有限扩张，由定理 2.2 的条件三，$z$ 在 $R$ 上整。§R\subseteq C\subseteq C[z]\subseteq L.`
 );
@@ -121,9 +121,9 @@ add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',4,'la
 );
 add('norm','用格点做带余除法','算例 · 欧几里得范数',4,'norm',
  s`在 $B=\mathbb Z[\omega]$ 中取 $\alpha,\beta$，$\beta\ne0$。令 $N(a+b\omega)=a^2+ab+b^2$。`,
- s`以 $1,\omega$ 为基，写出商的两个坐标。范数就是复数模长的平方。§z=\alpha/\beta=x+y\omega,\quad x,y\in\mathbb Q.`,
+ s`以 $1,\omega$ 为基，$N(a+b\omega)=a^2+ab+b^2$。将商写成斜坐标。§z=\alpha/\beta=x+y\omega,\quad x,y\in\mathbb Q.`,
  s`将 $x,y$ 分别舍入最近的整数 $m,n$。记 $u=x-m,\ v=y-n$，则 $|u|,|v|\le1/2$。§q=m+n\omega,\quad r=\alpha-\beta q.`,
- s`由下式，$B$ 是欧几里得整环，从而是唯一分解整环，故整闭。由判别法 3.5，$\bar R=B=\mathbb Z[\omega]$。§\frac{N(r)}{N(\beta)}=u^2+uv+v^2\le\frac34<1.`
+ s`由下式，$B$ 为欧几里得整环，故整闭。又 $B=R+R\omega$ 为有限扩张，由判别法 3.5，$\bar R=B=\mathbb Z[\omega]$。§\frac{N(r)}{N(\beta)}=u^2+uv+v^2\le\frac34<1.`
 );
 add('cusp','尖点曲线的参数','实例二 · 讲义第 7 页',3,'cusp',
  s`令 $R=\mathbb R[X,Y]/(Y^2-X^3)$，$x,y$ 是 $X,Y$ 的剩余类。`,
@@ -133,14 +133,14 @@ add('cusp','尖点曲线的参数','实例二 · 讲义第 7 页',3,'cusp',
 );
 add('cusp-ring','尖点处缺少一次项','实例二 · 坐标环',3,'parity',
  s`考察代入同态 $\mathbb R[X,Y]\to\mathbb R[t]$，其中 $X\mapsto t^2$，$Y\mapsto t^3$。`,
- s`按 $Y$ 除以首一多项式 $Y^2-X^3$，余式形如 $A(X)+YB(X)$。代入得§A(t^2)+t^3B(t^2).`,
+ s`令 $R=\mathbb R[X,Y]/(Y^2-X^3)$。按 $Y$ 除以 $Y^2-X^3$，余式形如 $A(X)+YB(X)$。代入得§A(t^2)+t^3B(t^2).`,
  s`前项只含偶次幂，后项只含奇次幂。和为零则 $A=B=0$，故核恰为 $(Y^2-X^3)$。§R\simeq\mathbb R[t^2,t^3].`,
  s`所有次数至少为 $2$ 的单项式都在像中，唯独缺少一次项。因此 $t\notin R$。§R=\mathbb R+t^2\mathbb R[t]=\{F:F'(0)=0\}.`
 );
 add('cusp-normal','把参数添回坐标环','实例二 · 整闭包',3,'cuspNormal',
  s`识别 $R=\mathbb R[t^2,t^3]$ 后，取 $B=\mathbb R[t]$。`,
  s`先看分式域。因为参数可以用分式表示，故§t=\frac{y}{x}\in Q(R),\qquad Q(R)=\mathbb R(t).`,
- s`又因 $t^2=x$，参数满足首一方程。每个多项式都可以分为偶次与奇次两部分。§B=R[t]=R+Rt.`,
+ s`令 $B=\mathbb R[t]$。因 $t^2=x$，可按奇偶次幂分组。§B=R[t]=R+Rt.`,
  s`域上的一元多项式环是唯一分解整环，因而整闭。由判别法 3.5，§\overline{\mathbb R[t^2,t^3]}=\mathbb R[t].`
 );
 add('node','结点的两条分支','实例三 · 讲义第 8 页',3,'node',
@@ -151,14 +151,14 @@ add('node','结点的两条分支','实例三 · 讲义第 8 页',3,'node',
 );
 add('node-ring','在两个参数处取值','实例三 · 坐标环',3,'values',
  s`仍按 $Y$ 作带余除法。余式代入后为 $A(t^2-1)+t(t^2-1)B(t^2-1)$。`,
- s`偶次与奇次部分分别为零才可能相消，故代入同态的核正是曲线方程生成的理想。§R\simeq\mathbb R[t^2-1,t(t^2-1)].`,
- s`因 $t^2=x+1$，把任意多项式分成奇偶两部分可知 $x\mathbb R[t]\subseteq R$。而 $x,y$ 在 $\pm1$ 处都取零值。§R=\mathbb R+(t^2-1)\mathbb R[t].`,
+ s`按 $Y$ 带余除法，余式代入后为 $A(t^2-1)+t(t^2-1)B(t^2-1)$。奇偶次项不能相消，故可识别曲线的坐标环§R\simeq\mathbb R[t^2-1,t(t^2-1)].`,
+ s`记 $x=t^2-1$，$y=tx$。将多项式分成奇偶两部分，得 $x\mathbb R[t]\subseteq R$。而 $x,y$ 在 $\pm1$ 处都取零值。§R=\mathbb R+(t^2-1)\mathbb R[t].`,
  s`若 $F(-1)=F(1)=c$，则 $F-c$ 被 $t^2-1$ 整除。反向显然，而 $t$ 在两点的取值不同。§R=\{F\in\mathbb R[t]:F(-1)=F(1)\}.`
 );
 add('node-normal','整闭包分开结点的两支','实例三 · 正规化',2,'nodeNormal',
  s`令 $B=\mathbb R[t]$。函数 $t$ 在 $-1,1$ 处取值不同，所以 $t\notin R$。`,
- s`与尖点一样，$t=y/x$ 属于分式域。又 $t^2=x+1$，所以它在 $R$ 上整。§R\subseteq R[t]\subseteq Q(R)=\mathbb R(t).`,
- s`降次给出有限生成元。$B$ 是整闭整环，由判别法 3.5 得§\bar R=B=R+Rt.`,
+ s`函数 $t$ 在 $\pm1$ 处取值不同，故 $t\notin R$。但 $t=y/x$ 属于分式域，且满足 $t^2=x+1$。§R\subseteq R[t]\subseteq Q(R)=\mathbb R(t).`,
+ s`由 $t^2=x+1$ 降次。$B=\mathbb R[t]$ 是整闭整环，由判别法 3.5 得§\bar R=B=R+Rt.`,
  s`在参数直线上，$t$ 能区分结点上方的两点。环的包含对应相反方向的几何映射。§t\longmapsto(t^2-1,t(t^2-1)).`
 );
 add('compare','同一个整闭包，不同的奇点','第二课时 · 归纳',2,'compare',

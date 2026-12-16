@@ -7,6 +7,12 @@
   const mix = (a, b, u) => a + u * (b - a);
   const fmt = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2).replace('-', '−');
   const mounts = new WeakMap();
+  // Milliseconds for the automatic demonstration only. Pointer and keyboard
+  // input set the actual parameter immediately, including while an arc travels.
+  const pacing = {
+    travel:1.7, singularPause:1440, pause:390, flow:1510,
+    approach:1440, fibre:1200, angleDelay:200, tangent:1350
+  };
 
   window.mountBranches = function mountBranches(host, kind, step = 0) {
     mounts.get(host)?.destroy();
@@ -284,8 +290,9 @@
         const next=(direction<0?anchors.slice().reverse():anchors).find(u=>(u-t)*direction>1e-8);
         const p=at(t),q=at(next),span=Math.abs(next-t);
         const distance=Math.hypot(p[0]-q[0],p[1]-q[1],railUnit*span);
-        const duration=clamp(290+distance*8,400,2120);
-        segment={start:t,next,duration,elapsed:0,rest:singular.includes(next)?740:230};
+        const duration=pacing.travel*clamp(290+distance*8,400,2120);
+        segment={start:t,next,duration,elapsed:0,
+          rest:singular.includes(next)?pacing.singularPause:pacing.pause};
       }
       const m=segment;
       m.elapsed+=dt;
@@ -305,20 +312,24 @@
       last = now;
       if (tween) {
         const u = tween.elapsed += dt;
-        t = mix(tween.t,tween.end,ease(u/820));
-        focus = mix(tween.focus,+(mode>0),ease(u/690));
-        tangent = mix(tween.tangent,+(mode===2),ease((u-(mode===2?110:0))/770));
-        if (u>=890) { t=tween.end;tween = null; sync(); }
+        const delay=mode===2?pacing.angleDelay:0;
+        t=mix(tween.t,tween.end,ease(u/pacing.approach));
+        focus=mix(tween.focus,+(mode>0),ease(u/pacing.fibre));
+        tangent=mix(tween.tangent,+(mode===2),ease((u-delay)/pacing.tangent));
+        if(u>=Math.max(pacing.approach,delay+pacing.tangent)){
+          t=tween.end;focus=+(mode>0);tangent=+(mode===2);tween=null;sync();
+        }
       } else if (active) {
         const prev=t;
         travel(dt);
-        drift = (drift+dt/900)%1;
+        drift = (drift+dt/pacing.flow)%1;
         if(prev===t && dt>0){request();return;}
       }
       paint();
       request();
     }
     function manual(value) {
+      if(frame){cancelAnimationFrame(frame);frame=0;}
       active=false; tween=null; last=null;
       focus=+(mode>0); tangent=+(mode===2);
       value=clamp(value,-limit,limit);
