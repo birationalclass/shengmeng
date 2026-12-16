@@ -16,7 +16,7 @@
   // Milliseconds: opening, first transition, second transition, point selection.
   const pace={
     powers: [1460,1910,2210,1650],
-    grid:   [1980,2070,1920,680],
+    grid:   [4520,2070,1920,680],
     stack:  [1490,2250,2220,1440],
     parity: [1540,2150,2190,320]
   };
@@ -227,33 +227,81 @@
     };
   }
 
-  function grid(root,choose) {
-    const span=group(root), fan=[], board=group(root), cells=[];
-    formula(span,300,38,'S=Re_1+Re_2+Re_3',blue,27);
-    for(let i=0;i<3;i++) {
-      const x=102+i*198,b=300+(i-1)*106;
-      const c=i===1?rust:green;
-      const g=group(span,x,112);
-      dot(g,0,0,28,c,.04,c,1.2);
-      dot(g,0,28,3.2,c);
-      formula(g,0,0,'e_'+(i+1),c,25,56);
-      const draw=trace(span,'M'+x+' 145 C'+x+' 185 '+b+' 165 '+b+' 211',c);
-      const bead=dot(span,x,145,3.75,gold);
-      const len=draw.curve.getTotalLength();
-      const tip=arrow(span,b,214,90,c);
-      const factor=formula(span,x+(i===0?-29:i===1?33:29),174,'\\times r_'+(i+1),c,20,65);
-      fan.push(t=>{alpha(g,ramp(t,0,.39));
-        const u=ramp(t,.19,.76);draw(u);
-        const q=draw.curve.getPointAtLength(u*len);
-        bead.setAttribute('cx',q.x);bead.setAttribute('cy',q.y);
-        alpha(bead,Math.sin(u*Math.PI));
-        alpha(tip,ramp(t,.7,.8));alpha(factor,ramp(t,.32,.6));});
+  // The generator is the nucleus. Its scalar follows a tilted orbit and
+  // settles over the corresponding term. Each orbit can be replayed.
+  function atoms(span,choose) {
+    const defs=tag(span,'defs');
+    function material(id,colors,attrs={},linear=false) {
+      const g=tag(defs,linear?'linearGradient':'radialGradient',{id,...attrs});
+      for(const [offset,color,a=1] of colors)tag(g,'stop',{offset:offset+'%','stop-color':color,'stop-opacity':a});
+      return 'url(#'+id+')';
     }
-    const sum=group(span);
-    formula(sum,300,244,'r_1e_1+\\;r_2e_2+\\;r_3e_3',green,29);
-    brace(sum,127,473,269,green);
-    formula(sum,300,307,'\\in R[e_1,e_2,e_3]',green,22);
-    footer(span,'S=R[e_1,e_2,e_3]','模生成元也生成代数');
+    const glass=material('atomSpec',[[0,'#ffffff',.84],[33,'#ffffff',.4],[100,'#fff',0]]);
+    const shade=material('atomShadow',[[0,'#314958',.21],[56,'#354b56',.075],[100,'#526a7d',0]]);
+    const brass=material('atomBrass',[[0,'#fffce3'],[28,'#ffedbd'],[58,'#f2c672'],[85,'#c18b39'],[96,'#a16a23'],[100,'#ffdf8b']],{cx:'.35',cy:'.27',r:'.75'});
+    const tracks=material('atomWire',[[0,'#326780'],[24,'#c1dce1'],[43,'#467082'],[69,'#7cabc1'],[93,'#426e83'],[100,'#95c1c6']],{},true);
+    const palettes=[
+      ['#94c8c3','#367d7d','#1b595b','#103e44','#759f9f'],
+      ['#94b7d0','#426e94','#1f4366','#112f4b','#6889a3'],
+      ['#aabab1','#497e71','#24574e','#153d3c','#89a59b']
+    ];
+    const focus=group(span);
+    formula(focus,300,26,'S=Re_1+Re_2+Re_3',blue,27);
+    const join=group(span), items=[];
+    [205,395].forEach(x=>formula(join,x,256,'+',blue,26,45,40));
+    brace(join,63,537,279,green);
+    formula(join,300,313,'\\in R[e_1,e_2,e_3]',green,23);
+    const done=footer(span,'S=R[e_1,e_2,e_3]','模生成元也生成代数');
+    for(let i=0;i<3;i++) {
+      const idx=i+1, x=110+i*190, y=139, p=palettes[i], angle=[-28,22,-28][i];
+      const shell=group(span,x,y);
+      tag(shell,'ellipse',{cx:0,cy:67,rx:62,ry:9,fill:shade});
+      const back=group(shell), nucleus=group(shell), front=group(shell);
+      // Split at the nodes so the rear half passes behind the sphere.
+      for(const [a,rad,rise,width] of [[angle,84,31,1.55],[angle+78,77,32,1.12],[angle-50,75,30,.97]]){
+        for(const [layer,arc] of [[back,1],[front,0]]){
+          const rail=path(layer,'M-'+rad+' 0 A'+rad+' '+rise+' 0 0 '+arc+' '+rad+' 0',tracks,width,arc?.53:.92);
+          rail.setAttribute('transform','rotate('+a+')');
+        }
+      }
+      const fill=material('atomCore'+idx,[[0,p[0]],[26,p[1]],[64,p[2]],[88,p[3]],[100,p[4]]],{cx:'.36',cy:'.29',r:'.72'});
+      dot(nucleus,0,0,32,fill,1,p[2],.55);
+      tag(nucleus,'ellipse',{cx:-8,cy:-22,rx:15,ry:6,fill:glass,transform:'rotate(-26 -8 -22)',opacity:.7});
+      path(nucleus,'M-27 -9 Q-20 -30 3 -29','#e7ffff',.95,.48);
+      formula(nucleus,0,-1,'e_'+idx,'#fffdf1',26,58,54);
+      const moon=group(front);
+      dot(moon,0,0,17.8,brass,1,'#aa772f',.65);
+      tag(moon,'ellipse',{cx:-5,cy:-11,rx:8,ry:3.5,fill:glass,transform:'rotate(-32 -5 -11)'});
+      formula(moon,0,0,'r_'+idx,'#412807',19,42,38);
+      const term=group(span);
+      formula(term,x,256,'{\\color{#95601b}r_'+idx+'}\\,{\\color{'+p[2]+'}e_'+idx+'}',p[2],27,125,50);
+      const button=hit(span,x-84,y-79,168,158,'重演系数 r'+idx+' 与生成元 e'+idx+' 的乘积',()=>choose(i));
+      button.setAttribute('rx',76);
+      const theta=angle*Math.PI/180;
+      items.push((intro,key,pulse,open)=>{
+        const enter=ramp(intro,i*.075,i*.075+.30);
+        const replay=key===i&&pulse<1;
+        const t=replay?pulse:fraction(intro,.11+i*.09,.68+i*.09);
+        const finish=angle<0?.62:.69;
+        const phase=finish-(replay?2:1.72)*Math.PI*(1-ease(t));
+        const u=84*Math.cos(phase),v=31*Math.sin(phase);
+        const side=Math.sin(phase)<0?back:front;
+        if(moon.parentNode!==side)side.append(moon);
+        shift(moon,u*Math.cos(theta)-v*Math.sin(theta),u*Math.sin(theta)+v*Math.cos(theta),.94+.12*Math.sin(phase));
+        alpha(shell,enter);shift(shell,x,y,.84+.16*enter);
+        const weight=ramp(intro,.57+i*.075,.78+i*.075);
+        alpha(term,weight);shift(term,0,10*(1-weight));
+        if(replay)shift(term,0,-4*Math.sin(t*Math.PI));
+        enable(button,open&&enter>.9);
+      });
+    }
+    return (intro,key,pulse,open)=>{
+      items.forEach(fn=>fn(intro,key,pulse,open));
+      alpha(join,ramp(intro,.72,.96));alpha(done,ramp(intro,.84,1));
+    };
+  }
+  function grid(root,choose) {
+    const span=group(root), atomScene=atoms(span,choose), board=group(root), cells=[];
 
     const ox=75,oy=295,w=77,h=52;
     const bound=rect(board,ox,oy-2*h,3*w,2*h,green,.072);
@@ -314,8 +362,7 @@
         shift(secondArrow,0,-(1-dy)*17);alpha(secondArrow,dy);
       }
       alpha(span,ramp(p,.38,.05)); shift(span,0,-7*ease(p));
-      fan.forEach((fn,i)=>fn(fraction(intro,.115*i,.77+.115*i)));
-      alpha(sum,ramp(intro,.64,.99));alpha(board,ease(t));
+      atomScene(intro,key,pulse,step===0);alpha(board,ease(t));
       shift(board,0,13*(1-ease(t)));
       for(const el of [bound,stroke]) {
         el.setAttribute('width',a*w);
@@ -537,7 +584,7 @@
   const scenes={powers,grid,stack,parity};
   const titles={
     powers:'用三次首一方程把高次幂降到二次以下',
-    grid:'两个指数的范围确定有限个生成元',
+    grid:'系数围绕对应的模生成元运动，随后展示两个指数的范围',
     stack:'系数单项式与乘 z 后的单项式',
     parity:'偶次幂与从三次开始的奇次幂'
   };
@@ -563,7 +610,7 @@
       const r=motion.matches;
       const intro=r || initial ? 1 : cap((now-birth)/opening);
       const t=r?1:cap((now-start)/duration);
-      const pulse=r?1:cap((now-press)/onPick);
+      const pulse=r?1:cap((now-press)/(kind==='grid'&&step===0?2360:onPick));
       p=lerp(from,step,t);
       draw(p,intro,selected,pulse,step);
       if(t<1||intro<1||pulse<1) raf=requestAnimationFrame(render);

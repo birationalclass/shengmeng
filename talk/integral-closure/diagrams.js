@@ -21,21 +21,21 @@ function mountAdjugate(host,initial){
   const adj=which==='adj';
   return '<div class="mat '+which+'">'+
    '<svg aria-hidden="true" viewBox="0 0 270 104"><path d="M19 3 C0 17 0 87 19 101 M251 3 C270 17 270 87 251 101"/></svg>'+
-   '<div class="elm d1">'+m(adj?'u-a_{22}':'u-a_{11}')+'</div>'+
-   '<div class="elm d2">'+m(adj?'u-a_{11}':'u-a_{22}')+'</div>'+
-   ['12','21'].map((ij,i)=>'<div class="elm o'+i+'">'+(adj?'<span class="minus">−</span>':'')+m((adj?'':'-')+'a_{'+ij+'}')+'</div>').join('')+'</div>';
+   '<div class="elm d1">'+m(adj?'u-m_{22}':'u-m_{11}')+'</div>'+
+   '<div class="elm d2">'+m(adj?'u-m_{11}':'u-m_{22}')+'</div>'+
+   ['12','21'].map((ij,i)=>'<div class="elm o'+i+'">'+(adj?'<span class="minus">−</span>':'')+m((adj?'':'-')+'m_{'+ij+'}')+'</div>').join('')+'</div>';
  }
- const mult=m('@operatorname{adj}(B)B=@det(B)I_2=P(u)I_2');
+ const mult=m('A^*A=@det(A)I_2=P(u)I_2');
  root.innerHTML='<div class="equations"><div class="adjExample">当 '+raw('m=2')+' 时</div>'+
-  '<div class="given">'+m('@begin{cases}ue_1=a_{11}e_1+a_{12}e_2@@ue_2=a_{21}e_1+a_{22}e_2@end{cases}')+'</div>'+
-  '<div class="original">'+m('B=')+matrix('alone')+m(',@quad BE=0')+'</div>'+
+  '<div class="given">'+m('@begin{cases}ue_1=m_{11}e_1+m_{12}e_2@@ue_2=m_{21}e_1+m_{22}e_2@end{cases}')+'</div>'+
+  '<div class="original">'+m('A=')+matrix('alone')+m(',@quad AE=0')+'</div>'+
   '<div class="detBase">'+m('P(T)=@det(TI_2-M)')+'</div></div>'+
   '<div class="product"><div class="adjRule"><b>主对角线两项互换</b><b>副对角线两项变号</b></div>'+
-  '<div class="matCaption"><span>伴随矩阵　'+raw('@operatorname{adj}(B)')+'</span><span>原矩阵　'+raw('B')+'</span></div>'+
+  '<div class="matCaption"><span>伴随矩阵　'+raw('A^*')+'</span><span>原矩阵　'+raw('A')+'</span></div>'+
   '<div class="pair">'+matrix('adj')+'<div class="mul">·</div>'+matrix('source')+'</div>'+
   '<div class="productEnd"><div class="adjIdentity">'+mult+'</div>'+
-  '<div class="expanded">'+m('P(u)=(u-a_{11})(u-a_{22})-a_{12}a_{21}')+'</div>'+
-  '<div class="annihilate">'+m('0=@operatorname{adj}(B)(BE)=P(u)E')+'</div></div></div>';
+  '<div class="expanded">'+m('P(u)=(u-m_{11})(u-m_{22})-m_{12}m_{21}')+'</div>'+
+  '<div class="annihilate">'+m('0=A^*(AE)=P(u)E')+'</div></div></div>';
  const get=sel=>root.querySelector(sel);
  let stage=-1,running=[];
  const ease='cubic-bezier(.28,.67,.2,1)';
@@ -135,8 +135,8 @@ window.mountDiagram=function(host,kind,initial){
   const markup=(head?'<div class="inkCap">'+head+'</div>':'')+(expr?'<div class="inkMath">'+raw(expr)+'</div>':'');
   inkNode(id,x,y,w,h,'plaque '+style,markup,size,delay);
  }
- // Illuminate the conductor itself. Each stroke grows from the source and
- // remains lit through arrival. Neither terminal ever travels along the wire.
+ // A repeating gradient that follows arc length, even through a bend.
+ // Only the current moves. The silver conductor and both terminals stay fixed.
  function conductor(name,group,d){
   const draw=(stroke,w,alpha=1)=>part('path',{d,fill:'none',stroke,'stroke-width':w,'stroke-opacity':alpha,'stroke-linecap':'round'},group);
   const line=draw('#456788',7,.10),len=line.getTotalLength();
@@ -146,15 +146,24 @@ window.mountDiagram=function(host,kind,initial){
    part('linearGradient',{id,href:'#'+material,gradientUnits:'userSpaceOnUse',x1:from.x,y1:from.y,x2:to.x,y2:to.y},group);
    draw('url(#'+id+')',w);
   }
-  const current=[['#2fbae8',9,.16],['#18d2f2',5.4,.44],['#38f5ff',3.3,.87],['#f1ffff',1.62,1]].map(([color,width,alpha])=>{
-   const el=draw(color,width,alpha);
-   el.setAttribute('class','current');
-   el.setAttribute('stroke-linecap','butt');
-   el.setAttribute('stroke-dasharray',len+' '+(len+1));
-   el.setAttribute('stroke-dashoffset',len);
-   el.setAttribute('opacity',0);
-   return el;
-  });
+  const pitch=Math.min(92,len*.91);
+  const stream=part('g',{class:'stream',fill:'none','stroke-linecap':'butt'},group);
+  stream.style.setProperty('--pitch',-pitch+'px');
+  stream.style.setProperty('--period',pitch/64+'s');
+  // All layers inherit the same phase. The long tail and short leading
+  // edge show direction without a moving marker or a break in the wire.
+  const band=(color,width,alpha,span)=>{
+   const start=(1-span)*.66;
+   part('path',{class:'current',d,stroke:color,'stroke-width':width,'stroke-opacity':alpha,
+     'stroke-dasharray':[0,pitch*start,pitch*span,pitch*(1-start-span)].join(' ')},stream);
+  };
+  band('#3eabc8',8,.058,.90);
+  band('#32b8d6',6,.11,.76);
+  for(let i=0;i<13;i++){
+   const t=i/12;
+   band('#36d6ee',3.85-.75*t,.085+.053*t,.98-.70*t);
+  }
+  for(let i=0;i<8;i++)band('#deffff',1.68,.16,.68-.06*i);
   function weld(pt,along){
    // The flat diameter sits on the panel. Look one unit into the wire to
    // orient the half-disc, keeping the metallic highlight vertical on all sides.
@@ -164,39 +173,9 @@ window.mountDiagram=function(host,kind,initial){
    const cap='M'+x+' '+y+' A6 6 0 0 1 '+(-x)+' '+(-y)+' Z';
    const joint=part('g',{class:'solderJoint','data-side':side,transform:'translate('+pt.x+' '+pt.y+')'},group);
    part('path',{d:cap,fill:'url(#silverTerminal)'},joint);
-   return part('path',{d:cap,fill:'#affaff',opacity:0},joint);
   }
-  // Free formulas have no edge. The subring diagram already marks u and v.
-  const source=['subring','coeff'].includes(kind)?null:weld(from,line.getPointAtLength(1));
-  const sink=['subring','denominator'].includes(kind)?null:weld(to,line.getPointAtLength(len-1));
-  const animations=[];
-  function stop(){for(const a of animations)a.cancel();animations.length=0}
-  function energize(delay){
-   const travel=Math.min(2000,880+len*2.7),period=travel+2180;
-   const play=(element,keys)=>animations.push(element.animate(keys,{duration:period,delay,iterations:Infinity}));
-   current.forEach((el,i)=>{
-    const begin=90+i*72,at=begin+travel;
-    play(el,[
-     {offset:0,strokeDashoffset:String(len),opacity:0},
-     {offset:begin/period,strokeDashoffset:String(len),opacity:1,easing:'cubic-bezier(.32,.15,.6,.92)'},
-     {offset:at/period,strokeDashoffset:'0',opacity:1},
-     {offset:(travel+540)/period,strokeDashoffset:'0',opacity:1,easing:'ease-in-out'},
-     {offset:(travel+1320)/period,strokeDashoffset:'0',opacity:0},
-     {offset:1,strokeDashoffset:'0',opacity:0}
-    ]);
-   });
-   const light=(joint,ms)=>play(joint,[
-    {offset:0,opacity:0},{offset:ms/period,opacity:0},
-    {offset:(ms+220)/period,opacity:.72},{offset:(ms+850)/period,opacity:0},{offset:1,opacity:0}
-   ]);
-   if(source)light(source,0);
-   if(sink)light(sink,travel+60);
-  }
-  return {stop,set(active,flow,delay){
-   stop();group.style.opacity=active?(flow?'1':'.65'):'0';
-   group.dataset.flow=active&&flow?'on':'off';
-   if(active&&flow&&!reduced.matches)energize(delay);
-  }};
+  if(!['subring','coeff'].includes(kind))weld(from,line.getPointAtLength(1));
+  if(!['subring','denominator'].includes(kind))weld(to,line.getPointAtLength(len-1));
  }
  function edge(name,d,active,delay=0,blue=false,wire=true,width=2.6,track=true){
   edgeSet.add(name);
@@ -204,16 +183,17 @@ window.mountDiagram=function(host,kind,initial){
   if(wire){
    if(!a){
     const group=part('g',{'data-wire':name},wires);
-    if(track)part('path',{d,fill:'none',stroke:'#98afba','stroke-opacity':.5,'stroke-width':1.45,'stroke-dasharray':'3 5'},group);
+    if(track&&kind!=='field')part('path',{d,fill:'none',stroke:'#98afba','stroke-opacity':.5,'stroke-width':1.45,'stroke-dasharray':'3 5'},group);
     const inner=part('g',{class:'conductor'},group);
-    a={group,signal:conductor(name,inner,d)};edges.set(name,a);
+    conductor(name,inner,d);
+    a={group,inner};edges.set(name,a);
    }
    const flow=kind==='test'?name===at('down','across','up'):
     kind==='field'&&step===1?name==='rev':
     kind==='route'?name==='apply'+step:kind==='integers'?name===(step?'arc':'int2'):true;
    if(a.active!==active||a.flow!==flow){
     a.active=active;a.flow=flow;
-    a.signal.set(active,flow,enter?Math.min(610,delay):150);
+    a.inner.dataset.flow=active?(flow?'on':'dim'):'off';
    }
    return;
   }
@@ -260,12 +240,12 @@ window.mountDiagram=function(host,kind,initial){
    // The three implications are drawn in order; the previous ones stay visible.
    panel('top',300,74,238,101,tone(0),'Ⅰ　首一方程','u^d+@cdots+a_0=0',23);
    panel('left',119,286,206,107,tone(1),'Ⅱ　有限扩张','R@subseteq R[u]',25,115);
-   panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'A=Re_1+@cdots+Re_m',19,210);
+   panel('right',481,286,206,107,tone(2),'Ⅲ　中间环含 '+raw('u'),'C=Re_1+@cdots+Re_m',19,210);
    edge('down','M181 74 H135 C126.16 74 119 81.16 119 90 V232.5',true,440);
    edge('across','M222 286 H378',step>=1,940);
    edge('up','M481 232.5 V90 C481 81.16 473.84 74 465 74 H419',step===2,1460);
    note('decrease',181,167,'首一降次',20,gold);
-   label('choose',300,260,'A=R[u]',20,step>=1?gold:muted);
+   label('choose',300,260,'C=R[u]',20,step>=1?gold:muted);
    note('det',427,167,'行列式',20,step===2?navy:muted);
    break;
   }
@@ -294,7 +274,7 @@ window.mountDiagram=function(host,kind,initial){
    panel('qb',473,259,168,79,'navy','','Q(B)',29,150);
    edge('inc','M211 246 H389',step<2,570);
    edge('rev','M389 273 H211',step===1,430);
-   if(step===2)label('equal',300,260,'=',44,gold);
+   if(step===2)label('equal',300,260,'=',44,gold,false,440);
    reveal('eq',300,355,at('@frac{a}{b}@in Q(R)@Rightarrow @frac{a}{b}@in Q(B)','a,b@in B,@ b@ne0@Rightarrow a/b@in Q(R)','Q(R)=Q(B)'),24);
    break;
   }
@@ -458,7 +438,7 @@ window.mountDiagram=function(host,kind,initial){
     reveal('ker',300,343,'@ker@varphi=(f)',31,pine);
    }else{
     note('unique',300,48,'每个元素都有唯一的整数系数表示',20,gold);
-    label('poly',300,122,'a_0+a_1@alpha+@cdots+a_{d-1}@alpha^{d-1}',29);
+    label('poly',300,122,'b_0+b_1@alpha+@cdots+b_{d-1}@alpha^{d-1}',29);
     [91,230,369,508].forEach((x,i)=>panel('basis'+i,x,227,106,74,i===2?'mist':'navy','',['1','@alpha','@cdots','@alpha^{d-1}'][i],26,160+i*85));
     reveal('quadratic',300,342,'@mathbb Z[@sqrt2]=@mathbb Z@oplus@mathbb Z@sqrt2',29,pine);
    }
@@ -477,11 +457,11 @@ window.mountDiagram=function(host,kind,initial){
   }
   for(const [key,e]of layers)if(!used.has(key)){layers.delete(key);e.remove()}
   for(const [key,e]of edges)if(!edgeSet.has(key)){
-   e.signal?.stop();cancelAnimationFrame(timers.get(key));e.group.remove();edges.delete(key);
+   cancelAnimationFrame(timers.get(key));e.group.remove();edges.delete(key);
   }
   enter=false;
  }
  draw();
- return {update(s){if(s===step)return;step=s;draw()},destroy(){edges.forEach(e=>e.signal?.stop());timers.forEach(id=>cancelAnimationFrame(id));root.remove()}};
+ return {update(s){if(s===step)return;step=s;draw()},destroy(){timers.forEach(id=>cancelAnimationFrame(id));root.remove()}};
 };
 })();

@@ -15,7 +15,9 @@ let ix=-1,step=0,graph=null,historyKey='',elapsed=[0,0,0],timeouts=0,startFigure
 const lastCue=pages.map(p=>p.steps.length?window.formalStatements[p.id].join('¦').split('¦').length-1:0);
 let cue=0;
 const math=(x,displayMode=false)=>katex.renderToString(x,{displayMode,strict:false,throwOnError:true});
-const tex=text=>text.split('$').map((part,i)=>i%2?math(part):part).join('');
+// Keep sentence-ending punctuation with the inline formula it follows.
+const tex=text=>text.replace(/\$([^$]+)\$([，。、；：！？]?)/g,(_,expr,mark)=>
+ mark?'<span class="mathRun">'+math(expr)+mark+'</span>':math(expr));
 // A clause can introduce a displayed formula without adding a reading cue.
 function typeset(line){
  const [prose,equation]=line.split('§');
@@ -45,17 +47,27 @@ const mobile=matchMedia('(max-width:760px) and (orientation:portrait)');
 // A consequence or an example in the lower panel is distinct from the
 // numbered statement that stays on screen throughout the explanation.
 const lastStepLabels={
- integral:'降次',closure:'定义 1.3',finite:'反例',determinant:'证明',generators:'生成元',
- route:'整性传递',finiteness:'反证',basis:'幂基',integers:'算例',norm:'判别',
+ integral:'降次',closure:'定义 1.3',finite:'反例',route:'整性传递',norm:'判别',
  cusp:'切线',node:'切线','node-normal':'几何意义',compare:'归纳'
 };
-const firstStepLabels={finiteness:'定义 4.1',coefficients:'证明 · 第一步',transitivity:'证明 · 第二步'};
+const proofLabels={
+ fractions:['证明','反向包含','结论'],ufd:['证明','素因子','消去分母'],
+ test:['(i) ⇒ (ii)','(ii) ⇒ (iii)','(iii) ⇒ (i)'],
+ determinant:['写出矩阵','行列式','得到首一方程'],
+ generators:['必要性','充分性','一般情形'],subring:['证明','有限扩张','封闭性'],
+ coefficients:['证明','取出系数','第一次降次'],transitivity:['续证','第二次降次','整性'],
+ closed:['证明','传递性','结论'],minimal:['证明','扩大系数环','最小性'],
+ criterion:['充分性','反向包含','必要性'],
+ finiteness:['适用范围','反例','反证'],
+ basis:['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'],
+ integers:['证明','反向包含','有限性']
+};
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
  const board=p.id==='determinant';
  const theorem=/^(定理|判别法|引理|命题)/.test(p.ref);
  const featured=new Set(['test','coefficients','transitivity','criterion']).has(p.id);
- const opening=hypothesis.split('¦').map(part=>'<span class="readingPart">'+tex(part)+'</span>').join('');
+ const opening=hypothesis.split('¦').map(part=>'<span class="readingPart">'+typeset(part)+'</span>').join('');
  const formal=clauses.map((clause,index)=>{
   const item=featured&&clause.match(/^（(i{1,3})）(.+)$/);
   if(item)return '<div class="clause numbered readingPart" data-clause="'+(index+1)+'"><span class="ordinal">('+item[1]+')</span><span>'+tex(item[2])+'</span></div>';
@@ -65,15 +77,14 @@ function slide(p){
  const ref=p.ref.replace(/^(第一|第二)课时 · /,'');
  const details=p.steps.map((line,j)=>{
   let label='';
-  if(p.id==='basis')label='<strong class="proofLabel">'+['高斯引理','消去首项','继续降次','商与余式','代入求值','确定核','幂基'][j]+'</strong>';
-  else if(board)label='<strong class="proofLabel">'+['写出矩阵','左乘伴随矩阵','得到首一方程'][j]+'</strong>';
+  if(theorem)label='<strong class="proofLabel">'+(proofLabels[p.id]?.[j]??(j===0?'证明':''))+'</strong>';
   else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
-  else if(j===0 && !clauses.length)label='<strong class="proofLabel">'+(firstStepLabels[p.id]||'证明')+'</strong>';
+  else if(j===0 && !clauses.length)label='<strong class="proofLabel">证明</strong>';
   return '<div class="proof"><div>'+label+typeset(line)+'</div></div>';
  }).join('');
  const intro=board?'<div class="proofIntro"><h2>定理 2.2 的证明　'+math('\\mathrm{(iii)}\\Rightarrow\\mathrm{(i)}')+'</h2><div>'+tex(hypothesis)+'</div></div>':
   '<div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+opening+'</div>'+formal+'</div>';
- page.innerHTML='<section class="sheet '+(board?'proofPage':(featured?'keyResult':'standard')+(theorem?' hasProof':''))+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
+ page.innerHTML='<section class="sheet '+(board?'proofPage':(featured?'keyResult':'standard')+(theorem?' hasProof':''))+(p.id==='basis'?' extendedProof':'')+'"><div class="heading"><h1>'+p.title+'</h1></div>'+
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
   '<div class="formalPlace">'+intro+'</div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
@@ -104,7 +115,8 @@ function fit(){
  }
  if(!mobile.matches){
   const h=columns.clientHeight;
-  for(let f=base;f>base*.73&&a.offsetHeight>h-4;){f*=.97;a.style.fontSize=f+'px'}
+  const stack=a.closest('.extendedProof')?a.querySelector('.details'):a;
+  for(let f=base;f>base*.73&&stack.offsetHeight>h-4;){f*=.97;a.style.fontSize=f+'px'}
  }
  const r=seat.getBoundingClientRect(), zone=columns.getBoundingClientRect();
  const top=zone.top+scrollY, usable=mobile.matches?Math.max(0,innerHeight-top-24):zone.height;
@@ -128,10 +140,11 @@ function synchronize(p,newPage,oldStep){
   if(opened){el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-pressed',String(selected))}
   else{el.removeAttribute('role');el.removeAttribute('tabindex');el.removeAttribute('aria-pressed')}
  });
+ const cumulative=sheet.matches('.hasProof,.proofPage');
  page.querySelectorAll('.proof').forEach((el,j)=>{
   const active=j+1===step;
   el.classList.toggle('active',active);el.classList.toggle('show',active);
-  const earlier=p.id==='determinant'&&j+1<step;
+  const earlier=cumulative&&j+1<step;
   el.classList.toggle('earlier',earlier);
   el.setAttribute('aria-hidden',String(!active&&!earlier));
  });
@@ -165,6 +178,11 @@ function paint(i,s=0,replay=false,reading=0){
  if(newPage){
   clearTimeout(startFigure);clearTimeout(cleanup);clearTimeout(timeouts);
   graph?.destroy();graph=null;
+  const folio=$('#folio');
+  folio.hidden=!p.steps.length;
+  folio.firstElementChild.textContent=String(i+1);
+  folio.setAttribute('aria-label','第 '+(i+1)+' 页');
+  folio.style.setProperty('--read',((i+1)*86/pages.length).toFixed(2)+'%');
   page.className=p.steps.length?'interior':'front';
   document.body.classList.toggle('intro',!p.steps.length);
   if(p.steps.length)slide(p);else cover(p);

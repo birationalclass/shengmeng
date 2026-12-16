@@ -14,10 +14,10 @@ window.formalStatements = {
   '若 $\\bar R=R$，则称 $R$ 为整闭整环。'
  ],
  fractions:[
-  '设 $R$ 为整环，$B$ 为分式域 $Q(R)$ 中包含 $R$ 的子环，¦则 $Q(B)=Q(R)$。'
+  '设 $R$ 为整环，$B$ 为分式域 $Q(R)$ 中含 $R$ 的子环，则§Q(B)=Q(R).'
  ],
  ufd:[
-  '设 $R$ 为唯一分解整环，¦则 $R$ 是整闭整环。'
+  '设 $R$ 为唯一分解整环，则 $R$ 是整闭整环。'
  ],
  finite:[
   '设 $R\\subseteq S$ 为整环。若 $S$ 作为 $R$ 模有限生成，即存在 $e_1,\\ldots,e_m\\in S$ 使',
@@ -28,22 +28,22 @@ window.formalStatements = {
   '设 $R\\subseteq S$ 为整环，$u\\in S$。以下三条等价。',
   '（i）$u$ 在 $R$ 上整。',
   '（ii）$R[u]$ 是 $R$ 的有限扩张。',
-  '（iii）存在中间环 $R\\subseteq A\\subseteq S$，使得 $u\\in A$ 且 $A$ 是有限生成的 $R$ 模。'
+  '（iii）存在中间环 $R\\subseteq C\\subseteq S$，使得 $u\\in C$ 且 $C$ 是有限生成的 $R$ 模。'
  ],
  determinant:[
-  '设 $R\\subseteq A$ 为整环，$A=Re_1+\\cdots+Re_m$，$u\\in A$。<br>要证 $u$ 在 $R$ 上整。'
+  '设 $R\\subseteq C$ 为整环，$C=Re_1+\\cdots+Re_m$，$u\\in C$。<br>要证 $u$ 在 $R$ 上整。'
  ],
  generators:[
-  '设 $R\\subseteq S$ 为整环。¦$S$ 是 $R$ 的有限扩张，¦当且仅当 $S$ 是有限生成的 $R$ 代数且在 $R$ 上整。'
+  '设 $R\\subseteq S$ 为整环。$S$ 是 $R$ 的有限扩张，当且仅当 $S$ 是有限生成的 $R$ 代数且在 $R$ 上整。'
  ],
  subring:[
-  '设 $R$ 是域 $L$ 的子环，¦则 $\\bar R^{\\,L}$ 是 $L$ 中包含 $R$ 的子环。'
+  '设 $R$ 是域 $L$ 的子环，则 $\\bar R^{\\,L}$ 是 $L$ 中包含 $R$ 的子环。'
  ],
  coefficients:[
-  '设 $R\\subseteq A\\subseteq L$，其中 $L$ 为域。¦若 $A$ 在 $R$ 上整，且 $z\\in L$ 在 $A$ 上整，¦则 $z$ 在 $R$ 上整。'
+  '设 $R\\subseteq A\\subseteq L$，其中 $L$ 为域。若 $A$ 在 $R$ 上整，且 $z\\in L$ 在 $A$ 上整，则 $z$ 在 $R$ 上整。'
  ],
  transitivity:[
-  '设 $R\\subseteq A\\subseteq L$，其中 $L$ 为域。¦若 $A$ 在 $R$ 上整，且 $z\\in L$ 在 $A$ 上整，¦则 $z$ 在 $R$ 上整。'
+  '设 $R\\subseteq A\\subseteq L$，其中 $L$ 为域。若 $A$ 在 $R$ 上整，且 $z\\in L$ 在 $A$ 上整，则 $z$ 在 $R$ 上整。'
  ],
  route:[
   '设 $R$ 是域 $L$ 的子环。由有限扩张判别法可得',
@@ -52,10 +52,10 @@ window.formalStatements = {
   '（iii）若中间环 $A$ 在 $R$ 上整，$z\\in L$ 在 $A$ 上整，则 $z$ 在 $R$ 上整。'
  ],
  closed:[
-  '设 $R$ 是域 $L$ 的子环，¦则 $\\bar R^{\\,L}$ 是整闭整环。'
+  '设 $R$ 是域 $L$ 的子环，则 $\\bar R^{\\,L}$ 是整闭整环。'
  ],
  minimal:[
-  '设 $R$ 为整环，¦则 $\\bar R$ 是 $Q(R)$ 中包含 $R$ 的最小整闭子环。'
+  '设 $R$ 为整环，则 $\\bar R$ 是 $Q(R)$ 中包含 $R$ 的最小整闭子环。'
  ],
  criterion:[
   '设 $R$ 为整环，$B$ 是 $Q(R)$ 中包含 $R$ 的子环。¦则 $B=\\bar R$ 当且仅当以下两条同时成立。',
@@ -63,7 +63,7 @@ window.formalStatements = {
   '（ii）$B$ 是整闭整环。'
  ],
  finiteness:[
-  '若整环 $R$ 是某个域或 $\\mathbb Z$ 上的有限生成代数，¦则 $R$ 在 $Q(R)$ 中的整闭包 $\\bar R$ 是 $R$ 的有限扩张。'
+  '若整环 $R$ 是某个域或 $\\mathbb Z$ 上的有限生成代数，则 $R$ 在 $Q(R)$ 中的整闭包 $\\bar R$ 是 $R$ 的有限扩张。'
  ],
  basis:[
   '设 $\\alpha$ 为代数整数，$f$ 为它在 $\\mathbb Q$ 上的首一最小多项式，$d=\\deg f$。¦则 $f\\in\\mathbb Z[T]$，且',

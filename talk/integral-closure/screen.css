@@ -39,7 +39,15 @@ header{border-color:#d7c9ae}
 nav button[aria-current]{color:#895516}
 nav button[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#b38b48 40%,transparent 40% 60%,#b38b48 60%);animation:unfold .64s var(--ease) both}
 nav button[aria-current]:before{content:"";position:absolute;width:1em;height:1em;background:#b18747;clip-path:polygon(50% 0,56% 35%,84% 16%,65% 44%,100% 50%,65% 56%,84% 84%,56% 65%,50% 100%,44% 65%,16% 84%,35% 56%,0 50%,35% 44%,16% 16%,44% 35%);left:50%;bottom:0;transform:translate(-50%,50%)}
-.sheet{padding:4.3vh 0 5.3vh}
+.sheet{padding:3.7vh 0 7.6vh}
+#stage{position:relative}
+#folio{position:absolute;bottom:0;right:.94%;width:calc(49.53 * var(--u));aspect-ratio:1902/168;
+ pointer-events:none;user-select:none;color:#102a47ca;
+ font:italic 400 calc(2.12 * var(--u))/1.12 Didot,"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums proportional-nums}
+#folio:before,#folio:after{content:"";position:absolute;inset:0;background:url(feibai.png) center/100% 100% no-repeat}
+#folio:before{mask-image:linear-gradient(to right,#0005 0% 84%,black 92%)}
+#folio:after{opacity:.77;mask-image:linear-gradient(to right,black 0 98%,transparent 100%);mask-size:var(--read) 100%;mask-repeat:no-repeat;transition:mask-size .93s var(--ease)}
+#folio span{position:absolute;left:95.54%;top:45.8%;transform:translate(-50%,-50%)}
 .heading{padding:0 .2vw 1.75vh;animation:heading .64s var(--ease) both}
 .heading h1{font:650 calc(3.05 * var(--u))/1.32 var(--sans);letter-spacing:.012em}
 .columns{display:grid;grid-template-columns:51.65% 45%;justify-content:space-between;align-items:center;flex:1;min-height:0}
@@ -76,7 +84,7 @@ article .katex-display .katex{font-size:1.14em}
 .mainTheorem .clause.numbered{display:grid;grid-template-columns:2.3em minmax(0,1fr);column-gap:.32em;padding-block:.23em}
 .mainTheorem .numbered>span:last-child{text-wrap:balance}
 /* Keep an inline expression on the same line, including across KaTeX atoms. */
-article .katex:not(.katex-display > .katex){display:inline-block;white-space:nowrap;overflow-wrap:normal}
+article .mathRun,article .katex:not(.katex-display > .katex){display:inline-block;white-space:nowrap;overflow-wrap:normal}
 .mainTheorem .ordinal{font-family:Georgia,serif;color:#684414;text-align:center}
 .stepLabel{font-weight:650;color:#ffdc90;letter-spacing:.025em;white-space:nowrap;padding-right:.56em;border-right:1px solid #ffdc9080;margin-right:.54em}
 .proofLabel{font-weight:650;color:#7c4f17;white-space:nowrap;margin-right:.68em}
@@ -89,7 +97,8 @@ article .katex:not(.katex-display > .katex){display:inline-block;white-space:now
 .reading .readingPart.pending{opacity:.39}
 .settled .readingPart{transition:opacity .66s ease,color .55s ease,background .57s ease}
 .hypothesis{padding:0 .28em .31em;margin-bottom:.14em;font-weight:500}
-.standard .clause .katex-display{color:#fff0bf}
+.standard .formal .katex-display{color:#fff0bf}
+.hypothesis .katex-display{margin:.32em 0 0}
 .clause{cursor:pointer;position:relative;padding:.2em .28em;transition:color .55s ease,background .57s ease;border-radius:.26em}
 .clause:before{content:"";position:absolute;left:-.41em;top:12%;bottom:12%;width:.13em;border-radius:.18em;background:currentColor;opacity:0;transform:scaleY(.04);transition:transform .59s var(--ease),opacity .35s}
 .clause .katex-display,.proof .katex-display{margin:.18em 0}
@@ -123,7 +132,8 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 @media(max-aspect-ratio: 13/10) and (min-width:761px){#stage{padding:0 3%}article{font-size:1.72vw}.heading h1{font-size:3.55vw}nav{gap:1.5vw}}
 @media(max-width:850px){nav button span{display:none}.utils{gap:1em}}
 @media(max-width:760px) and (orientation:portrait){
- #stage{display:block;height:auto;min-height:100dvh;padding:0 5vw 26px;overflow:visible}
+ #stage{display:block;height:auto;min-height:100dvh;padding:0 5vw 10vw;overflow:visible}
+ #folio{width:92vw;right:3vw;font-size:3.95vw;bottom:1vw}
  header{height:54px;font-size:15px}nav{display:none}
  .front{height:calc(100dvh - 65px);min-height:475px}.cover h1{font-size:8.3vw;margin:.45em 0 .2em}.en{font-size:4vw}.cover h2{font-size:5vw}#knot{width:88%;height:38%;margin:2.8vh 0}.signature{width:38vw}.kicker,.info{font-size:12px}
  .sheet{padding-top:20px}.columns{display:flex;flex-direction:column;gap:12px}
@@ -141,6 +151,11 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .diagram,.wires{position:absolute;inset:0;width:100%;height:100%}
 .diagram{isolation:isolate;font-family:var(--sans)}
 .wires{overflow:visible}
+.conductor[data-flow="off"]{opacity:0}
+.conductor[data-flow="dim"]{opacity:.72}
+.stream{transition:opacity .5s ease;animation:conduct var(--period) linear infinite}
+.conductor[data-flow="dim"] .stream{opacity:.46}
+@keyframes conduct{from{stroke-dashoffset:0}to{stroke-dashoffset:var(--pitch)}}
 .conductor{transition:opacity .55s ease;pointer-events:none}
 .inscription{line-height:1.25;white-space:nowrap;position:absolute;transform:translate(-50%,-50%);transition:left .64s var(--ease),top .64s var(--ease),color .34s ease}
 .inscription .katex{font-size:1em}
@@ -208,7 +223,27 @@ dialog::backdrop{background:#102a4744;backdrop-filter:blur(6px)}
 .adjDemo .matCaption{top:21%}
 .proof:not(:last-child),.hasProof .proof,.proofPage .proof{background:transparent;border:0;border-top:1px solid #a7b8c8;border-radius:0;color:var(--ink);box-shadow:none;padding:.82em .42em .66em}
 .proof:not(:last-child) .katex-display,.hasProof .proof .katex-display,.proofPage .proof .katex-display{color:var(--green)}
-.hasProof .stepLabel{color:#7c4f17;border-color:#c6ae80}
+/* Every proof line owns its final position. Reading the next line does not
+   replace, reanimate or move the previous part of the argument. */
+.hasProof .details{display:flex;flex-direction:column;gap:.52em;margin-top:.8em}
+.hasProof .proof{width:100%;padding:.52em .3em 0;border-color:#d7c9ae;line-height:1.47}
+.hasProof .proof .katex-display{margin:.26em 0 .04em}
+.hasProof .proof.earlier{visibility:visible;opacity:1;transform:none;transition:color .45s ease}
+.hasProof .proofLabel{font-weight:600;color:#875b26}
+.hasProof .active .proofLabel{color:#994f0d}
+.hasProof .proof.active .katex-display{animation:none}
+@media(min-width:761px),(orientation:landscape){
+ .extendedProof .columns{grid-template-columns:44% 52%;grid-template-rows:auto minmax(0,1fr)}
+ .extendedProof article{display:contents}
+ .extendedProof .formalPlace{grid-area:1/1}
+ .extendedProof .figure{grid-area:2/1;width:auto;height:96%;max-width:100%;justify-self:center;align-self:end}
+ .extendedProof .details{grid-area:1/2/3/3;align-self:center;margin-top:0;gap:.39em}
+ .extendedProof .proof{line-height:1.43;padding:.38em 0 0}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .hasProof .details{margin:0}
+ .hasProof.explaining .proof:not(.active):not(.earlier){display:none}
+}
 .proofIntro{position:relative;transform-origin:center;line-height:1.56}
 .proofIntro h2{display:flex;align-items:center;gap:.75em;color:#805213;font:600 1em/1.4 var(--sans);margin-bottom:.4em}
 .proofIntro h2:after{content:"";height:1px;flex:1;background:var(--line)}

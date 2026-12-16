@@ -18,9 +18,9 @@ add('closure','整闭包取决于所选的域','定义 1.2 · 1.3',4,'inside',
 );
 add('fractions','中间环的分式域','引理 1.4',2,'field',
  s`设 $B$ 是 $Q(R)$ 中包含 $R$ 的子环。`,
- s`每个 $R$ 中的分式也可以看成 $B$ 中的分式。§R\subseteq B\ \Longrightarrow\ Q(R)\subseteq Q(B).`,
- s`反过来，取 $a,b\in B$，$b\ne 0$。域 $Q(R)$ 对除法封闭。§a,b\in Q(R)\ \Longrightarrow\ a/b\in Q(R).`,
- s`因此在分式域内添入分式，分式域保持不变。§Q(B)=Q(R)`
+ s`取 $a,b\in R$，$b\ne0$。因为 $R\subseteq B$，所以 $a,b\in B$，同一个分式 $a/b$ 也属于 $Q(B)$。§Q(R)\subseteq Q(B).`,
+ s`取 $a,b\in B$，$b\ne0$。因 $B\subseteq Q(R)$，且 $Q(R)$ 是域，故 $b^{-1}\in Q(R)$，从而 $a/b\in Q(R)$。§Q(B)\subseteq Q(R).`,
+ s`合并两个包含关系，得到§Q(B)=Q(R).`
 );
 add('ufd','唯一分解整环都是整闭的','定理 1.5',4,'denominator',
  s`设 $R$ 为唯一分解整环。取在 $R$ 上整的 $u=a/b$，其中 $a,b$ 互素且 $b\ne 0$。`,
@@ -36,27 +36,27 @@ add('finite','有限扩张中的“有限”','定义 2.1',3,'span',
 );
 add('test','单个整元的三个等价条件','定理 2.2',4,'test',
  s`设 $R\subseteq S$ 为整环，$u\in S$。`,
- s`条件一　$u$ 在 $R$ 上整。用首一方程降次可得§R[u]=R+Ru+\cdots+Ru^{d-1}.`,
- s`条件二　$R[u]$ 是 $R$ 的有限扩张。取 $A=R[u]$ 就满足下面的条件。`,
- s`条件三　有一个中间环 $A$，它包含 $u$，且作为 $R$ 模有限生成。§R\subseteq R[u]\subseteq A\subseteq S.`
+ s`由 $u$ 满足的 $d$ 次首一方程反复降次，得§R[u]=R+Ru+\cdots+Ru^{d-1}.`,
+ s`取 $C=R[u]$。它包含 $u$，且作为 $R$ 模有限生成。`,
+ s`设 $C=Re_1+\cdots+Re_m$。将各 $ue_i$ 用生成元表示，所得系数矩阵 $M$ 给出首一方程 $\det(uI_m-M)=0$。`
 );
 add('determinant','从有限个生成元得到首一方程','定理 2.2 · 证明',5,'matrix',
- s`设中间环 $A=Re_1+\cdots+Re_m$ 含有 $u$。记 $E=(e_1,\ldots,e_m)^{\mathsf T}$。`,
- s`令 $E=(e_1,\ldots,e_m)^{\mathsf T}$。将各 $ue_i$ 写成生成元的线性组合，得 $uE=ME$，其中 $M\in M_m(R)$。记 $P(T)=\det(TI_m-M)$。§B=uI_m-M=(b_{ij}),\qquad BE=0.`,
- s`记 $C_{ki}$ 为 $b_{ki}$ 的代数余子式，则 $\operatorname{adj}(B)_{ik}=C_{ki}$。按列展开，$\sum_k C_{ki}b_{kj}$ 在 $i=j$ 时为 $\det B$，否则因两列相同而为零。故§0=\operatorname{adj}(B)BE=\det(B)E.`,
- s`$P(T)\in R[T]$ 是 $m$ 次首一多项式。因 $P(u)=\det B$，故 $P(u)E=0$。由 $1=\sum_i r_i e_i$，$r_i\in R$，得§P(u)=\sum_i r_i P(u)e_i=0.`
+ s`设中间环 $C=Re_1+\cdots+Re_m$ 含有 $u$。记 $E=(e_1,\ldots,e_m)^{\mathsf T}$。`,
+ s`令 $E=(e_1,\ldots,e_m)^{\mathsf T}$。将各 $ue_i$ 写成生成元的线性组合，得 $uE=ME$，其中 $M\in M_m(R)$。§A=uI_m-M,\qquad AE=0.`,
+ s`记 $P(T)=\det(TI_m-M)$。由伴随矩阵恒等式和 $AE=0$，得§P(u)E=\det(A)E=0.`,
+ s`由 $1\in C$，可写 $1=\sum_i r_i e_i$，其中 $r_i\in R$。故 $P(u)=\sum_i r_iP(u)e_i=0$。又 $P(T)$ 是 $m$ 次首一多项式，所以 $u$ 在 $R$ 上整。`
 );
 add('generators','把每个指数限制在有限范围内','定理 2.3',4,'grid',
  s`整环扩张 $R\subseteq S$ 有限，当且仅当 $S$ 是有限生成的 $R$ 代数且在 $R$ 上整。`,
- s`若扩张有限，模生成元也生成代数。对任意 $u\in S$，取定理 2.2 中的 $A=S$，知 $u$ 在 $R$ 上整。`,
- s`反过来，取有限个代数生成元。先看 $S=R[u,v]$ 的情形。若 $u,v$ 分别满足 $m,n$ 次首一方程，分别降次得§S=\sum_{0\le i<m,\ 0\le j<n} R\,u^iv^j.`,
- s`同理，$k$ 个满足 $d_i$ 次首一方程的生成元，至多需要 $d_1\cdots d_k$ 个单项式。§u_1^{i_1}\cdots u_k^{i_k},\qquad 0\le i_j<d_j.`
+ s`若扩张有限，模生成元也生成代数。对每个 $u\in S$，在定理 2.2（iii）中取 $C=S$，知 $u$ 在 $R$ 上整。`,
+ s`若 $S=R[u,v]$，且 $u,v$ 分别满足 $m,n$ 次首一方程，分别降次得§S=\sum_{0\le i<m,\ 0\le j<n}R\,u^iv^j.`,
+ s`一般地，设 $S=R[u_1,\ldots,u_k]$，各 $u_j$ 满足 $d_j$ 次首一方程。逐个降次，以下有限多个单项式生成 $R$ 模 $S$。§u_1^{i_1}\cdots u_k^{i_k},\quad 0\le i_j<d_j.`
 );
 add('subring','整元组成一个环','定理 3.1',3,'subring',
  s`设 $R$ 是域 $L$ 的子环。取 $u,v\in\bar R^{\,L}$，分别满足 $m,n$ 次首一方程。`,
- s`每个 $r\in R$ 都满足 $T-r=0$。所以 $R\subseteq\bar R^{\,L}$。`,
- s`设 $u,v$ 满足的首一方程次数分别为 $m,n$。分别降次，得到一个有限扩张。§A=R[u,v]=\sum_{0\le i<m,\,0\le j<n} R\,u^iv^j.`,
- s`差与积都在 $A$ 中。由定理 2.2 的第三个条件，两者都在 $R$ 上整，故整元组成子环。§u-v,\ uv\in A\subseteq\bar R^{\,L}.`
+ s`每个 $r\in R$ 都是 $T-r$ 的根，故 $R\subseteq\bar R^{\,L}$。`,
+ s`取 $u,v\in\bar R^{\,L}$，分别满足 $m,n$ 次首一方程。逐个降次，得有限扩张§A=R[u,v]=\sum_{0\le i<m,\,0\le j<n}R\,u^iv^j.`,
+ s`由定理 2.2（iii），$A$ 中每个元素都在 $R$ 上整。特别地，差与积仍是整元，故整元组成子环。§u-v,\ uv\in A\subseteq\bar R^{\,L}.`
 );
 add('coefficients','整性的传递从有限个系数开始','定理 3.2',4,'coeff',
  s`设 $R\subseteq A\subseteq L$，其中 $L$ 为域，$A$ 在 $R$ 上整。设 $z\in L$ 在 $A$ 上整。`,
@@ -66,9 +66,9 @@ add('coefficients','整性的传递从有限个系数开始','定理 3.2',4,'coe
 );
 add('transitivity','写出两次降次后的生成元','定理 3.2',5,'stack',
  s`令 $C=R[c_0,\ldots,c_{n-1}]$。先对系数降次。`,
- s`设 $z$ 的首一方程次数为 $n$，系数 $c_k$ 满足 $d_k$ 次首一方程。降次得 $C=R[c_0,\ldots,c_{n-1}]$ 的一组 $R$ 模生成元。§c_0^{i_0}\cdots c_{n-1}^{i_{n-1}},\qquad 0\le i_k<d_k.`,
- s`再用 $z$ 的首一方程把 $z$ 的次数降到 $n$ 以下，$C[z]$ 的一组 $R$ 模生成元为§c_0^{i_0}\cdots c_{n-1}^{i_{n-1}}z^j,\qquad 0\le j<n.`,
- s`这些生成元可以有关系。$C[z]$ 是含 $z$ 的有限扩张，由定理 2.2 的条件三，$z$ 在 $R$ 上整。§R\subseteq C\subseteq C[z]\subseteq L.`
+ s`设 $z$ 的 $n$ 次首一方程的系数为 $c_k$，各 $c_k$ 满足 $R$ 上的 $d_k$ 次首一方程。于是 $C=R[c_0,\ldots,c_{n-1}]$ 由下列单项式作为 $R$ 模生成。§m_{\mathbf i}=c_0^{i_0}\cdots c_{n-1}^{i_{n-1}},\quad 0\le i_k<d_k.`,
+ s`因 $z$ 在 $C$ 上整，把 $z$ 的指数降到 $n$ 以下，得§C[z]=\sum_{\mathbf i}\sum_{j=0}^{n-1}R\,m_{\mathbf i}z^j.`,
+ s`故 $C[z]$ 是包含 $z$ 的有限扩张。由定理 2.2（iii），$z$ 在 $R$ 上整。`
 );
 add('route','一个有限扩张的三种用法','第一课时 · 归纳',3,'route',
  s`定理 2.2 把“有首一方程”和“属于某个有限扩张”联系起来。`,
@@ -91,31 +91,31 @@ add('minimal','分式域内的最小性','引理 3.4',3,'minimal',
 );
 add('criterion','如何认出全部整元','判别法 3.5',3,'criterion',
  s`设 $B$ 是分式域 $Q(R)$ 中包含 $R$ 的子环。`,
- s`第一步，证明 $B$ 在 $R$ 上整。若 $B$ 由有限多个整元生成，此步由定理 2.3 得到。§B\subseteq\bar R.`,
- s`第二步，证明 $B$ 自己整闭。例如证明它是唯一分解整环。最小性给出§\bar R\subseteq B.`,
- s`反过来，整闭包满足这两个条件。因此§B=\bar R\ \Longleftrightarrow\ B\text{ 在 }R\text{ 上整且 }B\text{ 整闭}.`
+ s`若 $B$ 在 $R$ 上整，因 $B\subseteq Q(R)$，由整闭包的定义，$B\subseteq\bar R$。`,
+ s`若 $B$ 还整闭，由引理 3.4 的最小性，$\bar R\subseteq B$。两边合并即得 $B=\bar R$。`,
+ s`反之，若 $B=\bar R$，则由定义 $B$ 在 $R$ 上整，由引理 3.3 知 $B$ 整闭。`
 );
 add('finiteness','整扩张与有限扩张的边界','定理 3.6',3,'tower',
  s`若 $R$ 是域或 $\mathbb Z$ 上的有限生成代数，且为整环，则它在 $Q(R)$ 中的整闭包是 $R$ 的有限扩张。`,
- s`在 $\mathbb Z$ 上整的复数称为代数整数。它们组成环§A=\overline{\mathbb Z}^{\,\mathbb C}.`,
- s`对每个正整数 $n$，取 $\alpha_n=\sqrt[n]{2}$。由艾森斯坦判别法，$T^n-2$ 在 $\mathbb Q$ 上不可约，故§[\mathbb Q(\alpha_n):\mathbb Q]=n.`,
- s`若 $A$ 由 $m$ 个元素作为 $\mathbb Z$ 模生成，则其中任意 $m+1$ 个元素都在 $\mathbb Q$ 上线性相关。取 $n>m$，则 $1,\alpha_n,\ldots,\alpha_n^{n-1}$ 线性无关，矛盾。故 $A$ 在 $\mathbb Z$ 上整，却不是有限扩张。`
+ s`定理 3.6 在此引用。若把分式域 $\mathbb Q$ 换成 $\mathbb C$，$\mathbb Z$ 的整闭包是全体代数整数构成的环§A=\overline{\mathbb Z}^{\,\mathbb C}.`,
+ s`令 $\alpha_n=\sqrt[n]{2}$。由艾森斯坦判别法，$T^n-2$ 在 $\mathbb Q$ 上不可约，故§[\mathbb Q(\alpha_n):\mathbb Q]=n.`,
+ s`若 $A$ 作为 $\mathbb Z$ 模有 $m$ 个生成元，则其 $\mathbb Q$ 线性张成空间的维数至多为 $m$。取 $n>m$，但 $A$ 中的 $1,\alpha_n,\ldots,\alpha_n^{n-1}$ 线性无关，矛盾。故此整扩张不有限。`
 );
 add('basis','添加一个代数整数','命题 4.2',3,'basis',
  s`设 $\alpha$ 为代数整数，$f$ 为它在 $\mathbb Q$ 上的首一最小多项式，$d=\deg f$。`,
- s`$\alpha$ 是代数整数，故有首一的 $F\in\mathbb Z[T]$ 使 $F(\alpha)=0$。最小多项式 $f$ 在 $\mathbb Q[T]$ 中整除 $F$。由高斯引理，首一因子 $f$ 也在 $\mathbb Z[T]$ 中。`,
- s`设 $g\in\mathbb Z[T]$ 的首项为 $a_nT^n$，$n\ge d$。因 $f$ 的首项是 $T^d$，用 $a_nT^{n-d}$ 乘 $f$ 就得到相同的首项。两式相减，首项抵消。§g_1=g-a_nT^{n-d}f.`,
- s`$a_n$ 是整数，$f$ 的系数也都是整数，故 $g_1$ 仍是整系数多项式。若 $g_1\ne0$，则 $\deg g_1<n$。次数仍不低于 $d$ 时，重复这一步。`,
- s`次数逐次下降，故有限步后余式为零或次数小于 $d$。把各步乘在 $f$ 前的单项式相加得到商 $q$。若无需消项，就取 $q=0$，$r=g$。§g=qf+r,\qquad q,r\in\mathbb Z[T].`,
- s`代入 $T=\alpha$。由 $f(\alpha)=0$，整项 $q(\alpha)f(\alpha)$ 消失。余式只含次数小于 $d$ 的幂，故§g(\alpha)=r(\alpha)=a_0+a_1\alpha+\cdots+a_{d-1}\alpha^{d-1}.`,
- s`代入同态 $\varphi:g\mapsto g(\alpha)$ 的像是 $\mathbb Z[\alpha]$。若 $g(\alpha)=0$，则 $r(\alpha)=0$。由 $f$ 的最小性，必有 $r=0$，故 $g=qf$。反之，$f$ 的倍式都在核中。由环同态基本定理得§\mathbb Z[T]/\ker\varphi=\mathbb Z[T]/(f)\cong\mathbb Z[\alpha].`,
- s`若下面的整数线性组合为零，就得到一个次数小于 $d$ 的多项式在 $\alpha$ 处取零值。由最小性，它只能是零多项式。因此表示唯一。§\sum_{i=0}^{d-1}b_i\alpha^i=0\ \Longrightarrow\ b_0=\cdots=b_{d-1}=0.`
+ s`取首一的 $F\in\mathbb Z[T]$ 使 $F(\alpha)=0$。在 $\mathbb Q[T]$ 中 $f\mid F$，由高斯引理，首一因子 $f\in\mathbb Z[T]$。`,
+ s`设 $g\in\mathbb Z[T]$ 的首项为 $a_nT^n$，$n\ge d$。因 $f$ 的首项为 $T^d$，$a_nT^{n-d}f$ 与 $g$ 首项相同。§g_1=g-a_nT^{n-d}f\in\mathbb Z[T].`,
+ s`相减只用整数运算。若 $g_1\ne0$，则 $\deg g_1<n$。若次数仍不低于 $d$，重复消项。`,
+ s`次数严格下降，故有限步后停止。把各次乘在 $f$ 前的单项式相加得到商 $q$，无须消项时取 $q=0$。§g=qf+r,\quad q,r\in\mathbb Z[T],\quad r=0\ \text{或}\ \deg r<d.`,
+ s`因 $f(\alpha)=0$，代入 $T=\alpha$ 后只剩余式。§g(\alpha)=r(\alpha)=b_0+\cdots+b_{d-1}\alpha^{d-1}.`,
+ s`代入同态 $\varphi:g\mapsto g(\alpha)$ 的像为 $\mathbb Z[\alpha]$。若 $g(\alpha)=0$，由 $f$ 的最小性，$r=0$，故 $f\mid g$。反之显然。§\ker\varphi=(f),\qquad\mathbb Z[T]/(f)\cong\mathbb Z[\alpha].`,
+ s`若两种表示相等，相减就得到次数低于 $d$ 且以 $\alpha$ 为根的多项式。由最小性，各系数之差均为零，故表示唯一。`
 );
 add('integers','数域中的整数环','命题 4.3',3,'integers',
  s`设 $\alpha$ 为代数整数，$R=\mathbb Z[\alpha]$。把 $\mathbb Q(\alpha)$ 中的全体代数整数记作 $\mathcal O_{\mathbb Q(\alpha)}$。`,
- s`$Q(R)=\mathbb Q(\alpha)$ 中的代数整数构成整数环。每个代数整数满足的整系数首一方程也是 $R$ 系数首一方程。§\mathcal O_{\mathbb Q(\alpha)}\subseteq\bar R.`,
- s`反过来，$R$ 在 $\mathbb Z$ 上整。若 $u\in\bar R$，由整性传递，$u$ 在 $\mathbb Z$ 上整。§\bar R=\mathcal O_{\mathbb Q(\alpha)}.`,
- s`由定理 3.6，这是有限扩张。下面取 $s=\sqrt{-3}$，求出这个整数环。§R=\mathbb Z[s],\qquad Q(R)=\mathbb Q(s).`
+ s`在 $Q(R)=\mathbb Q(\alpha)$ 中，每个代数整数满足的整系数首一方程也是 $R$ 系数首一方程。§\mathcal O_{\mathbb Q(\alpha)}\subseteq\bar R.`,
+ s`由命题 4.2，$R$ 在 $\mathbb Z$ 上有限，故为整扩张。若 $u\in\bar R$，由整性传递，$u$ 在 $\mathbb Z$ 上整。§\bar R\subseteq\mathcal O_{\mathbb Q(\alpha)}.`,
+ s`两边相等。又 $R=\mathbb Z[\alpha]$ 是有限生成的 $\mathbb Z$ 代数，由定理 3.6，$\bar R$ 是 $R$ 的有限扩张。`
 );
 add('lattice','二次整数环缺少的格点','算例 · 讲义第 6 页',4,'lattice',
  s`设 $s=\sqrt{-3}$，$R=\mathbb Z+\mathbb Zs$。`,
