@@ -20,7 +20,7 @@ s('discrepancy',2,17,'disc','对数典范的两种判据','Two discrepancies ove
  b('sub-lc 与 lc','Sub-lc and lc pairs',r`a(E,X,\Delta)=\operatorname{coeff}_E\!\left(K_Y-\pi^*(K_X+\Delta)\right)`,
  r`要求 $K_X+\Delta$ 为 $\mathbb Q$-Cartier。若每个差异数都至少为 $-1$，称这对为 sub-lc。再加上 $\Delta\ge0$ 就是 lc。`,
  r`Require $K_X+\Delta$ to be $\mathbb Q$-Cartier. The pair is sub-lc when every discrepancy is at least $-1$. If also $\Delta\ge0$, it is lc.`));
-s('average',3,19,'trace','第一步 · 用有限态射做平均','Step 1 · Averaging under a finite map','Kollár–Mori · Proposition 5.20   /   J. Chen & S. Meng',
+s('average',3,19,'trace','第一步 · 用有限态射做平均','Step 1 · Averaging under a finite map',['Kollár–Mori · 命题 5.20   /   陈俊杰、孟晟','Kollár–Mori · Proposition 5.20   /   J. Chen & S. Meng'],
  b('推前边界','Push the boundary forward',r`\Gamma=\frac{f_*(\Delta+R_f)}{d},\qquad d=\deg f`,
  r`先选取一个允许负系数的 $\Delta$，使 $(X,\Delta)$ 为 sub-lc 且 $K_X+\Delta$ 为 Cartier。分歧公式与范数给出 $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$。`,
  r`Start with a sub-lc pair with $K_X+\Delta$ Cartier, allowing negative coefficients. Ramification and the norm give $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$.`),
@@ -34,7 +34,7 @@ s('error',3,21,'limit','第一步 · 让误差趋于零','Step 1 · Making the e
  b('逐个赋值取极限','Pass to the limit at each valuation',r`a_E\ge a(E,X,\Delta_i)-c_{i,E}\ge-1-c_{i,E}`,
  r`关键估计是 $c_{i,E}=\operatorname{coeff}_E\pi^*C_i\to0$。对固定模型用丰沛次数控制有效拉回的系数。于是每个 $a_E\ge-1$，即 $X$ 是 pseudo-lc。`,
  r`The key estimate is $c_{i,E}=\operatorname{coeff}_E\pi^*C_i\to0$. On a fixed model the ample degree bounds each effective pullback coefficient. Hence $a_E\ge-1$ for every $E$.`));
-s('canonical',3,23,'models','第二步 · 构造小模型','Step 2 · Constructing a small model','Hacon–Xu · 2013, Theorem 1.1   /   J. Chen & S. Meng',
+s('canonical',3,23,'models','第二步 · 构造小模型','Step 2 · Constructing a small model',['Hacon–Xu · 2013, 定理 1.1   /   陈俊杰、孟晟','Hacon–Xu · 2013, Theorem 1.1   /   J. Chen & S. Meng'],
  b('先在开集上工作','Work on an open set first',r`U=\{x\in X\mid K_X\text{ is }\mathbb Q\text{-Cartier at }x\}`,
  r`这里还需一个中心引理。若 $a_E^+=-1$，其中心的泛点避开每次迭代的分支除子，且落在 $U$ 中。因此 $U$ 上已有 lc 模型。`,
  r`A further centre lemma is needed. If $a_E^+=-1$, the generic point of its centre avoids every iterated branch divisor and belongs to $U$. Over $U$ we already have an lc model.`),
@@ -54,7 +54,7 @@ s('cartier',3,25,'tower','第三步 · 同时处理有限个除子','Step 3 · M
  b('在同一空间找到丰沛类','An ample class in the same span',r`A_0=K_{Y_0}+c\pi_0^*H,\qquad A_i=D_i^{(i)}+c_i\mu_i^*A_{i-1}`,
  r`每步把相对丰沛除子加上充分大的丰沛拉回。最终 $Y=Y_s$ 上有丰沛类 $[A_s]\in\mathcal V$。`,
  r`Add a sufficiently large pullback of the preceding ample class to each relatively ample divisor. On $Y=Y_s$ this yields an ample class $[A_s]\in\mathcal V$.`));
-s('recurrence',3,27,'return','第四步 · 回到丰沛锥','Step 4 · Returning to the ample cone','Meng–Zhang · 2018, Proposition 2.9',
+s('recurrence',3,27,'return','第四步 · 回到丰沛锥','Step 4 · Returning to the ample cone',['孟晟、张德祺 · 2018, 命题 2.9','Meng–Zhang · 2018, Proposition 2.9'],
  b('归一化拉回','Normalize the pullback',r`T=q^{-1}f^*,\qquad T[\pi^*H]=[\pi^*H]`,
  r`在数值轨道空间中，$T$ 双向保持伪有效锥并固定内部的大类。这给出一个使 $T$ 成为等距变换的锥范数。`,
  r`On the orbit span, $T$ preserves the pseudo-effective cone in both directions and fixes a big interior class. The associated cone norm makes $T$ an isometry.`),
@@ -64,7 +64,7 @@ s('recurrence',3,27,'return','第四步 · 回到丰沛锥','Step 4 · Returning
  b('丰沛性是开条件','Ampleness is open',r`g_r=\pi^{-1}f^r\pi,\quad A_r=g_r^*A,\quad q^{-r}[A_r]=T^r[A]`,
  r`记 $A=A_s$，取上述序列中充分大的 $r$。因 $[A]$ 位于丰沛锥内部，$A_r$ 也是丰沛的。此时 $g_r$ 还只是有理映射。`,
  r`Set $A=A_s$ and take a sufficiently large $r$ from the sequence. Since $[A]$ lies inside the ample cone, $A_r$ is ample too. At this point $g_r$ is still only a rational map.`));
-s('graph',3,29,'graph','第四步 · 消去不定性','Step 4 · Removing indeterminacy',['负性引理   /   Meng–Zhang · 2018, Cor. 3.12','Negativity lemma   /   Meng–Zhang · 2018, Cor. 3.12'],
+s('graph',3,29,'graph','第四步 · 消去不定性','Step 4 · Removing indeterminacy',['负性引理   /   孟晟、张德祺 · 2018，推论 3.12','Negativity lemma   /   Meng–Zhang · 2018, Cor. 3.12'],
  b('把有理映射换成两条态射','Normalize the graph',r`D=p^*A_r-h^*A,\qquad A_r=p_*h^*A`,
  r`取 $g_r$ 的图的正规化 $W$。因 $\pi$ 小且 $f^r$ 有限，每个 $p$-例外素除子也是 $h$-例外的。所以 $D$ 对两边都例外。`,
  r`Let $W$ normalize the graph of $g_r$. Smallness of $\pi$ and finiteness of $f^r$ make every $p$-exceptional prime also $h$-exceptional. Thus $D$ is exceptional on both sides.`),

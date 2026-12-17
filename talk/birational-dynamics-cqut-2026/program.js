@@ -10,7 +10,7 @@ s('mmp',4,30,'mmp','极小模型纲领中的三种操作','Three operations in t
  b('纤维型收缩','Fibre type contraction',r`\mathbb P^1\times A\longrightarrow A,\qquad 3\to2`,
  r`这里 $A$ 是阿贝尔曲面。每条射影直线都被压到一个点，新的动力系统在较低维的底空间上运行。`,
  r`Here $A$ is an abelian surface. Each projective line collapses to a point. The descended dynamics now run on a lower-dimensional base.`));
-s('emmp',4,33,'emmp','怎样让每一步都等变？','Equivariance at every step','Meng–Zhang · 2018, 2020',
+s('emmp',4,33,'emmp','怎样让每一步都等变？','Equivariance at every step',['孟晟、张德祺 · 2018, 2020','Meng–Zhang · 2018, 2020'],
  b('经典情形','The classical case',r`X_0\dashrightarrow X_1\dashrightarrow\cdots\dashrightarrow X_n`,
  r`设 $X_0$ 是 $\mathbb Q$-分解的 klt 射影簇，$f$ 极化。对任意给定的有限段 MMP，可取一个共同的正迭代，使每个方块都交换。`,
  r`Let $X_0$ be projective, $\mathbb Q$-factorial and klt, with $f$ polarized. For any fixed finite run, a common positive iterate makes every square commute.`),
@@ -24,7 +24,7 @@ s('torsion',4,35,'balance','当典范类伪有效时','When the canonical class 
  b('分歧消失','Ramification vanishes',r`K_X\sim f^*K_X+R_f,\qquad R_f\ge0`,
  r`同理，$R_f\sim_{\mathbb Q}0$ 推出 $R_f=0$，即 $f$ 在余维一处 étale。若只知道 lc，能否继续推出 $X$ 是 $\mathbb Q$-阿贝尔簇？`,
  r`Similarly $R_f\sim_{\mathbb Q}0$ forces $R_f=0$, so $f$ is quasi-étale. If the variety is only lc, must it still be $\mathbb Q$-abelian?`));
-s('join',4,37,'join','两条椭圆曲线的连接簇','The join of two elliptic curves',['例子 · Zelong Chen','Example · Zelong Chen'],
+s('join',4,37,'join','两条椭圆曲线的连接簇','The join of two elliptic curves',['例子 · 陈泽龙','Example · Zelong Chen'],
  b('连接两条平面三次曲线','Join two plane cubics',r`X=V(F_1(x),F_2(y))\subset\mathbb P^5`,
  r`取互补平面内的光滑三次曲线 $E_1,E_2$。连接各对点的直线扫出三维完全交。由伴随公式，$K_X\sim(-6+3+3)H=0$。`,
  r`Take smooth plane cubics $E_1,E_2$ in complementary planes. Their joining lines sweep out a threefold complete intersection. Adjunction gives $K_X\sim(-6+3+3)H=0$.`),

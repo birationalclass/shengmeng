@@ -153,12 +153,12 @@ function refs(){
  ['Amerik–Campana · 2008','Fibrations méromorphes et dynamique','https://arxiv.org/abs/math/0510299'],
  ['de Fernex–Hacon · 2009','Singularities on normal varieties','https://arxiv.org/abs/0805.1767'],
  ['Yoshikawa · 2022','Singularities of non-ℚ-Gorenstein varieties admitting a polarized endomorphism','https://academic.oup.com/imrn/article-abstract/2022/13/10095/6135015'],
- ['Meng–Zhang · 2018','Building blocks of polarized endomorphisms','https://arxiv.org/abs/1606.01345'],
- ['Meng–Zhang · 2020','Semi-group structure of all endomorphisms','https://arxiv.org/abs/1806.05828'],
+ [tr('孟晟、张德祺 · 2018','Meng–Zhang · 2018'),'Building blocks of polarized endomorphisms','https://arxiv.org/abs/1606.01345'],
+ [tr('孟晟、张德祺 · 2020','Meng–Zhang · 2020'),'Semi-group structure of all endomorphisms','https://arxiv.org/abs/1806.05828'],
  ['Hashizume–Hu · §§5–6','Minimal models and termination','https://arxiv.org/abs/1906.00769'],
  [tr('新加坡国立大学 · 2026.11.19','National University of Singapore · 19 Nov 2026'),'Birational Geometry for Complex Dynamics','https://birationalclass.github.io/shengmeng/talk/equivariant-lc-models-nus-2026/']];
  $('#outline').innerHTML=links.map(([a,t,u])=>`<section><h3>${a}</h3><a href="${u}" rel="noopener" target="_blank">${t} ↗</a></section>`).join('');
- $('#shortcuts').textContent=tr('等变 lc 小模型为与 J. Chen 合作的进行中研究。','The equivariant lc small model is work in progress with J. Chen.');
+ $('#shortcuts').textContent=tr('等变 lc 小模型是陈俊杰与孟晟正在进行的合作研究。','The equivariant lc small model is work in progress with J. Chen.');
  if(!menu.open)menu.showModal();menu.scrollTop=0;
 }
 $('#lang').onclick=()=>{lang=1-lang;render(true)};

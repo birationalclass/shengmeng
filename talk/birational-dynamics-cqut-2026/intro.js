@@ -107,7 +107,7 @@ s('normalize',2,11,'norm','动力系统随正规化提升','Lifting to the norma
     r`If $X$ is projective and $f$ is $q$-polarized by $H$, finiteness of $\nu$ makes $\nu^*H$ ample. The same $q$ works upstairs. Can we lift further to a smooth model?`)
 );
 
-s('kummer',2,12,'kummer','为什么不能总取光滑模型？','Why not always use a smooth model?','D.-Q. Zhang · 2002',
+s('kummer',2,12,'kummer','为什么不能总取光滑模型？','Why not always use a smooth model?',['张德祺 · 2002','D.-Q. Zhang · 2002'],
   b('奇异的 Kummer 曲面','A singular Kummer surface',
     r`A=E\times E,\quad X=A/\{\pm1\},\quad f([P])=[2P]`,
     r`取复椭圆曲线 $E$。取负变换固定 $A[2]$ 中的 $16$ 个点，它们在商曲面上给出 $16$ 个结点。倍二映射诱导 $4$-极化自态射 $f$。`,
@@ -123,7 +123,7 @@ s('kummer',2,12,'kummer','为什么不能总取光滑模型？','Why not always 
 );
 
 s('model',2,14,'small','等变的对数典范小模型','Equivariant log canonical small models',
-  ['J. Chen–S. Meng · 研究中','J. Chen–S. Meng · Work in progress'],
+  ['陈俊杰、孟晟 · 研究中','J. Chen–S. Meng · Work in progress'],
   b('小双有理态射','Small birational morphism',
     r`\operatorname{codim}_Y\operatorname{Exc}(\pi)\geq 2`,
     r`正规簇间的射影双有理态射 $\pi\colon Y\to X$ 若不收缩任何素除子，就称为小态射。曲面上它只能是同构，三维时则可将曲线收缩到点。`,
