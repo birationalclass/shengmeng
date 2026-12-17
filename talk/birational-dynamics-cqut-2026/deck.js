@@ -1,6 +1,9 @@
 (() => {
+'use strict';
 const pages=[],r=String.raw;
-function s(id,ch,min,art,zh,en,credit,...steps){pages.push({id,ch,min,art,title:[zh,en],credit,steps})}
-const b=(z,e,eq,cn,us)=>({title:[z,e],eq,body:[cn,us]});
-window.cqData={pages,r,b,s};
+const s=(id,ch,min,zh,en,...steps)=>pages.push({id,ch,min,title:[zh,en],steps});
+const b=(type,z,e,eq='',txt='',en='',ref='',style='')=>({type,title:[z,e],eq,body:[txt,en],ref,style});
+const q=(cards,view='',opts={})=>({cards,view,...opts});
+window.cqData={pages,r,b,q,s};
+window.cqMotions={};
 })();

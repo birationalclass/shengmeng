@@ -1,74 +1,62 @@
 (() => {
-const {s,b,r}=window.cqData;
-s('pullback',2,15,'weil','Weil 除子怎样拉回？','Pulling back a Weil divisor','de Fernex–Hacon · 2009',
- b('自然拉回','Natural pullback',r`\mathcal O_Y(-\pi^\natural D)=(\mathcal O_X(-D)\cdot\mathcal O_Y)^{\vee\vee}`,
- r`设 $\pi:Y\to X$ 是正规簇之间的射影双有理态射，$D$ 是整 Weil 除子。把层看成有理函数的子层，取双对偶得到自然拉回。`,
- r`Let $\pi:Y\to X$ be projective birational between normal varieties and $D$ an integral Weil divisor. Work inside the function field and take the reflexive hull.`),
- b('渐近拉回','Asymptotic pullback',r`\pi^*D=\lim_{m\to\infty}\frac{1}{m}\pi^\natural(mD)`,
- r`固定素除子 $E$。自然拉回的系数构成次可加序列。若 $D$ 是 $\mathbb Q$-Cartier，这个极限就是通常的拉回。`,
- r`For a fixed prime $E$, the coefficients form a subadditive sequence. For $\mathbb Q$-Cartier $D$ the limit recovers the usual pullback.`),
- b('负号不能随意移出','Watch the sign',r`\pi^*D+\pi^*(-D)\ge 0`,
- r`次可加性给出这个方向的不等式。因而即使只讨论 $K_X$，也有两种需要区分的差异数。`,
- r`Subadditivity gives this direction of the inequality. Even for $K_X$ we must distinguish two discrepancies.`));
-s('discrepancy',2,17,'disc','对数典范的两种判据','Two discrepancies over a normal variety','Wahl · 1990    /    Broustet–Höring · 2014    /    Yoshikawa · 2022',
- b('pseudo-lc 与 valuative-lc','Pseudo-lc and valuative-lc',r`\begin{aligned} a_E&=\operatorname{coeff}_E(K_Y-\pi^*K_X)\\ a_E^+&=\operatorname{coeff}_E(K_Y+\pi^*(-K_X))\end{aligned}`,
- r`对所有模型上的素除子 $E$，都有 $a_E\le a_E^+$。称 $a_E\ge-1$ 处处成立为 pseudo-lc，称 $a_E^+\ge-1$ 处处成立为 valuative-lc。`,
- r`For every prime divisor over $X$, we have $a_E\le a_E^+$. The bound $a_E\ge-1$ for all $E$ defines pseudo-lc. The corresponding bound on $a_E^+$ defines valuative-lc.`),
- b('已知的奇点界','Known bounds',r`K_X\ \mathbb Q\text{-Cartier}\ \Longrightarrow\ a_E=a_E^+`,
- r`回到有极化自态射的正规射影簇。曲面情形和 $\mathbb Q$-Gorenstein 情形已知是 lc。一般情形，Yoshikawa 得到 valuative-lc。`,
- r`Return to a polarized map on a normal projective variety. Surfaces and the $\mathbb Q$-Gorenstein case are lc. In general Yoshikawa gives valuative-lc.`),
- b('sub-lc 与 lc','Sub-lc and lc pairs',r`a(E,X,\Delta)=\operatorname{coeff}_E\!\left(K_Y-\pi^*(K_X+\Delta)\right)`,
- r`要求 $K_X+\Delta$ 为 $\mathbb Q$-Cartier。若每个差异数都至少为 $-1$，称这对为 sub-lc。再加上 $\Delta\ge0$ 就是 lc。`,
- r`Require $K_X+\Delta$ to be $\mathbb Q$-Cartier. The pair is sub-lc when every discrepancy is at least $-1$. If also $\Delta\ge0$, it is lc.`));
-s('average',3,19,'trace','第一步 · 用有限态射做平均','Step 1 · Averaging under a finite map',['Kollár–Mori · 命题 5.20   /   陈俊杰、孟晟','Kollár–Mori · Proposition 5.20   /   J. Chen & S. Meng'],
- b('推前边界','Push the boundary forward',r`\Gamma=\frac{f_*(\Delta+R_f)}{d},\qquad d=\deg f`,
- r`先选取一个允许负系数的 $\Delta$，使 $(X,\Delta)$ 为 sub-lc 且 $K_X+\Delta$ 为 Cartier。分歧公式与范数给出 $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$。`,
- r`Start with a sub-lc pair with $K_X+\Delta$ Cartier, allowing negative coefficients. Ramification and the norm give $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$.`),
- b('追踪一个素除子','Trace a prime divisor',r`1+a(E,X,\Gamma)=\frac1d\sum_j b_j\big(1+a(E_j,X,\Delta)\big)`,
- r`把模型沿 $f$ 作基变换，取支配源的分支再正规化。$E_j$ 在 $E$ 上方，$b_j$ 是剩余域次数。右边逐项非负，故新对仍为 sub-lc。`,
- r`Normalize the dominant component after base change. The primes $E_j$ over $E$ have residue degrees $b_j$. Each summand is nonnegative, so the new pair remains sub-lc.`));
-s('error',3,21,'limit','第一步 · 让误差趋于零','Step 1 · Making the error vanish',['证明提纲 · 固定一个素除子 E','Proof sketch · Fix one prime E'],
- b('吸收负部','Absorb the negative part',r`\Delta_i=\frac{(f^i)_*(\Delta+R_{f^i})}{d^i},\qquad C_i=\frac{(f^i)_*C}{d^i}`,
- r`选有效 Cartier 除子 $C$ 使 $\Delta+C\ge0$。于是 $\Delta_i+C_i\ge0$。极化与投影公式给出 $C_i\cdot H^{n-1}=q^{-i}C\cdot H^{n-1}$，其中 $n=\dim X$。`,
- r`Take effective Cartier $C$ with $\Delta+C\ge0$. Then $\Delta_i+C_i\ge0$. By polarization and projection, $C_i\cdot H^{n-1}=q^{-i}C\cdot H^{n-1}$, where $n=\dim X$.`),
- b('逐个赋值取极限','Pass to the limit at each valuation',r`a_E\ge a(E,X,\Delta_i)-c_{i,E}\ge-1-c_{i,E}`,
- r`关键估计是 $c_{i,E}=\operatorname{coeff}_E\pi^*C_i\to0$。对固定模型用丰沛次数控制有效拉回的系数。于是每个 $a_E\ge-1$，即 $X$ 是 pseudo-lc。`,
- r`The key estimate is $c_{i,E}=\operatorname{coeff}_E\pi^*C_i\to0$. On a fixed model the ample degree bounds each effective pullback coefficient. Hence $a_E\ge-1$ for every $E$.`));
-s('canonical',3,23,'models','第二步 · 构造小模型','Step 2 · Constructing a small model',['Hacon–Xu · 2013, 定理 1.1   /   陈俊杰、孟晟','Hacon–Xu · 2013, Theorem 1.1   /   J. Chen & S. Meng'],
- b('先在开集上工作','Work on an open set first',r`U=\{x\in X\mid K_X\text{ is }\mathbb Q\text{-Cartier at }x\}`,
- r`这里还需一个中心引理。若 $a_E^+=-1$，其中心的泛点避开每次迭代的分支除子，且落在 $U$ 中。因此 $U$ 上已有 lc 模型。`,
- r`A further centre lemma is needed. If $a_E^+=-1$, the generic point of its centre avoids every iterated branch divisor and belongs to $U$. Over $U$ we already have an lc model.`),
- b('延拓典范模型','Extend the canonical model',r`Y_0=\operatorname{Proj}_X\!\bigoplus_{m\ge0}\mathcal O_X(mK_X)`,
- r`在对数解消上选例外边界补偿负差异，使每个 lc 层都与 $U$ 的逆像相交。用 Hacon–Xu 的延拓结果得到有限生成。`,
- r`On a log resolution an exceptional boundary compensates for negative discrepancies. Each lc stratum meets the inverse image of $U$, allowing Hacon–Xu extension and finite generation.`),
- b('为什么是小态射？','Why is the map small?',r`\pi_0\colon Y_0\to X,\qquad Y_0|_U\simeq U`,
- r`若有例外素除子保留下来，它的边界系数只能是 $1$，中心的泛点必在 $U$。而 $\pi_0$ 在那里是同构，矛盾。`,
- r`A surviving exceptional prime would have boundary coefficient $1$, placing the generic point of its centre in $U$. This contradicts the isomorphism over $U$.`));
-s('cartier',3,25,'tower','第三步 · 同时处理有限个除子','Step 3 · Making several divisors Cartier','Kollár · 2018, Proposition 19   /   Hacon–Xu · 2013, Theorem 1.6',
- b('限制到有限维空间','A finite-dimensional orbit span',r`\mathcal V=\langle [H],[(f^j)^*K_X]\mid j\ge0\rangle_{\mathbb Q}`,
- r`在 Weil 除子的数值类空间中取上述张成空间，选基 $[D_1],\ldots,[D_s]$。它们在 $Y_0$ 上的严格变换在各 lc 中心的泛点处为 $\mathbb Q$-Cartier。`,
- r`Choose a basis $[D_1],\ldots,[D_s]$ of this numerical Weil-class span. Their transforms on $Y_0$ are $\mathbb Q$-Cartier at the generic points of all lc centres.`),
- b('一次修正一个除子','One divisor at a time',r`Y_s\xrightarrow{\mu_s}\cdots\xrightarrow{\mu_2}Y_1\xrightarrow{\mu_1}Y_0`,
- r`对 lc 簇上在各 lc 中心泛点处为 $\mathbb Q$-Cartier 的除子，取小的射影 crepant 修正。它在这些泛点附近同构，使严格变换成为相对丰沛的 $\mathbb Q$-Cartier 除子。`,
- r`For a divisor on an lc variety that is $\mathbb Q$-Cartier at generic lc centres, take a small projective crepant modification. It is an isomorphism there and makes the transform relatively ample and $\mathbb Q$-Cartier.`),
- b('在同一空间找到丰沛类','An ample class in the same span',r`A_0=K_{Y_0}+c\pi_0^*H,\qquad A_i=D_i^{(i)}+c_i\mu_i^*A_{i-1}`,
- r`每步把相对丰沛除子加上充分大的丰沛拉回。最终 $Y=Y_s$ 上有丰沛类 $[A_s]\in\mathcal V$。`,
- r`Add a sufficiently large pullback of the preceding ample class to each relatively ample divisor. On $Y=Y_s$ this yields an ample class $[A_s]\in\mathcal V$.`));
-s('recurrence',3,27,'return','第四步 · 回到丰沛锥','Step 4 · Returning to the ample cone',['孟晟、张德祺 · 2018, 命题 2.9','Meng–Zhang · 2018, Proposition 2.9'],
- b('归一化拉回','Normalize the pullback',r`T=q^{-1}f^*,\qquad T[\pi^*H]=[\pi^*H]`,
- r`在数值轨道空间中，$T$ 双向保持伪有效锥并固定内部的大类。这给出一个使 $T$ 成为等距变换的锥范数。`,
- r`On the orbit span, $T$ preserves the pseudo-effective cone in both directions and fixes a big interior class. The associated cone norm makes $T$ an isometry.`),
- b('紧性给出回返','Compactness gives recurrence',r`T^{r_j}\to\mathrm{id},\qquad T^{r_j}[A]\to[A]`,
- r`利用等距群的紧性，选出趋于恒等的正幂。图中用旋转模拟这一机制。推进轨道，观察它何时再进入丰沛类的小邻域。`,
- r`Compactness gives positive powers approaching the identity. The illustration models this by a rotation. Advance until the orbit re-enters the neighbourhood of the ample class.`),
- b('丰沛性是开条件','Ampleness is open',r`g_r=\pi^{-1}f^r\pi,\quad A_r=g_r^*A,\quad q^{-r}[A_r]=T^r[A]`,
- r`记 $A=A_s$，取上述序列中充分大的 $r$。因 $[A]$ 位于丰沛锥内部，$A_r$ 也是丰沛的。此时 $g_r$ 还只是有理映射。`,
- r`Set $A=A_s$ and take a sufficiently large $r$ from the sequence. Since $[A]$ lies inside the ample cone, $A_r$ is ample too. At this point $g_r$ is still only a rational map.`));
-s('graph',3,29,'graph','第四步 · 消去不定性','Step 4 · Removing indeterminacy',['负性引理   /   孟晟、张德祺 · 2018，推论 3.12','Negativity lemma   /   Meng–Zhang · 2018, Cor. 3.12'],
- b('把有理映射换成两条态射','Normalize the graph',r`D=p^*A_r-h^*A,\qquad A_r=p_*h^*A`,
- r`取 $g_r$ 的图的正规化 $W$。因 $\pi$ 小且 $f^r$ 有限，每个 $p$-例外素除子也是 $h$-例外的。所以 $D$ 对两边都例外。`,
- r`Let $W$ normalize the graph of $g_r$. Smallness of $\pi$ and finiteness of $f^r$ make every $p$-exceptional prime also $h$-exceptional. Thus $D$ is exceptional on both sides.`),
- b('在两侧各用一次负性','Apply negativity on both sides',r`-D\ \text{is }p\text{-nef},\quad D\ \text{is }h\text{-nef}\quad\Longrightarrow\quad D=0`,
- r`由 $p^*A_r=h^*A$ 和 $A$ 丰沛，$h$ 收缩 $p$ 的纤维，故下降为态射。再由 $A_r$ 丰沛，下降的态射有限。由极化的等变双有理不变性，$g_r$ 是 $q^r$-极化的。`,
- r`Since $p^*A_r=h^*A$ and $A$ is ample, $h$ contracts the fibres of $p$ and descends to a morphism. Ampleness of $A_r$ gives finiteness. Equivariant birational invariance then gives a $q^r$-polarization of $g_r$.`));
+const {s,b,r,q}=window.cqData;
+const paper=['陈俊杰–孟晟','J. Chen–S. Meng'];
+const nat=b('def','自然拉回','Natural pullback',r`\mathcal O_Y(-\pi^\natural D)=(\mathcal O_X(-D)\cdot\mathcal O_Y)^{\vee\vee}`,r`设 $\pi\colon Y\to X$ 是正规簇之间的射影双有理态射，$D$ 是整 Weil 除子。`,r`Let $\pi\colon Y\to X$ be projective birational between normal varieties and $D$ an integral Weil divisor.`,'de Fernex–Hacon · 2009');
+const asym=b('def','渐近拉回','Asymptotic pullback',r`\pi^*D=\lim_{m\to\infty}\frac{\pi^\natural(mD)}{m}`,r`系数逐项取极限。对 $\mathbb Q$-Cartier 除子，这就是通常的拉回。`,r`Take the limit coefficientwise. This agrees with ordinary pullback for $\mathbb Q$-Cartier divisors.`,'de Fernex–Hacon · 2009');
+s('pullback',2,17,'Weil 除子怎样拉回？','Pulling back a Weil divisor',q([nat]),q([nat,asym],'weil',{at:1}),q([nat,asym,b('fact','次可加性','Subadditivity',r`\pi^*D+\pi^*(-D)\ge0`,r`一般不能把负号移出拉回。`,r`In general, the minus sign cannot be pulled out.`)],'weil',{at:2}));
+const d1=b('def','Pseudo-lc','Pseudo-lc',r`a_E=\operatorname{coeff}_E(K_Y-\pi^*K_X)\ge-1`,r`要求对 $X$ 上方所有素除子 $E$ 成立。`,r`Require this for every prime divisor $E$ over $X$.`);
+const d2=b('def','Valuative-lc','Valuative-lc',r`a_E^+=\operatorname{coeff}_E(K_Y+\pi^*(-K_X))\ge-1`,r`由次可加性，$a_E\le a_E^+$。`,r`Subadditivity gives $a_E\le a_E^+$.`);
+const slc=b('def','Sub-lc','Sub-lc',r`a(E,X,\Delta)=\operatorname{coeff}_E\!\left(K_Y-\pi^*(K_X+\Delta)\right)\ge-1`,r`要求 $K_X+\Delta$ 为 $\mathbb Q$-Cartier，且不等式对所有 $E$ 成立。允许 $\Delta$ 有负系数。`,r`Require $K_X+\Delta$ to be $\mathbb Q$-Cartier and the inequality to hold for every $E$. Negative coefficients are allowed.`);
+const knownResults=[b('thm',r`$\mathbb Q$-Gorenstein`,r`$\mathbb Q$-Gorenstein`,r`K_X\ \mathbb Q\text{-Cartier}\Longrightarrow a_E=a_E^+\ge-1`,r`设正规射影簇 $X$ 有极化自态射。若 $K_X$ 为 $\mathbb Q$-Cartier，则 $X$ 为 lc。`,r`A normal projective $\mathbb Q$-Gorenstein variety with a polarized endomorphism is lc.`,'Broustet–Höring · 2014'),
+ b('thm','一般情形','General case',r`a_E^+\ge-1`,r`还需要控制较小的 $a_E$。`,r`We still need to bound the smaller discrepancy $a_E$.`,'Yoshikawa · 2022')];
+s('discrepancy',2,18,'两种差异数','Two discrepancies',
+ q([d1]),q([d1,d2]),q([d1,d2],'',{side:knownResults}),
+ q([d1,d2,slc],'',{side:[...knownResults,b('def','对数典范对','Log canonical pair',r`(X,\Delta)\ \mathrm{lc}\ \iff\ (X,\Delta)\ \mathrm{sub\text{-}lc}\ \text{ and }\ \Delta\ge0`)]}));
+const goal=b('lemma','Pseudo-lc','Pseudo-lc',r`a_E=\operatorname{coeff}_E(K_Y-\pi^*K_X)\ge-1`,
+ r`设 $f\colon X\to X$ 为正规射影簇上的极化自态射。上式对 $X$ 上方任意素除子 $E$ 成立。`,r`Let $f\colon X\to X$ be a polarized endomorphism of a normal projective variety. The bound holds for every prime divisor $E$ over $X$.`,paper,'gold');
+const ram=b('formula','分歧除子','Ramification divisor',r`\begin{gathered}K_X\sim f^*K_X+R_f\\ R_f=\sum_P\!\left(f^*P-(f^*P)_{\rm red}\right)=\sum_Q(e_Q-1)Q\ge0\end{gathered}`,
+ r`$P$ 遍历目标上的素除子，$Q$ 遍历源上的素除子，$e_Q$ 为分歧指数。`,r`Here $P$ and $Q$ range over primes on the target and source respectively, and $e_Q$ is the ramification index.`);
+const delta=b('choice',r`$\Delta$ · 保证 sub-lc`,r`$\Delta$ · A sub-lc pair`,r`K_X+\Delta=0,\qquad (X,\Delta)\ \mathrm{sub\text{-}lc}`,r`在光滑解消上选顶次有理微分形式，仅沿光滑除子有至多一阶极点。用同一形式在 $X$ 上取 $\Delta=-K_X$。`,r`Choose a rational top form on a resolution with at most simple poles along a smooth divisor. Use its canonical divisor downstairs and set $\Delta=-K_X$.`);
+const avg=b('prop','有限推前保持 sub-lc','Finite pushforward preserves sub-lc',r`\Gamma=\frac{f_*(\Delta+R_f)}d,\qquad d=\deg f`,
+ r`若 $(X,\Delta)$ 为 sub-lc，则 $(X,\Gamma)$ 也为 sub-lc。范数给出 $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$。沿 $f$ 作正规化基变换，设 $E_j$ 位于 $E$ 之上，$b_j$ 为剩余域次数。`,
+ r`If $(X,\Delta)$ is sub-lc, so is $(X,\Gamma)$. The norm gives $d(K_X+\Gamma)\sim f_*(K_X+\Delta)$. After normalized base change let $E_j$ lie above $E$ with residue degrees $b_j$.`);
+s('average',3,20,'第一步 · 证明 pseudo-lc','Step 1 · Proving pseudo-lc',
+ q([goal]),q([goal,ram]),q([goal,ram],'',{side:[delta,b('choice',r`$C$ · 补偿负部`,r`$C$ · Cover the negative part`,r`C\ge0\ \text{Cartier},\qquad \Delta+C\ge0`)]}),
+ q([goal,avg,b('fact','差异数平均','Averaging',r`1+a(E,X,\Gamma)=\frac1d\sum_j b_j\big(1+a(E_j,X,\Delta)\big)\ge0`,r`$\sum_j e_j b_j=d$。`,r`Here $\sum_j e_j b_j=d$.`,'Kollár–Mori · 1998')],'trace',{at:1}));
+const di=b('choice',r`$\Delta_i$ · 保持 sub-lc`,r`$\Delta_i$ · Preserve sub-lc`,r`\Delta_i=\frac{(f^i)_*(\Delta+R_{f^i})}{d^i}`);
+const ci=b('choice',r`$C_i$ · 控制负部`,r`$C_i$ · Bound the negative part`,r`C_i=\frac{(f^i)_*C}{d^i},\qquad\Delta_i+C_i\ge0`);
+const bound=[b('lemma','固定赋值','Fix a valuation',r`0\le C_i\le M_i,\quad c_{i,E}=\operatorname{coeff}_E\pi^*M_i\to0`,
+ r`取有效 $\mathbb Q$-Cartier 上界 $M_i$，其丰沛次数趋于零。在固定模型上，拉回的各系数也趋于零。`,r`Choose effective $\mathbb Q$-Cartier majorants $M_i$ with ample degree tending to zero. Their pullback coefficients on a fixed model tend to zero.`),
+ b('fact','差异数下界','Lower bound',r`a_E\ge a(E,X,\Delta_i)-c_{i,E}\ge-1-c_{i,E}`)];
+s('error',3,22,'误差如何消失？','How does the error disappear?',
+ q([di,ci]),q([di,ci,b('example',r`$\mathbb P^1$ 上的除子`,r`Divisors on $\mathbb P^1$`,r`\begin{gathered} f(z)=z^2,\quad\zeta=e^{2\pi i/3}\\D=[0]+[\infty],\quad R_{f^i}=(2^i-1)D\\\Delta=D+[1]-[\zeta],\quad C=[\zeta]\end{gathered}`,
+ r`取 $\omega=\frac{z-\zeta}{z(z-1)}\,dz$，则 $K_X=\operatorname{div}(\omega)=-\Delta$。`,
+ r`Take $\omega=\frac{z-\zeta}{z(z-1)}\,dz$. Then $K_X=\operatorname{div}(\omega)=-\Delta$.`)],'divisor'),
+ q([di,ci,b('fact','极化给出衰减','Decay from polarization',r`C_i\cdot H^{n-1}=q^{-i}(C\cdot H^{n-1})`)],'divisor'),
+ q(bound,'divisor'),
+ q([...bound,b('proof','引理得证','Lemma proved',r`\forall E,\quad a_E\ge-1\quad\Longrightarrow\quad X\ \mathrm{pseudo\text{-}lc}`,r`固定 $E$ 令 $i\to\infty$，再遍历所有素除子。`,r`Pass to the limit for each prime divisor $E$ over $X$.`,'','gold')],'divisor',{at:3}));
+const sm=b('thm','LC 小模型','Small lc model',r`\pi_0\colon Y_0=\operatorname{Proj}_X\bigoplus_{m\ge0}\mathcal O_X(mK_X)\longrightarrow X`,r`在主定理的假设下，典范代数有限生成，$\pi_0$ 是小射影双有理态射，$Y_0$ 为 lc，$K_{Y_0}$ 相对丰沛。`,r`Under the main theorem’s hypotheses the canonical algebra is finitely generated, $\pi_0$ is small projective birational, $Y_0$ is lc and $K_{Y_0}$ is relatively ample.`,paper);
+const extension=b('fact','延拓','Extension',r`U=\{x\mid K_X\text{ is }\mathbb Q\text{-Cartier at }x\}`,
+ r`中心引理保证相关 lc 层的像与 $U$ 相交。在解消上延拓相对典范模型。`,
+ r`A centre lemma ensures that the relevant lc strata meet the inverse image of $U$. Extend the relative canonical model from there.`,'Hacon–Xu · 2013');
+s('canonical',3,24,'第二步 · 让典范除子成为 ℚ-Cartier','Step 2 · Making the canonical divisor ℚ-Cartier',
+ q([sm]),q([sm,extension],'canonical'),
+ q([sm,extension,b('question','是否等变？','Equivariant?',r`\pi_0^*(f^*K_X)\quad\mathbb Q\text{-Cartier}\ ?`,
+ r`$K_{Y_0}=\pi_0^*K_X$ 已是 $\mathbb Q$-Cartier。此时还不能保证 $f$ 能提升到 $Y_0$。`,
+ r`$K_{Y_0}=\pi_0^*K_X$ is $\mathbb Q$-Cartier. We do not yet have a lift of $f$ to $Y_0$.`)],'canonical'));
+const span=b('def','轨道张成空间','Orbit span',r`V=\langle [H],[(f^j)^*K_X]\mid j\ge0\rangle_{\mathbb Q}`,
+ r`取极化除子 $H$，在 Weil 数值类子空间 $V$ 中选取一组基。作小修改，使这些代表的严格变换同时成为 $\mathbb Q$-Cartier。`,r`Use a polarization $H$ and choose a basis of the numerical Weil-class space $V$. A small modification makes the strict transforms of these representatives simultaneously $\mathbb Q$-Cartier.`);
+const fact=b('fact','丰沛类回返','Recurrence',r`q^{-r_j}(f^{r_j})^*[A]\longrightarrow[A],\qquad r_j\to\infty`,r`极化使归一化拉回沿子列回返。丰沛锥是开的，故某个正迭代的拉回仍丰沛。`,r`Openness of the ample cone makes the pullback ample for a suitable iterate.`,['孟晟–张德祺 · 2018','Meng–Zhang · 2018']);
+const common=b('fact','同一个模型','One common model',r`Y\longrightarrow Y_0\longrightarrow X,\qquad [A]\in V\cap\operatorname{Amp}(Y)`,
+ r`在小的 lc 模型 $Y$ 上选取这样的丰沛类。`,r`Choose such an ample class on the small lc model $Y$.`);
+const graph=b('def','图的正规化','Normalized graph',r`\begin{gathered}g_r=\pi^{-1}\circ f^r\circ\pi,\quad A_r=p_*h^*A\\D=p^*A_r-h^*A\end{gathered}`,
+ r`$A_r$ 是丰沛 $\mathbb Q$-Cartier 除子。因 $\pi$ 小且 $f^r$ 有限，$p$ 的例外素除子也对 $h$ 例外。故 $D$ 在两侧都例外。`,r`$A_r$ is ample and $\mathbb Q$-Cartier. Smallness of $\pi$ and finiteness of $f^r$ make every $p$-exceptional prime $h$-exceptional. Thus $D$ is exceptional on both sides.`);
+s('cartier',3,26,'第三步 · 从回返到等变','Step 3 · From recurrence to a lift',
+ q([span,common]),
+ q([span,common,fact],'return'),
+ q([graph],'return'),
+ q([graph,b('lemma','两次负性引理','Negativity on both sides',r`\begin{gathered}-D\ \text{is }p\text{-nef},\qquad D\ \text{is }h\text{-nef}\\D=0\ \Longrightarrow\ p^*A_r=h^*A\end{gathered}`,r`对 $h$ 使用 Stein 分解的双有理部分。$h$ 收缩 $p$ 的纤维，故 $g_r$ 下降为态射。`,r`Use the birational part of the Stein factorization of $h$. Then $h$ contracts the fibres of $p$, so $g_r$ descends to a morphism.`),
+ b('fact','提升极化','Lifting polarization',r`\pi\circ g_r=f^r\circ\pi,\qquad g_r\ \text{is }q^r\text{-polarized}`,'','',['孟晟–张德祺 · 2018','Meng–Zhang · 2018'],'gold')],'return'),
+ q([fact,b('proof','回返的理由','Why the class returns',r`q^{-1}f^*[H]=[H],\qquad q^{-r_j}(f^{r_j})^*|_{V}\to\mathrm{id}_{V}`,
+ r`归一化拉回双向保持伪有效锥，且固定内点 $[H]$，因而对锥范数等距。等距群的紧性给出回返。`,r`The normalized pullback preserves the pseudo-effective cone in both directions and fixes its interior point $[H]$. It is an isometry for the cone norm. Compactness yields recurrence.`)]));
 })();

@@ -1,48 +1,59 @@
 (() => {
-const {s,b,r}=window.cqData;
-s('mmp',4,30,'mmp','极小模型纲领中的三种操作','Three operations in the MMP','',
- b('除子收缩','Divisorial contraction',r`\operatorname{Bl}_0\mathbb A^3\longrightarrow\mathbb A^3,\quad E\simeq\mathbb P^2\mapsto 0`,
- r`局部环面模型的矩图中，切去顶角后出现的三角面代表例外除子。把这个面缩回一个点，三维空间的维数保持不变。`,
- r`In the local toric picture, the triangular facet cutting off the corner represents the exceptional divisor. Shrinking it to a point preserves the dimension of the threefold.`),
- b('小收缩与换母线','Small contractions and rulings',r`C\longleftarrow \mathbb P^1\times\mathbb P^1\longrightarrow C^+`,
- r`图示是 Atiyah flop，两边 $K$ 在被收缩曲线上都为零。一般的 flip 也越过同一底空间，但 $K$ 的相对符号从负变正。`,
- r`The illustration is the Atiyah flop, where $K$ has degree zero on both contracted curves. In a flip the relative sign of $K$ changes from negative to positive.`),
- b('纤维型收缩','Fibre type contraction',r`\mathbb P^1\times A\longrightarrow A,\qquad 3\to2`,
- r`这里 $A$ 是阿贝尔曲面。每条射影直线都被压到一个点，新的动力系统在较低维的底空间上运行。`,
- r`Here $A$ is an abelian surface. Each projective line collapses to a point. The descended dynamics now run on a lower-dimensional base.`));
-s('emmp',4,33,'emmp','怎样让每一步都等变？','Equivariance at every step',['孟晟、张德祺 · 2018, 2020','Meng–Zhang · 2018, 2020'],
- b('经典情形','The classical case',r`X_0\dashrightarrow X_1\dashrightarrow\cdots\dashrightarrow X_n`,
- r`设 $X_0$ 是 $\mathbb Q$-分解的 klt 射影簇，$f$ 极化。对任意给定的有限段 MMP，可取一个共同的正迭代，使每个方块都交换。`,
- r`Let $X_0$ be projective, $\mathbb Q$-factorial and klt, with $f$ polarized. For any fixed finite run, a common positive iterate makes every square commute.`),
- b('到达伪有效的底','Reach a pseudo-effective base',r`A\xrightarrow{\ \tau\ } X_n,\qquad \tau f_A=f_n\tau`,
- r`可以选取一条有限路线到达 $K_{X_n}$ 伪有效的底。这个底是 $\mathbb Q$-阿贝尔簇，即有来自阿贝尔簇的有限满射，在余维一处 étale。`,
- r`One can reach a base with $K_{X_n}$ pseudo-effective. It is $\mathbb Q$-abelian, with a finite cover by an abelian variety that is étale in codimension one.`));
-s('torsion',4,35,'balance','当典范类伪有效时','When the canonical class is pseudo-effective','',
- b('一个交数的两侧','Two signs for one intersection number',r`0\le K_X\cdot H^{n-1}=-D\cdot H^{n-1}\le0`,
- r`设 $X$ 是带极化自态射的正维射影 lc 簇。由反典范有效性 $-K_X\sim_{\mathbb Q}D\ge0$。若 $K_X$ 伪有效，则上式强迫 $D=0$，所以 $K_X\sim_{\mathbb Q}0$。`,
- r`For a positive-dimensional projective lc variety with a polarized endomorphism, use $-K_X\sim_{\mathbb Q}D\ge0$. Pseudo-effectivity forces $D=0$, hence $K_X\sim_{\mathbb Q}0$.`),
- b('分歧消失','Ramification vanishes',r`K_X\sim f^*K_X+R_f,\qquad R_f\ge0`,
- r`同理，$R_f\sim_{\mathbb Q}0$ 推出 $R_f=0$，即 $f$ 在余维一处 étale。若只知道 lc，能否继续推出 $X$ 是 $\mathbb Q$-阿贝尔簇？`,
- r`Similarly $R_f\sim_{\mathbb Q}0$ forces $R_f=0$, so $f$ is quasi-étale. If the variety is only lc, must it still be $\mathbb Q$-abelian?`));
-s('join',4,37,'join','两条椭圆曲线的连接簇','The join of two elliptic curves',['例子 · 陈泽龙','Example · Zelong Chen'],
- b('连接两条平面三次曲线','Join two plane cubics',r`X=V(F_1(x),F_2(y))\subset\mathbb P^5`,
- r`取互补平面内的光滑三次曲线 $E_1,E_2$。连接各对点的直线扫出三维完全交。由伴随公式，$K_X\sim(-6+3+3)H=0$。`,
- r`Take smooth plane cubics $E_1,E_2$ in complementary planes. Their joining lines sweep out a threefold complete intersection. Adjunction gives $K_X\sim(-6+3+3)H=0$.`),
- b('沿连接线的极化映射','A polarized map along the lines',r`[2]^*L_i\simeq L_i^4,\quad [s:t]\mapsto[s^4:t^4]`,
- r`以拐点为原点，取 $L_i=\mathcal O_{E_i}(1)$。底上同时做倍乘，连接线映到新端点的连接线。图中固定源和目标纤维的坐标。`,
- r`Use flex origins and $L_i=\mathcal O_{E_i}(1)$. Doubling moves both endpoints, sending each line to the line of their images. The display uses chosen fibre coordinates.`),
- b('两个差异数为 −1 的截面','Two sections of discrepancy −1',r`K_W+S_1+S_2\sim_{\mathbb Q}\pi^*K_X`,
- r`在 $E_1\times E_2$ 上的射影直线丛中，两个截面分别收缩到两条曲线，差异数均为 $-1$。因此 $X$ 是 lc 但非 klt，也就不可能是 $\mathbb Q$-阿贝尔簇。`,
- r`The two sections of the projective line bundle over $E_1\times E_2$ contract to the two curves, each with discrepancy $-1$. Thus $X$ is lc but not klt, so $X$ cannot be $\mathbb Q$-abelian.`));
-s('program',4,40,'program','增广的等变极小模型纲领','An augmented equivariant MMP',['拟议的等变纲领 · 研究进行中','Proposed equivariant program · Work in progress'],
- b('收缩后再取小模型','Repair after a contraction',r`V_i\longrightarrow X_{i+1}\longleftarrow V_{i+1}`,
- r`当 $K_{V_i}$ 非伪有效时，收缩一条负极端射线。除子收缩的目标可能失去 $\mathbb Q$-Gorenstein 性，在其上取小的相对典范模型。`,
- r`When $K_{V_i}$ is not pseudo-effective, contract a negative extremal ray. A divisorial target may fail to be $\mathbb Q$-Gorenstein. Take a small relative canonical model over it.`),
- b('控制同维的步骤','Control steps in a fixed dimension',r`r(V)=\rho(\widetilde V)-\#\operatorname{Exc}_{\rm div}(\widetilde V/V)`,
- r`在光滑解消上计算这个整数。小修改保持它，除子收缩使它下降。因它有下界，同维路线中只有有限次除子收缩。之后还需用带标度的 MMP 处理翻转的终止问题。`,
- r`Compute the integer on a smooth resolution. Small changes preserve it and divisorial steps decrease it. A lower bound leaves only finitely many divisorial steps in this dimension. Termination of flips still requires an MMP with scaling.`),
- b('降维后重新开始','Restart in lower dimension',r`V_k\to X_{k+1},\quad\dim X_{k+1}<\dim V_k`,
- r`到达 Mori 纤维空间后，在底上重新判断伪有效性。若到达典范类挠的 lc 模型，回到经典纲领还需要额外的等变 klt 模型输入。`,
- r`After a Mori fibre space, test pseudo-effectivity again on the base. At a torsion lc endpoint, rejoining the classical program requires an additional equivariant klt-model input.`));
-s('discussion',4,43,'closing','谢谢','Thank you','',b());
+const {s,b,q,r}=window.cqData;
+const established=b('proof','主定理回顾','Main theorem',r`\begin{gathered}\pi\colon Y\to X\ \text{small},\qquad \pi\circ g=f^r\circ\pi\\Y\ \mathrm{lc},\quad K_Y\ \mathbb Q\text{-Cartier}\end{gathered}`,
+ r`取正迭代后，已在同一模型上得到极化自态射和对数典范奇点。`,r`After iteration the same model carries a polarized endomorphism and has log canonical singularities.`,'','gold');
+const missing=b('question','还差什么？','What is missing?',r`Y\ \mathrm{lc}\ \not\Rightarrow\ Y\ \mathbb Q\text{-factorial klt}`,'主定理的证明至此完成。若要进一步分类，怎样在这个模型上运行等变 MMP？','This proves the main theorem. To classify the dynamics, how can we run an equivariant MMP on this model?');
+const surgeries=[
+ b('def','除子收缩','Divisorial contraction',r`\varphi\colon X\to Z,\qquad \operatorname{Exc}(\varphi)=E`,
+   r`双有理极端收缩，例外集 $E$ 是素除子。`,r`A birational extremal contraction with a prime divisor $E$ as its exceptional locus.`,'','white'),
+ b('def','翻转','Flip',r`X\xrightarrow{\ \varphi\ }Z\xleftarrow{\ \varphi^+\ }X^+`,
+   r`两侧都是小收缩。$-K_X$ 与 $K_{X^+}$ 分别相对丰沛。`,r`Both contractions are small. The divisors $-K_X$ and $K_{X^+}$ are relatively ample on their respective sides.`,'','white'),
+ b('def','Fano 型收缩','Fano contraction',r`\varphi\colon X\to A,\qquad \dim A<\dim X`,
+   r`相对 Picard 数为 $1$，且 $-K_X$ 相对丰沛。`,r`The relative Picard number is one and $-K_X$ is relatively ample.`,'','white')
+];
+s('mmp',4,30,'从主定理走向等变 MMP','From the main theorem to the equivariant MMP',
+ q(surgeries,'',{side:[established,missing]}),
+ ...surgeries.map((c,j)=>q(surgeries,'mmp',{at:j+1,spot:j})));
+const mrl=['孟晟–张德祺 · 2020','Meng–Zhang · 2020'];
+const finite=b('thm','可收缩极端射线','Contractible rays',
+ r`R_1,\ldots,R_N\subset\overline{\mathrm{NE}}(X),\qquad N<\infty`,
+ r`若射影簇 $X$ 有极化或 int-amplified 自态射，则可收缩的极端射线只有有限条。此处无需假设 $K_X$ 为 $\mathbb Q$-Cartier。`,
+ r`A projective variety with a polarized or int-amplified endomorphism has only finitely many contractible extremal rays, even without a $\mathbb Q$-Cartier canonical class.`,mrl);
+s('emmp',4,33,'如何让收缩等变？','Why are the contractions equivariant?',
+ q([finite]),q([finite,b('fact','取正迭代','Pass to an iterate',r`(f^s)_*R=R\quad\Longrightarrow\quad \varphi f^s=g\varphi`,
+ '满自态射置换这有限条射线。取置换阶数的倍数，映射便沿收缩下降。','The endomorphism permutes these rays. A multiple of the permutation order fixes the ray, so the map descends.')],'contraction'),
+ q([b('thm','有限段 MMP','Finite MMP',r`X_0\dashrightarrow X_1\dashrightarrow\cdots\dashrightarrow X_n`,
+ r`若 $X_0$ 还正规且 $\mathbb Q$-分解，则任意给定的有限段 MMP 都对某个有限指数子幺半群等变。对单个 $f$，取共同的正迭代即可。`,
+ r`If $X_0$ is also normal and $\mathbb Q$-factorial, any fixed finite MMP is equivariant for a finite-index submonoid. For one map a common iterate suffices.`,mrl),
+ b('thm','经典终点','Classical endpoint',r`A\xrightarrow{\ \tau\ } X_n`,r`在 $\mathbb Q$-分解的 klt 情形，可到达具有阿贝尔簇有限拟 étale 覆盖的基底。`,
+ r`In the $\mathbb Q$-factorial klt case one can reach a $\mathbb Q$-abelian base, with a finite quasi-étale cover by an abelian variety $A$.`,['孟晟–张德祺 · 2018','Meng–Zhang · 2018'])],'emmp',{at:0}));
+const torsion=b('prop','典范类为挠','Torsion',r`[K_X]\in\overline{\mathrm{Eff}}(X)\quad\Longrightarrow\quad K_X\sim_{\mathbb Q}0`,
+ r`设 $X$ 为正维射影 lc 簇，$f$ 是 $q$-极化自态射。由反典范有效性，取 $-K_X\sim_{\mathbb Q}D\ge0$。`,
+ r`Let $X$ be projective lc of positive dimension with a $q$-polarized endomorphism. By anticanonical effectivity write $-K_X\sim_{\mathbb Q}D\ge0$.`,['孟晟–张德祺 · 2022','Meng–Zhang · 2022']);
+s('torsion',4,35,'当典范类伪有效时','When the canonical class is pseudo-effective',
+ q([torsion]),q([torsion,b('proof','与丰沛类相交','Ample intersection',r`0\le K_X H^{n-1}=-DH^{n-1}\le0`,
+ r`因此 $D=0$。`,r`Thus $D=0$.`)],'balance',{at:0}),
+ q([b('fact','分歧消失','Ramification vanishes',r`K_X\sim f^*K_X+R_f,\qquad R_f\ge0`,r`因 $K_X\sim_{\mathbb Q}0$，有 $R_f=0$。故 $f$ 在余维一处 étale。`,r`Since $K_X\sim_{\mathbb Q}0$, we get $R_f=0$. Thus $f$ is étale in codimension one.`),
+ b('question','进一步分类？','Further classification?','',r`若只假设 lc，$X$ 是否仍然是 $\mathbb Q$-阿贝尔簇？`,r`Does log canonicity suffice to make $X$ a $\mathbb Q$-abelian variety?`)],'balance',{at:1}));
+const red=['陈泽龙 + AI','Zelong Chen + AI'];
+const join=b('counter','椭圆曲线的连接簇','Join of elliptic curves',r`\begin{gathered}X=V(F_1(x),F_2(y))\subset\mathbb P^5\\K_X\sim(-6+3+3)H=0\end{gathered}`,
+ r`在互补平面内取光滑三次曲线 $E_1,E_2$。连接两曲线上各对点的直线扫出三维完全交。`,
+ r`Choose smooth cubics $E_1,E_2$ in complementary planes. The lines joining their points sweep out a complete-intersection threefold.`,red,'red');
+s('join',4,37,'lc 情形的反例','A counterexample in the lc case',
+ q([join]),q([join],'join',{at:0}),
+ q([join,b('fact','倍乘诱导极化','Polarization from doubling',r`[2]^*L_i\simeq L_i^4,\qquad [s:t]\mapsto[s^4:t^4]`,
+ r`以拐点为原点，$L_i=\mathcal O_{E_i}(1)$。在对应的源、目标纤维坐标下，连接线映到新端点的连接线。`,
+ r`Use flex origins and $L_i=\mathcal O_{E_i}(1)$. In compatible fibre coordinates a joining line maps to the line through the doubled endpoints.`)],'join',{at:1}),
+ q([b('counter','lc 但非 klt','lc but not klt',r`K_W+S_1+S_2\sim_{\mathbb Q}\pi^*K_X`,
+ r`在 $E_1\times E_2$ 上的射影直线丛中，两截面 $S_1,S_2$ 分别收缩到椭圆曲线，差异数均为 $-1$。因此 $X$ 不可能是 $\mathbb Q$-阿贝尔簇。`,r`Two sections of the projective line bundle over $E_1\times E_2$ contract to elliptic curves. Both have discrepancy $-1$, ruling out a $\mathbb Q$-abelian variety.`,red,'red')],'join',{at:2}));
+const hh=b('thm',r`Non-$\mathbb Q$-factorial MMP`,r`Non-$\mathbb Q$-factorial MMP`,r`K_V\notin\overline{\mathrm{Eff}}(V)\quad\Longrightarrow\quad V\dashrightarrow V_\ell\longrightarrow B`,
+ r`设 $V$ 为射影 lc 簇，$A$ 丰沛，$(V,A)$ 为 lc 且 $K_V+A$ 为 nef。存在一条以 $A$ 为标度的 $K_V$-MMP，终止于 Mori 纤维空间。无需假设 $\mathbb Q$-分解。`,
+ r`Let $V$ be projective lc, $A$ ample, $(V,A)$ lc and $K_V+A$ nef. Some $K_V$-MMP with scaling of $A$ terminates in a Mori fibre space. No $\mathbb Q$-factoriality is required.`,
+ ['Hashizume–胡正宇 · 2020','Hashizume–Hu · 2020'],'gold');
+const equivariance=b('fact','等变性','Equivariance',r`(f^s)_*R=R,\qquad \dim B<\dim V_\ell`,
+ r`由可收缩极端射线的有限性，取正迭代后收缩等变。<br>若目标不是 LC 的，可再用等变 LC 小模型定理。`,
+ r`Finiteness of contractible extremal rays makes the contraction equivariant after iteration. If the target is not LC, apply the equivariant LC small model theorem again.`,['孟晟–张德祺 · 2020','Meng–Zhang · 2020']);
+s('program',4,40,'当典范类非伪有效时','When the canonical class is not pseudo-effective',q([hh]),
+ q([hh,equivariance],'descent'));
+s('discussion',4,43,'谢谢','Thank you',q([]));
 })();
