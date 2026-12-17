@@ -96,6 +96,76 @@ function curveReadout(p){
  '<div class="imageIdeal changing"></div>'+
  '<div class="fiberNote">'+(node?math(String.raw`(\nu^*)^{-1}((t-1))=(\nu^*)^{-1}((t+1))=(x,y)`):math(String.raw`(\nu^*)^{-1}((t))=(x,y)`))+'</div></div></div>';
 }
+// A local proof of the monic-factor form used in Proposition 4.2.
+function gaussNote(){
+ const triggers=[...page.querySelectorAll('.gaussTrigger')];
+ const box=document.createElement('aside');
+ box.id='gaussProof';box.hidden=true;
+ box.setAttribute('aria-labelledby','gaussTitle');
+ box.innerHTML='<h3 id="gaussTitle"><strong>高斯引理</strong>（首一因子形式）</h3>'+
+  '<p>'+tex(String.raw`设 $f,h\in\mathbb Q[T]$ 均首一。若 $F=fh\in\mathbb Z[T]$，则 $f,h\in\mathbb Z[T]$。`)+'</p>'+
+  '<p><strong>证明</strong>　'+tex(String.raw`分别取最小正整数 $m,n$，使 $mf,nh\in\mathbb Z[T]$。若 $mn>1$，取素数 $p\mid mn$。将等式`)+'</p>'+
+  math('(mf)(nh)=mnF',true)+
+  '<p>'+tex(String.raw`模 $p$ 约化。因 $\mathbb F_p[T]$ 是整环，至少一个因子变为零。不妨设 $mf$ 的所有系数都被 $p$ 整除。`)+'</p>'+
+  '<p>'+tex(String.raw`因 $f$ 首一，$mf$ 的首项系数 $m$ 也被 $p$ 整除。于是 $(m/p)f\in\mathbb Z[T]$，与 $m$ 最小矛盾。故 $m=n=1$。`)+'<span class="gaussQed" aria-hidden="true">□</span></p>';
+ document.body.append(box);
+ const listeners=new AbortController(),opts={signal:listeners.signal};
+ const row=triggers[0].closest('.proof');
+ let timer,pinned=false;
+ function place(){
+  if(box.hidden)return;
+  const rect=row.getBoundingClientRect(),gap=10,edge=12;
+  const left=Math.min(Math.max(edge,rect.left),innerWidth-box.offsetWidth-edge);
+  const below=innerHeight-rect.bottom-gap-edge,above=rect.top-gap-edge;
+  const up=below<box.scrollHeight&&above>below;
+  box.style.maxHeight=Math.max(0,up?above:below)+'px';
+  box.style.left=left+'px';
+  box.style.top=(up?rect.top-gap-box.offsetHeight:rect.bottom+gap)+'px';
+ }
+ function show(){
+  clearTimeout(timer);
+  if(!box.hidden)return;
+  box.hidden=false;box.scrollTop=0;place();
+  for(const b of triggers)b.setAttribute('aria-expanded','true');
+ }
+ function hide(){
+  clearTimeout(timer);pinned=false;box.hidden=true;
+  for(const b of triggers)b.setAttribute('aria-expanded','false');
+ }
+ function leave(){
+  clearTimeout(timer);
+  if(!pinned)timer=setTimeout(hide,360);
+ }
+ for(const b of triggers){
+  b.addEventListener('pointerenter',e=>{
+   if(e.pointerType==='touch')return;
+   clearTimeout(timer);
+   timer=setTimeout(show,130);
+  });
+  b.addEventListener('pointerleave',leave);
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show()});
+  b.addEventListener('blur',leave);
+  b.addEventListener('click',()=>{
+   if(pinned){hide();return}
+   show();pinned=true;
+  });
+ }
+ box.addEventListener('pointerenter',()=>clearTimeout(timer));
+ box.addEventListener('pointerleave',leave);
+ box.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
+ document.addEventListener('pointerdown',e=>{
+  if(!box.contains(e.target)&&!triggers.includes(e.target))hide();
+ },opts);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!box.hidden){hide();e.preventDefault()}
+  if(e.key==='Tab'||e.key.toLowerCase()==='m')hide();
+  if(triggers.includes(e.target)&&['Enter',' '].includes(e.key))e.stopPropagation();
+ },{...opts,capture:true});
+ window.addEventListener('resize',place,opts);
+ window.addEventListener('scroll',hide,{...opts,passive:true});
+ return {hide,destroy(){hide();listeners.abort();box.remove()}};
+}
+let gauss;
 function slide(p){
  const [hypothesis,...clauses]=window.formalStatements[p.id];
  const board=p.id==='determinant',geometry=['cuspLift','nodeLift'].includes(p.fig);
@@ -115,7 +185,10 @@ function slide(p){
   if(theorem)label='<strong class="proofLabel">'+(proofLabels[p.id]?.[j]??(j===0?'证明':''))+'</strong>';
   else if(!featured && j===p.steps.length-1)label='<strong class="stepLabel">'+(lastStepLabels[p.id]||'结论')+'</strong>';
   else if(j===0 && !clauses.length)label='<strong class="proofLabel">证明</strong>';
-  return '<div class="proof"><div>'+label+typeset(line)+'</div></div>';
+  let content=label+typeset(line);
+  if(p.id==='basis'&&j===0)content=content.replace(/高斯引理(，?)/g,
+   '<span class="gaussTerm"><button type="button" class="gaussTrigger" aria-label="高斯引理，查看证明" aria-controls="gaussProof" aria-expanded="false">高斯引理</button>$1</span>');
+  return '<div class="proof"><div>'+content+'</div></div>';
  }).join('');
  const intro=board?'<div class="proofIntro"><h2>定理 2.2 的证明　'+math('\\mathrm{(iii)}\\Rightarrow\\mathrm{(i)}')+'</h2><div>'+tex(hypothesis)+'</div></div>':
   '<div class="formal '+(featured?'mainTheorem':'')+(clauses.length?'':' singleStatement')+'"><h2 class="statementRef">'+ref+'</h2><div class="hypothesis">'+opening+'</div>'+formal+'</div>';
@@ -123,6 +196,7 @@ function slide(p){
   '<div class="columns"><div class="figure" inert aria-hidden="true"></div><article>'+
   '<div class="formalPlace">'+intro+'</div>'+
   '<div class="details" aria-live="polite">'+details+'</div></article></div></section>';
+ if(p.id==='basis')gauss=gaussNote();
  if(geometry)window.syncCurveIdeals($('.sheet'),p.fig,p.fig==='nodeLift'?1:0);
 }
 function attachFigure(p){
@@ -207,6 +281,7 @@ function synchronize(p,newPage,oldStep){
 function paint(i,s=0,replay=false,reading=0,preset=""){
  i=Math.min(pages.length-1,Math.max(0,i));
  const p=pages[i],oldStep=step,newPage=ix!==i||replay||(i===ending&&!preset&&location.hash.startsWith('#resolution/'));
+ if(newPage){gauss?.destroy();gauss=null}else gauss?.hide();
  ix=i;step=Math.max(0,Math.min(s,count(ix)-1));
  cue=step?lastCue[ix]:Math.max(0,Math.min(reading,lastCue[ix]));
  const hash='#'+p.id+(preset?'/'+preset:step?'/'+step:cue?'/read-'+cue:'');
