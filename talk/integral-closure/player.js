@@ -96,22 +96,60 @@ function curveReadout(p){
  '<div class="imageIdeal changing"></div>'+
  '<div class="fiberNote">'+(node?math(String.raw`(\nu^*)^{-1}((t-1))=(\nu^*)^{-1}((t+1))=(x,y)`):math(String.raw`(\nu^*)^{-1}((t))=(x,y)`))+'</div></div></div>';
 }
-// A local proof of the monic-factor form used in Proposition 4.2.
+// Three ways to read the monic-factor form used in Proposition 4.2.
 function gaussNote(){
  const triggers=[...page.querySelectorAll('.gaussTrigger')];
  const box=document.createElement('aside');
  box.id='gaussProof';box.hidden=true;
  box.setAttribute('aria-labelledby','gaussTitle');
- box.innerHTML='<h3 id="gaussTitle"><strong>高斯引理</strong>（首一因子形式）</h3>'+
-  '<p>'+tex(String.raw`设 $f,h\in\mathbb Q[T]$ 均首一。若 $F=fh\in\mathbb Z[T]$，则 $f,h\in\mathbb Z[T]$。`)+'</p>'+
-  '<p><strong>证明</strong>　'+tex(String.raw`分别取最小正整数 $m,n$，使 $mf,nh\in\mathbb Z[T]$。若 $mn>1$，取素数 $p\mid mn$。将等式`)+'</p>'+
-  math('(mf)(nh)=mnF',true)+
-  '<p>'+tex(String.raw`模 $p$ 约化。因 $\mathbb F_p[T]$ 是整环，至少一个因子变为零。不妨设 $mf$ 的所有系数都被 $p$ 整除。`)+'</p>'+
-  '<p>'+tex(String.raw`因 $f$ 首一，$mf$ 的首项系数 $m$ 也被 $p$ 整除。于是 $(m/p)f\in\mathbb Z[T]$，与 $m$ 最小矛盾。故 $m=n=1$。`)+'<span class="gaussQed" aria-hidden="true">□</span></p>';
+ const integers=String.raw`设 $f,h\in\mathbb Q[T]$ 均首一。若 $F=fh\in\mathbb Z[T]$，则 $f,h\in\mathbb Z[T]$。`;
+ const versions=[
+  {
+   name:'模 <i>p</i>',label:'模 p 证明',statement:integers,
+   proof:[
+    String.raw`分别取最小正整数 $m,n$，使 $mf,nh\in\mathbb Z[T]$。若 $mn>1$，取素数 $p\mid mn$。将等式§(mf)(nh)=mnF`,
+    String.raw`模 $p$ 约化，右边为零。因 $\mathbb F_p[T]$ 是整环，左边至少有一个因子变为零。不妨设 $mf$ 的所有系数都被 $p$ 整除。`,
+    String.raw`因 $f$ 首一，$mf$ 的首项系数是 $m$，故 $p\mid m$。于是 $m/p$ 是更小的正整数，且 $(m/p)f\in\mathbb Z[T]$，与 $m$ 的最小性矛盾。故 $m=n=1$。`
+   ]
+  },{
+   name:'系数法',label:'比较系数的证明',statement:integers,
+   proof:[
+    String.raw`清分母，再各自约去系数的最大公因数，得 $mf=\sum a_rT^r$，$nh=\sum b_sT^s$。因 $f,h$ 首一，可取 $m,n$ 为正整数。`,
+    String.raw`若 $mn>1$，取素数 $p\mid mn$。两组系数各自互素，故可分别取使 $p\nmid a_i$ 和 $p\nmid b_j$ 的最小下标 $i,j$。乘积中 $T^{i+j}$ 的系数为§\sum_{r+s=i+j}a_rb_s=a_ib_j+p\ell,\quad \ell\in\mathbb Z.`,
+    String.raw`除 $a_ib_j$ 外，其余各项都有 $r<i$ 或 $s<j$，均被 $p$ 整除。故该系数不被 $p$ 整除，与 $(mf)(nh)=mnF$ 矛盾。故 $m=n=1$。`
+   ]
+  },{
+   name:'UFD',label:'唯一分解整环上的高斯引理',
+   statement:String.raw`设 $R$ 为唯一分解整环，$f,h\in Q(R)[T]$ 均首一。若 $F=fh\in R[T]$，则 $f,h\in R[T]$。`,
+   proof:[
+    String.raw`清分母，再分别约去系数的最大公因数，得本原多项式 $A=af,\ B=bh\in R[T]$。因 $f,h$ 首一，$a,b$ 是首项系数，故 $a,b\in R$。`,
+    String.raw`若 $ab$ 非单位，取不可约元 $p\mid ab$。在 UFD 中，$p$ 是素元，故 $R/(p)$ 是整环。在整环 $(R/(p))[T]$ 中有§\overline A\,\overline B=\overline{abF}=0.`,
+    String.raw`由本原性，$A,B$ 各有系数不被 $p$ 整除，故两因子都非零，矛盾。于是 $a,b$ 均为单位，故 $f,h\in R[T]$。`
+   ]
+  }
+ ];
+ const controls=versions.map(({name,label},i)=>
+  '<button type="button" aria-label="'+label+'" aria-controls="gaussView'+i+'" aria-pressed="'+(i===0)+'">'+name+'</button>').join('');
+ const panels=versions.map(({statement,proof},i)=>
+  '<div class="gaussView" id="gaussView'+i+'" aria-hidden="'+(i!==0)+'"><p>'+tex(statement)+'</p>'+
+  proof.map((line,j)=>'<p>'+(j?'':'<strong>证明</strong>　')+typeset(line)+
+   (j===proof.length-1?'<span class="gaussQed" aria-hidden="true">□</span>':'')+'</p>').join('')+'</div>').join('');
+ box.innerHTML='<div class="gaussHead"><h3 id="gaussTitle"><strong>高斯引理</strong><span>（首一因子形式）</span></h3>'+
+  '<div class="gaussModes" role="group" aria-label="切换证明">'+controls+'</div></div>'+
+  '<div class="gaussViews" aria-live="polite">'+panels+'</div>';
  document.body.append(box);
+ const modes=[...box.querySelectorAll('button')],views=[...box.querySelectorAll('.gaussView')];
  const listeners=new AbortController(),opts={signal:listeners.signal};
  const row=triggers[0].closest('.proof');
- let timer,pinned=false;
+ let timer,pinned=false,opener;
+ modes.forEach((button,i)=>button.addEventListener('click',()=>{
+  clearTimeout(timer);pinned=true;
+  modes.forEach((mode,j)=>{
+   mode.setAttribute('aria-pressed',String(i===j));
+   views[j].setAttribute('aria-hidden',String(i!==j));
+  });
+  box.scrollTop=0;
+ }));
  function place(){
   if(box.hidden)return;
   const rect=row.getBoundingClientRect(),gap=10,edge=12;
@@ -122,8 +160,9 @@ function gaussNote(){
   box.style.left=left+'px';
   box.style.top=(up?rect.top-gap-box.offsetHeight:rect.bottom+gap)+'px';
  }
- function show(){
+ function show(b){
   clearTimeout(timer);
+  opener=b;
   if(!box.hidden)return;
   box.hidden=false;box.scrollTop=0;place();
   for(const b of triggers)b.setAttribute('aria-expanded','true');
@@ -140,26 +179,37 @@ function gaussNote(){
   b.addEventListener('pointerenter',e=>{
    if(e.pointerType==='touch')return;
    clearTimeout(timer);
-   timer=setTimeout(show,130);
+   timer=setTimeout(()=>show(b),130);
   });
   b.addEventListener('pointerleave',leave);
-  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show()});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show(b)});
   b.addEventListener('blur',leave);
   b.addEventListener('click',()=>{
    if(pinned){hide();return}
-   show();pinned=true;
+   show(b);pinned=true;
   });
  }
  box.addEventListener('pointerenter',()=>clearTimeout(timer));
+ box.addEventListener('focusin',()=>clearTimeout(timer));
  box.addEventListener('pointerleave',leave);
  box.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});
  document.addEventListener('pointerdown',e=>{
   if(!box.contains(e.target)&&!triggers.includes(e.target))hide();
  },opts);
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!box.hidden){hide();e.preventDefault()}
-  if(e.key==='Tab'||e.key.toLowerCase()==='m')hide();
-  if(triggers.includes(e.target)&&['Enter',' '].includes(e.key))e.stopPropagation();
+  const trigger=triggers.includes(e.target),inside=box.contains(e.target);
+  if(e.key==='Escape'&&!box.hidden){
+   if(inside)opener.focus({preventScroll:true});
+   hide();e.preventDefault();return;
+  }
+  if(e.key==='Tab'&&!box.hidden){
+   if(trigger&&!e.shiftKey){e.preventDefault();modes[0].focus();return}
+   if(inside&&e.shiftKey&&e.target===modes[0]){e.preventDefault();opener.focus();return}
+   if(inside&&!e.shiftKey&&e.target===modes.at(-1)){opener.focus();hide()}
+   if(trigger&&e.shiftKey)hide();
+  }
+  if(e.key.toLowerCase()==='m')hide();
+  if((trigger||inside)&&['Enter',' '].includes(e.key))e.stopPropagation();
  },{...opts,capture:true});
  window.addEventListener('resize',place,opts);
  window.addEventListener('scroll',hide,{...opts,passive:true});

@@ -127,15 +127,38 @@ article .mathRun,article .katex:not(.katex-display > .katex){display:inline-bloc
 /* Some WebKit compositors report blur support yet paint the slide text unfiltered. */
 @supports (-webkit-backdrop-filter:blur(1px)){#gaussProof{--glass-backing:rgba(255,255,255,.986)}}
 @media(prefers-reduced-transparency:reduce){#gaussProof{--glass-backing:white}}
-#gaussProof h3{
- position:relative;color:inherit;font:inherit;font-size:1.09em;line-height:1.16;
- margin:0 0 .43em;padding:0 0 .43em;letter-spacing:normal;
+#gaussProof .gaussHead{
+ position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ gap:.52em .6em;margin-bottom:.43em;padding-bottom:.43em;
 }
-#gaussProof h3::after{
+#gaussProof h3{color:inherit;font:inherit;font-size:1.09em;line-height:1.16;margin:0;letter-spacing:normal}
+#gaussProof h3 span{font-size:.86em;color:#4e667c}
+#gaussProof .gaussHead::after{
  content:"";position:absolute;inset:auto 0 0;height:1px;
  background:linear-gradient(90deg,#4d749a73,#86a5bc40 78%,transparent);
 }
 #gaussProof strong{color:#102d4a}
+.gaussModes{
+ display:flex;border-radius:.64em;padding:3px;gap:1px;font:500 max(13px,.73em)/1.28 var(--sans);
+ background:linear-gradient(165deg,#d3e1eb87,#eaf1f8b5);
+ box-shadow:inset 0 1px 3px #13334d21,0 1px 1px white;
+}
+.gaussModes button{
+ min-width:3.8em;padding:.36em .64em;border-radius:.46em;white-space:nowrap;
+ transition:background-color .2s,color .2s;touch-action:manipulation;
+}
+.gaussModes button i{font:italic 1.08em Georgia,serif}
+#gaussProof .gaussModes button:hover{background-color:#fff9;color:#142f48}
+#gaussProof .gaussModes button[aria-pressed=true]{
+ color:white;background:linear-gradient(155deg,#355875,#19354e);
+ box-shadow:inset 0 1px 1px #ffffff47,0 1px 3px #0a274c30;
+}
+.gaussModes button:focus-visible{outline:2px solid #a97428;outline-offset:1px}
+/* Stack the three proofs so the header stays still, even when the note opens upwards. */
+.gaussViews{display:grid;grid-template-columns:minmax(0,1fr)}
+.gaussView{grid-area:1/1;min-width:0}
+.gaussView[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.gaussView[aria-hidden=false]{animation:gaussReveal .24s ease-out both}
 #gaussProof .mathRun{display:inline-block;white-space:nowrap}
 #gaussProof p{margin:0;text-wrap:pretty}
 #gaussProof p+p{margin-top:.49em}
@@ -145,12 +168,20 @@ article .mathRun,article .katex:not(.katex-display > .katex){display:inline-bloc
 @keyframes gaussReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:760px) and (orientation:portrait){
  #gaussProof{width:calc(100vw - 24px);padding:16px 18px;font-size:clamp(16px,4.15vw,20px)}
+ .gaussModes{flex:1 0 100%}
+ .gaussModes button{flex:1;min-height:32px}
 }
-@media(max-height:510px) and (orientation:landscape){
- #gaussProof{width:min(82vw,740px);padding:11px 21px;font-size:clamp(14px,3.8vh,16px);line-height:1.37}
+@media(max-height:620px) and (orientation:landscape){
+ #gaussProof{width:min(58vw,780px);padding:10px 20px;font-size:clamp(14px,2.85vh,16px);line-height:1.39}
+ #gaussProof .katex-display{margin:.28em 0}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #gaussProof{width:min(88vw,760px);padding:9px 18px;font-size:14px;line-height:1.34}
+ #gaussProof .gaussHead{margin-bottom:.3em;padding-bottom:.3em}
+ #gaussProof p+p{margin-top:.35em}
  #gaussProof .katex-display{margin:.27em 0}
 }
-@media(prefers-reduced-motion:reduce){#gaussProof{animation:none}}
+@media(prefers-reduced-motion:reduce){#gaussProof,#gaussProof .gaussView{animation:none}.gaussModes button{transition:none}}
 .singleStatement{padding-block:1.06em 1.15em}
 .singleStatement .statementRef{margin-bottom:.62em}
 .singleStatement .hypothesis{margin-bottom:0;padding-bottom:0;line-height:1.68}
