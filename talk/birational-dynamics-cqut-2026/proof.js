@@ -1,23 +1,23 @@
 (() => {
 const {s,b,r}=window.cqData;
 s('pullback',2,15,'weil','Weil 除子怎样拉回？','Pulling back a Weil divisor','de Fernex–Hacon · 2009',
- b('从理想层出发','Start with a divisorial sheaf',r`\mathcal O_Y(-\pi^\natural D)=(\mathcal O_X(-D)\cdot\mathcal O_Y)^{\vee\vee}`,
+ b('自然拉回','Natural pullback',r`\mathcal O_Y(-\pi^\natural D)=(\mathcal O_X(-D)\cdot\mathcal O_Y)^{\vee\vee}`,
  r`设 $\pi:Y\to X$ 是正规簇之间的射影双有理态射，$D$ 是整 Weil 除子。把层看成有理函数的子层，取双对偶得到自然拉回。`,
  r`Let $\pi:Y\to X$ be projective birational between normal varieties and $D$ an integral Weil divisor. Work inside the function field and take the reflexive hull.`),
- b('逐个除子取极限','Take coefficientwise limits',r`\pi^*D=\lim_{m\to\infty}\frac{1}{m}\pi^\natural(mD)`,
+ b('渐近拉回','Asymptotic pullback',r`\pi^*D=\lim_{m\to\infty}\frac{1}{m}\pi^\natural(mD)`,
  r`固定素除子 $E$。自然拉回的系数构成次可加序列。若 $D$ 是 $\mathbb Q$-Cartier，这个极限就是通常的拉回。`,
  r`For a fixed prime $E$, the coefficients form a subadditive sequence. For $\mathbb Q$-Cartier $D$ the limit recovers the usual pullback.`),
  b('负号不能随意移出','Watch the sign',r`\pi^*D+\pi^*(-D)\ge 0`,
  r`次可加性给出这个方向的不等式。因而即使只讨论 $K_X$，也有两种需要区分的差异数。`,
  r`Subadditivity gives this direction of the inequality. Even for $K_X$ we must distinguish two discrepancies.`));
 s('discrepancy',2,17,'disc','对数典范的两种判据','Two discrepancies over a normal variety','Wahl · 1990    /    Broustet–Höring · 2014    /    Yoshikawa · 2022',
- b('两个符号，两种下界','Two signs, two bounds',r`\begin{aligned} a_E&=\operatorname{coeff}_E(K_Y-\pi^*K_X)\\ a_E^+&=\operatorname{coeff}_E(K_Y+\pi^*(-K_X))\end{aligned}`,
+ b('pseudo-lc 与 valuative-lc','Pseudo-lc and valuative-lc',r`\begin{aligned} a_E&=\operatorname{coeff}_E(K_Y-\pi^*K_X)\\ a_E^+&=\operatorname{coeff}_E(K_Y+\pi^*(-K_X))\end{aligned}`,
  r`对所有模型上的素除子 $E$，都有 $a_E\le a_E^+$。称 $a_E\ge-1$ 处处成立为 pseudo-lc，称 $a_E^+\ge-1$ 处处成立为 valuative-lc。`,
  r`For every prime divisor over $X$, we have $a_E\le a_E^+$. The bound $a_E\ge-1$ for all $E$ defines pseudo-lc. The corresponding bound on $a_E^+$ defines valuative-lc.`),
  b('已知的奇点界','Known bounds',r`K_X\ \mathbb Q\text{-Cartier}\ \Longrightarrow\ a_E=a_E^+`,
  r`回到有极化自态射的正规射影簇。曲面情形和 $\mathbb Q$-Gorenstein 情形已知是 lc。一般情形，Yoshikawa 得到 valuative-lc。`,
  r`Return to a polarized map on a normal projective variety. Surfaces and the $\mathbb Q$-Gorenstein case are lc. In general Yoshikawa gives valuative-lc.`),
- b('加入辅助边界','Introduce an auxiliary divisor',r`a(E,X,\Delta)=\operatorname{coeff}_E\!\left(K_Y-\pi^*(K_X+\Delta)\right)`,
+ b('sub-lc 与 lc','Sub-lc and lc pairs',r`a(E,X,\Delta)=\operatorname{coeff}_E\!\left(K_Y-\pi^*(K_X+\Delta)\right)`,
  r`要求 $K_X+\Delta$ 为 $\mathbb Q$-Cartier。若每个差异数都至少为 $-1$，称这对为 sub-lc。再加上 $\Delta\ge0$ 就是 lc。`,
  r`Require $K_X+\Delta$ to be $\mathbb Q$-Cartier. The pair is sub-lc when every discrepancy is at least $-1$. If also $\Delta\ge0$, it is lc.`));
 s('average',3,19,'trace','第一步 · 用有限态射做平均','Step 1 · Averaging under a finite map','Kollár–Mori · Proposition 5.20   /   J. Chen & S. Meng',

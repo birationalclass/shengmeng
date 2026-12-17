@@ -44,5 +44,5 @@ s('program',4,40,'program','增广的等变极小模型纲领','An augmented equ
  b('降维后重新开始','Restart in lower dimension',r`V_k\to X_{k+1},\quad\dim X_{k+1}<\dim V_k`,
  r`到达 Mori 纤维空间后，在底上重新判断伪有效性。若到达典范类挠的 lc 模型，回到经典纲领还需要额外的等变 klt 模型输入。`,
  r`After a Mori fibre space, test pseudo-effectivity again on the base. At a torsion lc endpoint, rejoining the classical program requires an additional equivariant klt-model input.`));
-s('discussion',4,43,'closing','谢谢！','Thank you','',b());
+s('discussion',4,43,'closing','谢谢','Thank you','',b());
 })();

@@ -3,26 +3,44 @@ const {s,b,r}=window.cqData;
 
 s('cover',0,0,'cover','复动力系统的双有理几何','Birational Geometry for Complex Dynamics','',b());
 
-s('orbits',1,1,'circle','从一个点出发','Starting from a point','',
-  b('平方映射','The squaring map',
-    r`f[x:y:z]=[x^2:y^2:z^2]`,
-    r`在复射影平面的直线 $y=z$ 上取 $P=[u:1:1]$。每次迭代都将 $u$ 平方。若 $|u|=1$，辐角就加倍。`,
-    r`On the line $y=z$ in the complex projective plane take $P=[u:1:1]$. Each iterate squares $u$, doubling the angle on the unit circle.`),
-  b('三步回到起点','A cycle of length three',
-    r`u=e^{2\pi i/7},\qquad 1\to2\to4\to1`,
-    r`前向轨道是 $\mathcal O_f(P)=\{f^n(P)\mid n\geq 0\}$。把指数模 $7$ 化简，第三步首次回到 $P$。`,
-    r`The forward orbit is $\mathcal O_f(P)=\{f^n(P)\mid n\geq 0\}$. Reducing exponents modulo $7$ shows that the first return to $P$ occurs after three steps.`),
-  b('先走两步，再进入循环','Two steps before the cycle',
-    r`u=e^{2\pi i/12},\qquad 1\to2\to4\to8\to4`,
-    r`这次把指数模 $12$ 化简。轨道在第二步进入一个二周期。起点是预周期点，却永远不会再出现。`,
-    r`Now reduce the exponents modulo $12$. After two steps the orbit enters a cycle of length two. The starting point is preperiodic and never returns.`)
+s('orbits',1,1,'circle','周期点与预周期点','Periodic and preperiodic points','',
+ b('前向轨道','Forward orbit',
+    r`f\colon\mathbb P^1(\mathbb C)\to\mathbb P^1(\mathbb C),\quad z_{n+1}=f(z_n)`,
+    r`设 $f$ 是次数至少为 $2$ 的有理函数。点 $z_0$ 的前向轨道为 $\mathcal O_f(z_0)=\{f^n(z_0)\mid n\ge 0\}$。`,
+    r`Let $f$ be a rational map of degree at least two. The forward orbit of $z_0$ is $\mathcal O_f(z_0)=\{f^n(z_0)\mid n\ge 0\}$.`),
+ b('周期点','Periodic point',
+    r`f^n(z_0)=z_0,\quad n\in\mathbb Z_{>0}`,
+    r`若轨道回到起点，则称 $z_0$ 为周期点。满足上式的最小正整数 $n$ 称为周期。周期为 $1$ 的点称为不动点。`,
+    r`A point is periodic if its orbit returns to it. The least positive such $n$ is the period. A fixed point has period one.`),
+ b('预周期点','Preperiodic point',
+    r`f^{m+n}(z_0)=f^m(z_0),\qquad m\ge0,\quad n\ge1`,
+    r`若存在上述整数 $m,n$，则称 $z_0$ 为预周期点，等价地，其前向轨道有限。若最小的 $m>0$，则称它为严格预周期点。`,
+    r`A point is preperiodic if such integers exist, or equivalently if its forward orbit is finite. It is strictly preperiodic when the least possible $m$ is positive.`)
 );
+const quartic=r`f(z)=\frac{(z^2+1)^2}{4z(z^2-1)}`;
+window.cqData.systems={
+ power:{name:['幂映射','Power map'],eq:r`f(z)=z^2`,cases:[
+  [r`写 $z_0=e^{2\pi i\theta}$。在单位圆上，平方就是把辐角加倍，$\theta\mapsto 2\theta\bmod 1$。`,r`Write $z_0=e^{2\pi i\theta}$. On the unit circle, squaring doubles the angle, so $\theta\mapsto 2\theta\bmod 1$.`],
+  [r`取 $z_0=e^{2\pi i/7}$。指数模 $7$ 依次为 $1\to2\to4\to1$，故周期为 $3$。`,r`For $z_0=e^{2\pi i/7}$, the exponents modulo $7$ run through $1\to2\to4\to1$. The period is three.`],
+  [r`取 $z_0=e^{2\pi i/12}$。指数模 $12$ 依次为 $1\to2\to4\to8\to4$。前周期为 $2$，周期为 $2$。`,r`For $z_0=e^{2\pi i/12}$ the exponents modulo $12$ give $1\to2\to4\to8\to4$. Both preperiod and period are two.`]
+ ]},
+ basilica:{name:['二次多项式','Quadratic'],eq:r`f(z)=z^2-1`,cases:[
+  [r`右图近似描出轨道有界的点组成的填充 Julia 集 $K_f$。它的边界是 Julia 集 $J_f$。临界点 $0$ 的轨道会去哪里？`,r`The filled Julia set $K_f$ consists of points with bounded orbits in the plane. Its boundary is the Julia set $J_f$. Where does the critical point $0$ go?`],
+  [r`取 $z_0=0$，得到 $0\mapsto-1\mapsto0$。又因 $f'(0)=0$，这个二周期的乘子 $(f^2)'(0)=0$，故它是超吸引的。`,r`The orbit $0\mapsto-1\mapsto0$ has period two. Since $f'(0)=0$, its multiplier $(f^2)'(0)$ vanishes. This cycle is superattracting.`],
+  [r`取 $z_0=\sqrt 2$，得到 $\sqrt 2\mapsto1\mapsto0\mapsto-1\mapsto0$。两步后进入二周期，起点不会再出现。`,r`Starting at $\sqrt2$ gives $\sqrt2\mapsto1\mapsto0\mapsto-1\mapsto0$. The orbit enters a two-cycle after two steps and never returns to the starting point.`]
+ ]},
+ lattes:{name:['Lattès 映射','Lattès'],eq:quartic,cases:[
+  [r`在 $E\colon y^2=x^3-x$ 上取 $\pi(P)=x(P)$。倍点公式给出 $f\circ\pi=\pi\circ[2]$。用方形环面坐标 $u$ 表示 $P$，则 $\pi(u)=\pi(-u)$。`,r`Take $\pi(P)=x(P)$ on $E\colon y^2=x^3-x$. Duplication gives $f\circ\pi=\pi\circ[2]$. In square torus coordinates $u$ for $P$, we have $\pi(u)=\pi(-u)$.`],
+  [r`在 $E\simeq\mathbb C/(\mathbb Z+i\mathbb Z)$ 上取 $u=\tfrac15$，令 $z_0=\pi(u)$。因 $4u\equiv-u$ 而 $2u\not\equiv\pm u$，商上的周期恰为 $2$。`,r`Take $u=\tfrac15$ on $E\simeq\mathbb C/(\mathbb Z+i\mathbb Z)$ and $z_0=\pi(u)$. Since $4u\equiv-u$ but $2u\not\equiv\pm u$, the period on the quotient is two.`],
+  [r`令 $z_0=\pi(\tfrac1{20})$。两次倍乘使点的阶从 $20$ 降至 $10$，再到 $5$。正负识别保持阶数，因此恰好两步后进入二周期。`,r`Let $z_0=\pi(\tfrac1{20})$. Doubling reduces the order from $20$ to $10$ and then to $5$. Identifying opposite points preserves order, so the preperiod is exactly two.`]
+ ]}
+};
 
 s('closures',1,3,'plane','收敛的轨道，稠密的轨道','One orbit, two topologies','',
   b('通常拓扑下的极限','The ordinary limit',
-    r`P=(a^2,a^3),\qquad f^k(P)=(a^{2\cdot 2^k},a^{3\cdot 2^k})`,
-    r`在 $z=1$ 的仿射图上取 $0<a<1$。两个坐标都趋于零，轨道有无穷多个不同的点，唯一的聚点是原点。`,
-    r`Take $0<a<1$ in the affine chart $z=1$. Both coordinates tend to zero. The orbit has infinitely many distinct points and only one accumulation point, the origin.`),
+    r`\begin{gathered}f[x:y:z]=[x^2:y^2:z^2],\\ P=(a^2,a^3),\quad f^k(P)=(a^{2\cdot2^k},a^{3\cdot2^k})\end{gathered}`,
+    r`转到 $\mathbb P^2$，在 $z=1$ 的仿射图上取 $0<a<1$。两个坐标都趋于零，轨道有无穷多个不同的点，唯一的聚点是原点。`,
+    r`In $\mathbb P^2$ take $0<a<1$ in the affine chart $z=1$. Both coordinates tend to zero. The orbit has infinitely many distinct points and only one accumulation point, the origin.`),
   b('整条尖点曲线','The entire cuspidal cubic',
     r`\overline{\mathcal O_f(P)}^{\,\mathrm{Zar}}=V(y^2-x^3)\subset\mathbb A^2`,
     r`每个轨道点都满足 $y^2=x^3$。不可约代数曲线的真闭子集只有有限多个点，因此这条轨道在尖点曲线上 Zariski 稠密。`,
@@ -106,13 +124,12 @@ s('kummer',2,12,'kummer','为什么不能总取光滑模型？','Why not always 
 
 s('model',2,14,'small','等变的对数典范小模型','Equivariant log canonical small models',
   ['J. Chen–S. Meng · 研究中','J. Chen–S. Meng · Work in progress'],
-  b('主结果','Main result',
+  b('小双有理态射','Small birational morphism',
+    r`\operatorname{codim}_Y\operatorname{Exc}(\pi)\geq 2`,
+    r`正规簇间的射影双有理态射 $\pi\colon Y\to X$ 若不收缩任何素除子，就称为小态射。曲面上它只能是同构，三维时则可将曲线收缩到点。`,
+    r`A projective birational morphism $\pi\colon Y\to X$ of normal varieties is small if it contracts no prime divisor. On surfaces it must be an isomorphism. In dimension three it may contract curves to points.`),
+  b('等变提升','Equivariant lift',
     r`\pi\colon Y\to X,\qquad \pi\circ g=f^r\circ\pi`,
     r`设正规射影簇 $X$ 上的 $f$ 是 $q$-极化的。存在 $r\ge1$ 和小射影双有理态射 $\pi$，使 $Y$ 为 lc 且 $g$ 为 $q^r$-极化提升。`,
-    r`Let $f$ be a $q$-polarized endomorphism of a normal projective variety $X$. Some iterate $f^r$ has a $q^r$-polarized lift $g$ along a small projective birational morphism $\pi$ with $Y$ log canonical.`),
-  b('小态射不收缩除子','No divisors are contracted',
-    r`\operatorname{codim}_Y\operatorname{Exc}(\pi)\geq 2`,
-    r`小双有理态射在余维一处是同构。曲面上它只能是同构。三维时可以把曲线收缩到点，仍然保留所有素除子。`,
-    r`A small birational morphism is an isomorphism in codimension one. On normal surfaces it is an isomorphism. In dimension three it may contract curves to points while preserving every prime divisor.`)
-);
+    r`Let $f$ be a $q$-polarized endomorphism of a normal projective variety $X$. Some iterate $f^r$ has a $q^r$-polarized lift $g$ along a small projective birational morphism $\pi$ with $Y$ log canonical.`));
 })();

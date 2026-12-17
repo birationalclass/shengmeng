@@ -10,6 +10,30 @@ const math=(s,displayMode=false)=>katex.renderToString(s,{displayMode,output:'ht
 const inline=t=>t.replace(/\$([^$]+)\$/g,(_,x)=>math(x));
 const label=(sel,text)=>{let el=$(sel);el.title=text;el.setAttribute('aria-label',text)};
 const menu=$('#contents'),page=$('#page');
+const systems=window.cqData.systems;
+let system=start.searchParams.get('map');
+if(!Object.hasOwn(systems,system))system='basilica';
+const blockTypes={
+ orbits:['def','def','def'],polarized:['def','thm','thm'],normalize:['prop','prop'],kummer:['example','',''],
+ model:['def','main'],pullback:['def','def','prop'],discrepancy:['def','thm','def'],
+ average:['lemma','lemma'],cartier:['','lemma',''],emmp:['thm','thm']
+};
+const typeNames={def:['定义','Definition'],prop:['命题','Proposition'],thm:['定理','Theorem'],lemma:['引理','Lemma'],example:['例','Example'],main:['主定理','Main theorem']};
+function exposition(p,st){
+ const kind=blockTypes[p.id]?.[k],orb=p.id==='orbits';
+ const steps=`<div class="steps">${p.steps.map((t,j)=>`<button data-step="${j}" title="${pick(t.title)}" aria-label="${pick(t.title)}" aria-pressed="${k===j}">${j+1}</button>`).join('')}</div>`;
+ const body=`<div class="eq">${math(st.eq,true)}</div><p class="exp">${inline(pick(st.body))}</p>`;
+ let markup;
+ if(kind){
+  markup=`<div class="statement ${kind==='main'?'mainTheorem':''}" data-type="${kind}"><div class="statementRef"><h3>${pick(typeNames[kind])} <span>·</span> ${pick(st.title)}</h3>${steps}</div>${body}</div>`;
+ }else markup=`<div class="plain">${steps}<h3>${pick(st.title)}</h3></div>${body}`;
+ if(orb){
+  const choice=systems[system];
+  markup+=`<div class="systems" role="group" aria-label="${tr('切换动力系统','Choose a dynamical system')}">${Object.entries(systems).map(([id,t])=>`<button data-system="${id}" aria-pressed="${id===system}">${pick(t.name)}</button>`).join('')}</div>
+    <div class="exampleEq">${math(choice.eq,true)}</div><p class="exp sample">${inline(pick(choice.cases[k]))}</p>`;
+ }
+ return markup;
+}
 const glyphs=[
  '<ellipse cx="12" cy="12" rx="10.4" ry="5.6" transform="rotate(-33 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="17.7" cy="5" r="1.8" fill="var(--paper)"/>',
  '<path d="M3 21C5 15 20 11.4 20 6.8C20 1 4 1 4 6.8S19 15 21 21"/><circle cx="12" cy="13" r="1.6" fill="currentColor"/>',
@@ -37,6 +61,8 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('focusin',e=>{if(!e.target.closest('#themes,#settings'))closePrefs()});
 function outline(){
+ const bib=$('#bibliography');
+ bib.textContent=tr('文献','References');bib.onclick=()=>{refs();bib.textContent=tr('目录','Outline');bib.onclick=()=>{outline();menu.scrollTop=0}};
  $('#archive').href=(location.protocol==='file:'?'https://birationalclass.github.io/shengmeng/talk/':'../')+'?category=academic&lang='+(lang?'en':'zh');
  $('#archive').textContent=tr('← 学术报告','← Research talks');
  $('#outline').innerHTML=chapter.map(([z,e],n)=>`<section><h3>${roman[n]} ${tr(z,e)}</h3>`+pages.map((p,j)=>p.ch===n?
@@ -53,6 +79,7 @@ function bounds(){
 }
 function updateHash(){
  let u=new URL(location.href);u.searchParams.set('lang',lang?'en':'zh');u.hash=pages[i].id+(k?'/'+k:'');
+ if(system!=='basilica')u.searchParams.set('map',system);else u.searchParams.delete('map');
  if(u.searchParams.has('theme'))u.searchParams.set('theme',theme.id);
  try{history.replaceState(null,'',u.href)}catch{}
 }
@@ -84,27 +111,28 @@ function render(preserve=false){
  folio.firstElementChild.textContent=String(i+1);
  folio.setAttribute('aria-label',tr('第 '+(i+1)+' 页','Page '+(i+1)));
  folio.style.setProperty('--read',((i+1)*86/N).toFixed(2)+'%');
- if(!i||last){
+ if(last){
+  page.innerHTML=`<div class="hero closing"><div class="lead"><h1>${tr('谢谢','Thank you')}</h1><div class="questions">Q&amp;A</div></div><figure><canvas aria-hidden="true"></canvas></figure></div>`;
+  clean=window.coverView($('.hero canvas'),true,state);
+ }else if(!i){
   const top=tr('重庆理工大学','Chongqing University of Technology');
   page.innerHTML=`<div class="hero"><div class="lead"><div class="kicker">${top}</div>
-   ${!last?`<h1>${tr('复动力系统的<br><em>双有理几何</em>','Birational Geometry<br><em>for Complex</em><br>Dynamics')}</h1>
-   <div class="subtitle">${p.title[1-lang]}</div>`:
-   `<h1>${pick(p.title)}</h1><p class="discuss">${tr('从一个点的轨道出发，<br>哪些双有理模型能保留它的动力系统？','Which birational models preserve the dynamics on an orbit closure?')}</p>`}
+   <h1>${tr('复动力系统的<br><em>双有理几何</em>','Birational Geometry<br><em>for Complex</em><br>Dynamics')}</h1>
+   <div class="subtitle">${p.title[1-lang]}</div>
    <div class="by"><strong>${tr('孟晟','Sheng Meng')}</strong><span>${tr('华东师范大学','East China Normal University')}</span></div>
    <p class="place">${tr('2026 年 12 月 18 日','18 December 2026')}</p>
-   ${last?`<div class="endlinks"><button id="review">${tr('回看报告','Review slides')}</button><button id="bibliography">${tr('相关文献','References')}</button></div>`:''}</div><figure><canvas aria-hidden="true"></canvas></figure></div>`;
-  clean=window.coverView($('.hero canvas'),last,state);
-  if(last){$('#review').onclick=openMenu;$('#bibliography').onclick=refs}
+   </div><figure><canvas aria-hidden="true"></canvas></figure></div>`;
+  clean=window.coverView($('.hero canvas'),false,state);
  }else{
-  page.innerHTML=`<section class="spread"><article class="copy"><div class="chapter">${roman[p.ch]} &nbsp; ${pick(chapter[p.ch])}</div>
-   <h2>${pick(p.title)}</h2><div class="steps">${p.steps.map((t,j)=>`<button data-step="${j}" title="${pick(t.title)}" aria-label="${pick(t.title)}" aria-pressed="${k===j}">${j+1}</button>`).join('')}<h3>${pick(st.title)}</h3></div>
-   <div class="eq">${math(st.eq,true)}</div><p class="exp">${inline(pick(st.body))}</p>${p.credit?`<div class="footref">${pick(p.credit)}</div>`:''}</article>
+  page.innerHTML=`<section class="spread ${p.id==='orbits'?'orbitPage':''}"><article class="copy"><div class="chapter">${roman[p.ch]} &nbsp; ${pick(chapter[p.ch])}</div>
+   <h2>${pick(p.title)}</h2>${exposition(p,st)}${p.credit?`<div class="footref">${pick(p.credit)}</div>`:''}</article>
    <figure class="illustration" aria-label="${pick(st.title)}"><div class="board"></div></figure></section>`;
   const host=$('.board'),kind=p.art;
   if(['node','space','join'].includes(kind))clean=spaceView(host,kind,k,en,state);
   else if(kind==='mmp')clean=mmpView(host,k,en,state);
+  else if(kind==='circle'&&system!=='power')clean=complexView(host,system,k,en,state);
   else if(['circle','plane','kummer'].includes(kind))clean=orbitView(host,kind,k,en,state);
-  else clean=window.proofView(host,kind,k,en,math,state);
+  else clean=window.proofView(host,kind,kind==='small'?1-k:k,en,math,state);
   bounds();
  }
  $('#live').textContent=`${i+1}/${N} ${pick(p.title)} ${st.title?pick(st.title):''}`;
@@ -119,6 +147,8 @@ function move(d){if(k+d<0){if(i>0)go(i-1,pages[i-1].steps.length-1)}
 function refs(){
  outline();
  const links=[
+ ['Milnor · 2004','On Lattès Maps','https://arxiv.org/abs/math/0402147'],
+ ['DeMarco–Wang–Ye','Torsion points and the Lattès family','https://people.math.harvard.edu/~demarco/Lattes.pdf'],
  ['Fakhruddin · 2003','Questions on self maps of algebraic varieties','https://arxiv.org/abs/math/0212208'],
  ['Amerik–Campana · 2008','Fibrations méromorphes et dynamique','https://arxiv.org/abs/math/0510299'],
  ['de Fernex–Hacon · 2009','Singularities on normal varieties','https://arxiv.org/abs/0805.1767'],
@@ -129,12 +159,15 @@ function refs(){
  [tr('新加坡国立大学 · 2026.11.19','National University of Singapore · 19 Nov 2026'),'Birational Geometry for Complex Dynamics','https://birationalclass.github.io/shengmeng/talk/equivariant-lc-models-nus-2026/']];
  $('#outline').innerHTML=links.map(([a,t,u])=>`<section><h3>${a}</h3><a href="${u}" rel="noopener" target="_blank">${t} ↗</a></section>`).join('');
  $('#shortcuts').textContent=tr('等变 lc 小模型为与 J. Chen 合作的进行中研究。','The equivariant lc small model is work in progress with J. Chen.');
- menu.showModal();menu.scrollTop=0;
+ if(!menu.open)menu.showModal();menu.scrollTop=0;
 }
 $('#lang').onclick=()=>{lang=1-lang;render(true)};
 $('#full').onclick=fullscreen;$('#listBtn').onclick=openMenu;
 $('#close').onclick=()=>menu.close();menu.onclick=e=>{if(e.target===menu)menu.close()};
-document.addEventListener('click',e=>{let t=e.target.closest('[data-slide],[data-step]');if(t){if(t.dataset.slide!=null)go(+t.dataset.slide);else go(i,+t.dataset.step)}});
+document.addEventListener('click',e=>{
+ const map=e.target.closest('[data-system]')?.dataset.system;
+ if(map){if(map!==system){system=map;render()}return}
+ let t=e.target.closest('[data-slide],[data-step]');if(t){if(t.dataset.slide!=null)go(+t.dataset.slide);else go(i,+t.dataset.step)}});
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a');if(t)delete t.dataset.focused},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Tab')document.addEventListener('focusin',e=>{if(e.target.dataset)e.target.dataset.focused='key'},{once:true});
