@@ -176,10 +176,8 @@ function repellers(basil){
 }
 
 // A driven, damped initial condition. Recompute every iterate at the same time.
-motions.freeOrbit=function(host,{step,lang,math,state}){
- let end=step===1?4:6,continued=!!state;
- const still=matchMedia('(prefers-reduced-motion: reduce)');
- let extra=step===1?0:1;
+motions.freeOrbit=function(host,{lang,math,state}){
+ const end=6;
  const board=motions.plate(host,{math},[],String.raw`x_{n+1}=f(x_n),\qquad 0\le n<`+end,lang?'Drag the starting point in the complex plane':'在复平面上拖动起点',false);
  const {root,canvas,theme,on,request}=board;
  const {ink,accent,dim,metal,contrast,bright,third,paper,rule}=theme;
@@ -218,7 +216,7 @@ motions.freeOrbit=function(host,{step,lang,math,state}){
    drag=null;canvas.style.cursor='grab';X+=clamp(vx*.042,-.085,.085);Y+=clamp(vy*.042,-.085,.085);request()
  });
  on(canvas,'click',e=>e.stopPropagation());
- board.render(({c,W,H,S,t,dt})=>{
+ board.render(({c,W,H,S,dt})=>{
   const u=min(W/3.16,H/2.12),cx=W*.565,cy=H*.505;
   transform={cx,cy,u,W,H,S};
   if(auto){phase+=dt*(.52+.09*cos(phase*2));[X,Y]=autoPos(phase);resume+=dt}
@@ -243,54 +241,40 @@ motions.freeOrbit=function(host,{step,lang,math,state}){
   path(6,cy,W-6,cy,dim,1,.39);path(cx,6,cx,H-6,dim,1,.39);
   mark(W-17*S,cy-14*S,'Re',dim,15);mark(cx+18*S,16*S,'Im',dim,15);
   mark(cx-u,cy+16*S,'−1',dim,14,.65);mark(cx+u,cy+16*S,'1',dim,14,.65);
-  const goal=end===6?1:0;
-  if(continued)extra=still.matches?goal:clamp(extra+clamp(goal-extra,-dt*2,dt*2),0,1);
   const pts=[];let a=x,b=y;
-  for(let j=0;j<=(extra>0?6:end);j++){
+  for(let j=0;j<=end;j++){
     const px=cx+u*a,py=cy-u*b;
     if(!Number.isFinite(px+py)||abs(a)>1e4||abs(b)>1e4)break;
     pts.push([px,py]);[a,b]=[a*a-b*b-1,2*a*b]
   }
-  const show=j=>continued?(j<=4?1:ease((extra-.39*(j-5))/.61)):
-    ease((t-(step===1?j*.17:max(0,j-4)*.27))/.32+.16);
   const colors=[contrast,accent,third,metal,bright,accent,third];
   for(let j=1;j<pts.length;j++){
-    const [x0,y0]=pts[j-1],[x1,y1]=pts[j],d=hypot(x1-x0,y1-y0),fade=show(j);
-    if(d<18*S||fade===0)continue;
+    const [x0,y0]=pts[j-1],[x1,y1]=pts[j],d=hypot(x1-x0,y1-y0);
+    if(d<18*S)continue;
     const dx=(x1-x0)/d,dy=(y1-y0)/d,offset=min(18*S,d*.114);
     const ax=(x0+x1)*.5-offset*dy,ay=(y0+y1)*.5+offset*dx;
-    c.globalAlpha=.28*fade;c.strokeStyle=accent;c.lineWidth=.96*S;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(ax,ay,x1,y1);c.stroke();
+    c.globalAlpha=.28;c.strokeStyle=accent;c.lineWidth=.96*S;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(ax,ay,x1,y1);c.stroke();
     const hx=(x0+x1+2*ax)/4,hy=(y0+y1+2*ay)/4;
-    for(const sign of [-1,1])path(hx,hy,hx-(5.6*dx-2.7*dy*sign)*S,hy-(5.6*dy+2.7*dx*sign)*S,accent,1.04,.51*fade);
+    for(const sign of [-1,1])path(hx,hy,hx-(5.6*dx-2.7*dy*sign)*S,hy-(5.6*dy+2.7*dx*sign)*S,accent,1.04,.51);
   }
 
   for(let j=0;j<pts.length;j++){
-    const [px,py]=pts[j],fade=show(j);
-    if(!fade||px<0||px>W||py<0||py>H)continue;
+    const [px,py]=pts[j];
+    if(px<0||px>W||py<0||py>H)continue;
     if(j===0){disk(px,py,19,contrast,.12);disk(px,py,12,contrast,.2)}
-    else disk(px,py,11,colors[j],.11*fade);
-    disk(px,py,j?6.65:8.75,paper,fade);disk(px,py,j?4.75:6.8,colors[j],fade);disk(px-S,py-1.5*S,j?1.2:1.65,'#fff',.88*fade);
+    else disk(px,py,11,colors[j],.11);
+    disk(px,py,j?6.65:8.75,paper,1);disk(px,py,j?4.75:6.8,colors[j],1);disk(px-S,py-1.5*S,j?1.2:1.65,'#fff',.88);
   }
   // Every label uses the same offset. No collision-dependent side switching.
   const below=max(16,22*S);
   for(let j=pts.length-1;j>=0;j--){
-    const [px,py]=pts[j],fade=show(j)*ease(min(px,W-px,py,H-py-below)/max(9,11*S));
+    const [px,py]=pts[j],fade=ease(min(px,W-px,py,H-py-below)/max(9,11*S));
     if(fade>0)mark(px,py+below,'x'+'₀₁₂₃₄₅₆'[j],j?ink:contrast,j?17:20,fade);
   }
-  return auto||extra!==goal||t<1.35||hypot(vx,vy,X-x,Y-y)>1e-6
+  return auto||hypot(vx,vy,X-x,Y-y)>1e-6
  });
- board.cleanup.advance=to=>{
-   if(step===to)return true;
-   step=to;end=step===1?4:6;continued=true;
-   // Keep the clock, pointer capture, velocities and mathematical layout.
-   const digits=board.bottom.querySelectorAll('.katex-html .mord');
-   const digit=digits[digits.length-1],mn=board.bottom.querySelectorAll('mn');
-   if(digit)digit.textContent=String(end);
-   if(mn.length)mn[mn.length-1].textContent=String(end);
-   const source=board.bottom.querySelector('annotation');
-   if(source)source.textContent=source.textContent.replace(/[46]$/,String(end));
-   board.request();return true;
- };
+ // The closure and classification steps leave the orbit and drag state intact.
+ board.cleanup.advance=()=>true;
  board.cleanup.snapshot=()=>({x,y,vx,vy,auto,phase});
  return board.cleanup;
 };
@@ -334,6 +318,12 @@ motions.orbits=function(host,{step,lang,system,select,math}){
  let image=null,unit;
  const layers=julia?repellers(basil):null;
  if(julia){
+   const chart=board.canvas.parentElement;
+   chart.classList.add('julia-chart');
+   const label=document.createElement('div');
+   label.className='julia-identity';
+   label.innerHTML='<span>'+(lang?'Julia set':'Julia 集')+'</span>'+math(String.raw`J_f=\overline{\mathrm{Per}_{\mathrm{rep}}(f)}^{\,\mathrm{an}}`);
+   chart.append(label);
    const key=document.createElement('div');
    key.className='juliaKey';
    key.innerHTML='<span><i></i>'+math('K_f')+' '+(lang?'bounded orbits':'轨道有界')+'</span><span><i></i>'+math('J_f=\\partial K_f')+'</span>';

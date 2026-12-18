@@ -58,6 +58,27 @@ function curves(board,power,state){
    if(!power&&(t===.5||t===-.5||!t))return t+.0000001;
    return bound(t);
  }
+ // Moving the seed is a separate operation from iterating the map.
+ // Interpolate in the angle, where P(cos u)=(cos 2u,cos 3u), so the
+ // point stays on its branch even when it passes through the node.
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let auto=!power&&(state?.auto??!reduced.matches),pause=state?.pause??.4,leg=state?.leg??null;
+ if(!power)on(reduced,'change',e=>{
+   auto=!e.matches;goal=a;velocity=0;leg=null;request();
+ });
+ function wander(dt){
+   if(pause>0){pause-=dt;return}
+   if(!leg){
+     const start=Math.acos(bound(a));
+     const direction=start<1.08?1:start>PI-1.08?-1:Math.random()<.5?-1:1;
+     const end=clamp(start+direction*(.44+Math.random()*.77),.14,PI-.14);
+     leg={start,end,time:0,duration:1.4+abs(end-start)*(4+Math.random()*1.2)};
+   }
+   leg.time+=dt;
+   const u=clamp(leg.time/leg.duration);
+   goal=valid(cos(mix(leg.start,leg.end,u*u*u*(10+u*(-15+6*u)))));
+   if(u===1){leg=null;pause=.9+Math.random()*1.2}
+ }
  const xy=e=>{const b=canvas.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
  function move(e){
    if(!nearest||!drag||drag.id!==e.pointerId)return;
@@ -68,22 +89,25 @@ function curves(board,power,state){
  on(canvas,'pointerdown',e=>{
    if(e.button!==0||!nearest)return;
    e.preventDefault();canvas.setPointerCapture(e.pointerId);
-   canvas.style.cursor='grabbing';velocity=0;
+   canvas.style.cursor='grabbing';velocity=0;leg=null;
    drag={id:e.pointerId,time:e.timeStamp};goal=nearest(xy(e));request();
  });
  on(canvas,'pointermove',move);
  const finish=e=>{
    if(!drag||drag.id!==e.pointerId)return;
    if(e.timeStamp-drag.time>90)velocity=0;
-   drag=null;canvas.style.cursor='grab';request();
+   drag=null;pause=3.2;canvas.style.cursor='grab';request();
  };
  for(const event of ['pointerup','lostpointercapture','pointercancel'])on(canvas,event,finish);
  on(canvas,'click',e=>e.stopPropagation());
  board.render(({c,t,dt,W,H,S})=>{
-   if(!drag){velocity*=exp(-9*dt);goal=bound(goal+velocity*dt)}
+   if(!drag){
+     velocity*=exp(-9*dt);goal=bound(goal+velocity*dt);
+     if(auto&&t>=2.1)wander(dt);
+   }
    const before=a,settle=1-exp(-(power?15:11)*dt);
    if(abs(goal-a)>1e-8)a=valid(a+(goal-a)*settle);
-   const speed=abs(a-before)/dt;
+   const speed=abs(a-before)/dt/(power?1:sqrt(max(.015,1-a*a)));
    const {path,circle,gem,label,axis}=brush(c,S,theme);
    const X=W*(power?.116:.5),Y=H*.5;
    const ux=power?W*.718:W*.392,uy=power?H*.375:H*.394;
@@ -139,13 +163,13 @@ function curves(board,power,state){
      }
      gem(p,reveal,alpha*reveal,!j);
    }
-   return t<2.13||abs(goal-a)>1e-8||abs(velocity)>1e-5||speed>1e-5;
+   return (auto&&!drag)||t<2.13||abs(goal-a)>1e-8||abs(velocity)>1e-5||speed>1e-5;
  });
- board.cleanup.snapshot=()=>({a});
+ board.cleanup.snapshot=()=>({a,auto,pause,leg});
  return board.cleanup;
 }
 
-// On z = xy the third coordinate of F is the product of its first two.
+// On z = xy the third coordinate of f is the product of its first two.
 // Keep enough guard bits for the expanding real dynamics.
 function saddleOrbit(){
  const B=1n<<260n;
@@ -321,8 +345,8 @@ function surface(board,state){
 motions.closures=function(host,{step,lang,math,goStep,state}){
  if(!step)return ()=>{};
  const power=step===1,solid=step===3;
- const opts=solid?[]:[['(x^2,y^2)',power,()=>goStep(1)],['(2x^2-1,2y^2-1)',!power,()=>goStep(2)]];
- const eq=solid?'\\overline{O_F(P)}\\cap\\mathbb A^3=V(z-xy)':power?'y^2=x^3':'4x^3-3x=2y^2-1';
+ const opts=solid?[]:[['(x^2,y^2)',power,()=>goStep(0)],['(2x^2-1,2y^2-1)',!power,()=>goStep(1)]];
+ const eq=solid?'\\overline{O_f(P)}\\cap\\mathbb A^3=V(z-xy)':power?'y^2=x^3':'4x^3-3x=2y^2-1';
  const title=solid?(lang?'Hyperbolic paraboloid. Drag to rotate.':'双曲抛物面，拖动旋转。'):
    (lang?'Drag the point P along the curve.':'沿曲线拖动初始点 P。');
  const board=motions.plate(host,{math},opts,eq,title,false);

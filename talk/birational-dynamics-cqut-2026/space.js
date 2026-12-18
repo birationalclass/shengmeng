@@ -9,7 +9,6 @@
   const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
   const ease=t=>{t=clamp(t);return t*t*t*(10+t*(6*t-15))};
   const range=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(lerp(a,b,i/n),i));
-  const fmt=t=>(abs(t)<.0001?0:t).toFixed(2).replace('-','−');
   const active=new WeakMap();
   window.spaceView=function(host,kind,step=0,en=false,state=null) {
     active.get(host)?.();
@@ -37,7 +36,7 @@
     let key=.68,n=0;
     const angles=[.01,.32];
     let yaw=angles[0],pitch=angles[1];
-    let status,slider,action,select,swap;
+    let slider,action,select,swap;
     const text=(t='')=>el('span',bar,'min-width:0;text-align:center;font-variant-numeric:tabular-nums;color:'+ink,t);
     const button=(t,title,fn,parent=bar)=>{
       const b=el('button',parent,'appearance:none;display:inline-flex;justify-content:center;align-items:center;min-height:28px;min-width:29px;border-radius:5px;padding:3px 7px;border:1px solid #b698685c;background:var(--paper);color:'+ink+';font:inherit;cursor:pointer;white-space:nowrap;',t);
@@ -74,9 +73,8 @@
     }
     const again=()=>button('↻ '+say('重播','Replay'),say('重播当前演示','Replay demonstration'),replay);
     if(step===0){
-      status=text(say('实分支的投影','Projected real ovals'));action=again();
+      text(say('实分支的投影','Projected real ovals'));action=again();
     }else if(step===1){
-      status=text();
       slider=rangeControl(0,1,.005,key,say('源纤维参数','Source fibre coordinate'),scrub);
       action=button('↻',say('重播纤维上的幂映射','Replay fibre power map'),()=>{auto=true;replay();key=.68});
     }else{
@@ -84,7 +82,6 @@
       swap=button(say('收缩至 E₂','Onto E₂'),say('固定第二端点','Fix the second endpoint'),()=>chooseLeft(false));
       chooseLeft(true);action=again();
     }
-    const timeText=(obj,t)=>{if(obj&&obj.textContent!==t)obj.textContent=t};
     function path(points,c,w=1,a=1,dash=[],fill=null){
       if(a<.002||!points.length)return;
       ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
@@ -219,12 +216,10 @@
           const r=key**4/(key**4+(1-key)**4);
           const src=blend(a,b,key),dst=blend(a,b,r);
           const txt=say('源','Source'),img=say('像','Image');
-          const wide=width>435;
           line(src,dst,gold,3);
           point(src,ink,5.4);point(dst,gold,4.3);
           label(src,txt,ink,0,-21,15,1,false,false);
           label(dst,img,gold,0,21,15,1,false,false);
-          timeText(status,(wide?say('纤维坐标  ','Fibre chart  '):'')+(width>480?'λ = t/(s+t) ≈ ':'λ ')+fmt(key)+'  →  '+fmt(r));
         }
       }else{
         const q=contractLeft?A:B;
@@ -343,14 +338,23 @@
       maps=add('div','');
       maps.className='node-maps';
       add('div','color:'+contrast,maps).innerHTML=math(String.raw`f\colon(x,y)\longmapsto(2x^2-1,\,2y^2-1)`);
+      add('div','color:'+ink,maps).innerHTML=math(String.raw`\nu\colon z\longmapsto(2z^2-1,\,4z^3-3z)`);
       add('div','color:'+accent,maps).innerHTML=math(String.raw`f^\nu\colon z\longmapsto 2z^2-1`);
-      box.style.bottom='4.1em';
+      host.classList.add('node-figure');
+      box.style.position='relative';
+    }else{
+      const caption=add('div','');
+      caption.className='kummer-note';
+      caption.textContent=lang
+        ?'Unroll both angles to reveal the 4 × 4 nodes.'
+        :'展开两个角坐标，看清分支线交点处的 4 × 4 个结点。';
+      box.style.bottom='2.65em';
     }
     function describe(){
       cv.setAttribute('aria-label',node?
-        (lang?['Orbit closure','Normalization','Equivariant normalization'][min(step-2,2)]:['轨道闭包','正规化','等变正规化交换图'][min(step-2,2)]):
+        (lang?['Nodal cubic','Normalization','Equivariant normalization'][min(step-2,2)]:['结点三次曲线','正规化','等变正规化交换图'][min(step-2,2)]):
         (lang?'Real angular chart of a Kummer surface with sixteen nodes':'Kummer 曲面实角坐标图与十六个结点'));
-      if(maps)maps.lastElementChild.setAttribute('aria-hidden',String(step<3));
+      if(maps)for(const row of maps.children)row.setAttribute('aria-hidden',String(row!==maps.firstElementChild&&step<3));
     }
     describe();
     const g=cv.getContext('2d');

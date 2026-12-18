@@ -46,14 +46,20 @@ dialog::backdrop{background:#10213777;backdrop-filter:blur(4px)}
 .top button[aria-current],.top button[aria-expanded=true]{color:var(--gold)}
 nav button[aria-current]:after{background:linear-gradient(90deg,var(--metal) 40%,transparent 40% 60%,var(--metal) 60%)}
 nav button[aria-current]:before{content:'';position:absolute;bottom:0;left:50%;transform:translate(-50%,50%) rotate(45deg);width:6px;height:6px;background:var(--metal)}
-#themes{position:absolute;right:0;top:calc(100% + 6px);width:min(276px,93vw);padding:10px;background:var(--paper);border-radius:12px;border:1px solid var(--rule);box-shadow:0 12px 40px #0b142824}
-#themes h3{font:500 14px/1.6 var(--ui);padding:4px 10px 9px;color:var(--dim)}
-#themes button{gap:13px;width:100%;border-radius:7px;justify-content:flex-start;padding:10px;font-size:15px;color:var(--ink)}
-#themes button:hover,#themes button[aria-pressed=true]{background:var(--wash)}
-#themes button svg{width:18px;margin-left:auto;color:var(--accent);visibility:hidden;stroke-width:2}
-#themes [aria-pressed=true] svg{visibility:visible}
-.swatch{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;border:1px solid #82889966;width:62px;height:31px}
-.swatch i{width:12px;height:12px;border-radius:50%}
+#preferences{position:absolute;right:0;top:calc(100% + 6px);width:min(276px,93vw);padding:10px;background:var(--paper);border-radius:12px;border:1px solid var(--rule);box-shadow:0 12px 40px #0b142824}
+#preferences #clickNext{
+ display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;
+ gap:14px;font-size:15px;line-height:1.35;color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer
+}
+#clickNext:hover{background:var(--wash)}
+#clickNext i{display:block;position:relative;flex:none;width:40px;height:24px;border-radius:14px;background:#adb5bf}
+#clickNext i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:white;border-radius:50%;box-shadow:0 1px 3px #14274538}
+#clickNext[aria-checked=true] i{background:var(--accent)}
+#clickNext[aria-checked=true] i::after{transform:translateX(16px)}
+@media(prefers-reduced-motion:no-preference){
+ #clickNext i{transition:background-color .16s}
+ #clickNext i::after{transition:transform .2s ease}
+}
 
 :root{--u:min(1vw,1.78vh);--au:#96641c;--goldrule:#be9450;--red:#932d36;--redbg:#fbf0ef;--sheet:#fffefa;--book:'Playfair Display','Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif}
 [data-theme=night]{--goldrule:#d8ad5c;--au:#efc778;--red:#ff9a9e;--redbg:#331e2b;--sheet:#1a263e}
@@ -67,7 +73,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .top button:hover{color:var(--accent)}
 .top svg{width:1.32em;height:1.32em}
 nav button[aria-current]:after{background:linear-gradient(90deg,transparent 0%,var(--metal) 24% 42%,transparent 42% 58%,var(--metal) 58% 76%,transparent)}
-.front,.last{display:flex;align-items:center;text-align:center;flex-direction:column;justify-content:center;height:100%;animation:admit .6s ease-out}
+.front,.last{display:flex;align-items:center;text-align:center;flex-direction:column;justify-content:center;height:100%;}
 h1{font:400 calc(6.16 * var(--u))/1.17 var(--book);letter-spacing:.045em}
 :lang(en) h1{letter-spacing:-.022em;line-height:1.07;font-size:calc(5.87 * var(--u))}
 .front h1 span{display:block}
@@ -112,7 +118,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 .board svg{width:100%;height:100%;display:block}
 :lang(en) legend{font-weight:500;line-height:1.33}
 #outline a{font-size:15px}
-@keyframes admit{from{opacity:0;transform:translateY(6px)}}
+
 @media(max-width:1080px){.top{font-size:12px}.top nav{gap:1.65vw}.top .tools{gap:1.32vw}#stage{padding-inline:3vw}}
 @media(min-width:761px) and (max-height:555px){#stage{grid-template-rows:41px minmax(0,1fr) 7.8vh;min-height:320px}.top button{min-height:35px}.slideTitle{padding:1vh 0}.columns{font-size:calc(2.94vh * var(--fit))}}
 @media(max-width:760px),(max-aspect-ratio:1/1){
@@ -152,7 +158,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 .coverMode .top{pointer-events:none}
 .coverMode .top :is(#listBtn,.tools){pointer-events:auto}
 .coverMode .top #listBtn{min-width:44px;min-height:44px}
-.coverMode .top :is(#listBtn .navLabel,#chapters,#settings,#themes){display:none}
+.coverMode .top :is(#listBtn .navLabel,#chapters,#settings,#preferences){display:none}
 .coverMode .top .tools button{min-width:44px;min-height:44px}
 @media(max-height:540px),(max-width:760px){
  .coverMode .front{padding-top:max(calc(env(safe-area-inset-top) + 52px),6vh)}
@@ -161,7 +167,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 
 .statement.midnight{isolation:isolate;position:relative;border:1px solid #fcfdff60;border-radius:1em;padding:.86em 1.04em .94em;
  background:radial-gradient(ellipse 74% 260% at 135% -109%,#a5c7d889 12%,#6998b433 80%,#a3c7da40 88%,transparent 91%),linear-gradient(119deg,#3f5c77 0%,#223c58 33%,#19324d 71%,#385975 100%);
- box-shadow:inset 0 1px 1px #fff4,0 15px 36px #142d4a23,0 2px 5px #192f4617;
+ box-shadow:inset 0 1px 1px #fff4,0 2px 5px #192f4617;
  transform-origin:50% 50%;text-wrap:pretty;color:#fffef9;--label:#ffdc90}
 /* Both materials reflect the same curved light at the upper right.
    Keep the brushed surface behind the text, fixed to the moving plane. */
@@ -234,23 +240,14 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
  [data-scene=orbits] .statement.bare .caption{font-size:1em}
 }
 
-/* A softly coloured backdrop shows through the frosted white panels.
-   Keep highlights in the surface layer, never on top of the text. */
-.stack:has(.glass){isolation:isolate}
-.stack:has(.glass)::before{
- content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;
- background:radial-gradient(ellipse 45% 61% at 81% 39%,#7c9ed66b,transparent 100%),
-  radial-gradient(ellipse 43% 44% at 30% 74%,#a8bcd753,transparent 99%),
-  radial-gradient(ellipse 24% 48% at 63% 73%,#edc68742,transparent 100%);
- filter:blur(20px)
-}
+/* Keep frosted highlights within each panel. */
 .statement.glass{
  --ink:#20354b;--dim:#495d73;--accent:#284564;--label:var(--accent);--rim:#91a0b369;
  --tint:#edf5ff1f;
  --lip:inset 0 1.6px 1.4px #fffe,inset 1.2px 0 1.3px #fffd,inset -1px 0 1px #ffffff94,inset 0 -1.35px 1.8px #91a7c35e;
  isolation:isolate;color-scheme:light;color:var(--ink);border:0;border-radius:22px;
  background:linear-gradient(122deg,#ffffffaf,#fbfdff63 40%,#edf5ff30 80%,#f8fbff80),var(--tint);
- box-shadow:var(--lip),0 13px 35px -7px #3655822b,0 3px 9px #2346760c;
+ box-shadow:var(--lip),0 2px 4px #23467612;
  -webkit-backdrop-filter:blur(15px) saturate(148%);backdrop-filter:blur(15px) saturate(148%);
  padding:.85em 1.08em .91em;
 }
@@ -281,7 +278,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 .glass .exp{line-height:1.5}
 @media(prefers-reduced-transparency:reduce){
  .statement.glass{background:#f2f4f8;-webkit-backdrop-filter:none;backdrop-filter:none}
- .statement.glass::after,.stack:has(.glass)::before{display:none}
+ .statement.glass::after{display:none}
 }
 [data-scene=orbits] .julia-row .bare .caption{font-size:1.8em;color:var(--ink)}
 [data-scene=orbits] .julia-row .bare .eq{margin:.68em 0}
@@ -296,8 +293,8 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 
 /* The theorem, its name and joint attribution share one baseline. */
 @media(min-width:761px) and (aspect-ratio>1/1){
- #page:is([data-scene=pullback],[data-scene=discrepancy],[data-scene=average],[data-scene=cartier],[data-scene=emmp],[data-scene=torsion],[data-scene=program]) .columns{grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)}
- #page:is([data-scene=pullback],[data-scene=discrepancy],[data-scene=average],[data-scene=cartier],[data-scene=emmp],[data-scene=torsion],[data-scene=program]):lang(en) .columns{grid-template-columns:minmax(0,1.19fr) minmax(0,.81fr)}
+ #page:is([data-scene=pullback],[data-scene=discrepancy],[data-scene=average],[data-scene=cartier],[data-scene=emmp],[data-scene=torsion]) .columns{grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)}
+ #page:is([data-scene=pullback],[data-scene=discrepancy],[data-scene=average],[data-scene=cartier],[data-scene=emmp],[data-scene=torsion]):lang(en) .columns{grid-template-columns:minmax(0,1.19fr) minmax(0,.81fr)}
 }
 /* The same type scale applies to every framed heading, including credits.
    Unframed topics such as the Julia set keep their own display style. */
@@ -316,8 +313,15 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 #page .statement:not(.bare) .caption.flow{flex-wrap:wrap;white-space:normal;text-wrap:pretty}
 #page .statement:not(.bare) .caption.flow .subject{min-width:0;flex:1 1 0;white-space:normal;text-wrap:balance}
 #page .statement:not(.bare) .caption.flow .citation{flex-basis:100%;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;margin-left:0}
+#page[data-scene=join] .statement.red::after{content:none}
 #page .statement.red .caption{color:var(--red);max-width:100%;padding-inline:.36em}
 
+#page[data-scene=polarized] .lead .term{display:inline-block;max-width:100%;font-weight:600;font-style:italic;color:var(--label)}
+#page[data-scene=polarized]:lang(zh) .lead .term{font-style:normal;white-space:nowrap}
+#page[data-scene=polarized] .lead+.eq{margin-top:.54em}
+.viewpoints{display:flex;align-items:center;justify-content:center;text-align:center;gap:.65em;line-height:1.32}
+.viewpoints>span:not(.katex){flex:1;text-wrap:balance}
+.view-note{display:block;text-align:center;margin-top:.68em;font-size:.93em;line-height:1.4;color:var(--label)}
 /* Fixed comparison rows, with light moving between the glass panels. */
 #page[data-scene=orbits] article.orbit-rows.stack{margin-top:0}
 #page[data-scene=orbits] article.orbit-rows .statement{padding-block:var(--pad-t) var(--pad-b)}
@@ -325,14 +329,14 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 #page[data-scene=orbits] article .groove{margin-bottom:.17em}
 #page[data-scene=orbits] article .eq+.exp{margin-top:.12em}
 #page[data-scene=orbits] article .eq{padding-block:.07em}
-#page:is([data-scene=orbits],[data-scene=mmp]) .orbitCases .glass{
+#page:is([data-scene=orbits],[data-scene=mmp],[data-scene=closures]) .orbitCases .glass{
  transition:background-color .36s,box-shadow .36s;
 }
-#page:is([data-scene=orbits],[data-scene=mmp]) .orbitCases .glass[aria-current=step]{
+#page:is([data-scene=orbits],[data-scene=mmp],[data-scene=closures]) .orbitCases .glass[aria-current=step]{
  --tint:#ffe8b93b;
- box-shadow:inset 0 0 0 1.35px #bc8a3bcc,var(--lip),0 15px 35px -6px #43567f38,0 4px 14px #a375250c
+ box-shadow:inset 0 0 0 1.35px #bc8a3bcc,var(--lip),0 2px 4px #43567f12
 }
-[data-theme=night] #page:is([data-scene=orbits],[data-scene=mmp]) .orbitCases .glass[aria-current=step]{--tint:#fff2d9bf}
+[data-theme=night] #page:is([data-scene=orbits],[data-scene=mmp],[data-scene=closures]) .orbitCases .glass[aria-current=step]{--tint:#fff2d9bf}
 .orbitCases .glass::before{
  content:'';position:absolute;left:.32em;top:22%;bottom:22%;width:.16em;border-radius:1em;
  background:linear-gradient(#d8b26d,#a27021);opacity:0;transition:opacity .32s
@@ -342,9 +346,35 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 .orbitCases .glass[aria-current=step] .groove{--pin:#ba8331;--shadow:#96672865}
 .orbitCases .glass .typ{transition:color .32s}
 
+/* The identity belongs to the plot, with no panel or overlay transition. */
+.julia-chart{container-type:size}
+.julia-identity{
+ position:absolute;right:1.4%;top:2.8%;pointer-events:none;
+ display:grid;justify-items:end;gap:.28em;line-height:1.26;
+ font-size:clamp(14px,min(3.52cqw,5.2cqh),32px);color:var(--ink)
+}
+.julia-identity>span:first-child{font-family:var(--book);font-size:1.07em;color:var(--gold)}
+.julia-identity>.katex{font-size:1.04em}
+@container (max-width:420px) or (max-height:275px){
+ .julia-identity{top:0;right:0;gap:.18em;font-size:clamp(13px,3.73cqw,16px)}
+ .julia-chart>canvas{height:calc(100% - 29px)!important;top:29px!important}
+}
+
 /* NUS lecture reveal, anchored to the bottom right of the live plot. */
+/* All three examples stay mounted. Focus moves inside a glass edge. */
 #page[data-scene=closures] .columns{position:relative}
-#page[data-scene=closures] .board:not([data-drawn])+.lecture-popup{display:none}
+#page[data-scene=closures] .columns.anchored article.stack{margin-top:0}
+#page[data-scene=closures] .columns .stack.operation-list{gap:calc(.63em + .28em * var(--air))}
+#page[data-scene=closures] .columns .stack .statement.glass{
+ padding:calc(.52em + .18em * var(--air)) 1em calc(.55em + .23em * var(--air))
+}
+#page[data-scene=closures] .columns .stack .statement .groove{margin-bottom:.33em}
+#page[data-scene=closures] .columns .stack .statement .eq+.exp{margin-top:.28em}
+#page[data-scene=closures] .columns .stack .statement .exp{line-height:1.43}
+#page[data-scene=closures] .columns .stack .statement .eq{padding-block:.06em}
+@media(min-width:761px) and (aspect-ratio>1/1){
+ #page[data-scene=closures] .columns{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+}
 #page .statement.lecture-popup{
  position:absolute;z-index:3;right:0;bottom:clamp(16px,4.4vh,34px);width:min(900px,100%);
  margin:0;isolation:isolate;overflow:hidden;box-sizing:border-box;
@@ -359,8 +389,15 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 }
 .glass.lecture-popup:before{content:'';position:absolute;pointer-events:none;inset:0;z-index:-1;
  background:linear-gradient(118deg,transparent 42%,#ffffff35 52%,#fff1 57%,transparent 58%),radial-gradient(ellipse 90% 160% at 12% -44%,#fff9,transparent 59%)}
+/* Keep the restriction diagram visible above Xie's result. */
+#page[data-scene=polarized] .statement.glass.xie-result{
+ border:0;box-shadow:0 8px 24px -9px #20355336;
+ background:linear-gradient(120deg,rgba(255,255,255,.7),rgba(239,245,253,.52));
+}
 #page .statement.lecture-popup .caption{align-items:baseline;flex-wrap:wrap;white-space:normal;text-wrap:pretty}
 #page .statement.lecture-popup .subject{white-space:normal;text-wrap:balance;max-width:100%}
+#page .glass.xie-result::before{content:none}
+#page .glass.xie-result::after{background:var(--grain)}
 .lecture-popup .citation a{color:#245b93;text-decoration:none}
 .lecture-popup .citation a:hover{text-decoration:underline;text-underline-offset:.12em}
 .glass.lecture-popup .exp{font-size:1.08em;line-height:1.62;text-wrap:pretty}
@@ -385,8 +422,6 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 .measure-only{position:absolute!important;left:0;top:0;visibility:hidden;pointer-events:none}
 @media(min-width:761px) and (aspect-ratio>1/1){
  #page .columns.anchored article.stack{align-self:start}
- #page[data-scene=closures] .columns.anchored article.stack{margin-top:.6em}
- #page[data-scene=closures] .statement.lecture-popup{bottom:0}
  #page[data-scene=polarized] .statement.lecture-popup{
    width:49%;bottom:0
  }
@@ -405,6 +440,12 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
  100%{opacity:1;transform:none}
 }
 
+@media(max-width:760px),(max-aspect-ratio:1/1) {
+ #page[data-scene=polarized] .columns>.lecture-popup {
+  position:relative;bottom:auto;max-height:none;margin-top:.4em
+ }
+}
+
 /* The right-hand diagram keeps its frame when its labels change. */
 #page .columns .measure-only{contain:layout style}
 @media(min-width:761px) and (aspect-ratio>1/1){
@@ -415,7 +456,18 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 /* The projection and lift share a fixed viewport and caption baseline. */
 .plot-layer{position:absolute;inset:0;isolation:isolate}
 .plot-layer[inert]{pointer-events:none}
-.node-maps{position:absolute;bottom:.06em;left:0;right:0;text-align:center;line-height:1.7;font-size:clamp(13px,1em,2.9vw)}
+.kummer-note{
+ position:absolute;bottom:.55em;inset-inline:0;color:var(--dim);
+ text-align:center;font:400 clamp(12px,.79em,22px)/1.42 var(--book);text-wrap:balance
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){.kummer-note{font-size:clamp(12px,3.4vw,17px)}}
+/* The navigation stays in normal flow during the outgoing slide. */
+#stage.turning{overflow-x:clip}
+#chapters button{font-weight:500}
+#page[data-scene=error] .lead+.eq,
+#page[data-scene=kummer] .lead+.eq{margin-top:.39em}
+.plot-layer.node-figure{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:.35em}
+.node-maps{padding-bottom:.06em;text-align:center;line-height:1.7;font-size:clamp(13px,1em,2.9vw)}
 .node-maps div{white-space:nowrap}
 .node-maps div+div{transition:opacity .3s ease}
 .node-maps div[aria-hidden=true]{opacity:0}
@@ -425,11 +477,20 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 
 #page[data-scene=mmp] .columns{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
 #page[data-scene=mmp] .operation-list{align-self:start}
-#page[data-scene=mmp] [data-operation]{cursor:pointer}
-#page[data-scene=mmp] [data-operation]:focus-visible{outline:2px solid var(--metal);outline-offset:4px}
+h2 > .katex,#outline button > span > .katex{font-size:1em}
+.slideTitle .slide-assumption{
+ display:inline-block;vertical-align:middle;white-space:nowrap;color:var(--dim);
+ margin-inline-start:1.12em;padding-inline-start:1.12em;border-inline-start:1px solid var(--metal);
+ font-size:.59em;line-height:1.25;letter-spacing:0;
+}
+@media(max-width:760px){
+ .slideTitle .slide-assumption{display:block;margin:.35em 0 0;padding:0;border:0;font-size:max(16px,.68em)}
+}
+#page:is([data-scene=mmp],[data-scene=closures]) [data-operation]{cursor:pointer}
+#page:is([data-scene=mmp],[data-scene=closures]) [data-operation]:focus-visible{outline:2px solid var(--metal);outline-offset:4px}
 @media(hover:hover){
- #page[data-scene=mmp] [data-operation]:not([aria-current=step]):hover{
-  box-shadow:var(--lip),inset 0 0 0 1.2px #7994b857,0 14px 33px -6px #32547838
+ #page:is([data-scene=mmp],[data-scene=closures]) [data-operation]:not([aria-current=step]):hover{
+  box-shadow:var(--lip),inset 0 0 0 1.2px #7994b857,0 2px 4px #32547812
  }
 }
 
@@ -466,8 +527,6 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
  #page:is([data-scene=canonical],[data-scene=average]) .columns{grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr)}
  #page:is([data-scene=canonical],[data-scene=average]):lang(en) .columns{grid-template-columns:minmax(0,1.23fr) minmax(0,.77fr)}
  /* Keep the theorem and its credit together at presentation widths. */
- #page[data-scene=program] .columns{grid-template-columns:minmax(0,1.34fr) minmax(0,.66fr)}
- #page[data-scene=program]:lang(en) .columns{grid-template-columns:minmax(0,1.33fr) minmax(0,.67fr)}
  #page[data-scene=orbits] .columns{grid-template-columns:minmax(0,1.065fr) minmax(0,.935fr)}
  #page[data-scene=orbits] .columns{--pad-t:calc(.53em + .45em * var(--air));--pad-b:calc(.58em + .48em * var(--air))}
 }
@@ -493,20 +552,23 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 /* Page 7. A single theorem panel anchors both builds underneath it. */
 #page[data-scene=model] .columns {grid-template-columns:minmax(0,1fr)}
 #page[data-scene=model] .stack {
- grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+ grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
  column-gap:1.25em;align-items:stretch
 }
 #page[data-scene=model] .statement[data-type=main] {
  --ink:#192b43;--label:#4d350f;--rim:#a17939;
- grid-column:1/-1;min-height:calc(13.6em + 2.6em * var(--air));
- padding:calc(1em + .36em * var(--air)) 38.6% calc(1em + .36em * var(--air)) 1.55em;
+ grid-column:1/-1;min-height:calc(12.2em + 1.35em * var(--air));
+ padding:calc(1em + .36em * var(--air)) 31.25% calc(1em + .36em * var(--air)) 1.55em;
  display:flex;flex-direction:column;justify-content:center;overflow:hidden;
  color:#182c44;border-radius:1em;
  background:
- radial-gradient(ellipse 38% 105% at 81% 40%,#fff9dfbf 0%,#f9dfa120 72%,transparent 90%) padding-box,
- linear-gradient(112deg,#f0cf86,#fff0c8 24%,#f8dea4 57%,#e4ba66 100%) padding-box,
+ radial-gradient(ellipse 74% 260% at 135% -109%,#fff7c8aa 12%,#f4c26943 80%,#fff9d095 87.8%,#fff3bf36 89.4%,transparent 91%) padding-box,
+ linear-gradient(119deg,#e0b566 0%,#ffedbf 28%,#f3d18a 68%,#dbac5a 100%) padding-box,
  linear-gradient(135deg,#ac7d2a,#fff8ca 24%,#bb8b3c 53%,#ffefbf 75%,#965e19) border-box;
- box-shadow:inset 0 1px 1px #fff9, inset 0 -1px 2px #6f531822,0 15px 36px -10px #6446193d,0 3px 6px #64461912
+ box-shadow:inset 0 1px 1px #fff9, inset 0 -1px 2px #6f531822,0 2px 5px #64461916
+}
+#page[data-scene=model] .statement.midnight.gilt::before{
+ opacity:.22;mix-blend-mode:soft-light
 }
 #page[data-scene=model] .gilt .groove{margin-block:.13em .82em}
 #page[data-scene=model] .gilt .exp{font-size:1.08em;text-wrap:pretty}
@@ -514,7 +576,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
  display:block;padding:.49em 0;text-align:center;color:#172d4b;font-size:1.23em
 }
 #page[data-scene=model] .lift-map{
- position:absolute;top:0;bottom:0;right:0;width:36%;display:grid;place-items:center;
+ position:absolute;top:0;bottom:0;right:0;width:29%;display:grid;place-items:center;
  color:#192f4f;border-radius:0 1em 1em 0;isolation:isolate;line-height:1
 }
 #page[data-scene=model] .lift-map:before{
@@ -526,12 +588,11 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
  background:repeating-radial-gradient(ellipse 75% 122% at 110% -40%,transparent 0 4.6%,#fff7d656 4.8%,#aa7f301f 5%,transparent 5.2%);
  mask-image:linear-gradient(215deg,#0008,transparent 62%)
 }
-#page[data-scene=model] .lift-law{font-size:1.34em;line-height:1;white-space:nowrap}
+#page[data-scene=model] .lift-law{font-size:1.17em;line-height:1;white-space:nowrap}
 #page[data-scene=model] .lift-frame{
- position:absolute;inset:23% 16%;font-size:1.13em;
- transition:opacity .32s ease;pointer-events:none
+ position:absolute;inset:24% 15%;font-size:1.02em;
+ pointer-events:none
 }
-#page[data-scene=model][data-step="0"] .lift-frame{opacity:0;visibility:hidden}
 #page[data-scene=model] .lift-frame>span{position:absolute;transform:translate(-50%,-50%)}
 #page[data-scene=model] .lift-y0{left:0;top:0}
 #page[data-scene=model] .lift-y1{left:100%;top:0}
@@ -546,7 +607,7 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 #page[data-scene=model] .lift-right{top:50%;left:calc(100% + .86em)}
 #page[data-scene=model] .lift-edge{
  position:absolute;display:block;background:currentColor;
- color:#2d415b;transition:transform .58s var(--ease)
+ color:#2d415b
 }
 #page[data-scene=model] .lift-h{height:1.45px;left:1em;right:1em;transform-origin:left}
 #page[data-scene=model] .lift-v{width:1.45px;top:1em;bottom:1em;transform-origin:top}
@@ -558,11 +619,9 @@ legend{margin-left:-.2em;max-width:98%;padding:0 .58em;font:500 1.06em/1.42 var(
 #page[data-scene=model] .lift-h:after{top:50%;right:0;transform:translateY(-50%) rotate(45deg)}
 #page[data-scene=model] .lift-v:after{left:50%;bottom:0;transform:translateX(-50%) rotate(135deg)}
 #page[data-scene=model] .top-edge{top:0}
-#page[data-scene=model] .bottom-edge{top:100%;transition-delay:.12s}
+#page[data-scene=model] .bottom-edge{top:100%}
 #page[data-scene=model] .left-edge{left:0}
-#page[data-scene=model] .right-edge{left:100%;transition-delay:.12s}
-#page[data-scene=model][data-step="0"] .lift-h{transform:scaleX(0)}
-#page[data-scene=model][data-step="0"] .lift-v{transform:scaleY(0)}
+#page[data-scene=model] .right-edge{left:100%}
 @media(max-width:760px),(max-aspect-ratio:1/1){
  #page[data-scene=model] .stack{grid-template-columns:minmax(0,1fr)}
  #page[data-scene=model] .statement[data-type=main]{padding:1em;min-height:0}
@@ -717,11 +776,106 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .front h1 .title-depth{display:none}
 }
 
-/* The orbit stage retains a single backdrop across all four builds. */
-#page[data-scene=orbits] .orbit-rows::before{
- mask-image:linear-gradient(#000 16%,transparent 48%)
+#page[data-scene=orbits] article.orbit-rows .bare {
+ padding-block:.1em;align-self:start
 }
+#page[data-scene=orbits] .orbit-rows .bare .caption {text-align:center;text-wrap:balance}
+#page[data-scene=orbits] .orbit-rows .bare .eq .katex-display,
+#page[data-scene=orbits] .orbit-rows .bare .eq .katex-display>.katex{text-align:center}
 @media(min-width:761px) and (aspect-ratio>1/1){
  #page[data-scene=polarized]:lang(zh) .columns{grid-template-columns:minmax(0,1.075fr) minmax(0,.925fr)}
  #page[data-scene=polarized]:lang(zh) .statement.lecture-popup{width:46%}
+}
+
+/* Wires stay on the stationary layer while the columns depart. */
+.proof-wires{
+ position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+ z-index:4;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round
+}
+.proof-wires path{stroke:#ac7b32;stroke-width:1.75}
+.proof-wires .pin{fill:#bf8c3e;stroke:#fffbef;stroke-width:1.4}
+.proof-wires .tip{fill:#a77429;stroke:none}
+#page[data-scene=discrepancy] .statement .subject:empty{display:none}
+#page[data-scene=discrepancy] aside .statement{box-shadow:0 8px 19px -10px #19355346;transform-origin:100% 100%}
+#page[data-scene=discrepancy] aside .caption .citation{margin:0}
+#page[data-scene=discrepancy] aside .caption .typ::after{display:none}
+#page[data-scene=discrepancy] aside .caption .typ{margin-right:.2em}
+@media(min-width:761px) and (aspect-ratio>1/1){
+ #page[data-scene=discrepancy] .scene .columns.columns{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);column-gap:7%}
+ #page[data-scene=discrepancy] aside.stack{align-self:start}
+ #page[data-scene=discrepancy] aside.stack>.statement{position:relative;top:var(--align-top,0px)}
+ #page[data-scene=average] .columns{column-gap:5.8%}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-scene=discrepancy] .columns>.stack{display:contents}
+ #page[data-scene=discrepancy] article>:nth-child(2){order:2}
+ #page[data-scene=discrepancy] article>:nth-child(3){order:4}
+ #page[data-scene=discrepancy] aside>.statement{order:1;margin-top:1.2em}
+ #page[data-scene=discrepancy] aside>.statement:nth-of-type(2){order:3}
+ #page[data-scene=average] article.stack{margin-right:1.25em}
+ #page[data-scene=average] .statement[data-type=prop] .caption.flow .subject{flex-basis:100%}
+ #page[data-scene=average] .statement[data-type=prop] .caption.flow .typ:after{display:none}
+}
+
+#page[data-scene=cartier] .pullback-list{display:grid;gap:.24em}
+.pullback-list>[role=listitem]{display:grid;grid-template-columns:1.16em 1fr;align-items:baseline;column-gap:.42em}
+.pullback-list .pullback-dot{width:.33em;height:.33em;justify-self:center;align-self:start;margin-top:.65em;background:currentColor;border-radius:50%}
+.pullback-list .pullback-warning{color:#ffaaa4;font-weight:600}
+.pullback-list .pullback-warning svg{width:1.12em;height:1.12em;align-self:start;margin-top:.19em}
+.pullback-list .pullback-warning .katex{color:inherit}
+
+#page[data-scene=cartier] .orbit-invariant{
+ display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;
+ gap:.1em 1em;color:var(--label);font-weight:600;line-height:1.42;
+ margin:.06em 0 .4em;text-align:center;text-wrap:balance
+}
+#page[data-scene=cartier] .orbit-invariant .katex{font-size:1.36em;color:inherit}
+
+/* A fixed theorem above one continuous diagram. */
+#page[data-scene=program] .columns.duet{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+ row-gap:clamp(8px,1.5vh,28px);align-items:stretch
+}
+#page[data-scene=program] .stack{width:100%}
+#page[data-scene=program] .columns .stack .statement:not(.bare){padding-block:.76em .85em}
+#page[data-scene=program] .columns .stack .groove{margin-bottom:.4em}
+#page[data-scene=program] .columns .statement .eq+.exp{margin-top:.34em}
+#page[data-scene=program] .columns .statement .exp{line-height:1.56}
+#page[data-scene=program] .board .model-op{font-family:var(--sans,system-ui);font-weight:500;letter-spacing:.01em}
+#page[data-scene=program] .board .model-state{font-family:var(--sans,system-ui);font-weight:600;letter-spacing:.05em}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-scene=program] .board{height:auto;aspect-ratio:460/756;width:min(100%,490px);align-self:center}
+}
+
+/* Fixed left column. The embedding is added beneath the restriction. */
+@media(min-width:761px) and (aspect-ratio>1/1){
+ #page[data-scene=polarized] .columns{
+  --row-gap:calc(.58em + .5em * var(--air));
+  --pad-t:calc(.46em + .45em * var(--air));
+  --pad-b:calc(.51em + .5em * var(--air));
+  --divider-space:calc(.22em + .26em * var(--air));
+  --math-space:calc(.18em + .35em * var(--air))
+ }
+ #page[data-scene=polarized] .columns>.statement.glass.xie-result{
+  grid-area:1/2; width:96%; padding:.84em 1.06em
+ }
+ #page[data-scene=polarized] .xie-result .caption{font-size:1.055em}
+ #page[data-scene=polarized] .columns .xie-result .exp{font-size:1em;line-height:1.5}
+ #page[data-scene=polarized] .columns .stack .statement .exp{line-height:calc(1.44 + .26 * var(--air))}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-scene=polarized] .columns>article{order:-2}
+ #page[data-scene=polarized] .columns>.statement.glass.xie-result{order:-1;margin-top:1.2em}
+}
+
+/* One assumption for both results. The gold connectors end on the theorems. */
+.theorem-setting{
+ display:flex;align-items:center;gap:.74em;line-height:1.48;
+ padding:.38em .25em .38em .85em;color:var(--ink);border-left:2px solid var(--metal)
+}
+.theorem-setting strong{flex:none;color:var(--gold);font:600 .96em/1.4 var(--ui)}
+.theorem-setting>span{font-size:.97em;text-wrap:balance}
+#page[data-scene=discrepancy] aside.stack .theorem-setting{margin-bottom:-.24em}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-scene=discrepancy] aside>.theorem-setting{order:-1;margin-bottom:0}
 }

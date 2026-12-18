@@ -8,6 +8,7 @@ const tr=(z,e)=>lang?e:z, pick=x=>Array.isArray(x)?x[lang]:x;
 const roman=['','I','II','III','IV'],pad=x=>('0'+x).slice(-2);
 const math=(s,displayMode=false)=>katex.renderToString(s,{displayMode,output:'htmlAndMathml',throwOnError:true,strict:'error',trust:false});
 const inline=t=>t.replace(/\$([^$]+)\$/g,(_,x)=>math(x));
+const titleText=p=>pick(p.title).replaceAll('$','');
 const label=(sel,text)=>{let el=$(sel);el.title=text;el.setAttribute('aria-label',text)};
 const menu=$('#contents'),page=$('#page');
 
@@ -17,9 +18,9 @@ const names={
  main:['主定理','Main theorem'],fact:['事实','Fact'],proof:['证明','Proof'],example:['例','Example'],
  choice:['选取','Choice'],formula:['公式','Formula'],counter:['反例','Counterexample'],
  question:['问题','Question'],remark:['备注','Remark']};
-const progressive=new Set(['kummer','model','pullback','discrepancy','average','error','canonical','cartier','program']);
+const progressive=new Set(['kummer','model','pullback','discrepancy','average','error','canonical','cartier','program','torsion']);
 function cards(st){
- if(progressive.has(pages[i].id))return c=>card(c,c===st.cards[0]);
+ if(progressive.has(pages[i].id))return c=>card(c,c===st.cards[0]&&c.style!=='white');
  const all=[...st.cards,...(st.side||[])];
  const score=c=>(pages[i].id==='polarized'&&c.style==='gold')?15:c.style==='bare'||c.style==='white'||c.style==='red'||['question','remark'].includes(c.type)?-1:({main:12,thm:11,lemma:9,prop:8,def:7,formula:6,example:5,fact:4,proof:3,choice:2}[c.type]||0);
  const focus=all.filter(c=>score(c)>=0).reduce((a,c)=>!a||score(c)>score(a)?c:a,null);
@@ -32,11 +33,12 @@ function card(c,primary){
  const gold=plate&&(c.type==='main'||(pages[i].id==='polarized'&&c.style==='gold'));
  const skin=bare?'bare':plate?(primary?('midnight'+(gold?' gilt':'')):'glass'):c.style;
  const tag=plate||bare?'section':'fieldset', head=plate||bare?'div':'legend';
- return '<'+tag+' class="statement '+skin+'" data-type="'+c.type+'"><'+head+' class="caption"><span class="typ">'+(bare?'':pick(names[c.type]))+'</span><span class="subject">'+inline(pick(c.title))+'</span>'+(who?'<span class="citation">'+tr('（',' (')+who+tr('）',')')+'</span>':'')+'</'+head+'>'+(plate?'<div class="groove" aria-hidden="true"><i></i></div>':'')+
- (c.eq?'<div class="eq">'+math(c.eq.replace(/\\\\(?!\[)/g,'$&[.18em]'),true)+'</div>':'')+(pick(c.body)?'<p class="exp">'+inline(pick(c.body))+'</p>':'')+'</'+tag+'>'
+ return '<'+tag+' class="statement '+skin+'" data-type="'+c.type+'"><'+head+' class="caption"><span class="typ">'+(bare||c.type==='topic'?'':pick(names[c.type]))+'</span><span class="subject">'+inline(pick(c.title))+'</span>'+(who?'<span class="citation">'+tr('（',' (')+who+tr('）',')')+'</span>':'')+'</'+head+'>'+(plate?'<div class="groove" aria-hidden="true"><i></i></div>':'')+
+ (c.lead?'<p class="exp lead">'+inline(pick(c.lead))+'</p>':'')+
+ (c.eq?'<div class="eq">'+math(pick(c.eq).replace(/\\\\(?!\[)/g,'$&[.18em]'),true)+'</div>':'')+(pick(c.body)?'<p class="exp">'+inline(pick(c.body))+'</p>':'')+'</'+tag+'>'
 }
 const quiet=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const aliases={space:['closures',3],normalize:['node',4],recurrence:['cartier',1],graph:['cartier',2]};
+const aliases={space:['closures',2],normalize:['node',4],recurrence:['cartier',1],graph:['cartier',2]};
 function steps(p){
  return '<div class="ticks" role="group" aria-label="'+tr('演示步骤','Steps')+'">'+
  p.steps.map((st,j)=>'<button data-step="'+j+'" aria-pressed="'+(j===k)+'" aria-label="'+tr('第 '+(j+1)+' 步','Step '+(j+1))+'" title="'+(j+1)+' / '+p.steps.length+'"><i></i></button>').join('')+'</div>';
@@ -52,33 +54,51 @@ const glyphs=[
  '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
  '<path d="M4 5h16L12 19ZM4 5l8 6 8-6M12 11v8"/>'+[[4,5],[20,5],[12,19]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="var(--paper)"/>`).join('')
 ];
-const prefs=$('#themes'),gear=$('#settings'),theme=window.cqTheme;
+const prefs=$('#preferences'),gear=$('#settings'),theme=window.cqTheme;
 function closePrefs(){prefs.hidden=true;gear.setAttribute('aria-expanded','false')}
+const clickKey='cqut-2026-click-next';
+let clickNext=true;
+try{clickNext=localStorage.getItem(clickKey)!=='off'}catch{}
+const switchBtn=document.createElement('button');
+switchBtn.type='button';switchBtn.id='clickNext';switchBtn.setAttribute('role','switch');
+switchBtn.innerHTML='<span></span><i aria-hidden="true"></i>';
+prefs.append(switchBtn);
 function settingsPanel(){
- label('#settings',tr('设置 · 配色','Settings · Colors'));
+ const title=tr('设置','Settings');
+ label('#settings',title);
+ prefs.setAttribute('aria-label',title);
  gear.setAttribute('aria-expanded',String(!prefs.hidden));
- prefs.innerHTML=`<h3>${tr('配色','Color theme')}</h3>`+Object.entries(theme.palettes).map(([id,p])=>
-  `<button data-palette="${id}" aria-pressed="${id===theme.id}"><span class="swatch" style="background:${p.paper}" aria-hidden="true"><i style="background:${p.ink}"></i><i style="background:${p.accent}"></i><i style="background:${p.contrast}"></i></span>${pick(p.name)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></button>`
- ).join('');
+ switchBtn.firstElementChild.textContent=tr('单击进入下一步','Click to advance');
+ switchBtn.setAttribute('aria-checked',String(clickNext));
 }
-gear.onclick=()=>{if(!prefs.hidden){closePrefs();return}prefs.hidden=false;settingsPanel()};
-prefs.onclick=e=>{
- const key=e.target.closest('button')?.dataset.palette;if(!key)return;
- theme.apply(key,true);closePrefs();if(e.detail===0)gear.focus({preventScroll:true});else gear.blur();render(true)
+gear.onclick=e=>{
+ if(!prefs.hidden){closePrefs();return}
+ prefs.hidden=false;settingsPanel();
+ if(!e.detail)switchBtn.focus({preventScroll:true});
 };
-let dismissOnPage=false;
+switchBtn.onclick=()=>{
+ clickNext=!clickNext;
+ try{localStorage.setItem(clickKey,clickNext?'on':'off')}catch{}
+ switchBtn.setAttribute('aria-checked',String(clickNext));
+};
+let dismissOnPage=false,press=null;
 document.addEventListener('pointerdown',e=>{
  dismissOnPage=!prefs.hidden&&page.contains(e.target);
- if(!e.target.closest('#themes,#settings'))closePrefs()
+ press=page.contains(e.target)&&e.isPrimary&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+ if(!e.target.closest('#preferences,#settings'))closePrefs()
 },true);
-document.addEventListener('focusin',e=>{if(!e.target.closest('#themes,#settings'))closePrefs()});
+document.addEventListener('pointermove',e=>{
+ if(press?.id===e.pointerId&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>7)press.dragged=true;
+},true);
+document.addEventListener('pointercancel',()=>{press=null},true);
+document.addEventListener('focusin',e=>{if(!e.target.closest('#preferences,#settings'))closePrefs()});
 function outline(){
  const bib=$('#bibliography');
  bib.textContent=tr('文献','References');bib.onclick=()=>{refs();bib.textContent=tr('目录','Outline');bib.onclick=()=>{outline();menu.scrollTop=0}};
  $('#archive').href=(location.protocol==='file:'?'https://birationalclass.github.io/shengmeng/talk/':'../')+'?category=academic&lang='+(lang?'en':'zh');
  $('#archive').textContent=tr('← 学术报告','← Research talks');
  $('#outline').innerHTML=chapter.map(([z,e],n)=>`<section><h3>${roman[n]} ${tr(z,e)}</h3>`+pages.map((p,j)=>p.ch===n?
- `<button data-slide="${j}" ${i===j?'aria-current="page"':''}><small>${pad(j+1)}</small><span>${pick(p.title)}</span><time>${pad(p.min)}′</time></button>`:'').join('')+'</section>').join('');
+ `<button data-slide="${j}" ${i===j?'aria-current="page"':''}><small>${pad(j+1)}</small><span>${inline(pick(p.title))}</span><time>${pad(p.min)}′</time></button>`:'').join('')+'</section>').join('');
  $('#shortcuts').innerHTML=tr('分钟数为建议起始时间。翻页笔 PgUp / PgDn、方向键或空格逐步播放，1–4 跳章，R 重播，F 全屏，M 目录，L 切换语言。','Minutes indicate suggested start times. Page Up / Down, arrows or Space · 1–4 chapters · R replay · F fullscreen · M outline · L language.');
  label('#close',tr('关闭','Close'));
 }
@@ -88,10 +108,14 @@ function openMenu(){closePrefs();outline();menu.showModal();$('#outline [aria-cu
 // visit measures its builds. Subsequent steps reuse that scale verbatim.
 const layoutCache=new WeakMap();
 function stackMode(stage,st){
- if(stage.id==='mmp')return 'operation-list';
+ if(stage.id==='mmp'||stage.id==='closures')return 'operation-list';
  if(progressive.has(stage.id))return 'successive';
  if(stage.id!=='orbits')return '';
- return st.view==='orbits'?(st.spot==null?'julia-row':'finite-rows'):'orbit-rows';
+ return st.view==='orbits'?'finite-rows':'orbit-rows';
+}
+function sideHeading(st){
+ if(!st.setting)return '';
+ return '<header class="theorem-setting"><strong>'+tr('设定','Setting')+'</strong><span>'+inline(pick(st.setting))+'</span></header>';
 }
 function bounds(){
  const a=$('.columns');if(!a)return;
@@ -115,8 +139,8 @@ function bounds(){
        const probe=document.createElement(aside?'aside':'article');
        probe.className='stack measure-only '+stackMode(stage,v);
        probe.setAttribute('aria-hidden','true');
-       probe.style.width=(aside?a.clientWidth*.968-width:width)+'px';
-       probe.innerHTML=group.map(cards(v)).join('');
+       probe.style.width=(aside?a.clientWidth*(stage.id==='discrepancy' ? .93 : .968)-width:width)+'px';
+       probe.innerHTML=(aside?sideHeading(v):'')+group.map(cards(v)).join('');
        a.append(probe);probes.push(probe);
      }
    }
@@ -172,11 +196,100 @@ function bounds(){
    layoutCache.set(stage,{key,fit:a.style.getPropertyValue('--fit'),air:a.style.getPropertyValue('--air')});
  }
  for(const el of probes)el.remove();
+ if(stage.id==='discrepancy'||stage.id==='average'||stage.id==='polarized')proofWires(a,stage.id,desktop);
 }
+
+// Anchor wires to the cards without sampling their animated transforms.
+function proofWires(pane,id,desktop){
+ const left=pane.querySelector('article'),right=pane.querySelector('aside'),prop=left.querySelector('[data-type=prop]');
+ const panel=id==='polarized'&&pane.querySelector('.xie-result:not([inert])');
+ const fact=panel&&left.querySelector('[data-type=fact]');
+ const links=fact?[[panel,fact]]:id==='discrepancy'?[...(right?.querySelectorAll(':scope > .statement')||[])].map((to,n)=>[left.children[n],to]):
+   prop?[[left.lastElementChild,prop]]:[];
+ let svg=pane.querySelector('.proof-wires');
+ if(!links.length){
+   if(svg&&id==='polarized'&&!quiet()){
+     if(!svg.hasAttribute('inert')){
+       svg.setAttribute('inert','');
+       svg.animate([{opacity:1},{opacity:0}],{duration:115,fill:'forwards'}).onfinish=()=>svg.remove();
+     }
+   }else svg?.remove();
+   return;
+ }
+ if(svg?.hasAttribute('inert')){svg.remove();svg=null}
+ const ns='http://www.w3.org/2000/svg';
+ if(!svg){
+   svg=document.createElementNS(ns,'svg');svg.classList.add('proof-wires');
+   svg.setAttribute('aria-hidden','true');pane.appendChild(svg);
+ }
+ while(svg.children.length>links.length)svg.lastChild.remove();
+ const box=pane.getBoundingClientRect();
+ let floor=0;
+ links.forEach(([from,to],index)=>{
+   const a=from.getBoundingClientRect();
+   const x=a.right-box.left,y=a.top-box.top+a.height*.5;
+   let path,endX,endY,angle=0,px=x,py=y;
+   if(id==='polarized'){
+     // Position the theorem in the free space immediately below the square.
+     // Offset geometry stays fixed throughout the entry transform.
+     const b=to.getBoundingClientRect();
+     if(desktop){
+       const board=pane.querySelector('.board');
+       const clearance=Math.max(0,pane.clientHeight-board.offsetHeight-from.offsetHeight-12);
+       from.style.bottom=clearance+'px';
+       px=from.offsetLeft;
+       endX=b.right-box.left;
+       const center=b.top-box.top+b.height*.54;
+       py=Math.max(from.offsetTop+32,Math.min(center,from.offsetTop+from.offsetHeight-32));
+       endY=Math.max(b.top-box.top+26,Math.min(py,b.bottom-box.top-30));
+       angle=180;
+       const mid=(px+endX+7)/2;
+       path=['M',px,py,'C',mid,py,mid,endY,endX+7,endY];
+     }else{
+       from.style.removeProperty('bottom');
+       px=endX=b.left-box.left+b.width/2;
+       py=from.offsetTop;endY=b.bottom-box.top;
+       angle=-90;path=['M',px,py,'V',endY+7];
+     }
+   }else if(id==='average'){
+     const b=to.getBoundingClientRect();
+     endX=b.right-box.left;endY=b.top-box.top+b.height*.5;
+     const out=Math.max(x,endX)+(desktop?Math.min(39,box.width*.032):15);
+     const r=Math.min(9,(out-endX)*.45);
+     path=['M',x,y,'H',out-r,'Q',out,y,out,y-r,'V',endY+r,'Q',out,endY,out-r,endY,'H',endX+7];
+     angle=180;
+   }else if(desktop){
+     to.style.removeProperty('--align-top');
+     if(index===0)floor=to.offsetTop;
+     const h=to.offsetHeight,top=Math.max(floor,y-h/2);
+     to.style.setProperty('--align-top',(top-to.offsetTop)+'px');
+     floor=top+h+parseFloat(getComputedStyle(right).rowGap);
+     endX=right.getBoundingClientRect().left-box.left;endY=top+h/2;
+     const mid=(x+endX)*.5;
+     path=['M',x,y,'C',mid,y,mid,endY,endX-7,endY];
+   }else{
+     to.style.removeProperty('--align-top');
+     px=endX=x-a.width/2;py=a.bottom-box.top;endY=to.offsetTop;
+     angle=90;path=['M',px,py,'V',endY-7];
+   }
+   let line=svg.children[index];
+   if(!line){
+     line=document.createElementNS(ns,'g');
+     line.innerHTML='<path/><circle class="pin" r="4.2"/><path class="tip" d="M0 0 -10 -4.3 -8 0 -10 4.3Z"/>';
+     svg.appendChild(line);
+     if(!quiet())line.animate([{opacity:0},{opacity:1}],{duration:230,delay:id==='polarized'?510:id==='average'?100:335,fill:'backwards'});
+   }
+   const [curve,pin,tip]=line.children;
+   curve.setAttribute('d',path.join(' '));
+   pin.setAttribute('cx',px);pin.setAttribute('cy',py);
+   tip.setAttribute('transform','translate('+endX+','+endY+') rotate('+angle+')');
+ });
+}
+
 function updateHash(){
  let u=new URL(location.href);u.searchParams.set('lang',lang?'en':'zh');u.hash=pages[i].id+(k?'/'+k:'');
  if(system!=='basilica')u.searchParams.set('map',system);else u.searchParams.delete('map');
- if(u.searchParams.has('theme'))u.searchParams.set('theme',theme.id);
+ u.searchParams.delete('theme');
  try{history.replaceState(null,'',u.href)}catch{}
 }
 function fullLabel(){
@@ -195,7 +308,7 @@ async function fullscreen(){
 function spotlight(st){
  const stack=page.querySelector('article.stack');
  if(!stack)return;
- if(pages[i].id==='mmp'){
+ if(pages[i].id==='mmp'||pages[i].id==='closures'){
    [...stack.children].forEach((card,n)=>{
      card.setAttribute('role','button');
      card.setAttribute('aria-pressed',String(n===st.spot));
@@ -204,11 +317,11 @@ function spotlight(st){
  }
  const orbit=st.view==='freeOrbit';
  if(orbit){
-   // The first four cards share their geometry in both directions.
-   [...stack.children].slice(2).forEach(el=>el.setAttribute('aria-hidden',String(!!st.preview)));
+   // Keep the moving orbit and card geometry fixed through classification.
+   [...stack.children].forEach((el,n)=>el.setAttribute('aria-hidden',String(n>=st.visible)));
  }
  if(!orbit&&stack.classList.contains('orbit-rows')){for(const card of stack.children)card.removeAttribute('aria-hidden')}
- if(!orbit&&st.spot==null)return;
+ if(!orbit&&st.spot==null&&st.view!=='orbits')return;
  stack.classList.add('orbitCases');
  [...stack.children].forEach((card,index)=>{
    if(index===st.spot)card.setAttribute('aria-current','step');
@@ -228,7 +341,7 @@ function plot(st,state,within,shrink=false){
  if(previous)layer.dataset.continuing='true';
  host.prepend(layer);
  const fn=window.cqMotions[st.view];
- const options={step,lang,system,select:x=>{system=x;render()},goStep:j=>go(i,j),math,state};
+ const options={step,lang,system,select:x=>{system=x;render()},goStep:selectStep,math,state};
  clean=fn?fn(layer,options):st.view==='join'?window.spaceView(layer,'join',step,!!lang,state):
     window.proofView(layer,st.view,step,!!lang,math,state);
  clean.kind=st.view;clean.layer=layer;
@@ -273,6 +386,10 @@ function fold(panel){
 }
 function theoremOverlay(st){
  const pane=page.querySelector('.columns');
+ updateOverlay(pane,st);
+ if(pages[i].id==='polarized')proofWires(pane,'polarized',getComputedStyle(pane).display==='grid');
+}
+function updateOverlay(pane,st){
  let panel=pane.querySelector('.lecture-popup');
  if(!st.popup){if(panel)fold(panel);return}
  if(panel?.inert&&panel._item===st.popup){
@@ -289,7 +406,8 @@ function theoremOverlay(st){
  panel.classList.add('lecture-popup','unfold');
  panel.setAttribute('role','note');
  panel.setAttribute('aria-label',pick(st.popup.title));
- if(pages[i].id!=='closures')return;
+ if(st.view!=='restrict')return;
+ panel.classList.add('xie-result');
  const credit=panel.querySelector('.citation'),source=document.createElement('a');
  source.href='https://arxiv.org/pdf/1905.07021#page=21';
  source.target='_blank';source.rel='noopener';source.textContent=credit.textContent;
@@ -298,7 +416,7 @@ function theoremOverlay(st){
 }
 function stepNotice(p,st){
  const name=st.popup?' · '+pick(st.popup.title):st.spot==null?'':' · '+pick(st.cards[st.spot].title);
- $('#live').textContent=(i+1)+'/'+N+' '+pick(p.title)+' '+(k+1)+'/'+p.steps.length+name;
+ $('#live').textContent=(i+1)+'/'+N+' '+titleText(p)+' '+(k+1)+'/'+p.steps.length+name;
  updateHash();
 }
 // A build changes only the slots whose content changed. The retained
@@ -307,14 +425,23 @@ function buildColumns(p,st,previous,within){
  const entering=[];
  const keep=previous&&page.querySelector('.columns');
  if(!keep){
-   page.innerHTML='<section class="scene"><header class="slideTitle"><h2>'+pick(p.title)+'</h2>'+steps(p)+'</header><div class="columns"><article class="stack"></article></div></section>';
+   page.innerHTML='<section class="scene"><header class="slideTitle"><h2>'+inline(pick(p.title))+(st.assumption?'<span class="slide-assumption">'+inline(pick(st.assumption))+'</span>':'')+'</h2>'+steps(p)+'</header><div class="columns"><article class="stack"></article></div></section>';
  }else{
    for(const tick of page.querySelectorAll('.ticks button'))tick.setAttribute('aria-pressed',String(+tick.dataset.step===k));
+   if(previous.assumption!==st.assumption){
+     const heading=page.querySelector('.slideTitle h2');
+     heading.querySelector('.slide-assumption')?.remove();
+     if(st.assumption)heading.insertAdjacentHTML('beforeend','<span class="slide-assumption">'+inline(pick(st.assumption))+'</span>');
+   }
  }
  const pane=page.querySelector('.columns'),stack=pane.querySelector('article.stack');
  const retainAside=st.side&&previous?.side&&st.side[0]===previous.side[0];
  pane.querySelectorAll(':scope > :not(article)').forEach(el=>{
-   if(within&&el.classList.contains('board')||retainAside&&el.tagName==='ASIDE')return;
+   if(el.classList.contains('proof-wires')||within&&el.classList.contains('board')||retainAside&&el.tagName==='ASIDE')return;
+   if(el.classList.contains('xie-result')&&!st.popup&&getComputedStyle(pane).display==='grid'){
+     if(!el.inert)fold(el);
+     return
+   }
    el.remove();
  });
  pane.className='columns '+(st.side?'paired':'duet');
@@ -339,31 +466,99 @@ function buildColumns(p,st,previous,within){
  });
  if(st.side){
    const side=retainAside?pane.querySelector('aside'):document.createElement('aside');
-   if(!retainAside){side.className='stack '+stackMode(p,st);pane.append(side)}
-   while(side.children.length>st.side.length)side.lastElementChild.remove();
+   if(!retainAside){
+     side.className='stack '+stackMode(p,st);
+     side.innerHTML=sideHeading(st);
+     pane.append(side);
+     if(st.setting){
+       const heading=side.firstElementChild;
+       heading.id='side-setting';
+       side.setAttribute('aria-describedby',heading.id);
+       if(previous&&!quiet())heading.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+     }
+   }
+   const priorCards=[...side.querySelectorAll(':scope > .statement')];
+   for(const el of priorCards.slice(st.side.length))el.remove();
    st.side.forEach((c,n)=>{
      if(retainAside&&c===previous.side[n])return;
      const tmp=document.createElement('template');tmp.innerHTML=markup(c);
      const el=tmp.content.firstElementChild;
-     if(side.children[n])side.children[n].replaceWith(el);else side.append(el);
-     if(retainAside&&progressive.has(p.id))entering.push({el,n,replaces:false});
+     if(priorCards[n])priorCards[n].replaceWith(el);else side.append(el);
+     if(p.id==='discrepancy'&&previous&&!quiet()){
+       el.animate([{transform:'scale(.12,.08)',opacity:0},{transform:'scale(1.012)',opacity:1,offset:.76},{transform:'none',opacity:1}],{duration:495,easing:'cubic-bezier(.22,.68,.32,1)'});
+     }else if(retainAside&&progressive.has(p.id))entering.push({el,n,replaces:false});
    });
  }
- else if(st.view&&!within)pane.insertAdjacentHTML('beforeend','<figure class="board" aria-label="'+pick(p.title)+'"></figure>');
+ else if(st.view&&!within)pane.insertAdjacentHTML('beforeend','<figure class="board" aria-label="'+titleText(p)+'"></figure>');
  spotlight(st);bounds();
  return entering;
 }
+// Only a slide change runs this sequence. The old drawing stays live
+// until it leaves the screen; no snapshots or hidden pages are retained.
+let departure=null,arrival=null;
+function depart(){
+ const stage=$('#stage'),motions=[];
+ const split=page.querySelector('.scene')&&page.dataset.scene!=='model';
+ const duration=split?280:185;
+ const play=(el,side=0)=>{
+   if(!el)return;
+   const box=el.getBoundingClientRect();
+   const dx=side<0?-box.right-12:side>0?innerWidth-box.left+12:0;
+   const frames=side?
+    [{opacity:1,transform:'translateX(0)'},{opacity:.76,offset:.36},{opacity:0,transform:'translateX('+dx+'px)'}]:
+    [{opacity:1},{opacity:0}];
+   motions.push(el.animate(frames,{duration,fill:'both',easing:side?'cubic-bezier(.37,0,.64,.84)':'ease-in'}));
+ };
+ stage.classList.add('turning');
+ if(split){
+   play(page.querySelector('.slideTitle'));
+   const wires=page.querySelector('.proof-wires');
+   if(wires)motions.push(wires.animate([{opacity:1},{opacity:0}],{duration:110,fill:'both',easing:'ease-out'}));
+   play(page.querySelector('article.stack'),-1);
+   for(const el of page.querySelectorAll('.columns > :is(.board,aside,.lecture-popup)'))play(el,1);
+ }else play(page);
+ let timer;
+ const job=departure={cancel(){
+   clearTimeout(timer);departure=null;
+   stage.classList.remove('turning');
+   for(const a of motions)a.cancel();
+ }};
+ function finish(){
+   if(departure!==job)return;
+   job.cancel();
+   paint(false,true);
+   arrival=page.animate([{opacity:.04},{opacity:1}],{duration:285,easing:'cubic-bezier(.19,.69,.31,1)'});
+   arrival.onfinish=()=>{arrival=null};
+ }
+ motions[0].onfinish=finish;
+ timer=setTimeout(finish,duration+155);
+}
 function render(preserve=false){
+ const crossing=page.dataset.scene&&page.dataset.scene!==pages[i].id;
+ const animated=crossing&&!preserve&&!quiet()&&!document.hidden&&typeof page.animate==='function';
+ // A presenter can click ahead repeatedly. Render just the last target.
+ if(departure){
+   if(animated)return;
+   departure.cancel();
+ }
+ if(arrival&&(crossing||preserve)){
+   arrival.onfinish=null;arrival.cancel();arrival=null;
+ }
+ if(animated){endHandoff();depart();return}
+ paint(preserve);
+}
+function paint(preserve=false,turn=false){
  endHandoff();
  const here=pages[i],next=here.steps[k],prior=page.dataset.scene===here.id?here.steps[+page.dataset.step]:null;
  // Keep the very same card nodes during a comparison. Switching from the
  // six iterates to the closure also leaves the live canvas and seed intact.
- if(!preserve&&prior!==next&&prior?.cards===next.cards&&prior.view===next.view&&(next.view==='freeOrbit'||next.spot!=null||next.popup||prior.popup)){
+ if(!preserve&&prior!==next&&prior?.cards===next.cards&&prior.view===next.view&&(next.view==='freeOrbit'||next.view==='orbits'||next.spot!=null||next.popup||prior.popup)){
    page.dataset.step=k;
    for(const tick of page.querySelectorAll('[data-step]'))tick.setAttribute('aria-pressed',String(+tick.dataset.step===k));
    if(next.popup||prior.popup)theoremOverlay(next);
-   else spotlight(next);
-   if(next.view==='orbits'||next.view==='mmp'||next.view==='freeOrbit')plot(next,null,true);
+   if(next.view==='orbits'||(!next.popup&&!prior.popup))spotlight(next);
+   // Overlay-only steps leave the commutative diagram in place.
+   if(['orbits','mmp','freeOrbit','closures'].includes(next.view))plot(next,null,true);
    stepNotice(here,next);
    return;
  }
@@ -373,7 +568,7 @@ function render(preserve=false){
  if(!within){clean?.();clean=null}
  const p=pages[i], st=p.steps[k],last=i===N-1,en=!!lang;
  document.documentElement.lang=tr('zh-Hans','en');
- document.title=pick(p.title)+' · '+tr('孟晟 · 重庆理工大学','Sheng Meng · CQUT');
+ document.title=titleText(p)+' · '+tr('孟晟 · 重庆理工大学','Sheng Meng · CQUT');
  page.dataset.scene=p.id;page.dataset.step=k;
  if(!prior||preserve){
  $('#stage').classList.toggle('closingMode',last);
@@ -381,8 +576,16 @@ function render(preserve=false){
  tag('#listBtn',tr('目录','Outline'));
  settingsPanel();label('#listBtn',tr('报告目录 (M)','Outline (M)'));
  label('#lang',tr('Switch to English (L)','切换为中文 (L)'));fullLabel();
+ const nav=$('#chapters');
+ if(nav.dataset.language!==document.documentElement.lang){
+   nav.dataset.language=document.documentElement.lang;
  $('#chapters').innerHTML=chapter.slice(1).map((x,j)=>`<button data-slide="${pages.findIndex(q=>q.ch===j+1)}" aria-label="${pick(x)}" title="${pick(x)} (${j+1})" ${p.ch===j+1?'aria-current="true"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${glyphs[j]}</svg><span>${pick(x)}</span></button>`).join('');
  $('#chapters').setAttribute('aria-label',tr('章节','Chapters'));
+ }
+ Array.from(nav.children).forEach((button,j)=>{
+   if(p.ch===j+1)button.setAttribute('aria-current','true');
+   else button.removeAttribute('aria-current');
+ });
  const folio=$('#folio');
  folio.hidden=!i||last;
  folio.firstElementChild.textContent=String(i+1);
@@ -400,7 +603,7 @@ function render(preserve=false){
    const retained=!preserve&&prior;
    const entering=buildColumns(p,st,retained,within);
    if(st.view)plot(st,state,within,shrink);
-   if(!quiet()&&!preserve){
+   if(!quiet()&&!preserve&&!turn){
      for(const {el,n,replaces} of entering){
        if(st.view==='freeOrbit'&&n>1)continue;
        if(retained&&!replaces){
@@ -426,6 +629,12 @@ function load(){
  k=Math.max(0,Math.min(pages[i].steps.length-1,parseInt(n,10)||0));render()
 }
 function go(j,step=0){if(menu.open)menu.close();if(j<0||j>=N)return;i=j;k=step;render()}
+// The outgoing controls still refer to their own slide until it has left.
+function selectStep(step,replay=false){
+ if(departure||page.dataset.scene!==pages[i].id||!pages[i].steps[step])return;
+ if(step!==k)go(i,step);
+ else if(replay)clean?.replay?.();
+}
 function move(d){if(k+d<0){if(i>0)go(i-1,pages[i-1].steps.length-1)}
  else if(k+d<pages[i].steps.length)go(i,k+d);else if(i+1<N)go(i+1)}
 function refs(){
@@ -435,6 +644,7 @@ function refs(){
  ['Broustet–Höring · 2014','Singularities of varieties admitting an endomorphism','https://arxiv.org/abs/1210.6254'],
  ['Fatou–Julia · 1918–1920','Repelling cycles','https://legacy-www.math.harvard.edu/archive/118r_spring_05/docs/milnor.pdf#page=69'],
  [tr('谢俊逸 · 2025','J. Xie · 2025'),tr('轨道闭包的不可约性','Irreducible orbit closures'),'https://arxiv.org/pdf/1905.07021#page=21'],
+ ['Hashizume · 2020','A class of singularity of arbitrary pairs and log canonicalizations','https://arxiv.org/pdf/1804.06326#page=27'],
  ['Hacon–Xu · 2013','Existence of log canonical closures','https://arxiv.org/abs/1105.1169'],
  ['Fakhruddin · 2003','Questions on self maps of algebraic varieties','https://arxiv.org/abs/math/0212208'],
 
@@ -455,7 +665,13 @@ $('#close').onclick=()=>menu.close();menu.onclick=e=>{if(e.target===menu)menu.cl
 document.addEventListener('click',e=>{
  const map=e.target.closest('[data-system]')?.dataset.system;
  if(map){if(map!==system){system=map;render()}return}
- let t=e.target.closest('[data-slide],[data-step]');if(t){if(t.dataset.slide!=null)go(+t.dataset.slide);else go(i,+t.dataset.step)}});
+ // #page also carries data-step while it animates out. Only navigation
+ // buttons can request an explicit destination, never the slide container.
+ const nav=e.target.closest('button[data-slide],.ticks button[data-step]');
+ if(!nav)return;
+ if(nav.dataset.slide!=null){go(+nav.dataset.slide);return}
+ if(page.contains(nav))selectStep(+nav.dataset.step);
+});
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('button,a');if(t)delete t.dataset.focused},true);
 document.addEventListener('keydown',e=>{
  const operation=e.target.closest('[data-operation]');
@@ -505,13 +721,13 @@ page.addEventListener('click',e=>{
  const operation=e.target.closest('[data-operation]');
  if(operation&&!menu.open&&!window.getSelection()?.toString()){
    e.stopPropagation();
-   if(+operation.dataset.operation===k)clean?.replay?.();
-   else go(i,+operation.dataset.operation);
+   selectStep(+operation.dataset.operation-1,true);
    return;
  }
  if(e.target.closest('button,a,.board,select,input')||window.getSelection()?.toString()||menu.open)return;
  if(dismissOnPage){dismissOnPage=false;return}
- if(e.clientX<innerWidth*.14&&i)move(-1);else if(i<N-1)move(1)
+ if(!clickNext||press?.dragged||e.defaultPrevented||e.button!==0||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ if(i<N-1)move(1)
 });
 page.addEventListener('touchstart',e=>{touch=e.target.closest('.board,button,a,[data-operation]')||e.touches.length!==1?null:e.touches[0]},{passive:true});
 page.addEventListener('touchend',e=>{if(!touch)return;let dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1)},{passive:true});
