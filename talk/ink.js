@@ -37,6 +37,43 @@
         angle*=2;
       }
     }
+    // Each residue class modulo 3^n has three children modulo 3^(n+1).
+    function valuationPlate(time) {
+      const palette = ['#334f94', '#a8522a', '#925719'];
+      function cluster(cx, cy, radius, angle, depth, branch) {
+        const ink = depth ? palette[branch] : '#142745';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, TAU);
+        ctx.fillStyle = ink + (depth === 4 ? '0f' : '04');
+        ctx.fill();
+        ctx.strokeStyle = ink + (depth < 3 ? 'd5' : 'ad');
+        ctx.lineWidth = small ? 3.6 : 2.1 - .29 * depth;
+        ctx.stroke();
+        if (depth < (small ? 2 : 4)) {
+          for (let j = 0; j < 3; ++j) {
+            const a = angle + TAU * j / 3;
+            cluster(cx + .533 * radius * cos(a), cy + .533 * radius * sin(a),
+                    .446 * radius, a + .24, depth + 1, j);
+          }
+        } else {
+          ctx.beginPath();
+          ctx.arc(cx, cy, small ? 5 : 1.35, 0, TAU);
+          ctx.fillStyle = ink;
+          ctx.fill();
+        }
+        if (!small && depth <= 2) {
+          const a = angle + 1 + (branch === 1 ? -1 : 1) * TAU * time / (42 - depth * 8 + 3 * branch);
+          ctx.beginPath();
+          ctx.arc(cx + radius * cos(a), cy + radius * sin(a), depth ? 4 - .45 * depth : 6, 0, TAU);
+          ctx.fillStyle = depth ? ink : '#925719';
+          ctx.fill();
+          ctx.strokeStyle = '#fbf8f1';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+      cluster(0, 0, small ? 226 : 211, -TAU / 4, 0, 0);
+    }
     function draw(now){
       raf=0;
       if(!w||!h||!on)return;
@@ -47,6 +84,12 @@
       ctx.translate(w/2,h/2);ctx.scale(scale,scale);
       const n=small?32:69,m=small?152:372;
       const rot=.11*sin(s*.29)+x*.14, tilt=.13*sin(.36*s)-.16*y;
+      if(kind===4){
+        ctx.rotate(rot);
+        valuationPlate(s);
+        if(!small&&!still.matches)raf=requestAnimationFrame(frame);
+        return;
+      }
       if(kind===3){
         ctx.rotate(-.37+rot);
         doubling(s);
