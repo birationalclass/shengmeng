@@ -1,0 +1,210 @@
+(() => {
+'use strict';
+const pages=window.PIDLecture;
+const $=id=>document.getElementById(id);
+const stage=$('page'), dialog=$('toc'), nav=document.querySelector('nav');
+const storageKey='shengmeng-course-language-v1';
+let language=new URLSearchParams(location.search).get('lang');
+if(!language)try{language=localStorage.getItem(storageKey)}catch{}
+let en=language==='en', index=0, step=0;
+const opts={size:4,col:3,two:1,three:0};
+const t=(zh,eng)=>en?eng:zh, tr=x=>Array.isArray(x)?t(...x):x;
+const title=p=>t(p[2],p[3]);
+const pad=n=>String(n).padStart(2,'0');
+const memo=new Map();
+function math(tex,displayMode=true){
+  const key=Number(displayMode)+tex;
+  if(!memo.has(key))memo.set(key,katex.renderToString(tex,{displayMode,throwOnError:true,strict:'ignore',trust:false}));
+  return memo.get(key);
+}
+const inline=str=>str.split('$').map((s,i)=>i%2?math(s,false):s).join('');
+const count=i=>Math.max(1,pages[i][4].length);
+const href=(i,n)=>'#'+pages[i][0]+(n?'/'+n:'');
+const tag=(el,txt)=>{el.setAttribute('aria-label',txt);el.title=txt};
+const langLabel=()=>t('切换到英文','Switch to Chinese');
+const book=$('stage'), fig=['block','basis','combine','classification'];
+const sections=[
+  [0,'封面','Cover','M3 4h18v16H3zM3 8h18M8 13h8'],
+  [1,'模的结构','Modules','M3 3l18 9-18 9M3 8l15 4-15 4M1 12h20'],
+  [pages.findIndex(p=>p[0]==='operator'),'若当标准型','Jordan form','M7 3H3v18h4M17 3h4v18h-4M8 7h2m2 0h2m-2 5h2m2 0h1m-1 5h1'],
+  [pages.findIndex(p=>p[0]==='abelian'),'有限阿贝尔群','Finite abelian groups','M12 3l9 9-9 9-9-9zM3 12h18M12 3v18'],
+  [pages.length-2,'封尾','Epilogue','M3 4h18v16H3zM8 12h8m-3-3 3 3-3 3']
+];
+const kind={strategy:['思路','Plan'],question:['问题','Question'],definition:['定义','Definition'],calculation:['计算','Calculation'],example:['例','Example'],theorem:['定理','Theorem'],lemma:['引理','Lemma'],proof:['证明','Proof'],remark:['注','Remark']};
+let stop=null;
+function controls(){
+  document.documentElement.lang=en?'en':'zh-Hans';
+  document.title=title(pages[0])+t(' · 代数学 Ⅰ',' · Algebra Ⅰ');
+  $('list').querySelector('span').textContent=t('目录','Contents');
+  tag($('list'),t('目录','Contents')+' (M)');tag($('close'),t('关闭','Close'));
+  tag($('language'),langLabel());tag($('prefs'),t('放映设置','Settings'));
+  $('language').querySelector('span').textContent=langLabel();
+  $('advance-label').textContent=t('单击进入下一步','Click to advance');
+  $('overview').textContent=t('展开本页全部步骤','Reveal all steps');
+  $('back').textContent=t('返回课程安排','Course schedule');
+  const path=new URL($('back').href);path.searchParams.set('lang',en?'en':'zh');$('back').href=path.href;
+  dialog.querySelector('b').textContent=t('有限生成模及其应用','Modules and applications');
+  dialog.querySelector('.dhead span').textContent=t('代数学 Ⅰ　·　第 24 次课','Algebra I · Lecture 24');
+  dialog.querySelector('.keys span').textContent=t('← → 逐步放映　　M 目录　　Home / End 首尾页','← → Step　 M Contents　 Home / End First / Last');
+  nav.setAttribute('aria-label',t('章节','Chapters'));
+  nav.innerHTML=sections.map(([i,zh,eng,d],j)=>`<button data-pos="${i}" class="${j===0||j===4?'nav-endpoint':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${t(zh,eng)}</span></button>`).join('');
+  setFull();
+}
+function setFull(){
+  const on=!!document.fullscreenElement;
+  tag($('full'),on?t('退出全屏','Exit fullscreen'):t('全屏','Fullscreen'));
+  $('full').querySelector('path').setAttribute('d',on?'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6');
+  $('full').hidden=!document.fullscreenEnabled;
+}
+function settings(open){
+  $('settings').hidden=!open;$('prefs').setAttribute('aria-expanded',String(open));
+}
+function showMenu(){
+  settings(false);
+  $('outline').innerHTML=sections.map(([start,zh,eng],k)=>`<section><h3>${t(zh,eng)}</h3>${pages.slice(start,sections[k+1]?.[0]).map((p,j)=>`<button data-pos="${start+j}" ${index===start+j?'aria-current="page"':''}><small>${pad(start+j+1)}</small><span>${inline(title(p))}</span><time>${count(start+j)>1?count(start+j)+t(' 步',' steps'):''}</time></button>`).join('')}</section>`).join('');
+  dialog.showModal();dialog.querySelector('[aria-current]').scrollIntoView({block:'nearest'});
+}
+function front(){
+  const lines=t(['主理想整环上有限生成模的结构','及其应用'],['Finitely Generated Modules over a PID','and Their Applications']);
+  return `<section class="front"><h1>${lines.map(x=>`<span class="title-line"><span class="title-depth" aria-hidden="true">${x}</span><span class="title-face">${x}</span></span>`).join('')}</h1><div class="seal"></div><div class="imprint"><div class="sign">${t('孟晟（华东师范大学）','Sheng Meng (East China Normal University)')}</div><div class="course">${t('代数学 Ⅰ　·　第 24 次课','Algebra I　·　Lecture 24')}</div></div></section>`;
+}
+const scene=()=>window.PIDFigures({id:pages[index][0],step,t,math,opts});
+function cards(p,all=false){
+  const [id,,,,items]=p,chain=!fig.includes(id)&&items.length<4;
+  return items.map(([zh,eng,a,b,eq,type],j)=>{
+    const label=type==='proof'&&j&&items[j-1][5]==='proof'?t('续证','Proof (cont.)'):tr(kind[type]);
+    return `<section class="statement ${!j?'midnight':'glass'} ${j>step&&!all?'future':''}" data-reveal="${j}">${j&&chain?'<span class="proof-link" aria-hidden="true"></span>':''}<div class="caption"><span class="typ">${label}</span><span class="subject">${inline(t(zh,eng))}</span></div><div class="groove"><i></i></div>${a?`<p>${inline(t(a,b))}</p>`:''}${eq?`<div class="eq">${math(eq)}</div>`:''}</section>`;
+  }).join('');
+}
+function lesson(p){
+  const [id,,,,items]=p,show=fig.includes(id);
+  if(id==='cover')return front();
+  if(id==='tail')return window.PIDFinale.inscription(en);
+  if(id==='manual')return window.PIDFinale.manual(en);
+  const steps=items.map((_,i)=>`<button data-step="${i}" aria-label="${t('步骤 ','Step ')+ (i+1)}" aria-pressed="${step===i}"><i></i></button>`).join('');
+  return `<section class="scene"><div class="heading"><h2>${inline(title(p))}</h2><div class="ticks">${steps}</div></div><div class="columns ${show?'parallel':items.length>=4?'proof four':'proof chain'}"><article class="stack">${cards(p)}</article>${show?`<figure class="board"><div class="viz">${scene()}</div></figure>`:''}</div></section>`;
+}
+
+function fit(){
+  const grid=stage.querySelector('.columns'),stack=stage.querySelector('.stack'),board=stage.querySelector('.viz');
+  const narrow=matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches;
+  const targets=stage.querySelectorAll('.katex-display');
+  targets.forEach(el=>el.style.fontSize='');
+  if(grid){
+    grid.style.removeProperty('--fit');grid.style.removeProperty('--air');
+    if(!narrow){
+      for(let i=0;i<=18;i++){
+        grid.style.setProperty('--fit',String(1-.022*i));grid.style.setProperty('--air',String(Math.max(0,1-.16*i)));
+        if(stack.offsetHeight<=grid.clientHeight-2)break;
+      }
+    }
+  }
+  if(board){
+    board.style.fontSize='';
+    if(!narrow&&board.scrollHeight>board.parentNode.clientHeight)board.style.fontSize=Math.min(1,(board.parentNode.clientHeight-5)/board.scrollHeight)+'em';
+  }
+  for(const el of targets){
+    if(!el.clientWidth)continue;
+    const width=el.firstElementChild.scrollWidth;
+    if(width>el.clientWidth)el.style.fontSize=(el.clientWidth-2)/width+'em';
+  }
+  for(const el of stage.querySelectorAll('p .katex,.subject .katex')){
+    el.style.fontSize='';
+    const w=el.parentElement.clientWidth;
+    if(w&&el.offsetWidth>w)el.style.fontSize=(w-2)/el.offsetWidth*parseFloat(getComputedStyle(el).fontSize)+'px';
+  }
+}
+function go(i,n=0,immediate=false){
+  const old=index,prev=step;
+  index=Math.max(0,Math.min(pages.length-1,i));step=Math.max(0,Math.min(n,count(index)-1));
+  if(stop){stop();stop=null}
+  const p=pages[index],id=p[0];
+  settings(false);
+  $('overview').disabled=count(index)===1;
+  book.className=id==='manual'?'tail':id==='cover'||id==='tail'?id:'';
+  stage.dataset.id=id;
+  stage.innerHTML=lesson(p);
+  if(id==='cover')stop=window.PidFront.mount(stage.querySelector('.seal'),en);
+  if(id==='tail')stop=window.PIDFinale.draw(stage.querySelector('canvas'));
+  const k=sections.findLastIndex(g=>g[0]<=index);
+  [...nav.children].forEach((b,i)=>{if(i===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const folio=$('folio'),num=folio.querySelector('span');
+  num.textContent=index+1;folio.classList.toggle('double',index>=9);
+  folio.querySelector('.folio-progress').style.strokeDashoffset=239*(1-(index+1)/pages.length);
+  $('live').textContent=title(p)+' · '+(step+1)+' / '+count(index);
+  const h=href(index,step);
+  if(location.hash!==h)history.replaceState(null,'',h);
+  fit();
+  if(!immediate&&old===index&&step>prev&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const card=stage.querySelector('[data-reveal="'+step+'"]');
+    card?.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:290});
+    if(card&&card.getBoundingClientRect().bottom>innerHeight&&matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches)card.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  if(old!==index||step===0&&prev)scrollTo(0,0);
+}
+function move(d){
+  if(d===1){if(step+1<count(index))go(index,step+1);else if(index+1<pages.length)go(index+1)}
+  else if(step>0)go(index,step-1);
+  else if(index)go(index-1,99);
+}
+function readHash(){
+  const [raw,k]=location.hash.slice(1).split('/');
+  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","presentation":"free","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"combine-parts","primes":"torsion","crt":"torsion","layers":"unique","residues":"unique-factors","example":"basis","minimal":"basis","kernels":"uniqueness","return":"structure","field":"operator","matrix":"split"};
+  const id=redirect[raw]||raw;
+  go(Math.max(0,pages.findIndex(p=>p[0]===id)),(raw===id||raw==="action")?parseInt(k,10)||0:0,true);
+}
+function invoke(e){
+  const b=e.target.closest('button');
+  if(!b||b.disabled)return;
+  const {pos,step:n,key,value}=b.dataset;
+  if(pos!==undefined){if(dialog.open)dialog.close();go(+pos);return}
+  if(n!==undefined){go(index,+n);return}
+  if(key){
+    opts[key]=+value;if(key==='size')opts.col=Math.min(opts.col,+value);
+    stage.querySelector('.viz').innerHTML=scene();fit();
+    if(!e.detail)stage.querySelector('[data-key="'+key+'"][data-value="'+value+'"]')?.focus();
+    return;
+  }
+  switch(b.id){
+    case 'list': showMenu();break;
+    case 'close': dialog.close();break;
+    case 'prefs':settings($('settings').hidden);break;
+    case 'overview':go(index,99);break;
+    case 'language':{
+      en=!en;try{localStorage.setItem(storageKey,en?'en':'zh')}catch{}
+      const url=new URL(location.href);url.searchParams.set('lang',en?'en':'zh');history.replaceState(null,'',url);
+      controls();go(index,step,true);break;
+    }
+    case 'full':if(e.detail)(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});break;
+  }
+}
+document.addEventListener('click',e=>{
+  if(!$('settings').hidden&&!e.target.closest('#settings,#prefs')){settings(false);return}
+  if(e.target.closest('button')){invoke(e);return}
+  if(dialog.open||e.target.closest('input,label,a,#settings,.choices')||getSelection()?.toString())return;
+  if(e.target.closest('#folio')){move(e.clientX<$('folio').getBoundingClientRect().right-$('folio').getBoundingClientRect().height*.5?-1:1);return}
+  if(stage.contains(e.target)&&$('clicknext').checked)move(1);
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||dialog.open)return;
+  if(e.key==='Escape'){settings(false);return}
+  if(e.target.closest('input,select,textarea')||e.target.closest('button')&&['Enter',' '].includes(e.key))return;
+  if(['PageDown','ArrowDown','ArrowRight',' ','Enter'].includes(e.key))move(1);
+  else if(['PageUp','ArrowLeft','ArrowUp','Backspace'].includes(e.key))move(-1);
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(pages.length-1);
+  else if(e.key.toLowerCase()==='m')showMenu();else return;
+  e.preventDefault();
+});
+let finger;
+stage.addEventListener('touchstart',e=>{finger=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!finger)return;
+  const a=e.changedTouches[0],dx=a.clientX-finger.clientX,dy=a.clientY-finger.clientY;finger=null;
+  if(Math.abs(dx)>Math.max(60,Math.abs(dy)*1.7))move(dx>0?-1:1);
+},{passive:true});
+window.go=go;
+addEventListener('hashchange',readHash);addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',setFull);
+document.fonts.addEventListener('loadingdone',fit);
+controls();readHash();document.fonts.ready.then(fit);window.CourseHealth?.appReady?.();
+})();
