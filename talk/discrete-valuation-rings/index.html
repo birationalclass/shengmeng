@@ -1097,13 +1097,10 @@ html[lang=en] .front .course{letter-spacing:.06em}
 /* Four consecutive pages form a single proof. */
 .localization-step{margin-left:auto;display:flex;align-items:center;gap:.75em;font:500 calc(1.29 * var(--u))/1.3 var(--ui);color:#526780;white-space:nowrap;padding-right:1em}
 .localization-step b{color:#865119;letter-spacing:.035em;border-left:1px solid #bfac8e;padding-left:.75em;font-weight:600;font-variant-numeric:tabular-nums}
-#page[data-id=separation] .coeff-band,#page[data-id=separation] .coeff-stop,#page[data-id=separation] .coeff-pair{transform-origin:0 0;transition:transform .56s var(--ease)}
-#page[data-id=separation] .board .formula{font-weight:500}
-#page[data-id=separation] .board .options{margin-bottom:.12em}
 @media(min-width:761px) and (min-aspect-ratio:1001/1000){
  html[lang=en] #stage #chapters{gap:1.16vw}
  html[lang=en] #stage #chapters button{font-size:.9em}
- #page:is([data-id=separation],[data-id=order]) .columns{grid-template-columns:minmax(0,1.39fr) minmax(0,1fr)}
+ #page[data-id=order] .columns{grid-template-columns:minmax(0,1.39fr) minmax(0,1fr)}
  #page[data-id=order] .statement p{line-height:1.38}
 }
 @media(max-width:760px),(max-aspect-ratio:1/1){
@@ -1117,7 +1114,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
  html[lang=en] #stage #chapters button{font-size:clamp(10px,2.94vw,15px);flex:1 1 auto;min-width:0}
  html[lang=en] #stage #chapters button:nth-child(3){flex:auto}
 }
-@media(prefers-reduced-motion:reduce){#page[data-id=separation] .board g{transition:none}}
+
 
 
 </style>
@@ -1313,6 +1310,81 @@ html[lang=en] .front .course{letter-spacing:.06em}
 }
 
 </style>
+<style>
+/* Proof rows never change position when the next implication is revealed. */
+#page.guided .stack .statement.future{
+ visibility:visible!important;opacity:.30!important;
+}
+@media(max-aspect-ratio:1/1),(max-width:760px){#page.guided .stack .statement.future{display:block}}
+#page.guided .dvr-side>.stack:has(>.future){display:flex}
+/* Crossfade the panel and its pending rows together. Their opacities
+   multiply, so the rows fade down faster as the panel brightens. */
+#page.guided .statement[data-reveal]{transition:opacity .84s linear}
+#page.guided .statement.future [data-part]{transition:opacity .84s cubic-bezier(.57,.16,.83,.39)}
+#page.guided .statement [data-part]{position:relative;transition:opacity .8s var(--ease)}
+#page.guided .statement [data-part].waiting{opacity:.28;user-select:none;pointer-events:none;transition:opacity .84s cubic-bezier(.17,.61,.43,.84)}
+#page.guided .statement [data-part]::before{
+ content:'';pointer-events:none;position:absolute;inset:6% auto 6% -.47em;width:.085em;min-width:1.5px;
+ border-radius:1em;background:linear-gradient(#e0b05e80,#aa630a 54%,#d49c45a6);
+ opacity:0;transform-origin:50% 0;transform:scaleY(.4);
+ transition:opacity .43s ease,transform .62s var(--ease);
+}
+#page.guided .statement .present-line::before{opacity:.94;transform:scaleY(1)}
+#page.guided .statement .present-line+.present-line::before{top:-.32em}
+#page.guided .statement.in-proof>.groove i{background:#b37621;box-shadow:0 0 0 2px #e4bc7938}
+#page.guided .statement .cue-eq .katex [style*="color"]{transition:color .85s var(--ease)}
+#page.guided .statement .waiting .katex [style*="color"],
+#page.guided .statement.future .katex [style*="color"]{color:inherit!important}
+
+/* Nakayama: collect the R factors, then attach each coefficient label at its own baseline. */
+#page .nk-reason{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;column-gap:.36em}
+#page .nk-reason .nk-identity{position:relative;margin-left:auto;margin-right:.55em;padding:0 .25em;
+ opacity:.25;transition:opacity .66s ease}
+#page .nk-reason .nk-identity::after{
+ content:'';position:absolute;inset:auto 0 .03em;height:1.5px;
+ background:linear-gradient(90deg,transparent,#c18938 26%,#1d857b 80%,transparent);
+ transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)
+}
+#page .combined .nk-reason .nk-identity{opacity:1}
+#page .combined .nk-identity::after{transform:scaleX(1)}
+#page .nk-line{display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap;line-height:1.3}
+#page .nk-term{display:inline-flex;align-items:baseline}
+#page .nk-m,#page .nk-r{display:inline-block;position:relative}
+#page .nk-m{color:#106b69;z-index:1}
+#page .nk-r{color:#99530c;max-width:1.12em;opacity:1;transition:max-width .86s var(--ease),opacity .65s ease,transform .86s var(--ease)}
+#page .combined .nk-r{max-width:0;opacity:0;transform:translateX(-.38em) scale(.7);transition-delay:.48s,.52s,.48s}
+#page .combined .nk-term+.katex+.nk-term .nk-r{transition-delay:.68s,.72s,.68s}
+#page .combined .nk-m{animation:absorb-r 1.38s ease-out both}
+#page .combined .nk-term+.katex+.nk-term .nk-m{animation-delay:.17s}
+@keyframes absorb-r{0%,100%{transform:none}56%{color:#ad6308;transform:scale(1.18)}}
+#page .nk-expand>.nk-line>.katex:first-child,#page .nk-coeff>.nk-line>.katex:first-child{margin-right:.26em}
+#page .nk-factor{display:inline-block;position:relative}
+#page .nk-first{color:#106b69;--lag:.24s}
+#page .nk-index{color:#285891;--lag:.52s}
+#page .nk-last{color:#99530c;--lag:.8s}
+#page .nk-coeff .nk-line{padding-bottom:1.85em}
+#page .nk-tag{
+ position:absolute;left:50%;top:calc(100% + .64em);font-size:.79em;line-height:1.1;white-space:nowrap;
+ opacity:.35;transform:translate(-50%,-.13em);transition:opacity .55s,transform .7s var(--ease)
+}
+#page .nk-tag::before{
+ content:'';position:absolute;left:50%;top:-.67em;height:.58em;width:1.3px;background:currentColor;
+ transform-origin:top;transform:scaleY(.1);opacity:.7;transition:transform .49s var(--ease)
+}
+#page .labelled .nk-tag{opacity:1;transform:translate(-50%,0);transition-delay:var(--lag)}
+#page .labelled .nk-tag::before{transform:scaleY(1);transition-delay:calc(var(--lag) - .23s)}
+@media (prefers-reduced-motion:reduce),print{
+ #page.guided :is(.statement,[data-part],.nk-m,.nk-r,.nk-tag,.nk-identity),
+ #page.guided :is([data-part],.nk-tag)::before,#page.guided .nk-identity::after{
+  animation:none!important;transition:none!important
+ }
+}
+@media print{
+ #page.guided .statement [data-part]::before{display:none}
+}
+
+
+</style>
 <script>
 (() => {
   const requested = new URLSearchParams(location.search).get('lang');
@@ -1425,7 +1497,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
     document.getElementById('mode-title').textContent = en ? 'Choose a viewing mode' : '选择显示模式';
     choices.setAttribute('aria-label', en ? 'Viewing mode' : '显示模式');
     const labels = {
-      classroom: en ? ['Classroom mode', 'Larger text and formulas'] : ['课堂模式', '放大正文与公式'],
+      classroom: en ? ['Classroom mode', 'Large type · step-by-step proofs'] : ['课堂模式', '大字投影 · 逐步讲解证明'],
       reading: en ? ['Reading mode', 'Standard text size'] : ['阅读模式', '使用标准字号']
     };
     for (const [mode, [title, detail]] of Object.entries(labels)) {
@@ -1446,6 +1518,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
       pref.setAttribute('aria-expanded', 'false');
       pref.focus({preventScroll:true});
     }
+    window.syncLessonMode?.();
     window.syncFit?.();
     window.dispatchEvent(new Event('resize'));
   }
@@ -3270,48 +3343,6 @@ window.ValFigure=(node,id,quiet,caption='')=>{
      eq(320,505,'y=t'+(n===2?'':'^'+(n-1))+',\\quad z=y/x=1/t,\\quad z\\mathfrak m=R',26,rust,619):''));
   }
   let j=1;tabs(i=>{j=i;set(j)});change=()=>set(j);
- }
-
- if(id==='separation'){
-  // Membership in t^n R forces precisely the first n coefficients to vanish.
-  const X=i=>134+82*i, teal='#146b63', copper='#a3521b';
-  const defs='<defs><radialGradient id="coeff-bead" cx=".32" cy=".23" r=".78">'+
-   '<stop stop-color="#749eba"/><stop offset=".46" stop-color="#315d83"/><stop offset=".94" stop-color="#183d5c"/><stop offset="1" stop-color="#6d91a6"/></radialGradient>'+
-   '<linearGradient id="coeff-band"><stop stop-color="#2a837d" stop-opacity=".04"/><stop offset="1" stop-color="#2a837d" stop-opacity=".17"/></linearGradient></defs>';
-  const lead=group('<rect x="0" y="0" width="82" height="54" rx="10" fill="url(#coeff-band)"/>','class="coeff-band"')+
-   group('<rect x="0" y="0" width="82" height="54" rx="10" fill="url(#coeff-band)"/>','class="coeff-band"')+
-   group('<rect x="-32" y="-27" width="64" height="54" rx="9" stroke="#ba7830" stroke-width="1.6" fill="#f9e9ce"/>','class="coeff-stop"');
-  const labels=seq(6,i=>eq(X(i),160,i===0?'1':i===1?'t':'t^'+i,29,dim,76,55))+
-   line(40,195,603,195,rule,1.4)+eq(49,238,'f',31,ink,84)+eq(605,238,r`\cdots`,28,dim,55);
-  const zeros=seq(6,i=>eq(X(i),238,'0',29,dim,60,50));
-  const pair=group(seq(2,i=>circle(i*82,0,24,'url(#coeff-bead)','#d7e1e8',1.5)+
-   path('M'+(i*82-16)+' -10 q8 -11 21 -9','#ffffff99',1.6)+txt(i*82,0,'1',26,'#fff')),'class="coeff-pair"');
-  render(defs+eq(320,35,r`R=k[[t]],\qquad\pi=t`,31,ink,582,62)+labels+zeros+pair+put('')+
-   reveal(1,lead+group('','class="coeff-ideals"')+line(49,485,591,485,rule)+
-    txt(320,513,lang('星号处的系数可以任取。','A star denotes an arbitrary coefficient.'),23,dim))+
-   reveal(2,group('','class="coeff-result"')),
-   lang('形式幂级数的前几项系数与主理想幂的关系','Membership in a power of (t) depends on the leading zero coefficients.'),
-   options(['d=1','d=2','d=3'],lang('首个非零项的次数','First nonzero degree')),'',541);
-  let degree=2;
-  const power=i=>i===1?'t':'t^'+i;
-  function highlight(j){
-   select(j);degree=j+1;
-   const d=degree;
-   find('.coeff-pair').style.transform='translate('+X(d)+'px,238px)';
-   node.querySelectorAll('.coeff-band').forEach((el,i)=>{
-    el.style.transform='translate(93px,'+(285+i*66)+'px) scaleX('+d+')';
-   });
-   find('.coeff-stop').style.transform='translate('+X(d)+'px,378px)';
-   replace('variable',eq(320,97,'f='+power(d)+'(1+t)='+power(d)+'+'+power(d+1),32,ink,606,68));
-   replace('coeff-ideals',[d,d+1].map((n,i)=>{
-     const y=312+66*i;
-     return eq(51,y,power(n)+'R',26,ink,96,59)+seq(6,k=>eq(X(k),y,
-      k<n?'0':r`\ast`,29,k===d&&i?copper:k<n?teal:'#8b99a8',62,53))+
-      eq(605,y,r`\cdots`,27,dim,55);
-    }).join(''));
-   replace('coeff-result',eq(320,450,'f\\in '+power(d)+'R,\\qquad f\\notin '+power(d+1)+'R.',31,copper,625,66));
-  }
-  tabs(highlight);change=()=>highlight(degree-1);
  }
 
  if(id==='intersection'){
@@ -5774,6 +5805,241 @@ window.RingAtlas=(host,origin,animate)=>{
 
 </script>
 <script>
+// Projector-only annotations. Keys are the slide id, reveal number and
+// zero-based body index. A bilingual pair is ordered [Chinese, English].
+(()=>{
+'use strict';
+const r=String.raw;
+const division=or=>r`\frac{a}{\textcolor{#106b69}{b}}\in R\quad\text{${or}}\quad\frac{b}{\textcolor{#285891}{a}}\in R.`;
+const inverse=end=>r`\xRightarrow{\ \div\, x^{n-1}\ }\quad \textcolor{#99530c}{x}=-\sum_{i=0}^{n-1}a_i(\textcolor{#106b69}{x^{-1}})^{n-1-i}\in R,\ \text{${end}}.`;
+window.ValProofCues={
+ noetherian:{
+  2:{
+   1:r`\textcolor{#99530c}{a_{n+1}}\in I\setminus\textcolor{#106b69}{(a_1,\ldots,a_n)}.`,
+   3:r`\textcolor{#106b69}{(a_1,\ldots,a_n)}\subsetneq(a_1,\ldots,a_n,\textcolor{#99530c}{a_{n+1}})\subsetneq\cdots`
+  }
+ },
+ separation:{
+  1:{1:r`\textcolor{#106b69}{\pi} y=x\in\textcolor{#106b69}{\pi}\cdot\pi^n R\ \xRightarrow{\div\,\pi}\ y\in\textcolor{#99530c}{\pi^n R}.`},
+  2:{1:r`\textcolor{#106b69}{I}\subseteq\pi I\subseteq\textcolor{#99530c}{\mathfrak m I}\subseteq\textcolor{#106b69}{I}.`}
+ },
+ definition:{
+  2:{1:[division('或'),division('or')]},
+  3:{1:r`\begin{aligned}\textcolor{#106b69}{b}\mid a&\ \Longrightarrow\ x=a/\textcolor{#106b69}{b}\in R,\\ \textcolor{#285891}{a}\mid b&\ \Longrightarrow\ x^{-1}=b/\textcolor{#285891}{a}\in R.\end{aligned}`}
+ },
+ local:{
+  2:{
+   1:r`\textcolor{#99530c}{x^n}+\sum_{i=0}^{n-1}a_i x^i=0\quad(a_i\in R)`,
+   2:[inverse('矛盾'),inverse('a contradiction')]
+  }
+ },
+ rules:{
+  3:{1:r`v(x)\ge\min\{\textcolor{#99530c}{v(x+y)},\underbrace{\textcolor{#106b69}{v(y)}}_{>v(x)}\}.`}
+ },
+ triangle:{
+  1:{
+   1:r`|x_i-y_i|\le\max\{\textcolor{#106b69}{|x_i-z_i|},\textcolor{#285891}{|z_i-y_i|}\}.`,
+   3:r`d(A,B)\le\max\{\textcolor{#106b69}{d(A,C)},\textcolor{#285891}{d(C,B)}\}.`
+  },
+  2:{1:r`\textcolor{#99530c}{c}\le\max\{\textcolor{#285891}{a},\textcolor{#106b69}{b}\}=\textcolor{#106b69}{b}\le\textcolor{#99530c}{c}.`}
+ },
+ unique:{
+  1:{1:r`\begin{aligned}v(a)\ge v(b)&\ \Rightarrow\ a/b\in R,\ \textcolor{#99530c}{r=0},\\ v(a)<v(b)&\ \Rightarrow\ a=0\cdot b+r,\ \textcolor{#99530c}{r=a}.\end{aligned}`},
+  2:{2:r`x=\pi^{\textcolor{#99530c}{r}}\textcolor{#106b69}{u}\quad\xmapsto{\ \ v\ \ }\quad\textcolor{#99530c}{r}\in\mathbb Z,\quad \textcolor{#106b69}{u}\in R^\times.`}
+ },
+ height:{
+  1:{1:r`\frac a{\textcolor{#106b69}{s}}\in J\ \xLeftrightarrow{\times\,s/1}\ \frac a1\in J\iff a\in\textcolor{#99530c}{I}.`},
+  2:{
+   2:r`x^n+\sum_{i=0}^{n-1}\textcolor{#106b69}{c_i}x^i=0,\qquad \textcolor{#106b69}{c_i}\in R.`,
+   4:r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i-1}(\textcolor{#99530c}{s}\textcolor{#106b69}{c_i})}_{\in A}(sx)^i=0.`
+  }
+ },
+ multiplier:{
+  2:{3:r`\textcolor{#106b69}{y}\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\div\,x}\ \underbrace{\textcolor{#106b69}{y}/x}_{\textcolor{#99530c}{z}}\,\mathfrak m\subseteq R.`}
+ },
+ determinant:{
+  1:{1:r`za_i=\sum_j \textcolor{#106b69}{c_{ij}}a_j\ \Longrightarrow\ z\mathbf a=\textcolor{#106b69}{C}\mathbf a.`},
+  2:{0:r`(zI-\textcolor{#106b69}{C})\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \textcolor{#99530c}{\det(zI-C)}=0.`}
+ },
+ order:{
+  1:{1:r`b=\pi^n\textcolor{#106b69}{u},\qquad\textcolor{#106b69}{u}\notin(\pi)\ \Longrightarrow\ \textcolor{#106b69}{u}\in R^\times.`},
+  2:{1:r`x+y=\pi^{\textcolor{#99530c}{r}}\underbrace{(u+\pi^{\textcolor{#106b69}{s-r}}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge\textcolor{#99530c}{r}=\min\{r,s\}.`}
+ },
+ ideal:{
+  1:{2:r`1=pr\ (r\in R)\ \Longrightarrow\ r=\textcolor{#99530c}{\frac1p}\in R\cap\mathbb Q=\textcolor{#106b69}{\mathbb Z},`},
+  2:{
+   1:r`\iota^{-1}(P)=\{n\in\mathbb Z:n\in P\}=\textcolor{#99530c}{P\cap\mathbb Z}.`,
+   3:r`\textcolor{#106b69}{p\mathbb Z}\subseteq\textcolor{#99530c}{P\cap\mathbb Z}\subsetneq\mathbb Z.`
+  }
+ },
+ integers:{
+  1:{3:r`f(T)=Tg(T)+\textcolor{#106b69}{c_0}\in\mathbb Z[T].`},
+  2:{2:r`R/\textcolor{#106b69}{c_0R}\twoheadrightarrow R/\textcolor{#99530c}{\mathfrak q},\qquad b+\textcolor{#106b69}{c_0R}\longmapsto b+\textcolor{#99530c}{\mathfrak q}.`}
+ },
+ powers:{
+  1:{2:r`\frac a1=\frac b{\textcolor{#106b69}{s}},\qquad b\in P^j,\quad \textcolor{#106b69}{s}\notin P.`},
+  2:{1:r`\underbrace{\textcolor{#106b69}{s}t}_{1-u}(1+u+\cdots+u^{j-1})=1-\textcolor{#99530c}{u^j}.`}
+ },
+ sum:{
+  1:{
+   0:r`3v(\alpha)=v(2)=\textcolor{#106b69}{1},\qquad 3v(\beta)=v(3)=\textcolor{#285891}{0}.`,
+   1:r`v(s)=\min\{\textcolor{#106b69}{\tfrac13},\textcolor{#285891}{0}\}=\textcolor{#285891}{0}.`
+  },
+  2:{0:r`v(\alpha\beta)=\textcolor{#106b69}{\tfrac13}+\textcolor{#285891}{0}=\textcolor{#99530c}{\tfrac13}\notin\mathbb Z.`}
+ },
+ product:{
+  1:{
+   1:r`s^3=\underbrace{\alpha^3+\beta^3}_{\textcolor{#106b69}{5}}+3\textcolor{#99530c}{\alpha\beta}\,s.`,
+   3:r`\textcolor{#99530c}{\alpha\beta}=\frac{s^3-\textcolor{#106b69}{5}}{3s}.`
+  }
+ },
+ roots:{
+  1:{0:r`\alpha^3=\textcolor{#106b69}{2}(\alpha+1),\quad\beta^3=\textcolor{#285891}{4}(\beta+1).`},
+  2:{0:r`\begin{aligned}3v(\alpha)&=\textcolor{#106b69}{1}+v(\alpha+1)\ge\textcolor{#106b69}{1},\\3v(\beta)&=\textcolor{#285891}{2}+v(\beta+1)\ge\textcolor{#285891}{2}.\end{aligned}`}
+ },
+ finish:{
+  0:{1:r`v(\alpha+1)=v(\beta+1)=\textcolor{#99530c}{0}.`},
+  1:{
+   0:r`3v(\alpha)=\textcolor{#106b69}{1}+\textcolor{#99530c}{0},\qquad 3v(\beta)=\textcolor{#285891}{2}+\textcolor{#99530c}{0}.`,
+   1:r`v(\alpha)=\textcolor{#106b69}{\tfrac13},\qquad v(\beta)=\textcolor{#285891}{\tfrac23}.`
+  }
+ },
+ seventeen:{
+  1:{1:r`17v(x)=1+\underbrace{v(x+1)}_{\ge0}\ge1.`},
+  2:{1:r`v(s)=\min\left\{\textcolor{#99530c}{\frac2{17}},\frac3{17},\frac4{17}\right\}=\textcolor{#99530c}{\frac2{17}}.`}
+ }
+};
+})();
+
+</script>
+<script>
+// A chapter link still addresses the original card. Inside each card the
+// digits group consecutive rows into stops, one per instructor advance.
+(()=>{
+'use strict';
+const plans={
+ noetherian:{1:'001',2:'0011'},
+ nakayama:{1:'001133',2:'0012'},
+ separation:{1:'012',2:'001'},
+ definition:{2:'001',3:'011'},
+ local:{1:'001',2:'001'},
+ rules:{3:'001'},
+ triangle:{1:'0011',2:'011'},
+ dvr:{1:'001223'},
+ unique:{1:'012',2:'0112'},
+ height:{1:'00122',2:'011223'},
+ multiplier:{1:'01',2:'0123'},
+ determinant:{1:'011',2:'012'},
+ order:{1:'012',2:'012'},
+ ideal:{1:'0011',2:'00112'},
+ integers:{1:'00112',2:'01122'},
+ powers:{1:'0112',2:'0122'},
+ extension:{0:'0011'},
+ sum:{1:'01',2:'01'},
+ product:{1:'0011',2:'001'},
+ roots:{1:'01'},
+ finish:{0:'01',1:'01'},
+ seventeen:{1:'012',2:'012'}
+};
+const active=()=>document.documentElement.dataset.mode==='classroom';
+function timeline(s){
+ const out=[];
+ for(const c of s.cards){
+  const k=s.frames.findIndex(n=>n>=c.n);
+  const rows=plans[s.id]?.[c.n];
+  if(rows && rows.length!==c.body.length)throw Error('Check proof rows '+s.id+' '+c.n);
+  const end=rows?Number(rows.slice(-1)):0;
+  for(let stage=0;stage<=end;stage++){
+   // Keep the previous figure until the corresponding computation has arrived.
+   const hold=(s.id==='sum'&&c.n===1&&stage===0)||
+     (s.id==='triangle'&&c.n===2&&stage===0)||(s.id==='seventeen'&&c.n===2&&stage===0);
+   out.push({k,through:c.n,stage,end,draw:hold?Math.max(0,c.n-1):c.n});
+  }
+ }
+ if(!out.length)out.push({k:0,through:0,stage:0,end:0,draw:0});
+ return out;
+}
+// In a classic link, 0 means slide entry, /1 etc. mean the completed card.
+// The third path segment records partial progress and survives refresh.
+function find(s,k,index){
+ if(!active())return k;
+ if(s.lecture[index]?.k===k)return index;
+ return k===0?0:s.lecture.findLastIndex(b=>b.k===k);
+}
+const at=(s,i)=>active()?s.lecture[i]:{k:i,through:s.frames[i],draw:s.frames[i],stage:0,end:0};
+const size=s=>active()?s.lecture.length:s.frames.length;
+const r=String.raw;
+function nakayama(n,i,tex,rich){
+ const en=window.VAL_EN;
+ const math=t=>tex(t,false);
+ if(n===1){
+  if(i===0)return '<p>'+rich(en?r`Suppose $M\ne 0$. Choose a generating set of minimum size.`:r`反设 $M\ne0$。取个数最少的一组生成元。`)+'</p>';
+  if(i===1)return '<div class="eq">'+tex(r`M=\textcolor{#99530c}{R}e_1+\cdots+\textcolor{#99530c}{R}e_r,\qquad r\ge1.`,true)+'</div>';
+  if(i===2)return '<p class="nk-reason">'+rich(en?r`Since $M=\mathfrak m M$,`:r`由 $M=\mathfrak mM$，得`)+
+   '<span class="nk-identity">'+math(r`\textcolor{#106b69}{\mathfrak m}\textcolor{#99530c}{R}=\textcolor{#106b69}{\mathfrak m}`)+'</span></p>';
+  if(i===3){
+   const term=j=>'<span class="nk-term"><span class="nk-m">'+math(r`\mathfrak m`)+'</span><span class="nk-r">'+math('R')+'</span>'+math('e_'+j)+'</span>';
+   return '<div class="eq nk-expand"><span class="nk-line">'+math(r`e_r\in\mathfrak mM=`)+term(1)+math(r`{}+\cdots+{}`)+term('r')+math('.')+'</span></div>';
+  }
+  if(i===4)return '<p>'+rich(en?r`Thus $e_r$ is a linear combination with coefficients in $\mathfrak m$.`:r`因此可取系数 $a_1,\ldots,a_r\in\mathfrak m$，使`)+'</p>';
+  if(i===5){
+   const coefficient=(j,color)=>'<span class="nk-factor '+color+'">'+math('a_'+j)+
+     '<span class="nk-tag">'+math('a_'+j+r`\in\mathfrak m`)+'</span></span>'+math('e_'+j);
+   const dots=math(r`{}+\cdots+{}`);
+   return '<div class="eq nk-coeff"><span class="nk-line">'+math('e_r=')+
+    coefficient('1','nk-first')+dots+coefficient('i','nk-index')+dots+coefficient('r','nk-last')+math('.')+'</span></div>';
+  }
+ }
+ if(n===2){
+  if(i===0)return '<p>'+rich(en?r`Move $\textcolor{#99530c}{a_r}e_r$ to the left.`:r`把 $\textcolor{#99530c}{a_r}e_r$ 移到左边，得`)+'</p>';
+  if(i===1)return '<div class="eq">'+tex(r`(1-\textcolor{#99530c}{a_r})e_r=\sum_{i=1}^{r-1}\textcolor{#285891}{a_i}e_i.`,true)+'</div>';
+  if(i===2)return '<p>'+rich(en?r`Since $\textcolor{#99530c}{a_r}\in\mathfrak m$, we have $1-a_r\notin\mathfrak m$. Thus $1-a_r$ is a unit in the local ring $R$.`:r`因 $\textcolor{#99530c}{a_r}\in\mathfrak m$，故 $1-a_r\notin\mathfrak m$。局部环中极大理想外的元素都是单位。`)+'</p>';
+  if(i===3)return '<div class="eq">'+tex(r`e_r=\textcolor{#106b69}{(1-a_r)^{-1}}\sum_{i=1}^{r-1}a_ie_i.`,true)+'</div>'+
+    '<p>'+(en?rich(r`We can omit $e_r$, contradicting minimality.`):rich(r`于是可去掉 $e_r$，与生成元个数最少矛盾。`))+'</p>';
+ }
+}
+function row(id,c,i,tex,rich){
+ if(!active())return;
+ if(id==='nakayama')return nakayama(c.n,i,tex,rich);
+ const formula=window.ValProofCues?.[id]?.[c.n]?.[i];
+ if(formula)return '<div class="eq cue-eq">'+tex(Array.isArray(formula)?formula[+!!window.VAL_EN]:formula,true)+'</div>';
+}
+function decorate(id,c,i,html){
+ const rows=active()&&plans[id]?.[c.n];
+ return rows?html.replace(/<(div|p)(?=[ >])/g,'<$1 data-part="'+rows[i]+'"'):html;
+}
+function present(page,b){
+ const current=active();
+ page.classList.toggle('guided',current);
+ if(!current)return;
+ for(const card of page.querySelectorAll('.statement[data-reveal]')){
+  const n=Number(card.dataset.reveal),now=n===b.through,ended=n<b.through;
+  const parts=Array.from(card.children).filter(e=>e.hasAttribute('data-part'));
+  if(!parts.length)continue;
+  card.classList.toggle('in-proof',now);
+  for(const el of parts){
+   const p=Number(el.dataset.part),waiting=now&&p>b.stage;
+   // Future cards are dimmed as a unit. The visible card dims only pending rows.
+   el.classList.toggle('waiting',waiting);
+   el.toggleAttribute('inert',waiting);
+   if(waiting)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden');
+   el.classList.toggle('present-line',now&&p===b.stage);
+  }
+  if(page.dataset.id==='nakayama'&&n===1){
+   const level=ended?9:now?b.stage:-1;
+   card.classList.toggle('combined',level>=2);
+   for(const factor of card.querySelectorAll('.nk-r'))factor.setAttribute('aria-hidden',String(level>=2));
+   card.classList.toggle('labelled',level>=3);
+   const rule=card.querySelector('.nk-identity');
+   if(rule)rule.setAttribute('aria-hidden',String(level<2));
+  }
+ }
+}
+window.ValLessonSteps={active,timeline,find,at,size,row,decorate,present};
+})();
+
+</script>
+<script>
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -5809,6 +6075,8 @@ const page=$('#page'),toc=$('#toc'),settings=$('#settings'),advance=$('#clicknex
 const mobile=matchMedia('(max-aspect-ratio:1/1),(max-width:760px)'),quiet=matchMedia('(prefers-reduced-motion: reduce)');
 const icons=['','M3 19h18M3 13h13M3 7h8M15 4l3 3-3 3M18 7H12','M2 19Q22 14 22 12Q22 10 2 5M9 2v20M2 12h21','M3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0M10 12a5 5 0 1 1 10 0a5 5 0 1 1-10 0','M3 20V5M3 20h18M3 16h6V11h5V6h7','M6 3h15v18H6zM3 7h6M3 12h6M3 17h6M12 12l2 2 4-5'];
 let pos=-1, step=-1, board=null,run=0,renderedEnglish;
+const steps=window.ValLessonSteps;
+let beat=0,drawn=-1,renderedMode;
 const tex=(s,displayMode=false)=>katex.renderToString(s,{displayMode,strict:false,throwOnError:true,output:'htmlAndMathml'});
 const escapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
 const escapeHTML=value=>String(value).replace(/[&<>"]/g,ch=>escapes[ch]);
@@ -5835,7 +6103,7 @@ function axiomList(rows){
 }
 const treePage=chineseSlides.findIndex(s=>s.id==='unique');
 const localizationSteps=['height','multiplier','determinant','order'];
-const proofPages=new Set(['noetherian','nakayama','definition','local','height','determinant','ideal','integers','powers','product']);
+const proofPages=new Set(['noetherian','nakayama','separation','definition','local','height','determinant','ideal','integers','powers','product']);
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
@@ -5988,6 +6256,7 @@ function openEquivalence(){
 for(const s of [...chineseSlides,...(englishSlides||[])]){
  s.frames=s.cards.flatMap((card,i)=>s.id!=='nakayama'&&card.type==='引理'&&s.cards[i+1]?.type==='证明'?[]:[card.n]);
  if(!s.frames.length)s.frames=[0];
+ s.lecture=steps.timeline(s);
 }
 function card({n,type,title,style,body,prompt}){
  if(style==='figcaption')return '<figcaption class="statement sub" data-reveal="'+n+'"><dfn class="new-term">'+rich(title)+'</dfn><span>'+rich(body[0])+'</span><span>'+rich(body[1])+'</span></figcaption>';
@@ -5995,7 +6264,12 @@ function card({n,type,title,style,body,prompt}){
  const design=type==='证明'?'glass':style==='blue'?'midnight':style==='gold'?'midnight gilt':'glass';
  const category=continuation?(window.VAL_EN?'Proof (cont.)':'续证'):(window.VAL_EN?types[type]||type:type);
  const cue=['引理','定理','命题','推论'].includes(type);
- const paragraphs=body.map(t=>Array.isArray(t)?axiomList(t):t.includes('$')?'<p>'+rich(t,cue)+'</p>':'<div class="eq">'+tex(t,true)+'</div>').join('');
+ const id=slides[pos].id;
+ const paragraphs=body.map((t,i)=>{
+  const html=steps.row(id,{n},i,tex,rich)||
+   (Array.isArray(t)?axiomList(t):t.includes('$')?'<p>'+rich(t,cue)+'</p>':'<div class="eq">'+tex(t,true)+'</div>');
+  return steps.decorate(id,{n},i,html);
+ }).join('');
  const joint=slides[pos].id==='local'&&n>0?'<span class="proof-link" aria-hidden="true"></span>':'';
  return '<section class="statement '+design+'" data-reveal="'+n+'">'+joint+'<div class="caption"><span class="typ">'+category+'</span><span class="subject">'+rich(title)+'</span></div><div class="groove"><i></i></div>'+paragraphs+'</section>'+
   (prompt?'<aside class="think" data-reveal="'+n+'"><strong>'+rich(prompt[0])+'</strong><span>'+rich(prompt[1])+'</span></aside>':'');
@@ -6096,7 +6370,7 @@ function switchLanguage(){
   history.replaceState(null,'',url);
  }catch{}
  updateLanguageUI();
- go(pos,step,true);
+ go(pos,step,true,beat);
  if(snapshot)board?.restore?.(snapshot);
  else if(option!=null)$('.board [data-i="'+option+'"]')?.click();
 }
@@ -6124,6 +6398,7 @@ function fit(){
  const grid=$('.columns'),stack=$('.stack');if(!grid)return;
  balanceProof(grid,stack);
  const eqs=$$('.eq .katex-display>.katex');
+ const lines=$$('.nk-line');
  const large=document.documentElement.dataset.mode==='classroom';
  function measure(font,air){
   grid.style.setProperty('--fit',font);grid.style.setProperty('--air',air);
@@ -6132,6 +6407,13 @@ function fit(){
    const box=t.closest('.eq');if(!box.clientWidth)continue;
    const natural=t.getBoundingClientRect().width;
    if(natural>box.clientWidth)t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*box.clientWidth/natural*.995)+'px';
+  }
+  for(const el of lines){
+   el.style.removeProperty('font-size');
+   // Reserve the expanded width even after the R factors have been absorbed.
+   const extra=Array.from(el.querySelectorAll('.nk-r')).reduce((dx,t)=>dx+t.firstElementChild.offsetWidth-t.offsetWidth,0);
+   const width=el.getBoundingClientRect().width+extra,box=el.parentElement.clientWidth;
+   if(width>box&&box>0)el.style.fontSize=(box/width*.988)+'em';
   }
   const fits=stack.offsetHeight<=grid.clientHeight-1&&
    (!$('.dvr-side')||$('.dvr-side .stack').offsetHeight<=grid.clientHeight*.61);
@@ -6151,22 +6433,29 @@ function fit(){
 }
 function dismiss(){settings.hidden=true;$('#prefs').setAttribute('aria-expanded','false')}
 function reveal(){
- const through=slides[pos].frames[step];
- board?.show(through);
+ const slide=slides[pos],b=steps.at(slide,beat),{through}=b;
+ page.dataset.beat=String(beat);
+ if(drawn!==b.draw){board?.show(b.draw);drawn=b.draw}
  for(const el of $$('[data-reveal]')){
-  const future=+el.dataset.reveal>through;
+  const future=+el.dataset.reveal>(el.closest('figure')?b.draw:through);
   el.classList.toggle('future',future); el.setAttribute('aria-hidden',String(future));
  }
- for(const b of $$('.ticks button'))b.setAttribute('aria-pressed',String(+b.dataset.k===step));
- $('#live').textContent=messages().announcement(pos+1,slides[pos].title,step+1);
+ steps.present(page,b);
+ for(const dot of $$('.ticks button')){
+  const k=+dot.dataset.k;
+  dot.setAttribute('aria-pressed',String(k===step));
+ }
+ $('#live').textContent=messages().announcement(pos+1,slides[pos].title,beat+1);
 }
-function go(i,k=0,immediate=false){
+function go(i,k=0,immediate=false,detail){
  i=Math.max(0,Math.min(slides.length-1,i));let s=slides[i];k=Math.min(Math.max(0,k),Math.max(0,s.frames.length-1));
  // During an interrupted fade pos can already refer to the next page.
  const changed=page.dataset.id!==s.id,old=pos,seq=++run;
- pos=i;step=k;dismiss();if(toc.open)toc.close();
+ if(i!==pos||k!==step)pausedLecture=undefined;
+ pos=i;step=k;beat=steps.find(s,k,detail);dismiss();if(toc.open)toc.close();
  if(equivalence.open)equivalence.close();
- const hash='#'+s.id+(step?'/'+step:'');
+ const partial=beat!==steps.find(s,k);
+ const hash='#'+s.id+(step||partial?'/'+step:'')+(partial?'/'+beat:'');
  if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
  for(const b of $$('#chapters button')){
   const destination=+b.dataset.pos;
@@ -6185,7 +6474,7 @@ function go(i,k=0,immediate=false){
   if(run!==seq)return;
   if(changed||immediate)ValFolio.finish();
   if(page.dataset.id!==s.id||renderedEnglish!==window.VAL_EN){
-   renderedEnglish=window.VAL_EN;
+   renderedEnglish=window.VAL_EN;renderedMode=steps.active();drawn=-1;
    const returning=s.id==='tail'&&transfer&&$('#folio').classList.contains('has-tree');
    const origin=(expand||returning)&&ValFolio.anchor();
    const departing=shrink&&ValFolio.depart(board);
@@ -6208,7 +6497,19 @@ function go(i,k=0,immediate=false){
     const enter=expand?$$('#page .stack,#page .heading,#page .options'):[page.firstElementChild];
     for(const el of enter)el.animate([{opacity:0},{opacity:1}],{duration:moving?410:245,delay:shrink?345:0,easing:'ease-out',fill:'backwards'});
    }
-  }else{reveal();if(mobile.matches||immediate||$('.dvr-side'))fit()}
+  }else{
+   if(renderedMode!==steps.active()){
+    renderedMode=steps.active();drawn=-1;
+    // Keep live diagrams, their controls and the current camera in place.
+    for(const el of $$('#page .stack .statement[data-reveal]')){
+     const c=s.cards.find(c=>c.n===Number(el.dataset.reveal));
+     if(!c)continue;
+     if(c.prompt)el.nextElementSibling?.matches('.think')&&el.nextElementSibling.remove();
+     el.outerHTML=card(c);
+    }
+   }
+   reveal();if(mobile.matches||immediate||(!steps.active()&&$('.dvr-side')))fit();
+  }
  };
  if(changed&&motion&&old!==0&&page.querySelector('.stack')){
   const anim=['.stack',shrink?'.board .options':'.board','.heading'].filter(cl=>$(cl)).map(cl=>$(cl).animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+(cl==='.heading'?0:cl==='.board'?14:-14)+'%)'}],{duration:176,easing:'ease-in',fill:'forwards'}));
@@ -6218,14 +6519,22 @@ function go(i,k=0,immediate=false){
  render();
 }
 function move(dir){
- const last=slides[pos].frames.length-1;
- if(dir>0){if(step<last)go(pos,step+1);else if(pos<slides.length-1)go(pos+1)}
- else if(step>0)go(pos,step-1);else if(pos>0)go(pos-1,99);
+ const s=slides[pos],next=beat+dir;
+ if(next>=0&&next<steps.size(s))go(pos,steps.at(s,next).k,false,next);
+ else if(dir>0&&pos<slides.length-1)go(pos+1);
+ else if(dir<0&&pos>0)go(pos-1,99);
 }
+let pausedLecture;
+window.syncLessonMode=()=>{
+ if(pos<0||renderedMode===steps.active())return;
+ if(renderedMode)pausedLecture={pos,step,beat};
+ const resume=pausedLecture?.pos===pos&&pausedLecture.step===step;
+ go(pos,step,true,resume?pausedLecture.beat:undefined);
+};
 function loadLocation(){
- const [name,k]=location.hash.slice(1).split('/');
+ const [name,k,part]=location.hash.slice(1).split('/');
  if(name==='absolute'&&k==='3'){go(slides.findIndex(s=>s.id==='triangle'),2,true);return}
- go(Math.max(0,slides.findIndex(s=>s.id===(name==='cusp'?'height':name))),parseInt(k)||0,true);
+ go(Math.max(0,slides.findIndex(s=>s.id===(name==='cusp'?'height':name))),parseInt(k)||0,true,part===undefined?undefined:Number(part));
 }
 document.addEventListener('pointerup',e=>{
  if(e.target.matches('input[type=range]'))e.target.blur();
