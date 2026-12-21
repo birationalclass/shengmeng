@@ -1117,7 +1117,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
 
 
 
-/* The single optional result needs neither a second column nor a step control. */
+/* Keep the definition and the extension theorem together on entry. */
 #page[data-id=padic] .ticks{display:none}
 #page[data-id=padic] .heading{justify-content:flex-start;flex-wrap:wrap}
 .optional-lesson{
@@ -1125,12 +1125,15 @@ html[lang=en] .front .course{letter-spacing:.06em}
  margin-left:.75em;padding:.07em 0 .07em 1.13em;border-left:1px solid #c3a36d
 }
 .optional-lesson b{color:#884502;font-weight:650}
-#page[data-id=padic] .eq{margin-block:.75em;color:#ffe0a0}
+#page[data-id=padic] .stack>.statement{grid-column:1/-1}
+#page[data-id=padic] .eq{margin-block:.38em}
+#page[data-id=padic] .glass .eq{color:#155c61}
+#page[data-id=padic] .midnight .eq{color:#ffe0a0}
 @media(min-width:761px) and (min-aspect-ratio:1001/1000){
  #page[data-id=padic] .columns{display:grid;grid-template-columns:minmax(0,1fr)}
  #page[data-id=padic] .stack{align-self:center;justify-self:center;width:min(89%,36em);margin-bottom:3vh}
- #page[data-id=padic] .stack .statement{padding:1.12em 1.45em 1.23em}
- #page[data-id=padic] .stack .groove{margin:.25em 0 .76em}
+ #page[data-id=padic] .stack .statement{padding:.64em 1.04em .68em}
+ #page[data-id=padic] .stack .groove{margin:.22em 0 .38em}
  html[data-mode=classroom] #page[data-id=padic] .columns{font-size:calc(1.12 * var(--lecture) * var(--fit,1))}
  html[data-mode=classroom] .optional-lesson{font-size:calc(1.81 * var(--u))}
 }
@@ -1594,8 +1597,8 @@ window.ValPadicPages=function(page,c,en){
  const add=(i,title,...cards)=>page('padic-'+i,4,'选讲',title,...cards);
  add(1,t('固定一个极大理想','Fixing a maximal ideal'),
   c(0,'blue','记号',t('全体代数整数构成的环','The ring of all algebraic integers'),
-   t(r`设 $p$ 为素数。在 $\mathbb C$ 中取 $\overline{\mathbb Q}$，记 $\mathcal A$ 为 $\mathbb Z$ 在 $\overline{\mathbb Q}$ 中的整闭包。`,
-     r`Fix a prime $p$ and take $\overline{\mathbb Q}\subset\mathbb C$. Let $\mathcal A$ be the integral closure of $\mathbb Z$ in $\overline{\mathbb Q}$.`),
+   t(r`固定素数 $p$。记 $\mathcal A$ 为 $\mathbb Z$ 在 $\overline{\mathbb Q}$ 中的整闭包。`,
+     r`Fix a prime $p$. Let $\mathcal A$ be the integral closure of $\mathbb Z$ in $\overline{\mathbb Q}$.`),
    t(r`对每个数域 $K\subset\overline{\mathbb Q}$，其整数环为 $\mathcal O_K=\mathcal A\cap K$。`,
      r`Each number field $K\subset\overline{\mathbb Q}$ has ring of integers $\mathcal O_K=\mathcal A\cap K$.`)),
   c(1,'','证明',t(r`选取含 $p$ 的极大理想`,r`A maximal ideal containing $p$`),
@@ -1986,7 +1989,10 @@ page('extension',4,'22:00','代数数的赋值',
   r`由 $P\cap\mathbb Z=p\mathbb Z$，若 $p\nmid m$，则 $m\notin P$，故 $v_P(m)=0$。于是`,
   r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`));
 page('padic',4,'23:10',r`$p$ 进赋值的延拓`,
- c(0,'blue','定理',r`从有理数域到代数闭包`,
+ {...c(0,'','定义',r`有理数域的代数闭包`,
+  r`若复数 $z$ 是某个非零有理系数多项式的根，则称 $z$ 为**代数数**。全体代数数构成的域称为 $\mathbb Q$ 在 $\mathbb C$ 中的**代数闭包**，记作`,
+  r`\overline{\mathbb Q}=\bigl\{z\in\mathbb C\mid \exists\,0\ne f\in\mathbb Q[T],\ f(z)=0\bigr\}.`),withNext:true},
+ c(1,'blue','定理',r`从有理数域到代数闭包`,
   r`设 $p$ 为素数。则 $\mathbb Q$ 上的 $p$ 进赋值 $v_p$ 可延拓到 $\overline{\mathbb Q}$，即存在赋值`,
   r`v\colon\overline{\mathbb Q}^{\,\times}\longrightarrow\mathbb Q,\qquad \left.v\right|_{\mathbb Q^\times}=v_p.`,
   r`这样的延拓 $v$ 不一定唯一。`));
@@ -2316,7 +2322,10 @@ page('extension',4,'22:00',r`Valuations of algebraic numbers`,
   r`Since $P\cap\mathbb Z=p\mathbb Z$, if $p\nmid m$, then $m\notin P$ and $v_P(m)=0$. Thus`,
   r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`));
 page('padic',4,'23:10',r`Extending the $p$-adic valuation`,
- c(0,'blue','定理',r`From $\mathbb Q$ to its algebraic closure`,
+ {...c(0,'','定义',r`The algebraic closure of $\mathbb Q$`,
+  r`A complex number $z$ is **algebraic** if it is a root of a nonzero polynomial with rational coefficients. All such numbers form the **algebraic closure** of $\mathbb Q$ in $\mathbb C$, denoted by`,
+  r`\overline{\mathbb Q}=\bigl\{z\in\mathbb C\mid \exists\,0\ne f\in\mathbb Q[T],\ f(z)=0\bigr\}.`),withNext:true},
+ c(1,'blue','定理',r`From $\mathbb Q$ to its algebraic closure`,
   r`Let $p$ be prime. Then the $p$-adic valuation $v_p$ on $\mathbb Q$ extends to a valuation $v$ on $\overline{\mathbb Q}$ with`,
   r`v\colon\overline{\mathbb Q}^{\,\times}\longrightarrow\mathbb Q,\qquad \left.v\right|_{\mathbb Q^\times}=v_p.`,
   r`The extension $v$ need not be unique.`));
@@ -6125,6 +6134,7 @@ const active=()=>document.documentElement.dataset.mode==='classroom';
 function timeline(s){
  const out=[];
  for(const c of s.cards){
+  if(c.withNext)continue;
   const k=s.frames.findIndex(n=>n>=c.n);
   const rows=plans[s.id]?.[c.n];
   if(rows && rows.length!==c.body.length)throw Error('Check proof rows '+s.id+' '+c.n);
@@ -6434,7 +6444,7 @@ function openEquivalence(){
 // A lemma and the first part of its proof share one advance. Other steps
 // retain the card indices used by the corresponding mathematical drawing.
 for(const s of [...chineseSlides,...(englishSlides||[])]){
- s.frames=s.cards.flatMap((card,i)=>s.id!=='nakayama'&&card.type==='引理'&&s.cards[i+1]?.type==='证明'?[]:[card.n]);
+ s.frames=s.cards.flatMap((card,i)=>card.withNext||(s.id!=='nakayama'&&card.type==='引理'&&s.cards[i+1]?.type==='证明')?[]:[card.n]);
  if(!s.frames.length)s.frames=[0];
  s.lecture=steps.timeline(s);
 }
