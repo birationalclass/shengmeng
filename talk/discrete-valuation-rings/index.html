@@ -1117,6 +1117,30 @@ html[lang=en] .front .course{letter-spacing:.06em}
 
 
 
+/* The single optional result needs neither a second column nor a step control. */
+#page[data-id=padic] .ticks{display:none}
+#page[data-id=padic] .heading{justify-content:flex-start;flex-wrap:wrap}
+.optional-lesson{
+ color:#855117;white-space:nowrap;font:500 calc(1.57 * var(--u))/1.35 var(--ui);
+ margin-left:.75em;padding:.07em 0 .07em 1.13em;border-left:1px solid #c3a36d
+}
+.optional-lesson b{color:#884502;font-weight:650}
+#page[data-id=padic] .eq{margin-block:.75em;color:#ffe0a0}
+@media(min-width:761px) and (min-aspect-ratio:1001/1000){
+ #page[data-id=padic] .columns{display:grid;grid-template-columns:minmax(0,1fr)}
+ #page[data-id=padic] .stack{align-self:center;justify-self:center;width:min(89%,36em);margin-bottom:3vh}
+ #page[data-id=padic] .stack .statement{padding:1.12em 1.45em 1.23em}
+ #page[data-id=padic] .stack .groove{margin:.25em 0 .76em}
+ html[data-mode=classroom] #page[data-id=padic] .columns{font-size:calc(1.12 * var(--lecture) * var(--fit,1))}
+ html[data-mode=classroom] .optional-lesson{font-size:calc(1.81 * var(--u))}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-id=padic] .heading{gap:.1em;margin-bottom:1.3em}
+ #page[data-id=padic] .heading h2{width:100%;margin-bottom:.2em}
+ .optional-lesson{font-size:clamp(16px,4vw,23px);padding:0;border:0;margin:0}
+}
+
+
 </style>
 <style>
 #page[data-id="unique"] .ticks{position:relative;z-index:2}
@@ -1818,9 +1842,12 @@ page('extension',4,'22:00','代数数的赋值',
   r`v_P(a/b)=\frac{w(a)-w(b)}e,\qquad v_P(0)=+\infty.`),
  c(2,'','推论',r`$v_P(\mathbb Q^\times)=\mathbb Z$`,
   r`由 $P\cap\mathbb Z=p\mathbb Z$，若 $p\nmid m$，则 $m\notin P$，故 $v_P(m)=0$。于是`,
-  r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`),
- c(3,'blue','定理',r`$p$ 进赋值的延拓`,
-  r`设 $p$ 为素数。则 $\mathbb Q$ 上的 $p$ 进赋值 $v_p$ 可延拓到 $\overline{\mathbb Q}$。延拓不一定唯一。`));
+  r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`));
+page('padic',4,'23:10',r`$p$ 进赋值的延拓`,
+ c(0,'blue','定理',r`从有理数域到代数闭包`,
+  r`设 $p$ 为素数。则 $\mathbb Q$ 上的 $p$ 进赋值 $v_p$ 可延拓到 $\overline{\mathbb Q}$，即存在赋值`,
+  r`v\colon\overline{\mathbb Q}^{\,\times}\longrightarrow\mathbb Q,\qquad \left.v\right|_{\mathbb Q^\times}=v_p.`,
+  r`这样的延拓 $v$ 不一定唯一。`));
 page('sum',4,'23:30','小测 2 · 题三（2）　两个立方根',
  c(0,'blue','问题',r`$s$ 是否为无理数？`,
   r`\alpha=\sqrt[3]2,\qquad\beta=\sqrt[3]3,\qquad s=\alpha+\beta.`),
@@ -2144,9 +2171,12 @@ page('extension',4,'22:00',r`Valuations of algebraic numbers`,
   r`v_P(a/b)=\frac{w(a)-w(b)}e,\qquad v_P(0)=+\infty.`),
  c(2,'','推论',r`$v_P(\mathbb Q^\times)=\mathbb Z$`,
   r`Since $P\cap\mathbb Z=p\mathbb Z$, if $p\nmid m$, then $m\notin P$ and $v_P(m)=0$. Thus`,
-  r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`),
- c(3,'blue','定理',r`Extending $v_p$`,
-  r`Let $p$ be prime. Then the $p$-adic valuation on $\mathbb Q$ extends to $\overline{\mathbb Q}$. The extension need not be unique.`));
+  r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`));
+page('padic',4,'23:10',r`Extending the $p$-adic valuation`,
+ c(0,'blue','定理',r`From $\mathbb Q$ to its algebraic closure`,
+  r`Let $p$ be prime. Then the $p$-adic valuation $v_p$ on $\mathbb Q$ extends to a valuation $v$ on $\overline{\mathbb Q}$ with`,
+  r`v\colon\overline{\mathbb Q}^{\,\times}\longrightarrow\mathbb Q,\qquad \left.v\right|_{\mathbb Q^\times}=v_p.`,
+  r`The extension $v$ need not be unique.`));
 page('sum',4,'23:30',r`Quiz 2 · III (2)　Two cube roots`,
  c(0,'blue','问题',r`Is $s$ irrational?`,
   r`\alpha=\sqrt[3]2,\qquad\beta=\sqrt[3]3,\qquad s=\alpha+\beta.`),
@@ -6103,7 +6133,7 @@ function axiomList(rows){
 }
 const treePage=chineseSlides.findIndex(s=>s.id==='unique');
 const localizationSteps=['height','multiplier','determinant','order'];
-const proofPages=new Set(['noetherian','nakayama','separation','definition','local','height','determinant','ideal','integers','powers','product']);
+const proofPages=new Set(['noetherian','nakayama','separation','definition','local','height','determinant','ideal','integers','powers','product','padic']);
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
@@ -6287,20 +6317,21 @@ function template(s){
    '<div class="imprint"><div class="sign">'+author+'</div><div class="course">'+text.course+'</div></div></section>';
  }
  if(s.id==='tail')return '<section class="atlas" data-drag></section>';
- const ticks=s.frames.map((_,j)=>'<button aria-label="'+text.step(j+1)+'" data-k="'+j+'"><i></i></button>').join('');
+ const optional=s.id==='padic'?'<span class="optional-lesson">'+(window.VAL_EN?'Enrichment · <b>Not required</b>':'拓展 · <b>不要求掌握</b>')+'</span>':'';
+ const ticks=s.frames.length===1?'':s.frames.map((_,j)=>'<button aria-label="'+text.step(j+1)+'" data-k="'+j+'"><i></i></button>').join('');
  const phase=localizationSteps.indexOf(s.id)+1;
  const proofCue=phase?'<span class="localization-step">'+(window.VAL_EN?'Localization proof':'局部化定理的证明')+'<b>'+phase+' / '+localizationSteps.length+'</b></span>':'';
  const proof=proofPages.has(s.id);
  const figure=proof?'':'<figure class="board"'+(s.id==='rules'?' data-reveal="1"':'')+' aria-label="'+escapeHTML(text.board(s.title))+'"></figure>';
  const stack=cards=>'<article class="stack">'+cards.map(card).join('')+'</article>';
- const split=s.id==='dvr'?2:s.id==='extension'?3:0;
+ const split=s.id==='dvr'?2:0;
  const body=split?stack(s.cards.slice(0,split))+'<div class="dvr-side">'+figure+stack(s.cards.slice(split))+'</div>':stack(s.cards.filter(c=>c.style!=='figcaption'))+figure;
- return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+equivalenceLink(s.id)+proofCue+'<div class="ticks">'+ticks+
+ return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+equivalenceLink(s.id)+optional+proofCue+'<div class="ticks">'+ticks+
   '</div></div><div class="columns'+(proof?' proof':'')+'">'+body+'</div></section>';
 }
 const topNavigation=$('#chapters');
 function outlineEntry(s,i,text){
- const endpoint=s.id==='cover'?text.cover+' · ':s.id==='tail'?text.tail+' · ':'';
+ const endpoint=s.id==='cover'?text.cover+' · ':s.id==='tail'?text.tail+' · ':s.id==='padic'?(window.VAL_EN?'Optional · ':'拓展 · '):'';
  return '<button type="button" data-pos="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+endpoint+
   rich(s.title)+'</span><time>'+s.start+'</time></button>';
 }
@@ -6533,6 +6564,7 @@ window.syncLessonMode=()=>{
 };
 function loadLocation(){
  const [name,k,part]=location.hash.slice(1).split('/');
+ if(name==='extension'&&k==='3'){go(slides.findIndex(s=>s.id==='padic'),0,true);return}
  if(name==='absolute'&&k==='3'){go(slides.findIndex(s=>s.id==='triangle'),2,true);return}
  go(Math.max(0,slides.findIndex(s=>s.id===(name==='cusp'?'height':name))),parseInt(k)||0,true,part===undefined?undefined:Number(part));
 }
