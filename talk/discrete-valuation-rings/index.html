@@ -584,7 +584,7 @@ svg foreignObject{overflow:visible}
 .relationship .options{gap:.2em .55em}
 .relationship .options button{font-size:.92em;padding:.26em .56em}
 
-@media(min-width:761px){#outline{grid-template-columns:1fr 1fr}#outline section:nth-child(3){grid-column:2;grid-row:1/3}}
+@media(min-width:761px){#outline{grid-template-columns:1fr 1fr}#outline section:nth-child(3){grid-column:2;grid-row:1}#outline section:nth-child(4){grid-column:2;grid-row:2}}
 @media(max-width:540px){
  nav{gap:1.2vw}nav button{font-size:2.7vw}.tools svg,#list svg{width:17px}
  .relationship .options button{padding:.22em .33em}.relationship .options{gap:.1em .35em}
@@ -1081,6 +1081,32 @@ html[lang=en] .front .course{letter-spacing:.06em}
  html[data-mode=classroom] #page[data-id=triangle] .board .options{padding-right:2.45em}
 }
 
+/* Four consecutive pages form a single proof. */
+.localization-step{margin-left:auto;display:flex;align-items:center;gap:.75em;font:500 calc(1.29 * var(--u))/1.3 var(--ui);color:#526780;white-space:nowrap;padding-right:1em}
+.localization-step b{color:#865119;letter-spacing:.035em;border-left:1px solid #bfac8e;padding-left:.75em;font-weight:600;font-variant-numeric:tabular-nums}
+#page[data-id=separation] .coeff-band,#page[data-id=separation] .coeff-stop,#page[data-id=separation] .coeff-pair{transform-origin:0 0;transition:transform .56s var(--ease)}
+#page[data-id=separation] .board .formula{font-weight:500}
+#page[data-id=separation] .board .options{margin-bottom:.12em}
+@media(min-width:761px) and (min-aspect-ratio:1001/1000){
+ html[lang=en] #stage #chapters{gap:1.16vw}
+ html[lang=en] #stage #chapters button{font-size:.9em}
+ #page:is([data-id=separation],[data-id=order]) .columns{grid-template-columns:minmax(0,1.39fr) minmax(0,1fr)}
+ #page[data-id=order] .statement p{line-height:1.38}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ .heading:has(.localization-step){flex-wrap:wrap}
+ .heading:has(.localization-step) h2{width:100%}
+ .localization-step{margin:0 auto 0 0;font-size:clamp(13px,3vw,20px)}
+ #stage #chapters{gap:1vw}
+ #stage #chapters svg{display:none}
+ #stage #chapters button{font-size:clamp(11px,3.25vw,17px);padding:0}
+ html[lang=en] #stage #chapters{gap:1vw}
+ html[lang=en] #stage #chapters button{font-size:clamp(10px,2.94vw,15px);flex:1 1 auto;min-width:0}
+ html[lang=en] #stage #chapters button:nth-child(3){flex:auto}
+}
+@media(prefers-reduced-motion:reduce){#page[data-id=separation] .board g{transition:none}}
+
+
 </style>
 <style>
 #page[data-id="unique"] .ticks{position:relative;z-index:2}
@@ -1446,7 +1472,49 @@ const slides=[],r=String.raw;
 const page=(id,ch,start,title,...cards)=>slides.push({id,ch,start,title,cards});
 const c=(n,style,type,title,...body)=>({n,style,type,title,body});
 page('cover',0,'00:00','离散赋值环');
-page('definition',1,'00:15','赋值环与整除性',
+page('noetherian',1,'00:15','诺特环与理想升链',
+ c(0,'blue','定义','诺特环',
+  r`设 $R$ 为含幺交换环。若每个理想 $I$ 都可由有限个元素生成，则称 $R$ 为**诺特环**。`,
+  r`等价地，每条理想升链 $I_1\subseteq I_2\subseteq\cdots$ 都**最终稳定**，即`,
+  r`\exists\,N\ge1,\qquad I_N=I_{N+1}=I_{N+2}=\cdots.`),
+ c(1,'','证明','有限生成推出升链稳定',
+  r`升链的并集是理想，因为并集中任意两元都在某个 $I_n$ 中。由诺特性，写成`,
+  r`I=\bigcup_{n\ge1} I_n=Ra_1+\cdots+Ra_r.`,
+  r`取足够大的 $N$，使所有 $a_i$ 都在 $I_N$ 中。于是 $I\subseteq I_N\subseteq I$，故此后每一项都等于 $I$。`),
+ c(2,'','证明','升链稳定推出有限生成',
+  r`若理想 $I$ 不能有限生成，先取 $0\ne a_1\in I$。每次都能再选一个元素`,
+  r`a_{n+1}\in I\setminus(a_1,\ldots,a_n).`,
+  r`于是 $R$ 中有一条永不稳定的升链，矛盾。`,
+  r`(a_1)\subsetneq(a_1,a_2)\subsetneq\cdots`));
+page('nakayama',1,'01:15','中山引理',
+ c(0,'gold','引理','局部环上的有限生成模',
+  r`设 $R$ 是局部环，$\mathfrak m$ 是它唯一的极大理想。设 $M$ 是有限生成的 $R$-模。`,
+  r`若 $\mathfrak mM=M$，则 $M=0$。`),
+ c(1,'','证明','取最少的生成元',
+  r`反设 $M\ne0$。选一组个数最少的生成元，写成`,
+  r`M=Re_1+\cdots+Re_r,\qquad r\ge1.`,
+  r`由假设，$M=\mathfrak mM$，所以`,
+  r`e_r\in\mathfrak mM=\mathfrak m e_1+\cdots+\mathfrak m e_r.`,
+  r`故存在 $a_1,\ldots,a_r\in\mathfrak m$ 使`,
+  r`e_r=a_1e_1+\cdots+a_re_r.`),
+ c(2,'','证明','消去最后一个生成元',
+  r`把含 $e_r$ 的项移到左边，得到`,
+  r`(1-a_r)e_r=\sum_{i=1}^{r-1}a_i e_i.`,
+  r`因 $a_r\in\mathfrak m$，故 $1-a_r\notin\mathfrak m$。局部环中极大理想外的元素都是单位。`,
+  r`乘以 $(1-a_r)^{-1}$ 即可去掉 $e_r$，与生成元个数最少矛盾。`));
+page('separation',1,'02:15','主理想各次幂的交',
+ c(0,'blue','推论',r`非零元不能被 $\pi$ 的所有幂整除`,
+  r`设 $(R,\mathfrak m)$ 为诺特局部整环，取 $0\ne\pi\in\mathfrak m$。则`,
+  r`I:=\bigcap_{n\ge1}\pi^nR=(0).`),
+ c(1,'','证明',r`约去一个 $\pi$`,
+  r`任取 $x\in I$。因 $x\in\pi R$，可写成 $x=\pi y$。对每个 $n\ge1$，在整环中约去 $\pi$ 得`,
+  r`\pi y=x\in\pi^{n+1}R\ \Longrightarrow\ y\in\pi^nR.`,
+  r`故 $y\in I$，即 $I\subseteq\pi I$。`),
+ c(2,'','证明','应用中山引理',
+  r`由 $\pi\in\mathfrak m$ 得`,
+  r`I\subseteq\pi I\subseteq\mathfrak m I\subseteq I.`,
+  r`故 $I=\mathfrak m I$。因 $R$ 诺特，理想 $I$ 是有限生成的 $R$-模。由中山引理，$I=0$。`));
+page('definition',2,'03:15','赋值环与整除性',
  c(0,'blue','定义','赋值环',
   r`设 $R$ 为整环，$K=Q(R)$。若下列条件成立，则称 $R$ 为**赋值环**。`,
   r`\forall\,x\in K^\times,\qquad x\in R\quad\text{或}\quad x^{-1}\in R.`),
@@ -1461,7 +1529,7 @@ page('definition',1,'00:15','赋值环与整除性',
   r`反过来，设整除关系可比。任取 $x\in K^\times$，写成 $x=a/b$，其中 $a,b\in R$ 均非零。`,
   r`\begin{aligned} b\mid a&\ \Longrightarrow\ x=a/b\in R,\\ a\mid b&\ \Longrightarrow\ x^{-1}=b/a\in R.\end{aligned}`,
   r`故 $R$ 是赋值环。`));
-page('local',1,'02:30','局部性与整闭性',
+page('local',2,'05:00','局部性与整闭性',
  c(0,'blue','定理','赋值环是整闭局部整环',
   r`设 $R$ 为赋值环。则 $R$ 的唯一极大理想是 $\mathfrak m=R\setminus R^\times$，且 $R$ 在 $Q(R)$ 中整闭。`),
  c(1,'','证明','局部性',
@@ -1472,7 +1540,7 @@ page('local',1,'02:30','局部性与整闭性',
   r`反设 $x\in Q(R)\setminus R$ 在 $R$ 上整。由赋值环的定义，$x^{-1}\in R$。取 $x$ 满足的首一方程，得`,
   r`x^n+\sum_{i=0}^{n-1}a_i x^i=0\quad(a_i\in R)`,
   r`\xRightarrow{\ \div\, x^{n-1}\ }\quad x=-\sum_{i=0}^{n-1}a_i(x^{-1})^{n-1-i}\in R,\ \text{矛盾}.`));
-page('rules',1,'04:30','离散赋值',
+page('rules',2,'06:30','离散赋值',
  c(0,'blue','定义','离散赋值',
   r`设 $K$ 是域，给定映射`,
   r`v\colon K^\times\to\mathbb R,\qquad v(0)=+\infty.`,
@@ -1487,7 +1555,7 @@ page('rules',1,'04:30','离散赋值',
   r`由 $x=(x+y)-y$ 及 $v(-y)=v(y)$ 可得`,
   r`v(x)\ge\min\{v(x+y),v(y)\}.`,
   r`故 $v(x+y)\le v(x)$，结合定义即得等号。`));
-page('absolute',1,'05:30','从赋值到绝对值',
+page('absolute',2,'07:30','从赋值到绝对值',
  c(0,'blue','定义','域上的绝对值',
   r`设 $K$ 是域。若映射 $|\cdot|\colon K\to\mathbb R_{\ge 0}$ 对任意 $x,y\in K$ 满足下列三条，则称它为 $K$ 上的**绝对值**。`,
   [['正定性',r`|x|=0\iff x=0`],['乘法性',r`|xy|=|x|\,|y|`],['三角不等式',r`|x+y|\le |x|+|y|`]]),
@@ -1496,7 +1564,7 @@ page('absolute',1,'05:30','从赋值到绝对值',
   r`|x|_v=c^{-v(x)}\quad(x\ne 0),\qquad |0|_v=0.`,
   r`则 $|\cdot|_v$ 是**非阿基米德绝对值**，即它还满足`,
   [['强三角不等式',r`|x+y|_v\le\max\{|x|_v,|y|_v\}`]]));
-page('triangle',1,'06:00','非阿基米德平面中的三角形',
+page('triangle',2,'08:00','非阿基米德平面中的三角形',
  c(0,'blue','定理',r`$K^2$ 中的三角形都是等腰三角形`,
   r`设 $K$ 是带非阿基米德绝对值 $|\cdot|$ 的域。在 $K^2$ 上定义**最大值距离**`,
   r`d(X,Y)=\max_{i=1,2}|X_i-Y_i|.`,
@@ -1512,7 +1580,7 @@ page('triangle',1,'06:00','非阿基米德平面中的三角形',
   r`记 $a=d(B,C)$，$b=d(C,A)$，$c=d(A,B)$。不妨重标顶点，使 $a\le b\le c$。于是`,
   r`c\le\max\{a,b\}=b\le c.`,
   r`故 $b=c$。当 $a=b$ 时，三角形为等边三角形。`));
-page('dvr',1,'06:30','离散赋值环',
+page('dvr',2,'08:30','离散赋值环',
  c(0,'blue','定义','离散赋值环',
   r`设 $R$ 是整环，$K=Q(R)$。若存在离散赋值`,
   r`v\colon K^\times\to\mathbb R,\qquad \text{默认 }v(0)=+\infty,`,
@@ -1530,7 +1598,7 @@ page('dvr',1,'06:30','离散赋值环',
  c(3,'','证明','取赋值最小的非零元',
   r`取 $0\ne b\in I$ 使 $n=w(b)$ 最小。对每个 $x\in I$，有 $x/b\in R$。又 $b/\pi^n$ 是单位，故 $I=(b)=(\pi^n)$。`));
 slides[slides.length-1].cards[0].prompt=['小思考','为什么每个离散赋值环都是赋值环？'];
-page('unique',1,'07:30','离散性与唯一分解',
+page('unique',2,'09:30','离散性与唯一分解',
  c(0,'blue','定理','赋值环的判别',
   r`设 $R$ 是赋值环。`,
   r`则 $R$ 是离散赋值环 $\Longleftrightarrow$ $R$ 是唯一分解整环。`),
@@ -1543,25 +1611,24 @@ page('unique',1,'07:30','离散性与唯一分解',
   r`否则，选定一个不可约元 $\pi$。对任一不可约元 $p$，由整除可比，$p\mid\pi$ 或 $\pi\mid p$，故 $p$ 与 $\pi$ 相伴。分解 $x\in Q(R)^\times$ 的分子、分母，唯一得到`,
   r`x=\pi^{\textcolor{#99530c}{r}}u\quad\xmapsto{\ \ v\ \ }\quad r\in\mathbb Z,\quad u\in R^\times.`,
   r`相乘时指数相加，求和时提出较小次幂。故 $v$ 为离散赋值，且 $R=\{v\ge0\}$。`));
-page('height',2,'08:30','高度 1 素理想处的局部化',
+page('height',3,'10:30','高度 1 素理想处的局部化',
  c(0,'gold','定理','局部化得到离散赋值环',
   r`设 $A$ 是诺特整闭整环，$\mathfrak p$ 是 $A$ 的**高度 1 素理想**$\colon\ \mathfrak p\ne(0)$，且不存在素理想 $\mathfrak q$ 使 $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$。`,
   r`则 $A_{\mathfrak p}$ 是离散赋值环。`),
- c(1,'','证明','把素理想取回原环',
-  r`令 $R=A_{\mathfrak p}$。给定 $R$ 的素理想 $P$，沿 $a\mapsto a/1$ 取原像`,
-  r`\mathfrak q=\{a\in A:a/1\in P\}.`,
-  r`若 $ab\in\mathfrak q$，则 $(a/1)(b/1)\in P$，故 $a\in\mathfrak q$ 或 $b\in\mathfrak q$。又 $1\notin\mathfrak q$，所以 $\mathfrak q$ 是素理想。`,
-  r`若 $s\notin\mathfrak p$，则 $s/1$ 可逆，不属于 $P$。故 $\mathfrak q\subseteq\mathfrak p$。乘以单位 $s/1$ 不改变是否属于 $P$，所以`,
-  r`\frac as\in P\iff\frac a1\in P\iff a\in\mathfrak q.`,
-  r`因此 $P=\mathfrak qR$。因 $\mathfrak p$ 的高度为 $1$，$\mathfrak q$ 只能是 $(0)$ 或 $\mathfrak p$。`),
+ c(1,'','证明','理想的收缩与扩张',
+  r`令 $R=A_{\mathfrak p}$。对 $R$ 的任一理想 $J$，令 $I=\{a\in A:a/1\in J\}$。因 $s\notin\mathfrak p$ 时 $s/1$ 可逆，`,
+  r`\frac as\in J\iff\frac a1\in J\iff a\in I.`,
+  r`故 $J=IR$。由 $A$ 诺特，$I$ 有限生成，同一组元也生成 $J$，故 $R$ 诺特。`,
+  r`若 $J$ 是素理想，则 $I$ 也是素理想。事实上，$ab\in I$ 意味着 $(a/1)(b/1)\in J$，故 $a\in I$ 或 $b\in I$，且 $1\notin I$。`,
+  r`又 $s\notin\mathfrak p$ 时 $s/1\notin J$，故 $I\subseteq\mathfrak p$。因 $\mathfrak p$ 的高度为 $1$，只有 $I=(0)$ 或 $I=\mathfrak p$。`),
  c(2,'','证明','确定极大理想并验证整闭性',
   r`令 $\mathfrak m=\mathfrak pR$。分子在 $\mathfrak p$ 中的分式组成 $\mathfrak m$，其中不含 $1$。若 $a\notin\mathfrak p$，则 $a/s$ 有逆元 $s/a$。故 $\mathfrak m$ 是唯一极大理想，也是唯一非零素理想。`,
-  r`局部化保持诺特性。设 $x\in Q(R)=Q(A)$ 在 $R$ 上整，满足`,
+  r`设 $x\in Q(R)=Q(A)$ 在 $R$ 上整，满足`,
   r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`,
   r`取公分母 $s\notin\mathfrak p$，使各 $sc_i\in A$。乘以 $s^n$ 得`,
   r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i}c_i}_{\in A}(sx)^i=0.`,
   r`故 $sx$ 在 $A$ 上整。由 $A$ 整闭，$sx\in A$，故 $x=(sx)/s\in R$。`));
-page('multiplier',2,'11:00','局部整环中的分式',
+page('multiplier',3,'12:30','局部整环中的分式',
  c(0,'blue','引理','构造乘子',
   r`设 $(R,\mathfrak m)$ 是诺特局部整环。若 $\mathfrak m$ 是 $R$ 唯一的非零素理想，则有`,
   r`\exists\,z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
@@ -1573,7 +1640,7 @@ page('multiplier',2,'11:00','局部整环中的分式',
   r`$\mathfrak m^{rd}$ 由 $rd$ 个生成元的乘积生成。每个乘积中必有某个 $a_i$ 至少出现 $d$ 次，故 $\mathfrak m^{rd}\subseteq(x)$。`,
   r`取使 $\mathfrak m^n\subseteq(x)$ 的最小 $n\ge1$。由最小性可取 $y\in\mathfrak m^{n-1}\setminus(x)$。因 $y\notin(x)$，故 $z=y/x\notin R$，且`,
   r`y\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\ \div x\ }\ z\mathfrak m\subseteq R.`));
-page('determinant',2,'13:00','极大理想的生成元',
+page('determinant',3,'14:00','极大理想的生成元',
  c(0,'blue','引理','整闭性迫使极大理想为主理想',
   r`设 $(R,\mathfrak m)$ 是诺特整闭局部整环，且 $\mathfrak m\ne(0)$。取 $z\in Q(R)\setminus R$ 使 $z\mathfrak m\subseteq R$，则有`,
   r`z\mathfrak m=R,\qquad \mathfrak m=z^{-1}R.`),
@@ -1585,16 +1652,18 @@ page('determinant',2,'13:00','极大理想的生成元',
   r`(zI-C)\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \det(zI-C)=0.`,
   r`\underbrace{\textcolor{#99530c}{\det(TI-C)}}_{\text{首一多项式}}\in R[T]\ \xRightarrow{\ R\ \text{整闭}\ }\ z\in R,\ \text{矛盾}.`,
   r`故理想 $z\mathfrak m$ 含有单位，因而等于 $R$。`));
-page('order',2,'15:30','从一致化元到离散赋值',
+page('order',3,'16:00','从一致化元到离散赋值',
  c(0,'blue','引理','主极大理想判别',
   r`设 $(R,\mathfrak m)$ 为诺特局部整环。若 $0\ne\mathfrak m=(\pi)$，则 $R$ 是离散赋值环。`),
- c(1,'','证明','用升链条件停止试除',
-  r`(b)\subsetneq(b/\pi)\subsetneq(b/\pi^2)\subsetneq\cdots`,
-  r`升链必终止，故 $0\ne b=\pi^n u$，$u\in R^\times$。`),
- c(2,'gold','证明','取指数差',
-  r`v\!\left(\frac{\pi^m u}{\pi^n w}\right)=m-n\qquad(u,w\in R^\times).`,
-  r`同前，$R=\{v\ge0\}$，故 $A_{\mathfrak p}=R$ 是离散赋值环。`));
-page('intersection',2,'17:00','高度 1 局部化的交',
+ c(1,'','证明','确定最大的指数',
+  r`由第 4 页，$\bigcap_{n\ge1}\pi^nR=0$。故对 $0\ne b\in R$，存在最大的 $n\ge0$ 使 $b\in\pi^nR$。于是`,
+  r`b=\pi^nu,\qquad u\notin(\pi)\ \Longrightarrow\ u\in R^\times.`,
+  r`对 $x\in Q(R)^\times$，分别分解分子、分母，得 $x=\pi^r u$，其中 $r\in\mathbb Z$。指数唯一，否则约去较小次幂后，单位就属于 $(\pi)$。`),
+ c(2,'','证明','验证赋值公理',
+  r`令 $v(\pi^r u)=r$，$v(0)=+\infty$。则 $v(xy)=v(x)+v(y)$。若 $x=\pi^ru$，$y=\pi^sw$，其中 $u,w$ 为单位，$r\le s$，则`,
+  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge r=\min\{r,s\}.`,
+  r`因 $v(\pi)=1$ 且 $R=\{v\ge0\}$，故 $A_{\mathfrak p}=R$ 是离散赋值环。`));
+page('intersection',3,'17:30','高度 1 局部化的交',
  c(0,'gold','定理','诺特整闭整环的交定理',
   r`设 $A$ 为诺特整闭整环。则在分式域 $Q(A)$ 中有`,
   r`A=\bigcap_{\operatorname{ht}(\mathfrak p)=1} A_{\mathfrak p}.`),
@@ -1604,7 +1673,7 @@ page('intersection',2,'17:00','高度 1 局部化的交',
  c(2,'','例',r`整数环 $\mathbb Z$`,
   r`将 $x=a/b$ 写成最简分数。若素数 $p$ 整除 $b$，则 $v_p(x)<0$。因此`,
   r`\mathbb Z=\bigcap_{p\ \text{为素数}}\mathbb Z_{(p)}.`));
-page('ideal',3,'18:00','小测 2 · 题三（1）　素理想的存在',
+page('ideal',4,'18:30','小测 2 · 题三（1）　素理想的存在',
  c(0,'blue','命题',r`素数 $p$ 上方的素理想`,
   r`设 $\alpha,\beta$ 为代数整数，$A=\mathbb Z[\alpha,\beta]$，$K=Q(A)$，$R$ 为 $A$ 在 $K$ 中的整闭包，$p$ 为素数。`,
   r`则存在 $R$ 的素理想 $P$，使得 $P\cap\mathbb Z=p\mathbb Z$。`),
@@ -1622,12 +1691,12 @@ page('ideal',3,'18:00','小测 2 · 题三（1）　素理想的存在',
  c(3,'blue','记号',r`素理想 $P$ 整除元素 $a$`,
   r`设 $P$ 是 $R$ 的非零素理想，$a\in R$。约定 **$P\mid a$** $\iff a\in P\iff(a)\subseteq P$。`,
   r`特别地，对素数 $p$，有 $P\mid p\iff P\cap\mathbb Z=p\mathbb Z$。`));
-page('integers',3,'19:30','数域整数环的局部化',
+page('integers',4,'20:00','数域整数环的局部化',
  c(0,'blue','推论','非零素理想处的局部化',
   r`设 $K$ 是数域，$R=\mathcal O_K$ 是它的整数环，$P$ 是 $R$ 的非零素理想。`,
   r`则 $R_P$ 是离散赋值环。`),
  c(1,'','证明','排除 $(0)$ 与 $P$ 之间的素理想',
-  r`已知 $R$ 整闭，且是有限生成的 $\mathbb Z$-模，故 $R$ 诺特。由第 9 页的定理，只需排除素理想链`,
+  r`已知 $R$ 整闭，且是有限生成的 $\mathbb Z$-模，故 $R$ 诺特。由第 12 页的定理，只需排除素理想链`,
   r`(0)\subsetneq\textcolor{#99530c}{\mathfrak q}\subsetneq P.`,
   r`假设有这样的 $\mathfrak q$。取 $0\ne a\in\mathfrak q$，将 $a$ 在 $\mathbb Q$ 上的首一最小多项式写成`,
   r`f(T)=Tg(T)+c_0\in\mathbb Z[T].`,
@@ -1638,7 +1707,7 @@ page('integers',3,'19:30','数域整数环的局部化',
   r`R/c_0R\twoheadrightarrow R/\mathfrak q,\qquad b+c_0R\longmapsto b+\mathfrak q.`,
   r`因此 $R/\mathfrak q$ 是有限整环，必为域。故 $\mathfrak q$ 极大，与 $\mathfrak q\subsetneq P\subsetneq R$ 矛盾。`,
   r`所以 $(0)$ 与 $P$ 之间没有别的素理想。由局部化定理，$R_P$ 是离散赋值环。`));
-page('powers',3,'20:30','素理想幂的收缩',
+page('powers',4,'21:00','素理想幂的收缩',
  c(0,'blue','引理','极大理想幂的扩张与收缩',
   r`设 $R$ 是整环，$P$ 是 $R$ 的极大理想，$j\ge1$ 是整数。`,
   r`则 $P^jR_P\cap R=P^j$。`),
@@ -1652,9 +1721,9 @@ page('powers',3,'20:30','素理想幂的收缩',
   r`st(1+u+\cdots+u^{j-1})=1-u^j.`,
   r`因 $u^j\in P^j$，右边模 $P^j$ 等于 $1$，所以 $s$ 在 $R/P^j$ 中可逆。`,
   r`由 $sa\equiv0\pmod{P^j}$ 得 $a\equiv0\pmod{P^j}$，即 $a\in P^j$。`));
-page('extension',3,'21:30','代数数的赋值',
+page('extension',4,'22:00','代数数的赋值',
  c(0,'blue','推论',r`由 $R_P$ 得到赋值`,
-  r`设 $R=\mathcal O_K$，$p$ 为素数，$P\mid p$。由第 15 页，$R_P$ 是离散赋值环。因 $PR_P\ne(0)$，取归一化的离散赋值`,
+  r`设 $R=\mathcal O_K$，$p$ 为素数，$P\mid p$。由第 18 页，$R_P$ 是离散赋值环。因 $PR_P\ne(0)$，取归一化的离散赋值`,
   r`w=\operatorname{ord}_{R_P}\colon K^\times\twoheadrightarrow\mathbb Z.`,
   r`对 $0\ne a\in R$，由 $P^jR_P\cap R=P^j$ 得`,
   r`w(a)=\max\{j\ge0:a\in P^j\}.`),
@@ -1666,7 +1735,7 @@ page('extension',3,'21:30','代数数的赋值',
   r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`),
  c(3,'blue','定理',r`$p$ 进赋值的延拓`,
   r`设 $p$ 为素数。则 $\mathbb Q$ 上的 $p$ 进赋值 $v_p$ 可延拓到 $\overline{\mathbb Q}$。延拓不一定唯一。`));
-page('sum',3,'23:00','小测 2 · 题三（2）　两个立方根',
+page('sum',4,'23:30','小测 2 · 题三（2）　两个立方根',
  c(0,'blue','问题',r`$s$ 是否为无理数？`,
   r`\alpha=\sqrt[3]2,\qquad\beta=\sqrt[3]3,\qquad s=\alpha+\beta.`),
  c(1,'','计算',r`取 $P\mid 2$，令 $v=v_P$`,
@@ -1675,7 +1744,7 @@ page('sum',3,'23:00','小测 2 · 题三（2）　两个立方根',
  c(2,'','计算','积的赋值',
   r`v(\alpha\beta)=v(\alpha)+v(\beta)=\textcolor{#99530c}{\tfrac13}\notin\mathbb Z.`,
   r`非零有理数的赋值都是整数，故 $\alpha\beta\notin\mathbb Q$。`));
-page('product',3,'24:00','小测 2 · 题三（2）　由和求积',
+page('product',4,'24:30','小测 2 · 题三（2）　由和求积',
  c(0,'blue','命题','两个立方根的和',
   r`设 $\alpha=\sqrt[3]2$，$\beta=\sqrt[3]3$，$s=\alpha+\beta$。`,
   r`则 $s\notin\mathbb Q$。`),
@@ -1688,7 +1757,7 @@ page('product',3,'24:00','小测 2 · 题三（2）　由和求积',
   r`若 $s\in\mathbb Q$，则分子 $s^3-5$ 与非零分母 $3s$ 都是有理数，从而`,
   r`s\in\mathbb Q\ \Longrightarrow\ \textcolor{#99530c}{\alpha\beta}\in\mathbb Q.`,
   r`这与上一页的结论 $\alpha\beta\notin\mathbb Q$ 矛盾。故 $s$ 是无理数。`));
-page('roots',3,'26:00','小测 2 · 题三（3）　任取一对根',
+page('roots',4,'26:00','小测 2 · 题三（3）　任取一对根',
  c(0,'blue','命题',r`$\alpha+\beta\notin\mathbb Q$`,
   r`\alpha^3-2\alpha-2=0,\quad\beta^3-4\beta-4=0.`),
  c(1,'','证明',r`取 $P\mid 2$，令 $v=v_P$`,
@@ -1696,7 +1765,7 @@ page('roots',3,'26:00','小测 2 · 题三（3）　任取一对根',
   r`两根均为代数整数，故 $\alpha+1,\beta+1\in R$。`),
  c(2,'','证明','先证两个赋值都为正',
   r`\begin{aligned}3v(\alpha)&=1+v(\alpha+1)\ge1,\\3v(\beta)&=2+v(\beta+1)\ge2.\end{aligned}`));
-page('finish',3,'27:15','小测 2 · 题三（3）　异值取小',
+page('finish',4,'27:15','小测 2 · 题三（3）　异值取小',
  c(0,'blue','证明','与 1 相加得到单位',
   r`v(\alpha),v(\beta)>0,\qquad v(1)=0.`,
   r`v(\alpha+1)=v(\beta+1)=0.`),
@@ -1706,7 +1775,7 @@ page('finish',3,'27:15','小测 2 · 题三（3）　异值取小',
  c(2,'gold','结论','两根之和',
   r`v(\alpha+\beta)=\min\{\tfrac13,\tfrac23\}=\tfrac13\notin\mathbb Z.`,
   r`\alpha+\beta\notin\mathbb Q.`));
-page('seventeen',3,'28:30','拓展 · 十七次方程的三个根',
+page('seventeen',4,'28:30','拓展 · 十七次方程的三个根',
  c(0,'blue','命题','三个单项式的和',
   r`设 $\alpha,\beta,\gamma$ 为 $X^{17}-2X-2=0$ 的三个不同复根。则`,
   r`s=\alpha\beta+\beta\gamma^2+\gamma\alpha^3\notin\mathbb Q.`),
@@ -1729,7 +1798,49 @@ const slides=[],r=String.raw;
 const page=(id,ch,start,title,...cards)=>slides.push({id,ch,start,title,cards});
 const c=(n,style,type,title,...body)=>({n,style,type,title,body});
 page('cover',0,'00:00',r`Discrete Valuation Rings`);
-page('definition',1,'00:15',r`Valuation rings and divisibility`,
+page('noetherian',1,'00:15','Noetherian rings and ascending chains',
+ c(0,'blue','定义','Noetherian ring',
+  r`A commutative ring $R$ with identity is **Noetherian** if every ideal has the form $I=(a_1,\ldots,a_r)$.`,
+  r`Equivalently, every ascending chain of ideals $I_1\subseteq I_2\subseteq\cdots$ **stabilizes**, meaning`,
+  r`\exists\,N\ge1,\qquad I_N=I_{N+1}=I_{N+2}=\cdots.`),
+ c(1,'','证明','Finite generation implies stabilization',
+  r`Any two elements of the union lie in some common $I_n$, so the union is an ideal. Write`,
+  r`I=\bigcup_{n\ge1} I_n=Ra_1+\cdots+Ra_r.`,
+  r`Choose $N$ large enough that $I_N$ contains all the $a_i$. Then $I\subseteq I_N\subseteq I$, so all later terms equal $I$.`),
+ c(2,'','证明','The converse',
+  r`If an ideal $I$ has no finite generating set, take $0\ne a_1\in I$. At each step we can choose`,
+  r`a_{n+1}\in I\setminus(a_1,\ldots,a_n).`,
+  r`This chain in $R$ never stabilizes, a contradiction.`,
+  r`(a_1)\subsetneq(a_1,a_2)\subsetneq\cdots`));
+page('nakayama',1,'01:15','Nakayama’s lemma',
+ c(0,'gold','引理','Finite modules over a local ring',
+  r`Let $R$ be a local ring with unique maximal ideal $\mathfrak m$. Let $M$ be a finitely generated $R$-module.`,
+  r`If $M=\mathfrak mM$, then $M=0$.`),
+ c(1,'','证明','Choose a shortest generating set',
+  r`Suppose $M\ne0$. Choose as few generators as possible. Write`,
+  r`M=Re_1+\cdots+Re_r,\qquad r\ge1.`,
+  r`Since $M=\mathfrak mM$, we have`,
+  r`e_r\in\mathfrak mM=\mathfrak m e_1+\cdots+\mathfrak m e_r.`,
+  r`Thus for some $a_1,\ldots,a_r\in\mathfrak m$,`,
+  r`e_r=a_1e_1+\cdots+a_re_r.`),
+ c(2,'','证明','Remove the last generator',
+  r`Move the term in $e_r$ to the left.`,
+  r`(1-a_r)e_r=\sum_{i=1}^{r-1}a_i e_i.`,
+  r`As $a_r\in\mathfrak m$, we have $1-a_r\notin\mathfrak m$. Every element outside the maximal ideal of a local ring is a unit.`,
+  r`Multiplying by $(1-a_r)^{-1}$ eliminates $e_r$, contradicting minimality.`));
+page('separation',1,'02:15','Powers of a principal ideal',
+ c(0,'blue','推论','Repeated division must stop',
+  r`Let $(R,\mathfrak m)$ be a Noetherian local domain and take $0\ne\pi\in\mathfrak m$. Then`,
+  r`I:=\bigcap_{n\ge1}\pi^nR=(0).`),
+ c(1,'','证明',r`Cancel one factor of $\pi$`,
+  r`Take $x\in I$. Since $x\in\pi R$, write $x=\pi y$. For every $n\ge1$ we can cancel $\pi$ in the domain to get`,
+  r`\pi y=x\in\pi^{n+1}R\ \Longrightarrow\ y\in\pi^nR.`,
+  r`Thus $y\in I$, so $I\subseteq\pi I$.`),
+ c(2,'','证明','Apply Nakayama’s lemma',
+  r`Since $\pi\in\mathfrak m$, we have`,
+  r`I\subseteq\pi I\subseteq\mathfrak m I\subseteq I.`,
+  r`Thus $I=\mathfrak m I$. As $R$ is Noetherian, the ideal $I$ is a finite $R$-module. Nakayama’s lemma gives $I=0$.`));
+page('definition',2,'03:15',r`Valuation rings and divisibility`,
  c(0,'blue','定义',r`Valuation ring`,
   r`Let $R$ be a domain and $K=Q(R)$. We call $R$ a **valuation ring** if`,
   r`\forall\,x\in K^\times,\qquad x\in R\quad\text{or}\quad x^{-1}\in R.`),
@@ -1744,7 +1855,7 @@ page('definition',1,'00:15',r`Valuation rings and divisibility`,
   r`Conversely, assume divisibility is total. Write any $x\in K^\times$ as $a/b$ with $a,b\in R$ nonzero.`,
   r`\begin{aligned} b\mid a&\ \Longrightarrow\ x=a/b\in R,\\ a\mid b&\ \Longrightarrow\ x^{-1}=b/a\in R.\end{aligned}`,
   r`Hence $R$ is a valuation ring.`));
-page('local',1,'02:30',r`Locality and integral closure`,
+page('local',2,'05:00',r`Locality and integral closure`,
  c(0,'blue','定理',r`Valuation rings are local and integrally closed`,
   r`Let $R$ be a valuation ring. Then $\mathfrak m=R\setminus R^\times$ is its unique maximal ideal, and $R$ is integrally closed in $Q(R)$.`),
  c(1,'','证明',r`Locality`,
@@ -1755,7 +1866,7 @@ page('local',1,'02:30',r`Locality and integral closure`,
   r`Suppose $x\in Q(R)\setminus R$ is integral over $R$. Then $x^{-1}\in R$ by definition. A monic equation for $x$ gives`,
   r`x^n+\sum_{i=0}^{n-1}a_i x^i=0\quad(a_i\in R)`,
   r`\xRightarrow{\ \div\, x^{n-1}\ }\quad x=-\sum_{i=0}^{n-1}a_i(x^{-1})^{n-1-i}\in R,\ \text{a contradiction}.`));
-page('rules',1,'04:30',r`Discrete valuations`,
+page('rules',2,'06:30',r`Discrete valuations`,
  c(0,'blue','定义',r`Discrete valuation`,
   r`Let $K$ be a field. Consider a map`,
   r`v\colon K^\times\to\mathbb R,\qquad v(0)=+\infty.`,
@@ -1770,7 +1881,7 @@ page('rules',1,'04:30',r`Discrete valuations`,
   r`Since $x=(x+y)-y$ and $v(-y)=v(y)$,`,
   r`v(x)\ge\min\{v(x+y),v(y)\}.`,
   r`Hence $v(x+y)\le v(x)$. The reverse inequality holds by definition.`));
-page('absolute',1,'05:30',r`From valuations to absolute values`,
+page('absolute',2,'07:30',r`From valuations to absolute values`,
  c(0,'blue','定义',r`Absolute value on a field`,
   r`An **absolute value** on a field $K$ is a map $|\cdot|\colon K\to\mathbb R_{\ge 0}$ satisfying the following for all $x,y\in K$.`,
   [['Definiteness',r`|x|=0\iff x=0`],['Multiplicativity',r`|xy|=|x|\,|y|`],['Triangle inequality',r`|x+y|\le |x|+|y|`]]),
@@ -1779,7 +1890,7 @@ page('absolute',1,'05:30',r`From valuations to absolute values`,
   r`|x|_v=c^{-v(x)}\quad(x\ne 0),\qquad |0|_v=0.`,
   r`Then $|\cdot|_v$ is a **nonarchimedean absolute value**.`,
   [['Strong triangle inequality',r`|x+y|_v\le\max\{|x|_v,|y|_v\}`]]));
-page('triangle',1,'06:00',r`Nonarchimedean triangles`,
+page('triangle',2,'08:00',r`Nonarchimedean triangles`,
  c(0,'blue','定理',r`Every triangle in $K^2$ is isosceles`,
   r`Let $K$ be a field with a nonarchimedean absolute value $|\cdot|$. Equip $K^2$ with the **maximum metric**`,
   r`d(X,Y)=\max_{i=1,2}|X_i-Y_i|.`,
@@ -1795,7 +1906,7 @@ page('triangle',1,'06:00',r`Nonarchimedean triangles`,
   r`Write $a=d(B,C)$, $b=d(C,A)$ and $c=d(A,B)$. Relabel the vertices so $a\le b\le c$. Then`,
   r`c\le\max\{a,b\}=b\le c.`,
   r`Thus $b=c$. If $a=b$, the triangle is equilateral.`));
-page('dvr',1,'06:30',r`Discrete valuation rings`,
+page('dvr',2,'08:30',r`Discrete valuation rings`,
  c(0,'blue','定义',r`Discrete valuation ring`,
   r`Let $R$ be a domain and $K=Q(R)$. If there is a discrete valuation`,
   r`v\colon K^\times\to\mathbb R,\qquad \text{with } v(0)=+\infty,`,
@@ -1813,7 +1924,7 @@ page('dvr',1,'06:30',r`Discrete valuation rings`,
  c(3,'','证明',r`Choose an element of least value`,
   r`Take $0\ne b\in I$ minimizing $n=w(b)$. Then $x/b\in R$ for every $x\in I$, and $b/\pi^n$ is a unit. Hence $I=(b)=(\pi^n)$.`));
 slides[slides.length-1].cards[0].prompt=['Think','Why is every discrete valuation ring a valuation ring?'];
-page('unique',1,'07:30',r`Discreteness and unique factorization`,
+page('unique',2,'09:30',r`Discreteness and unique factorization`,
  c(0,'blue','定理',r`A criterion for discrete valuation rings`,
   r`Let $R$ be a valuation ring.`,
   r`Then $R$ is a DVR if and only if $R$ is a UFD.`),
@@ -1826,25 +1937,24 @@ page('unique',1,'07:30',r`Discreteness and unique factorization`,
   r`Otherwise fix an irreducible $\pi$. Any irreducible $p$ divides $\pi$ or is divisible by it, so they are associates. Factoring the numerator and denominator of $x\in Q(R)^\times$ gives uniquely`,
   r`x=\pi^{\textcolor{#99530c}{r}}u\quad\xmapsto{\ \ v\ \ }\quad r\in\mathbb Z,\quad u\in R^\times.`,
   r`Exponents add in products. Factor out the lower power in sums. Thus $v$ is discrete and $R=\{v\ge0\}$.`));
-page('height',2,'08:30',r`Localizing at a height-one prime`,
+page('height',3,'10:30',r`Localizing at a height-one prime`,
  c(0,'gold','定理',r`When localization gives a DVR`,
   r`Let $A$ be a Noetherian integrally closed domain and $\mathfrak p$ a **height-one prime** of $A\colon\ \mathfrak p\ne(0)$ and no prime $\mathfrak q$ satisfies $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$.`,
   r`Then $A_{\mathfrak p}$ is a DVR.`),
- c(1,'','证明',r`Pull a prime back to $A$`,
-  r`Set $R=A_{\mathfrak p}$. For a prime $P$ of $R$, take its inverse image under $a\mapsto a/1$. This is the ideal`,
-  r`\mathfrak q=\{a\in A:a/1\in P\}.`,
-  r`If $ab\in\mathfrak q$, then $(a/1)(b/1)\in P$, so $a$ or $b$ lies in $\mathfrak q$. Also $1\notin\mathfrak q$, so $\mathfrak q$ is prime.`,
-  r`For $s\notin\mathfrak p$, the unit $s/1$ cannot lie in $P$. Thus $\mathfrak q\subseteq\mathfrak p$. Multiplication by this unit preserves membership in $P$, so`,
-  r`\frac as\in P\iff\frac a1\in P\iff a\in\mathfrak q.`,
-  r`Thus $P=\mathfrak qR$. Since $\mathfrak p$ has height one, $\mathfrak q=(0)$ or $\mathfrak q=\mathfrak p$.`),
+ c(1,'','证明',r`Contract and extend an ideal`,
+  r`Set $R=A_{\mathfrak p}$. For any ideal $J$ of $R$, let $I=\{a\in A:a/1\in J\}$. If $s\notin\mathfrak p$, then $s/1$ is a unit. Thus`,
+  r`\frac as\in J\iff\frac a1\in J\iff a\in I.`,
+  r`Hence $J=IR$. Since $A$ is Noetherian, a finite set generates $I$. It also generates $J$ over $R$, so $R$ is Noetherian.`,
+  r`If $J$ is prime, so is $I$. Indeed $ab\in I$ gives $(a/1)(b/1)\in J$, hence $a\in I$ or $b\in I$. Also $1\notin I$.`,
+  r`As $J$ contains no unit, $I\subseteq\mathfrak p$. Height one forces $I=(0)$ or $I=\mathfrak p$.`),
  c(2,'','证明',r`Maximal ideal and integral closure`,
   r`The fractions with numerator in $\mathfrak p$ form $\mathfrak m=\mathfrak pR$, which excludes $1$. If $a\notin\mathfrak p$, then $s/a$ inverts $a/s$. So $\mathfrak m$ is the unique maximal ideal and the only nonzero prime.`,
-  r`Localization preserves Noetherianity. If $x\in Q(R)=Q(A)$ is integral over $R$, write`,
+  r`If $x\in Q(R)=Q(A)$ is integral over $R$, write`,
   r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`,
   r`Choose $s\notin\mathfrak p$ with all $sc_i\in A$. Multiply by $s^n$ to get`,
   r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i}c_i}_{\in A}(sx)^i=0.`,
   r`Thus $sx$ is integral over $A$. Since $A$ is integrally closed, $sx\in A$, so $x=(sx)/s\in R$.`));
-page('multiplier',2,'11:00',r`Fractions in a local domain`,
+page('multiplier',3,'12:30',r`Fractions in a local domain`,
  c(0,'blue','引理',r`A multiplier`,
   r`Let $(R,\mathfrak m)$ be a Noetherian local domain. If $\mathfrak m$ is its only nonzero prime ideal, then`,
   r`\exists\,z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
@@ -1856,7 +1966,7 @@ page('multiplier',2,'11:00',r`Fractions in a local domain`,
   r`Products of $rd$ generators generate $\mathfrak m^{rd}$. Each contains at least $d$ copies of some $a_i$, so $\mathfrak m^{rd}\subseteq(x)$.`,
   r`Take the least $n\ge1$ with $\mathfrak m^n\subseteq(x)$. By minimality, choose $y\in\mathfrak m^{n-1}\setminus(x)$. Since $y\notin(x)$, we have $z=y/x\notin R$ and`,
   r`y\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\ \div x\ }\ z\mathfrak m\subseteq R.`));
-page('determinant',2,'13:00',r`A generator of the maximal ideal`,
+page('determinant',3,'14:00',r`A generator of the maximal ideal`,
  c(0,'blue','引理',r`Integral closure forces principality`,
   r`Let $(R,\mathfrak m)$ be a Noetherian integrally closed local domain with $\mathfrak m\ne(0)$. Take $z\in Q(R)\setminus R$ with $z\mathfrak m\subseteq R$. Then`,
   r`z\mathfrak m=R,\qquad \mathfrak m=z^{-1}R.`),
@@ -1868,16 +1978,18 @@ page('determinant',2,'13:00',r`A generator of the maximal ideal`,
   r`(zI-C)\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \det(zI-C)=0.`,
   r`\underbrace{\textcolor{#99530c}{\det(TI-C)}}_{\text{monic}}\in R[T]\ \xRightarrow{\ R\ \text{integrally closed}\ }\ z\in R.`,
   r`Contradiction. Hence $z\mathfrak m$ contains a unit and equals $R$.`));
-page('order',2,'15:30',r`From a uniformizer to a discrete valuation`,
+page('order',3,'16:00',r`From a uniformizer to a discrete valuation`,
  c(0,'blue','引理',r`A principal maximal ideal`,
   r`Let $(R,\mathfrak m)$ be a Noetherian local domain. If $0\ne\mathfrak m=(\pi)$, then $R$ is a DVR.`),
- c(1,'','证明',r`ACC stops repeated division`,
-  r`(b)\subsetneq(b/\pi)\subsetneq(b/\pi^2)\subsetneq\cdots`,
-  r`The chain must stop. Thus every $b\ne0$ has the form $\pi^n u$ with $u\in R^\times$.`),
- c(2,'gold','证明',r`Subtract the exponents`,
-  r`v\!\left(\frac{\pi^m u}{\pi^n w}\right)=m-n\qquad(u,w\in R^\times).`,
-  r`As before, $R=\{v\ge0\}$, so $A_{\mathfrak p}=R$ is a DVR.`));
-page('intersection',2,'17:00','Intersecting the localizations',
+ c(1,'','证明',r`Find the largest exponent`,
+  r`By slide 4, $\bigcap_{n\ge1}\pi^nR=0$. For $0\ne b\in R$ take the largest $n\ge0$ with $b\in\pi^nR$. Then`,
+  r`b=\pi^nu,\qquad u\notin(\pi)\ \Longrightarrow\ u\in R^\times.`,
+  r`Factor numerator and denominator of $x\in Q(R)^\times$ to get $x=\pi^ru$, $r\in\mathbb Z$. Two different exponents would put a unit in $(\pi)$ after cancellation.`),
+ c(2,'','证明',r`Verify the valuation axioms`,
+  r`Set $v(\pi^ru)=r$ and $v(0)=+\infty$. Then $v(xy)=v(x)+v(y)$. For $x=\pi^ru$, $y=\pi^sw$ with units $u,w$ and $r\le s$,`,
+  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge r=\min\{r,s\}.`,
+  r`Since $v(\pi)=1$ and $R=\{v\ge0\}$, we conclude that $A_{\mathfrak p}=R$ is a DVR.`));
+page('intersection',3,'17:30','Intersecting the localizations',
  c(0,'gold','定理','Intersection at height one',
   r`Let $A$ be a Noetherian integrally closed domain. Then inside $Q(A)$,`,
   r`A=\bigcap_{\operatorname{ht}(\mathfrak p)=1} A_{\mathfrak p}.`),
@@ -1887,7 +1999,7 @@ page('intersection',2,'17:00','Intersecting the localizations',
  c(2,'','例',r`The integers $\mathbb Z$`,
   r`Write $x=a/b$ in lowest terms. Each prime $p$ dividing $b$ gives $v_p(x)<0$. Thus`,
   r`\mathbb Z=\bigcap_{p\ \mathrm{prime}}\mathbb Z_{(p)}.`));
-page('ideal',3,'18:00',r`Quiz 2 · III (1)　A prime over $p$`,
+page('ideal',4,'18:30',r`Quiz 2 · III (1)　A prime over $p$`,
  c(0,'blue','命题',r`A prime above $p$`,
   r`Let $\alpha,\beta$ be algebraic integers, $A=\mathbb Z[\alpha,\beta]$, $K=Q(A)$ and $R$ the integral closure of $A$ in $K$. Let $p$ be a prime number.`,
   r`Then some prime ideal $P$ of $R$ satisfies $P\cap\mathbb Z=p\mathbb Z$.`),
@@ -1905,12 +2017,12 @@ page('ideal',3,'18:00',r`Quiz 2 · III (1)　A prime over $p$`,
  c(3,'blue','记号',r`A prime ideal $P$ dividing an element $a$`,
   r`For a nonzero prime ideal $P$ of $R$ and $a\in R$, write **$P\mid a$** $\iff a\in P\iff(a)\subseteq P$.`,
   r`In particular, for a prime number $p$, we have $P\mid p\iff P\cap\mathbb Z=p\mathbb Z$.`));
-page('integers',3,'19:30',r`Localizing the ring of integers`,
+page('integers',4,'20:00',r`Localizing the ring of integers`,
  c(0,'blue','推论',r`Localization at a nonzero prime`,
   r`Let $K$ be a number field, $R=\mathcal O_K$ its ring of integers, and $P$ a nonzero prime ideal of $R$.`,
   r`Then $R_P$ is a DVR.`),
  c(1,'','证明',r`Exclude primes between $(0)$ and $P$`,
-  r`The ring $R$ is integrally closed and finite over $\mathbb Z$, hence Noetherian. By the theorem on slide 9, we need only exclude a chain of primes`,
+  r`The ring $R$ is integrally closed and finite over $\mathbb Z$, hence Noetherian. By the theorem on slide 12, we need only exclude a chain of primes`,
   r`(0)\subsetneq\textcolor{#99530c}{\mathfrak q}\subsetneq P.`,
   r`Suppose such a prime $\mathfrak q$ exists. Take $0\ne a\in\mathfrak q$. Its monic minimal polynomial over $\mathbb Q$ has the form`,
   r`f(T)=Tg(T)+c_0\in\mathbb Z[T].`,
@@ -1921,7 +2033,7 @@ page('integers',3,'19:30',r`Localizing the ring of integers`,
   r`R/c_0R\twoheadrightarrow R/\mathfrak q,\qquad b+c_0R\longmapsto b+\mathfrak q.`,
   r`Thus $R/\mathfrak q$ is a finite domain, hence a field. So $\mathfrak q$ is maximal, contradicting $\mathfrak q\subsetneq P\subsetneq R$.`,
   r`No prime lies strictly between $(0)$ and $P$. The localization theorem gives that $R_P$ is a DVR.`));
-page('powers',3,'20:30',r`Contracting powers of a prime`,
+page('powers',4,'21:00',r`Contracting powers of a prime`,
  c(0,'blue','引理',r`Powers of a maximal ideal`,
   r`Let $R$ be a domain, $P$ a maximal ideal of $R$, and $j\ge1$ an integer.`,
   r`Then $P^jR_P\cap R=P^j$.`),
@@ -1935,9 +2047,9 @@ page('powers',3,'20:30',r`Contracting powers of a prime`,
   r`st(1+u+\cdots+u^{j-1})=1-u^j.`,
   r`Since $u^j\in P^j$, the right side is $1$ modulo $P^j$. Hence $s$ is a unit in $R/P^j$.`,
   r`Now $sa\equiv0\pmod{P^j}$ gives $a\equiv0\pmod{P^j}$, so $a\in P^j$.`));
-page('extension',3,'21:30',r`Valuations of algebraic numbers`,
+page('extension',4,'22:00',r`Valuations of algebraic numbers`,
  c(0,'blue','推论',r`The valuation from $R_P$`,
-  r`Let $R=\mathcal O_K$ and $P\mid p$ for a prime number $p$. By slide 15, $R_P$ is a DVR. As $PR_P\ne(0)$, take its normalized valuation`,
+  r`Let $R=\mathcal O_K$ and $P\mid p$ for a prime number $p$. By slide 18, $R_P$ is a DVR. As $PR_P\ne(0)$, take its normalized valuation`,
   r`w=\operatorname{ord}_{R_P}\colon K^\times\twoheadrightarrow\mathbb Z.`,
   r`For $0\ne a\in R$, contraction $P^jR_P\cap R=P^j$ gives`,
   r`w(a)=\max\{j\ge0:a\in P^j\}.`),
@@ -1949,7 +2061,7 @@ page('extension',3,'21:30',r`Valuations of algebraic numbers`,
   r`v_P(p^k m/n)=k\quad(k\in\mathbb Z,\ p\nmid mn).`),
  c(3,'blue','定理',r`Extending $v_p$`,
   r`Let $p$ be prime. Then the $p$-adic valuation on $\mathbb Q$ extends to $\overline{\mathbb Q}$. The extension need not be unique.`));
-page('sum',3,'23:00',r`Quiz 2 · III (2)　Two cube roots`,
+page('sum',4,'23:30',r`Quiz 2 · III (2)　Two cube roots`,
  c(0,'blue','问题',r`Is $s$ irrational?`,
   r`\alpha=\sqrt[3]2,\qquad\beta=\sqrt[3]3,\qquad s=\alpha+\beta.`),
  c(1,'','计算',r`Take $P\mid 2$ and set $v=v_P$`,
@@ -1958,7 +2070,7 @@ page('sum',3,'23:00',r`Quiz 2 · III (2)　Two cube roots`,
  c(2,'','计算',r`Value of the product`,
   r`v(\alpha\beta)=v(\alpha)+v(\beta)=\textcolor{#99530c}{\tfrac13}\notin\mathbb Z.`,
   r`Nonzero rational numbers have integer values, so $\alpha\beta\notin\mathbb Q$.`));
-page('product',3,'24:00',r`Quiz 2 · III (2)　From sum to product`,
+page('product',4,'24:30',r`Quiz 2 · III (2)　From sum to product`,
  c(0,'blue','命题',r`The sum of two cube roots`,
   r`Let $\alpha=\sqrt[3]2$, $\beta=\sqrt[3]3$, and $s=\alpha+\beta$.`,
   r`Then $s\notin\mathbb Q$.`),
@@ -1971,7 +2083,7 @@ page('product',3,'24:00',r`Quiz 2 · III (2)　From sum to product`,
   r`If $s\in\mathbb Q$, both $s^3-5$ and the nonzero denominator $3s$ are rational. Hence`,
   r`s\in\mathbb Q\ \Longrightarrow\ \textcolor{#99530c}{\alpha\beta}\in\mathbb Q.`,
   r`This contradicts the previous slide, where we proved $\alpha\beta\notin\mathbb Q$. Thus $s$ is irrational.`));
-page('roots',3,'26:00',r`Quiz 2 · III (3)　Any pair of roots`,
+page('roots',4,'26:00',r`Quiz 2 · III (3)　Any pair of roots`,
  c(0,'blue','命题',r`$\alpha+\beta\notin\mathbb Q$`,
   r`\alpha^3-2\alpha-2=0,\quad\beta^3-4\beta-4=0.`),
  c(1,'','证明',r`Take $P\mid 2$ and set $v=v_P$`,
@@ -1979,7 +2091,7 @@ page('roots',3,'26:00',r`Quiz 2 · III (3)　Any pair of roots`,
   r`Both roots are algebraic integers, so $\alpha+1,\beta+1\in R$.`),
  c(2,'','证明',r`Both values are positive`,
   r`\begin{aligned}3v(\alpha)&=1+v(\alpha+1)\ge1,\\3v(\beta)&=2+v(\beta+1)\ge2.\end{aligned}`));
-page('finish',3,'27:15',r`Quiz 2 · III (3)　Unequal values`,
+page('finish',4,'27:15',r`Quiz 2 · III (3)　Unequal values`,
  c(0,'blue','证明',r`Adding $1$ gives a unit in $R_P$`,
   r`v(\alpha),v(\beta)>0,\qquad v(1)=0.`,
   r`v(\alpha+1)=v(\beta+1)=0.`),
@@ -1989,7 +2101,7 @@ page('finish',3,'27:15',r`Quiz 2 · III (3)　Unequal values`,
  c(2,'gold','结论',r`The sum of the roots`,
   r`v(\alpha+\beta)=\min\{\tfrac13,\tfrac23\}=\tfrac13\notin\mathbb Z.`,
   r`\alpha+\beta\notin\mathbb Q.`));
-page('seventeen',3,'28:30',r`Three roots of a degree-17 equation`,
+page('seventeen',4,'28:30',r`Three roots of a degree-17 equation`,
  c(0,'blue','命题',r`A sum of three monomials`,
   r`Let $\alpha,\beta,\gamma$ be any three distinct complex roots of $X^{17}-2X-2=0$. Then`,
   r`s=\alpha\beta+\beta\gamma^2+\gamma\alpha^3\notin\mathbb Q.`),
@@ -3145,6 +3257,48 @@ window.ValFigure=(node,id,quiet,caption='')=>{
      eq(320,505,'y=t'+(n===2?'':'^'+(n-1))+',\\quad z=y/x=1/t,\\quad z\\mathfrak m=R',26,rust,619):''));
   }
   let j=1;tabs(i=>{j=i;set(j)});change=()=>set(j);
+ }
+
+ if(id==='separation'){
+  // Membership in t^n R forces precisely the first n coefficients to vanish.
+  const X=i=>134+82*i, teal='#146b63', copper='#a3521b';
+  const defs='<defs><radialGradient id="coeff-bead" cx=".32" cy=".23" r=".78">'+
+   '<stop stop-color="#749eba"/><stop offset=".46" stop-color="#315d83"/><stop offset=".94" stop-color="#183d5c"/><stop offset="1" stop-color="#6d91a6"/></radialGradient>'+
+   '<linearGradient id="coeff-band"><stop stop-color="#2a837d" stop-opacity=".04"/><stop offset="1" stop-color="#2a837d" stop-opacity=".17"/></linearGradient></defs>';
+  const lead=group('<rect x="0" y="0" width="82" height="54" rx="10" fill="url(#coeff-band)"/>','class="coeff-band"')+
+   group('<rect x="0" y="0" width="82" height="54" rx="10" fill="url(#coeff-band)"/>','class="coeff-band"')+
+   group('<rect x="-32" y="-27" width="64" height="54" rx="9" stroke="#ba7830" stroke-width="1.6" fill="#f9e9ce"/>','class="coeff-stop"');
+  const labels=seq(6,i=>eq(X(i),160,i===0?'1':i===1?'t':'t^'+i,29,dim,76,55))+
+   line(40,195,603,195,rule,1.4)+eq(49,238,'f',31,ink,84)+eq(605,238,r`\cdots`,28,dim,55);
+  const zeros=seq(6,i=>eq(X(i),238,'0',29,dim,60,50));
+  const pair=group(seq(2,i=>circle(i*82,0,24,'url(#coeff-bead)','#d7e1e8',1.5)+
+   path('M'+(i*82-16)+' -10 q8 -11 21 -9','#ffffff99',1.6)+txt(i*82,0,'1',26,'#fff')),'class="coeff-pair"');
+  render(defs+eq(320,35,r`R=k[[t]],\qquad\pi=t`,31,ink,582,62)+labels+zeros+pair+put('')+
+   reveal(1,lead+group('','class="coeff-ideals"')+line(49,485,591,485,rule)+
+    txt(320,513,lang('星号处的系数可以任取。','A star denotes an arbitrary coefficient.'),23,dim))+
+   reveal(2,group('','class="coeff-result"')),
+   lang('形式幂级数的前几项系数与主理想幂的关系','Membership in a power of (t) depends on the leading zero coefficients.'),
+   options(['d=1','d=2','d=3'],lang('首个非零项的次数','First nonzero degree')),'',541);
+  let degree=2;
+  const power=i=>i===1?'t':'t^'+i;
+  function highlight(j){
+   select(j);degree=j+1;
+   const d=degree;
+   find('.coeff-pair').style.transform='translate('+X(d)+'px,238px)';
+   node.querySelectorAll('.coeff-band').forEach((el,i)=>{
+    el.style.transform='translate(93px,'+(285+i*66)+'px) scaleX('+d+')';
+   });
+   find('.coeff-stop').style.transform='translate('+X(d)+'px,378px)';
+   replace('variable',eq(320,97,'f='+power(d)+'(1+t)='+power(d)+'+'+power(d+1),32,ink,606,68));
+   replace('coeff-ideals',[d,d+1].map((n,i)=>{
+     const y=312+66*i;
+     return eq(51,y,power(n)+'R',26,ink,96,59)+seq(6,k=>eq(X(k),y,
+      k<n?'0':r`\ast`,29,k===d&&i?copper:k<n?teal:'#8b99a8',62,53))+
+      eq(605,y,r`\cdots`,27,dim,55);
+    }).join(''));
+   replace('coeff-result',eq(320,450,'f\\in '+power(d)+'R,\\qquad f\\notin '+power(d+1)+'R.',31,copper,625,66));
+  }
+  tabs(highlight);change=()=>highlight(degree-1);
  }
 
  if(id==='intersection'){
@@ -5613,7 +5767,8 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const chineseSlides=window.VAL_SLIDES, englishSlides=window.VAL_SLIDES_EN;
 const edition={
  zh:{
-  chapters:['赋值环','局部化定理','代数数的赋值'],
+  chapters:['诺特环与中山引理','赋值环','局部化定理','代数数的赋值'],
+  navChapters:['诺特环','赋值环','局部化定理','代数数的赋值'],
   course:'代数学 I',title:'离散赋值环',speaker:'孟晟',school:'华东师范大学',
   nav:'报告导航',cover:'封面',tail:'封尾',toc:'目录',tocLabel:'目录与授课时间',minutes:'30 分钟',
   keys:'← → 逐步放映　　M 目录　　F 全屏　　Home / End 首尾页',
@@ -5623,8 +5778,8 @@ const edition={
   announcement:(page,title,step)=>'第 '+page+' 页。'+title+'，第 '+step+' 步。',
  },
  en:{
-  chapters:['Valuation rings','Localization theorem','Valuations of algebraic numbers'],
-  navChapters:['Valuation rings','Localization','Algebraic numbers'],
+  chapters:['Noetherian rings and Nakayama’s lemma','Valuation rings','Localization theorem','Valuations of algebraic numbers'],
+  navChapters:['Noetherian rings','Valuation rings','Localization','Algebraic numbers'],
   course:'Abstract Algebra I',title:'Discrete Valuation Rings',speaker:'Sheng Meng',school:'East China Normal University',
   nav:'Talk navigation',cover:'Cover',tail:'End',toc:'Outline',tocLabel:'Outline and timings',minutes:'30 minutes',
   keys:'← → Previous / next step    M Outline    F Full screen    Home / End First / last slide',
@@ -5639,7 +5794,7 @@ let slides=window.VAL_EN&&englishSlides?englishSlides:chineseSlides;
 const messages=()=>edition[window.VAL_EN?'en':'zh'];
 const page=$('#page'),toc=$('#toc'),settings=$('#settings'),advance=$('#clicknext');
 const mobile=matchMedia('(max-aspect-ratio:1/1),(max-width:760px)'),quiet=matchMedia('(prefers-reduced-motion: reduce)');
-const icons=['','M2 19Q22 14 22 12Q22 10 2 5M9 2v20M2 12h21','M3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0M10 12a5 5 0 1 1 10 0a5 5 0 1 1-10 0','M3 20V5M3 20h18M3 16h6V11h5V6h7','M6 3h15v18H6zM3 7h6M3 12h6M3 17h6M12 12l2 2 4-5'];
+const icons=['','M3 19h18M3 13h13M3 7h8M15 4l3 3-3 3M18 7H12','M2 19Q22 14 22 12Q22 10 2 5M9 2v20M2 12h21','M3 12a9 9 0 1 1 18 0a9 9 0 1 1-18 0M10 12a5 5 0 1 1 10 0a5 5 0 1 1-10 0','M3 20V5M3 20h18M3 16h6V11h5V6h7','M6 3h15v18H6zM3 7h6M3 12h6M3 17h6M12 12l2 2 4-5'];
 let pos=-1, step=-1, board=null,run=0,renderedEnglish;
 const tex=(s,displayMode=false)=>katex.renderToString(s,{displayMode,strict:false,throwOnError:true,output:'htmlAndMathml'});
 const escapes={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
@@ -5666,7 +5821,8 @@ function axiomList(rows){
   '</span><span class="axiom-law">'+tex(expr)+'</span></li>').join('')+'</ul>';
 }
 const treePage=chineseSlides.findIndex(s=>s.id==='unique');
-const proofPages=new Set(['definition','local','height','determinant','ideal','integers','powers','product']);
+const localizationSteps=['height','multiplier','determinant','order'];
+const proofPages=new Set(['noetherian','nakayama','definition','local','height','determinant','ideal','integers','powers','product']);
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
@@ -5732,8 +5888,8 @@ function intersectionProof(para,display,title){
        r`Set $R=A_{\mathfrak p}$ and $\mathfrak m=\mathfrak pR$. If $z\in R$, some $s\notin\mathfrak p$ would satisfy $sz\in A$, contrary to $D(z)=\mathfrak p$. Thus $z=bx\notin R$, so $x\notin R$. Since $z\mathfrak p\subseteq A$, we have`)+
   display(r`z\notin R,\qquad z\mathfrak m\subseteq R.`)+
   title(4,'证明高度恰为 1','Show that the height is one')+
-  para(r`第 9 页的清分母论证对任意素理想都成立，故 $R$ 是诺特整闭局部整环。由第 11 页引理，$\mathfrak m=z^{-1}R\ne(0)$。由第 12 页，$R$ 的每个非零元都是单位乘以 $z^{-1}$ 的非负整数次幂。于是每个非零素理想都含 $z^{-1}$，只能是 $\mathfrak m$。`,
-       r`The denominator argument on slide 9 works for every prime, so $R$ is a Noetherian integrally closed local domain. Slide 11 gives $\mathfrak m=z^{-1}R\ne(0)$. By slide 12 every nonzero element of $R$ is a unit times a nonnegative power of $z^{-1}$. Every nonzero prime therefore contains $z^{-1}$ and equals $\mathfrak m$.`)+
+  para(r`第 12 页的清分母论证对任意素理想都成立，故 $R$ 是诺特整闭局部整环。由第 14 页引理，$\mathfrak m=z^{-1}R\ne(0)$。由第 15 页，$R$ 的每个非零元都是单位乘以 $z^{-1}$ 的非负整数次幂。于是每个非零素理想都含 $z^{-1}$，只能是 $\mathfrak m$。`,
+       r`The denominator argument on slide 12 works for every prime, so $R$ is a Noetherian integrally closed local domain. Slide 14 gives $\mathfrak m=z^{-1}R\ne(0)$. By slide 15 every nonzero element of $R$ is a unit times a nonnegative power of $z^{-1}$. Every nonzero prime therefore contains $z^{-1}$ and equals $\mathfrak m$.`)+
   para(r`若 $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$，则 $\mathfrak qR$ 是 $R$ 中非零素理想，且 $\mathfrak qR\cap A=\mathfrak q$，矛盾。因此 $\mathfrak p$ 的高度为 $1$，结论得证。若 $A$ 是域，空交约定为 $Q(A)=A$。`,
        r`A prime strictly between $(0)$ and $\mathfrak p$ would extend to a nonzero prime of $R$ strictly below $\mathfrak m$, by extension and contraction. Thus $\mathfrak p$ has height one. If $A$ is a field, the empty intersection is $Q(A)=A$.`);
 }
@@ -5794,7 +5950,7 @@ function openEquivalence(){
 // A lemma and the first part of its proof share one advance. Other steps
 // retain the card indices used by the corresponding mathematical drawing.
 for(const s of [...chineseSlides,...(englishSlides||[])]){
- s.frames=s.cards.flatMap((card,i)=>card.type==='引理'&&s.cards[i+1]?.type==='证明'?[]:[card.n]);
+ s.frames=s.cards.flatMap((card,i)=>s.id!=='nakayama'&&card.type==='引理'&&s.cards[i+1]?.type==='证明'?[]:[card.n]);
  if(!s.frames.length)s.frames=[0];
 }
 function card({n,type,title,style,body,prompt}){
@@ -5822,12 +5978,14 @@ function template(s){
  }
  if(s.id==='tail')return '<section class="atlas" data-drag></section>';
  const ticks=s.frames.map((_,j)=>'<button aria-label="'+text.step(j+1)+'" data-k="'+j+'"><i></i></button>').join('');
+ const phase=localizationSteps.indexOf(s.id)+1;
+ const proofCue=phase?'<span class="localization-step">'+(window.VAL_EN?'Localization proof':'局部化定理的证明')+'<b>'+phase+' / '+localizationSteps.length+'</b></span>':'';
  const proof=proofPages.has(s.id);
  const figure=proof?'':'<figure class="board"'+(s.id==='rules'?' data-reveal="1"':'')+' aria-label="'+escapeHTML(text.board(s.title))+'"></figure>';
  const stack=cards=>'<article class="stack">'+cards.map(card).join('')+'</article>';
  const split=s.id==='dvr'?2:s.id==='extension'?3:0;
  const body=split?stack(s.cards.slice(0,split))+'<div class="dvr-side">'+figure+stack(s.cards.slice(split))+'</div>':stack(s.cards.filter(c=>c.style!=='figcaption'))+figure;
- return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+equivalenceLink(s.id)+'<div class="ticks">'+ticks+
+ return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+equivalenceLink(s.id)+proofCue+'<div class="ticks">'+ticks+
   '</div></div><div class="columns'+(proof?' proof':'')+'">'+body+'</div></section>';
 }
 const topNavigation=$('#chapters');
