@@ -782,6 +782,17 @@ html[lang=zh-Hans] #page:is([data-id=dvr],[data-id=rules]) .midnight p:first-of-
  flex-wrap:wrap;margin:.42em auto;color:#126757}
 .v-formula .katex{font-size:1.08em}
 .v-thm .v-formula{font-weight:500;color:#143f68}
+.v-matrix h4{margin:.15em 0 .55em}
+.v-matrix section+section{margin-top:1em;padding-top:.85em;border-top:1px solid #b8ccdc99}
+.v-matrix .v-formula{margin:.68em auto}
+@media(min-width:900px){
+ #equivalence.matrix-proof[open]{width:min(52em,94vw)}
+ .v-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .v-matrix section:first-child{padding-right:1.25em}
+ .v-matrix section+section{margin:0;padding:0 0 0 1.25em;border-top:0;border-left:1px solid #b8ccdc99}
+}
+@media(max-width:370px){.v-matrix .v-formula{font-size:3.36vw}}
+
 @media(max-width:760px),(max-aspect-ratio:1/1){
  .equivalence-link{margin-left:.3em;padding:.42em .64em;gap:.32em}
  .eq-prefix{display:none}
@@ -1492,17 +1503,18 @@ page('nakayama',1,'01:15','中山引理',
  c(0,'gold','引理','局部环上的有限生成模',
   r`设 $R$ 是局部环，$\mathfrak m$ 是它唯一的极大理想。设 $M$ 是有限生成的 $R$-模。`,
   r`若 $\mathfrak mM=M$，则 $M=0$。`),
- c(1,'','证明','生成元的矩阵关系',
-  r`取 $M$ 的一组生成元 $e_1,\ldots,e_r$。由 $M=\mathfrak mM$，对每个 $i$ 可写成`,
-  r`e_i=\sum_{j=1}^r a_{ij}e_j,\qquad a_{ij}\in\mathfrak m.`,
-  r`将这 $r$ 个等式合写成 $E=AE$，即`,
-  r`\underbrace{\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}}_{E}=\underbrace{\begin{pmatrix}a_{11}&\cdots&a_{1r}\\ \vdots&\ddots&\vdots\\ a_{r1}&\cdots&a_{rr}\end{pmatrix}}_{A}\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}.`),
- c(2,'','证明','左乘伴随矩阵',
-  r`令 $B=I_r-A$，则 $BE=0$。因 $a_{ij}\in\mathfrak m$，`,
-  r`B\equiv I_r\pmod{\mathfrak m}\ \Longrightarrow\ \det B\equiv1\pmod{\mathfrak m}.`,
-  r`故 $\det B\notin\mathfrak m$，是局部环 $R$ 的单位。用伴随矩阵 $B^*$ 左乘 $BE=0$，得`,
-  r`0=\underbrace{B^*B}_{(\det B)I_r}E=(\det B)E.`,
-  r`约去单位 $\det B$ 得 $E=0$。所有生成元均为零，故 $M=0$。`));
+ c(1,'','证明','取最少的生成元',
+  r`反设 $M\ne0$。选一组个数最少的生成元，写成`,
+  r`M=Re_1+\cdots+Re_r,\qquad r\ge1.`,
+  r`由假设，$M=\mathfrak mM$，所以`,
+  r`e_r\in\mathfrak mM=\mathfrak m e_1+\cdots+\mathfrak m e_r.`,
+  r`故存在 $a_1,\ldots,a_r\in\mathfrak m$ 使`,
+  r`e_r=a_1e_1+\cdots+a_re_r.`),
+ c(2,'','证明','消去最后一个生成元',
+  r`把含 $e_r$ 的项移到左边，得到`,
+  r`(1-a_r)e_r=\sum_{i=1}^{r-1}a_i e_i.`,
+  r`因 $a_r\in\mathfrak m$，故 $1-a_r\notin\mathfrak m$。局部环中极大理想外的元素都是单位。`,
+  r`乘以 $(1-a_r)^{-1}$ 即可去掉 $e_r$，与生成元个数最少矛盾。`));
 page('separation',1,'02:15','主理想各次幂的交',
  c(0,'blue','推论',r`非零元不能被 $\pi$ 的所有幂整除`,
   r`设 $(R,\mathfrak m)$ 为诺特局部整环，取 $0\ne\pi\in\mathfrak m$。则`,
@@ -1817,17 +1829,18 @@ page('nakayama',1,'01:15','Nakayama’s lemma',
  c(0,'gold','引理','Finite modules over a local ring',
   r`Let $R$ be a local ring with unique maximal ideal $\mathfrak m$. Let $M$ be a finitely generated $R$-module.`,
   r`If $M=\mathfrak mM$, then $M=0$.`),
- c(1,'','证明','Relations among the generators',
-  r`Let $e_1,\ldots,e_r$ generate $M$. For each $i$, the equality $M=\mathfrak mM$ gives`,
-  r`e_i=\sum_{j=1}^r a_{ij}e_j,\qquad a_{ij}\in\mathfrak m.`,
-  r`These $r$ equations give $E=AE$.`,
-  r`\underbrace{\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}}_{E}=\underbrace{\begin{pmatrix}a_{11}&\cdots&a_{1r}\\ \vdots&\ddots&\vdots\\ a_{r1}&\cdots&a_{rr}\end{pmatrix}}_{A}\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}.`),
- c(2,'','证明','Multiply by the adjugate',
-  r`Set $B=I_r-A$. Then $BE=0$. Since $a_{ij}\in\mathfrak m$,`,
-  r`B\equiv I_r\pmod{\mathfrak m}\ \Longrightarrow\ \det B\equiv1\pmod{\mathfrak m}.`,
-  r`Thus $\det B$ lies outside $\mathfrak m$ and is a unit. Multiplying $BE=0$ on the left by the adjugate $B^*$ gives`,
-  r`0=\underbrace{B^*B}_{(\det B)I_r}E=(\det B)E.`,
-  r`Cancel the unit $\det B$ to get $E=0$. All generators vanish, so $M=0$.`));
+ c(1,'','证明','Choose a shortest generating set',
+  r`Suppose $M\ne0$. Choose as few generators as possible. Write`,
+  r`M=Re_1+\cdots+Re_r,\qquad r\ge1.`,
+  r`Since $M=\mathfrak mM$, we have`,
+  r`e_r\in\mathfrak mM=\mathfrak m e_1+\cdots+\mathfrak m e_r.`,
+  r`Thus for some $a_1,\ldots,a_r\in\mathfrak m$,`,
+  r`e_r=a_1e_1+\cdots+a_re_r.`),
+ c(2,'','证明','Remove the last generator',
+  r`Move the term in $e_r$ to the left.`,
+  r`(1-a_r)e_r=\sum_{i=1}^{r-1}a_i e_i.`,
+  r`As $a_r\in\mathfrak m$, we have $1-a_r\notin\mathfrak m$. Every element outside the maximal ideal of a local ring is a unit.`,
+  r`Multiplying by $(1-a_r)^{-1}$ eliminates $e_r$, contradicting minimality.`));
 page('separation',1,'02:15','Powers of a principal ideal',
  c(0,'blue','推论','Repeated division must stop',
   r`Let $(R,\mathfrak m)$ be a Noetherian local domain and take $0\ne\pi\in\mathfrak m$. Then`,
@@ -5826,10 +5839,10 @@ const proofPages=new Set(['noetherian','nakayama','definition','local','height',
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
- if(!['definition','rules','dvr','seventeen','intersection'].includes(id))return '';
+ if(!['nakayama','definition','rules','dvr','seventeen','intersection'].includes(id))return '';
  return '<button type="button" class="equivalence-link" aria-haspopup="dialog" aria-controls="equivalence">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'+
-  (id==='intersection'?(window.VAL_EN?'Proof':'交定理的证明'):id==='seventeen'?(window.VAL_EN?'Elementary proof':'高中消元法'):id==='rules'?(window.VAL_EN?'Additive valuations':'加性赋值'):window.VAL_EN?'Equivalent definition':'<span><span class="eq-prefix">赋值环的</span>等价定义</span>')+'</button>';
+  (id==='nakayama'?(window.VAL_EN?'Matrix proof':'矩阵证明'):id==='intersection'?(window.VAL_EN?'Proof':'交定理的证明'):id==='seventeen'?(window.VAL_EN?'Elementary proof':'高中消元法'):id==='rules'?(window.VAL_EN?'Additive valuations':'加性赋值'):window.VAL_EN?'Equivalent definition':'<span><span class="eq-prefix">赋值环的</span>等价定义</span>')+'</button>';
 }
 function elementaryProof(para,display,title){
  const r=String.raw;
@@ -5893,17 +5906,40 @@ function intersectionProof(para,display,title){
   para(r`若 $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$，则 $\mathfrak qR$ 是 $R$ 中非零素理想，且 $\mathfrak qR\cap A=\mathfrak q$，矛盾。因此 $\mathfrak p$ 的高度为 $1$，结论得证。若 $A$ 是域，空交约定为 $Q(A)=A$。`,
        r`A prime strictly between $(0)$ and $\mathfrak p$ would extend to a nonzero prime of $R$ strictly below $\mathfrak m$, by extension and contraction. Thus $\mathfrak p$ has height one. If $A$ is a field, the empty intersection is $Q(A)=A$.`);
 }
+function nakayamaProof(para,display,title){
+ const r=String.raw;
+ return '<div class="v-matrix"><section>'+
+  title(1,'生成元的矩阵关系','Relations among the generators')+
+  para(r`取 $M$ 的一组生成元 $e_1,\ldots,e_r$。由 $M=\mathfrak mM$，对每个 $i$ 可写成`,
+       r`Let $e_1,\ldots,e_r$ generate $M$. For each $i$, the equality $M=\mathfrak mM$ gives`)+
+  display(r`e_i=\sum_{j=1}^r a_{ij}e_j,\qquad a_{ij}\in\mathfrak m.`)+
+  para(r`将这 $r$ 个等式合写成 $E=AE$，即`,r`These $r$ equations give $E=AE$.`)+
+  display(r`\underbrace{\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}}_{E}=\underbrace{\begin{pmatrix}a_{11}&\cdots&a_{1r}\\ \vdots&\ddots&\vdots\\ a_{r1}&\cdots&a_{rr}\end{pmatrix}}_{A}\begin{pmatrix}e_1\\ \vdots\\ e_r\end{pmatrix}.`)+
+  '</section><section>'+
+  title(2,'左乘伴随矩阵','Multiply by the adjugate')+
+  para(r`令 $B=I_r-A$，则 $BE=0$。因 $a_{ij}\in\mathfrak m$，`,
+       r`Set $B=I_r-A$. Then $BE=0$. Since $a_{ij}\in\mathfrak m$,`)+
+  display(r`B\equiv I_r\pmod{\mathfrak m}\ \Longrightarrow\ \det B\equiv1\pmod{\mathfrak m}.`)+
+  para(r`故 $\det B\notin\mathfrak m$，是局部环 $R$ 的单位。用伴随矩阵 $B^*$ 左乘 $BE=0$，得`,
+       r`Thus $\det B$ lies outside $\mathfrak m$ and is a unit. Multiplying $BE=0$ on the left by the adjugate $B^*$ gives`)+
+  display(r`0=\underbrace{B^*B}_{(\det B)I_r}E=(\det B)E.`)+
+  para(r`约去单位 $\det B$ 得 $E=0$。所有生成元均为零，故 $M=0$。`,
+       r`Cancel the unit $\det B$ to get $E=0$. All generators vanish, so $M=0$.`)+
+  '</section></div>';
+}
 function openEquivalence(){
  dismiss();
  const en=window.VAL_EN,r=String.raw;
  const para=(zh,eng)=>'<p>'+rich(en?eng:zh)+'</p>';
  const display=(...parts)=>'<div class="v-formula">'+parts.map(t=>tex(t,true)).join('')+'</div>';
  const title=(n,zh,eng)=>'<h4><span>'+n+'</span>'+(en?eng:zh)+'</h4>';
+ const matrix=page.dataset.id==='nakayama';
+ equivalence.classList.toggle('matrix-proof',matrix);
  const intersection=page.dataset.id==='intersection',general=page.dataset.id==='rules', elementary=page.dataset.id==='seventeen';
  equivalence.innerHTML='<div class="v-head"><h3 id="equivalence-title">'+
-  (intersection?(en?'Proof of the intersection theorem':'交定理的证明'):elementary?(en?'An elementary proof by elimination':'高中消元法'):general?(en?'Additive valuations':'加性赋值'):(en?'Valuation rings and valuations':'赋值环的等价定义'))+
+  (matrix?(en?'Matrix proof of Nakayama’s lemma':'中山引理的矩阵证明'):intersection?(en?'Proof of the intersection theorem':'交定理的证明'):elementary?(en?'An elementary proof by elimination':'高中消元法'):general?(en?'Additive valuations':'加性赋值'):(en?'Valuation rings and valuations':'赋值环的等价定义'))+
   '</h3><button type="button" autofocus aria-label="'+messages().close+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
-  '<div class="v-body">'+(intersection?intersectionProof(para,display,title):elementary?elementaryProof(para,display,title):general?
+  '<div class="v-body">'+(matrix?nakayamaProof(para,display,title):intersection?intersectionProof(para,display,title):elementary?elementaryProof(para,display,title):general?
   '<div class="v-thm">'+para(r`把离散赋值的取值范围从 $\mathbb R$ 换成全序阿贝尔群，并去掉离散性要求，就得到一般的加性赋值。`,
    r`For a general additive valuation, replace $\mathbb R$ by a totally ordered abelian group and drop the discreteness condition.`)+'</div>'+
   title(1,'取值的群','The target group')+
