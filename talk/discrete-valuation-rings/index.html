@@ -882,6 +882,40 @@ html[lang=en] #mode-picker b{font-size:1.16em}
 @media(max-height:410px){#mode-picker{font-size:14px}#mode-picker button{padding:.85em .28em}}
 @media(prefers-reduced-motion:no-preference){#mode-picker[open]{animation:equivalence-entry .34s var(--ease)}}
 @media print{#mode-picker,#mode-picker::backdrop{display:none!important}}
+/* Optional proof on slide 21. The two links move within one continuous argument. */
+#page[data-id=padic] .equivalence-link{margin-left:auto;margin-right:0}
+#equivalence.padic-proof .v-head{background:#fcfeff;gap:.6em;padding:.55em 1.05em .55em 1.42em}
+.padic-proof .v-head h3{font-size:1.12em}
+.padic-proof .v-body{padding:.38em 1.7em 1.35em}
+.padic-proof .v-body p+p{margin-top:.44em}
+.padic-proof section+section{margin-top:1.2em;border-top:1px solid #b6c6cf}
+.padic-proof h4{padding-top:.32em;margin:.9em 0 .44em;font-size:1.04em}
+.padic-proof h4:first-child{margin-top:.4em}
+.padic-proof h4 span{border-right:1px solid #caaf88;min-width:1.42em}
+.padic-proof .v-formula{margin:.56em 0 .6em;gap:.42em 1.35em}
+.v-jumps{display:flex;align-items:center;justify-content:flex-end;margin-left:auto;gap:.65em}
+.v-head .v-jumps button{
+ width:auto;height:auto;border-radius:0;border-bottom:.11em solid transparent;
+ color:#516783;white-space:nowrap;font:500 .87em/1.6 var(--ui);padding:.12em .2em
+}
+.v-head .v-jumps button[aria-current=true]{color:#894909;border-color:#bb7b28}
+.v-head .v-jumps button:hover{color:#7f470c;background:transparent;border-color:#deb06c}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #page[data-id=padic] .heading .equivalence-link{margin:0 0 0 auto}
+ #equivalence.padic-proof .v-head{padding:.55em .8em .46em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15em}
+ .padic-proof .v-head h3{font-size:1em}
+ .padic-proof .v-head>button{grid-area:1/2}
+ .v-jumps{grid-column:1/-1;margin:0;justify-content:flex-start;gap:1em}
+ .padic-proof .v-body{padding:.35em .9em 1.1em}
+ .padic-proof .v-formula{font-size:clamp(12px,3.55vw,17px)}
+ .padic-proof .v-formula .katex{font-size:1.03em}
+ .padic-proof .v-body h4{font-size:.97em}
+}
+@media(max-width:365px){
+ #page[data-id=padic] .optional-lesson{font-size:14px}
+ .padic-proof .v-formula{font-size:3.5vw}
+}
+
 
 </style>
 <style>
@@ -6070,6 +6104,83 @@ window.ValLessonSteps={active,timeline,find,at,size,row,decorate,present};
 
 </script>
 <script>
+// Both the lecture dialog and the printable supplement use this proof.
+window.ValPadicProof = function(para,display,title){
+ const r=String.raw;
+ return '<section id="exist">'+
+  title(1,'先固定一个极大理想','Fix one maximal ideal')+
+  para(r`把 $\overline{\mathbb Q}$ 看作 $\mathbb C$ 中全体代数数构成的域。记 $\mathcal A$ 为全体代数整数构成的环，即 $\mathbb Z$ 在 $\overline{\mathbb Q}$ 中的整闭包。先在 $\mathcal A$ 中选一个极大理想，再把它限制到各个数域的整数环。`,
+       r`Work in $\overline{\mathbb Q}\subset\mathbb C$. Let $\mathcal A$ be the ring of all algebraic integers, the integral closure of $\mathbb Z$ in $\overline{\mathbb Q}$. We choose one maximal ideal of $\mathcal A$ and contract it to the ring of integers of each number field.`)+
+  para(r`若 $p\mathcal A=\mathcal A$，则 $1=pa$ 对某个 $a\in\mathcal A$ 成立。但 $a=1/p$ 是有理数，而有理数中的代数整数只有整数，矛盾。故 $p\mathcal A$ 是真理想。每个真理想都包含在某个极大理想中，故可取极大理想 $\mathfrak M\supseteq p\mathcal A$。`,
+       r`If $p\mathcal A=\mathcal A$, then $1=pa$ for some $a\in\mathcal A$. This would make $1/p$ a rational algebraic integer, hence an integer, a contradiction. So $p\mathcal A$ is proper. Every proper ideal lies in a maximal ideal, so choose a maximal ideal $\mathfrak M\supseteq p\mathcal A$.`)+
+  para(r`对每个数域 $K\subset\overline{\mathbb Q}$，记其整数环为 $\mathcal O_K$。令`,
+       r`For each number field $K\subset\overline{\mathbb Q}$ with ring of integers $\mathcal O_K$, put`)+
+  display(r`P_K=\mathfrak M\cap\mathcal O_K.`)+
+  para(r`极大理想是素理想，素理想的原像仍是素理想。又 $p\in P_K$，故 $P_K$ 是非零素理想。由第 17 页，$P_K\cap\mathbb Z=p\mathbb Z$。`,
+       r`The contraction of a prime ideal is prime, and $\mathfrak M$ is maximal. Since $p\in P_K$, this prime is nonzero. As on slide 17, $P_K\cap\mathbb Z=p\mathbb Z$.`)+
+  title(2,'在各个数域上归一化','Normalize at p in each number field')+
+  para(r`由第 18 页，在 $P_K$ 处局部化得到离散赋值环。记`,
+       r`By slide 18, localization at $P_K$ gives a discrete valuation ring. Write`)+
+  display(r`R_K=(\mathcal O_K)_{P_K},`,r`w_K=\operatorname{ord}_{R_K}\colon K^\times\twoheadrightarrow\mathbb Z.`)+
+  para(r`因 $p\in P_KR_K$，故 $w_K(p)>0$。按第 20 页定义`,
+       r`Since $p\in P_KR_K$, we have $w_K(p)>0$. As on slide 20, define`)+
+  display(r`v_K(x)=\frac{w_K(x)}{w_K(p)}\in\mathbb Q\quad(x\ne0),`,r`v_K(0)=+\infty.`)+
+  para(r`于是 $v_K(p)=1$。若 $p\nmid mn$，则整数 $m,n$ 都在 $P_K$ 外，在 $R_K$ 中可逆，赋值均为零。每个非零有理数都能写成 $p^k m/n$，故`,
+       r`Thus $v_K(p)=1$. If $p\nmid mn$, the integers $m,n$ lie outside $P_K$, so they are units in $R_K$ and have value zero. Every nonzero rational number has the form $p^k m/n$ with $p\nmid mn$, giving`)+
+  display(r`v_K(p^k m/n)=k=v_p(p^k m/n).`)+
+  title(3,'扩大数域后，同一个数的赋值不变','Compare the values in two nested fields')+
+  para(r`设 $K\subseteq L$。两个素理想都来自同一个 $\mathfrak M$，所以`,
+       r`Suppose $K\subseteq L$. Both primes come from the same $\mathfrak M$, so`)+
+  display(r`P_L\cap\mathcal O_K=(\mathfrak M\cap\mathcal O_L)\cap\mathcal O_K=P_K.`)+
+  para(r`若 $s\in\mathcal O_K\setminus P_K$，则 $s\notin P_L$。因此 $R_K$ 中的分母在 $R_L$ 中仍可逆，故 $R_K\subseteq R_L$。而 $P_K\subseteq P_L$，故 $P_KR_K\subseteq P_LR_L$。`,
+       r`If $s\in\mathcal O_K\setminus P_K$, then $s\notin P_L$. Every denominator allowed in $R_K$ is still invertible in $R_L$, so $R_K\subseteq R_L$. Also $P_K\subseteq P_L$, hence $P_KR_K\subseteq P_LR_L$.`)+
+  para(r`取 $R_K$ 的一致化元 $\pi_K$。因 $\pi_K\in P_LR_L$，有 $c=w_L(\pi_K)>0$。任取 $x\in K^\times$，由第 15 页可写成`,
+       r`Choose a uniformizer $\pi_K$ of $R_K$. Since $\pi_K\in P_LR_L$, we have $c=w_L(\pi_K)>0$. By slide 15, any $x\in K^\times$ has the form`)+
+  display(r`x=\pi_K^n u,\qquad n=w_K(x)\in\mathbb Z,\quad u\in R_K^\times.`)+
+  para(r`因 $u,u^{-1}\in R_L$，故 $w_L(u)=0$。分别对 $x$ 和 $p$ 计算，得`,
+       r`Both $u$ and $u^{-1}$ lie in $R_L$, so $w_L(u)=0$. Applying this calculation to $x$ and then to $p$ gives`)+
+  display(r`w_L(x)=nc=c\,w_K(x),`,r`w_L(p)=c\,w_K(p).`)+
+  para(r`两式相除，同一个正整数 $c$ 恰好约去。于是`,
+       r`The same positive factor $c$ cancels in the quotient. Thus`)+
+  display(r`v_L(x)=\frac{w_L(x)}{w_L(p)}=\frac{\textcolor{#96520c}{c}\,w_K(x)}{\textcolor{#96520c}{c}\,w_K(p)}=v_K(x).`)+
+  title(4,'在整个代数闭包上定义赋值','Define the valuation on the algebraic closure')+
+  para(r`对 $x\in\overline{\mathbb Q}^{\,\times}$，取任一包含 $x$ 的数域 $K$，例如 $\mathbb Q(x)$，令 $v(x)=v_K(x)$。另令 $v(0)=+\infty$。`,
+       r`For $x\in\overline{\mathbb Q}^{\,\times}$, choose any number field $K$ containing $x$, for instance $\mathbb Q(x)$. Set $v(x)=v_K(x)$ and $v(0)=+\infty$.`)+
+  para(r`若 $x$ 也在另一个数域 $L$ 中，则同时添加 $K,L$ 的有限多个代数生成元得到的域 $KL$ 仍是数域。把上一步分别用于 $K\subseteq KL$ 和 $L\subseteq KL$，得`,
+       r`If $x$ also belongs to $L$, adjoining the finitely many algebraic generators of $K$ and $L$ gives a number field $KL$. Apply the preceding step to $K\subseteq KL$ and $L\subseteq KL$ to get`)+
+  display(r`v_K(x)=v_{KL}(x)=v_L(x).`)+
+  para(r`故定义与数域的选择无关。对任意 $x,y\in\overline{\mathbb Q}$，在同一个数域 $\mathbb Q(x,y)$ 中计算，便有`,
+       r`This proves independence of the choice of field. For any $x,y\in\overline{\mathbb Q}$, compute in the single number field $\mathbb Q(x,y)$ to obtain`)+
+  display(r`v(xy)=v(x)+v(y),`,r`v(x+y)\ge\min\{v(x),v(y)\}.`)+
+  para(r`由第 2 步，$v$ 在 $\mathbb Q^\times$ 上的限制正是 $v_p$。延拓的存在性得证。`,
+       r`By step 2, the restriction of $v$ to $\mathbb Q^\times$ is $v_p$. This proves existence.`)+
+ '</section><section id="split">'+
+  title(5,'构造两个不同的极大理想','Construct two different maximal ideals')+
+  para(r`仍取同一个素数 $p$。设 $\alpha,\beta$ 是 $T^2-T+p$ 的两个根。由首一性，它们都是代数整数，且`,
+       r`Fix the same prime $p$. Let $\alpha,\beta$ be the roots of $T^2-T+p$. This polynomial is monic with integer coefficients, so both roots are algebraic integers, and`)+
+  display(r`\alpha+\beta=1,\qquad \alpha\beta=p.`)+
+  para(r`判别式 $1-4p<0$，故两根互为复共轭。若 $\alpha$ 是 $\mathcal A$ 的单位，则 $\alpha^{-1}$ 满足一个整系数首一方程。取复共轭，$\beta^{-1}$ 也满足同一方程。于是`,
+       r`The discriminant $1-4p$ is negative, so the two roots are complex conjugates. If $\alpha$ were a unit in $\mathcal A$, its inverse would satisfy a monic equation over $\mathbb Z$. Conjugating the equation shows that $\beta^{-1}$ satisfies it too. This would give`)+
+  display(r`\frac1p=\alpha^{-1}\beta^{-1}\in\mathcal A,`)+
+  para(r`与第 1 步矛盾。交换两根可知 $\beta$ 也不是单位。因此 $(\alpha)$ 和 $(\beta)$ 都是真理想，分别取包含它们的极大理想 $\mathfrak M_1,\mathfrak M_2$。`,
+       r`contradicting step 1. The same argument applies to $\beta$. The ideals $(\alpha)$ and $(\beta)$ are therefore proper. Choose maximal ideals $\mathfrak M_1,\mathfrak M_2$ containing them, respectively.`)+
+  para(r`因 $\alpha\beta=p$，这两个极大理想都含 $p$。因 $\alpha+\beta=1$，任何真理想都不能同时含有两根。故 $\mathfrak M_1\ne\mathfrak M_2$。`,
+       r`Both ideals contain $p=\alpha\beta$. Since $\alpha+\beta=1$, no proper ideal contains both roots. Thus $\mathfrak M_1\ne\mathfrak M_2$.`)+
+  title(6,'在同一个代数数上比较两种延拓','Evaluate both extensions at the same algebraic number')+
+  para(r`分别从 $\mathfrak M_1,\mathfrak M_2$ 出发，按前四步得到 $v_1,v_2$。在数域 $K=\mathbb Q(\alpha)=\mathbb Q(\beta)$ 中，$\beta\notin\mathfrak M_1\cap\mathcal O_K$，故 $\beta$ 在相应的局部环中可逆。同理，$\alpha$ 在第二个局部环中可逆。`,
+       r`Apply steps 1–4 to $\mathfrak M_1$ and $\mathfrak M_2$ to get $v_1$ and $v_2$. In $K=\mathbb Q(\alpha)=\mathbb Q(\beta)$, we have $\beta\notin\mathfrak M_1\cap\mathcal O_K$. Thus $\beta$ is a unit in the first local ring. Likewise, $\alpha$ is a unit in the second.`)+
+  display(r`v_1(\beta)=0,\qquad v_2(\alpha)=0.`)+
+  para(r`由 $v_1(p)=v_2(p)=1$ 和 $\alpha\beta=p$，得`,
+       r`Since $v_1(p)=v_2(p)=1$ and $\alpha\beta=p$, we obtain`)+
+  display(r`v_1(\alpha)=1-v_1(\beta)=\textcolor{#96520c}{1},`,r`v_2(\alpha)=\textcolor{#96520c}{0}.`)+
+  para(r`两者在 $\mathbb Q$ 上都等于 $v_p$，在 $\alpha$ 上却取不同的值。因此延拓不唯一。`,
+       r`Both valuations restrict to $v_p$ on $\mathbb Q$, yet their values at $\alpha$ differ. Hence the extension is not unique.`)+
+ '</section>';
+};
+
+
+</script>
+<script>
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -6137,10 +6248,10 @@ const proofPages=new Set(['noetherian','nakayama','separation','definition','loc
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
- if(!['nakayama','definition','rules','dvr','seventeen','intersection'].includes(id))return '';
+ if(!['nakayama','definition','rules','dvr','seventeen','intersection','padic'].includes(id))return '';
  return '<button type="button" class="equivalence-link" aria-haspopup="dialog" aria-controls="equivalence">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>'+
-  (id==='nakayama'?(window.VAL_EN?'Matrix proof':'矩阵证明'):id==='intersection'?(window.VAL_EN?'Proof':'交定理的证明'):id==='seventeen'?(window.VAL_EN?'Elementary proof':'高中消元法'):id==='rules'?(window.VAL_EN?'Additive valuations':'加性赋值'):window.VAL_EN?'Equivalent definition':'<span><span class="eq-prefix">赋值环的</span>等价定义</span>')+'</button>';
+  (id==='padic'?(window.VAL_EN?'Detailed proof':'详细证明'):id==='nakayama'?(window.VAL_EN?'Matrix proof':'矩阵证明'):id==='intersection'?(window.VAL_EN?'Proof':'交定理的证明'):id==='seventeen'?(window.VAL_EN?'Elementary proof':'高中消元法'):id==='rules'?(window.VAL_EN?'Additive valuations':'加性赋值'):window.VAL_EN?'Equivalent definition':'<span><span class="eq-prefix">赋值环的</span>等价定义</span>')+'</button>';
 }
 function elementaryProof(para,display,title){
  const r=String.raw;
@@ -6231,13 +6342,15 @@ function openEquivalence(){
  const para=(zh,eng)=>'<p>'+rich(en?eng:zh)+'</p>';
  const display=(...parts)=>'<div class="v-formula">'+parts.map(t=>tex(t,true)).join('')+'</div>';
  const title=(n,zh,eng)=>'<h4><span>'+n+'</span>'+(en?eng:zh)+'</h4>';
+ const padic=page.dataset.id==='padic';
+ equivalence.classList.toggle('padic-proof',padic);
  const matrix=page.dataset.id==='nakayama';
  equivalence.classList.toggle('matrix-proof',matrix);
  const intersection=page.dataset.id==='intersection',general=page.dataset.id==='rules', elementary=page.dataset.id==='seventeen';
  equivalence.innerHTML='<div class="v-head"><h3 id="equivalence-title">'+
-  (matrix?(en?'Matrix proof of Nakayama’s lemma':'中山引理的矩阵证明'):intersection?(en?'Proof of the intersection theorem':'交定理的证明'):elementary?(en?'An elementary proof by elimination':'高中消元法'):general?(en?'Additive valuations':'加性赋值'):(en?'Valuation rings and valuations':'赋值环的等价定义'))+
+  (padic?(en?'Extending the p-adic valuation':'p 进赋值的延拓 · 详细证明'):matrix?(en?'Matrix proof of Nakayama’s lemma':'中山引理的矩阵证明'):intersection?(en?'Proof of the intersection theorem':'交定理的证明'):elementary?(en?'An elementary proof by elimination':'高中消元法'):general?(en?'Additive valuations':'加性赋值'):(en?'Valuation rings and valuations':'赋值环的等价定义'))+
   '</h3><button type="button" autofocus aria-label="'+messages().close+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
-  '<div class="v-body">'+(matrix?nakayamaProof(para,display,title):intersection?intersectionProof(para,display,title):elementary?elementaryProof(para,display,title):general?
+  '<div class="v-body">'+(padic?ValPadicProof(para,display,title):matrix?nakayamaProof(para,display,title):intersection?intersectionProof(para,display,title):elementary?elementaryProof(para,display,title):general?
   '<div class="v-thm">'+para(r`把离散赋值的取值范围从 $\mathbb R$ 换成全序阿贝尔群，并去掉离散性要求，就得到一般的加性赋值。`,
    r`For a general additive valuation, replace $\mathbb R$ by a totally ordered abelian group and drop the discreteness condition.`)+'</div>'+
   title(1,'取值的群','The target group')+
@@ -6278,9 +6391,33 @@ function openEquivalence(){
   para(r`若 $R=\{x\in K:v(x)\ge0\}$，则对任意 $x\in K^\times$，$v(x)$ 与 $v(x^{-1})=-v(x)$ 至少有一个非负，故 $x\in R$ 或 $x^{-1}\in R$。`,
        r`If $R=\{x\in K:v(x)\ge0\}$, then for every $x\in K^\times$ at least one of $v(x)$ and $v(x^{-1})=-v(x)$ is nonnegative. Hence $x\in R$ or $x^{-1}\in R$.`))+'</div>';
  equivalence.querySelector('button').onclick=()=>equivalence.close();
+ if(padic){
+  const head=equivalence.querySelector('.v-head');
+  head.querySelector('button').insertAdjacentHTML('beforebegin',
+   '<div class="v-jumps"><button type="button" data-jump="exist">'+(en?'Existence':'存在性')+'</button>'+
+   '<button type="button" data-jump="split">'+(en?'Nonuniqueness':'非唯一性')+'</button></div>');
+  const buttons=head.querySelectorAll('[data-jump]');
+  const offset=()=>equivalence.querySelector('#split').getBoundingClientRect().top-head.getBoundingClientRect().bottom;
+  for(const b of buttons)b.onclick=()=>equivalence.scrollTo({
+   top:b.dataset.jump==='exist'?0:equivalence.scrollTop+offset()-10,
+   behavior:quiet.matches?'instant':'smooth'
+  });
+  equivalence.onscroll=()=>{
+   const atEnd=equivalence.scrollHeight-equivalence.clientHeight-equivalence.scrollTop<=2;
+   const target=atEnd||offset()<30?'split':'exist';
+   for(const b of buttons)b.setAttribute('aria-current',String(b.dataset.jump===target));
+  };
+  buttons[0].setAttribute('aria-current','true');
+  try{history.replaceState(null,'','#padic/proof')}catch{}
+ }else equivalence.onscroll=null;
  equivalence.showModal();
  equivalence.scrollTop=0;
 }
+equivalence.addEventListener('close',()=>{
+ if(!equivalence.open&&location.hash==='#padic/proof'){
+  try{history.replaceState(null,'','#padic')}catch{}
+ }
+});
 // A lemma and the first part of its proof share one advance. Other steps
 // retain the card indices used by the corresponding mathematical drawing.
 for(const s of [...chineseSlides,...(englishSlides||[])]){
@@ -6326,7 +6463,7 @@ function template(s){
  const stack=cards=>'<article class="stack">'+cards.map(card).join('')+'</article>';
  const split=s.id==='dvr'?2:0;
  const body=split?stack(s.cards.slice(0,split))+'<div class="dvr-side">'+figure+stack(s.cards.slice(split))+'</div>':stack(s.cards.filter(c=>c.style!=='figcaption'))+figure;
- return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+equivalenceLink(s.id)+optional+proofCue+'<div class="ticks">'+ticks+
+ return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+optional+equivalenceLink(s.id)+proofCue+'<div class="ticks">'+ticks+
   '</div></div><div class="columns'+(proof?' proof':'')+'">'+body+'</div></section>';
 }
 const topNavigation=$('#chapters');
@@ -6564,6 +6701,9 @@ window.syncLessonMode=()=>{
 };
 function loadLocation(){
  const [name,k,part]=location.hash.slice(1).split('/');
+ if(name==='padic'&&k==='proof'){
+  go(slides.findIndex(s=>s.id==='padic'),0,true);openEquivalence();return;
+ }
  if(name==='extension'&&k==='3'){go(slides.findIndex(s=>s.id==='padic'),0,true);return}
  if(name==='absolute'&&k==='3'){go(slides.findIndex(s=>s.id==='triangle'),2,true);return}
  go(Math.max(0,slides.findIndex(s=>s.id===(name==='cusp'?'height':name))),parseInt(k)||0,true,part===undefined?undefined:Number(part));
