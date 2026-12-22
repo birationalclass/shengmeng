@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#152021">
+<meta name="description" content="从冰岛克罗萨河谷的草甸启程，沿冰河掠过双瀑和雪峰。自由步行、飞行，或跟随 96 秒的实时自动漫游。">
+<title>真实视界 · Krossá 冰岛河谷</title>
+<link rel="icon" href="data:,">
+<style>*{box-sizing:border-box}
+:root{--ink:#fffcf3;--gold:#ffd081;--jade:#15221e;--pad:clamp(30px,5vw,106px);--bottom:clamp(46px,8vh,112px);color:var(--ink);font:15px "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;background:#182222}
+body,h1,h2,p,dd{margin:0}
+body{overflow:hidden;height:100dvh;-webkit-user-select:none;user-select:none}
+[hidden],.symbols,.onstage,.live #home,.live .wordmark,.clean header,.clean #hud,.clean #notice{display:none!important}
+svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.65;flex-shrink:0;pointer-events:none}
+button{font:inherit;letter-spacing:.04em;color:inherit;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;touch-action:manipulation;transition:background .22s,transform .2s,color .2s,border-color .22s,box-shadow .22s;-webkit-tap-highlight-color:transparent;outline-offset:4px}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}
+button:active{transform:scale(.96)}
+button:disabled{cursor:wait}
+#app,#stage,#viewport,#stills,#stills img,#shade{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none}
+#stills img{object-fit:cover;opacity:0;transition:opacity .65s ease;filter:saturate(1.17) contrast(1.025) brightness(1.065);pointer-events:none}
+#stills img.current{opacity:1}
+#shade{background:linear-gradient(180deg,rgba(8,18,20,.44),transparent 23%,transparent 44%,rgba(5,13,14,.15) 59%,rgba(3,10,12,.8)),linear-gradient(58deg,rgba(7,17,17,.34),transparent 46%);pointer-events:none}
+header,#home{position:absolute;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;pointer-events:none}
+header{top:calc(clamp(25px,4.7vh,66px) + env(safe-area-inset-top));align-items:center;z-index:4}
+button,nav{pointer-events:auto}
+.actions,.wordmark,.loc,#enterbar,#strip,.navtop,.navtitle,#modes,.head,#keys,#hudinfo{display:flex;align-items:center}
+.actions{gap:12px}
+.glass{border:1px solid #fff5;background:rgba(18,30,30,.23);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
+.round{width:45px;height:45px;border-radius:50%}
+.wide{height:44px;border-radius:99px;gap:10px;padding:0 17px;font-size:14px}
+.wordmark{gap:13px;font-size:21px;font-weight:600;letter-spacing:.18em;line-height:1.12;text-shadow:0 1px 8px #13202036}
+.wordmark small{display:block;font:500 10px/1.1 Arial,sans-serif;letter-spacing:.354em;margin-top:6px}
+.mark{width:55px;height:43px}
+#home{bottom:calc(var(--bottom) + env(safe-area-inset-bottom));align-items:flex-end;gap:2vw}
+.destination{text-shadow:0 2px 28px #07181855}
+.loc{font-size:12px;font-weight:500;letter-spacing:.19em;gap:12px;color:#fff7e4}
+.loc svg{color:var(--gold);width:17px;height:17px;margin-right:-5px;stroke-width:1.85}
+.loc i{width:25px;height:1px;background:var(--gold);opacity:.7}
+h1{font:400 clamp(102px,10.1vw,198px)/.98 Baskerville,"Baskerville Old Face","Times New Roman",serif;letter-spacing:-.049em;margin:.085em 0 .07em -.033em}
+.destination p{font-family:"Songti SC","STSong","SimSun",serif;font-size:clamp(22px,1.8vw,32px);font-weight:400;letter-spacing:.27em}
+#enterbar{gap:29px;margin-top:clamp(30px,4.5vh,58px);text-shadow:none}
+#enter{border-radius:40px;background:var(--gold);padding:0 23px;gap:12px;height:54px;font-size:16px;font-weight:600;color:#19241d;letter-spacing:.08em;box-shadow:0 2px 24px #15150713}
+#enter>svg{width:23px;height:23px}
+#enter .tail{width:20px;margin-left:13px;transition:transform .22s}
+#autostart{font-size:14px;gap:10px;letter-spacing:.09em}
+.playcircle{display:grid;place-items:center;width:34px;height:34px;border:1px solid #fff9;border-radius:50%;transition:background .25s,color .25s}
+.playcircle svg{width:17px;height:17px}
+#shots{width:clamp(410px,38vw,720px)}
+.navtop{margin-bottom:17px;gap:10px}
+.navtop button{height:37px;width:37px}
+.navtop svg{width:18px;height:18px}
+.navtitle{gap:12px;margin-right:auto;font-size:14px;letter-spacing:.11em}
+#number{font:400 25px/1 Georgia,serif;letter-spacing:.01em;font-variant-numeric:lining-nums;color:var(--gold)}
+.total{font:400 13px Arial;letter-spacing:.08em;color:#e2e8e5b8}
+.navtitle i{width:34px;background:#ffffff78;height:1px;margin:0 3px}
+#strip{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(8px,.85vw,16px)}
+.shot{position:relative;isolation:isolate;border-radius:8px;aspect-ratio:1.53;min-width:0;box-shadow:0 0 0 1px #ffffff47;overflow:hidden;background:#0b1513}
+.shot img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;filter:brightness(.92);opacity:.8;transition:opacity .24s,filter .24s;pointer-events:none}
+.shot[aria-current=true]{box-shadow:0 0 0 2px #161d18,0 0 0 4px var(--gold)}
+.shot[aria-current=true] img{opacity:1;filter:brightness(1.1)}
+.playing .shot[aria-current=true]::after{content:"";position:absolute;bottom:0;left:0;height:4px;background:var(--gold);animation:progress 6s linear forwards}
+@keyframes progress{from{width:0}to{width:100%}}
+#notice{position:absolute;top:16%;left:50%;max-width:90%;width:max-content;padding:12px 21px;transform:translate(-50%,-6px);background:#091311cc;color:white;opacity:0;transition:opacity .3s,transform .3s;backdrop-filter:blur(14px);font-size:14px;line-height:1.65;border-radius:20px;pointer-events:none;z-index:5}
+#notice.show{opacity:1;transform:translate(-50%,0)}
+.live .onstage{display:flex!important}
+.live #stills,.live.clean .onstage{display:none!important}
+.live header .glass{background:#0f1a1c69}.live #shade{background:linear-gradient(180deg,#00191a38,transparent 18%,transparent 79%,#06101263)}
+.live.clean #shade{opacity:0}
+#viewport{cursor:grab;outline:0}
+#viewport:active{cursor:grabbing}
+#hud{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(5vh + env(safe-area-inset-bottom));pointer-events:none;align-items:center;justify-content:space-between;text-shadow:0 2px 10px #101e1a}
+#hudinfo{flex-direction:column;align-items:flex-start;gap:6px}
+#pos{font-size:16px;letter-spacing:.14em}
+#height{font:12px Arial;letter-spacing:.08em}
+#modes{border-radius:99px;gap:3px;padding:4px;position:absolute;left:50%;transform:translateX(-50%);text-shadow:none;background:#11212280}
+#modes button{gap:8px;border-radius:99px;font-size:14px;height:38px;padding:0 14px;white-space:nowrap}
+#modes svg{width:18px;height:18px}
+#modes #resetmode{width:38px;padding:0}
+#modes button[aria-pressed=true]{background:var(--gold);color:#172722}
+#keys{gap:13px;font-size:13px}
+#keys span{padding-left:13px;border-left:1px solid #fff7}
+#joystick,#lift{display:none}
+#guide{border:1px solid #fff3;border-radius:24px;padding:28px 32px 30px;max-height:86dvh;color:#f9f6ed;background:#102022ee;backdrop-filter:blur(34px);width:min(430px,92vw);box-shadow:0 20px 90px #0004;line-height:1.8}
+#guide::backdrop{background:#06151570;backdrop-filter:blur(6px)}
+.head{justify-content:space-between}
+.head .round{width:33px;height:33px}
+.head svg{width:18px}
+h2{font-weight:500;letter-spacing:.13em;font-size:23px}
+#guide p,#guide summary{font-size:13px;color:#c7ceca;margin-top:14px}
+#guide dl{display:grid;grid-template-columns:auto auto;gap:9px;font-size:14px;border-block:1px solid #fff2;padding-block:17px;margin:17px 0}
+#guide dd{text-align:right;color:var(--gold)}
+#guide summary{cursor:pointer}
+a{color:var(--gold)}
+@media(hover:hover){
+  .glass:hover,#modes button:not([aria-pressed=true]):hover,.shot:hover img{background:#efffff35;opacity:1;filter:brightness(1.12)}
+  .shot:hover{transform:translateY(-3px)}
+  #enter:hover{background:#ffda9e;transform:translateY(-2px)}
+  #enter:hover .tail{transform:translateX(4px)}
+  #autostart:hover .playcircle,#tour[aria-pressed=true]{background:var(--ink);color:var(--jade)}
+}
+@media(max-width:1160px){#keys{display:none}#shots{width:45vw}}
+@media(max-width:850px) and (min-height:601px){
+  :root{--pad:6vw;--bottom:5vh}
+  #home{flex-direction:column;align-items:start;gap:clamp(34px,6.4vh,80px)}
+  #shots{width:min(100%,535px)}
+  #stills img{object-position:var(--focal,50%) 50%}
+  h1{font-size:min(22vw,116px)}
+  #shade{background:linear-gradient(#05141773,transparent 25%,transparent 33%,#08111269 54%,#041012df 100%)}
+}
+@media(max-width:630px),(max-height:600px){
+  :root{--pad:5.6vw;--bottom:4.7vh}
+  .round,.wide{width:37px;height:37px}.actions{gap:8px}.round svg{width:18px;height:18px}
+  .wide{width:auto;font-size:13px}
+  .wordmark{font-size:16px;gap:8px}.wordmark small{font-size:7.6px;margin-top:4px}.mark{width:38px;height:32px}
+  .loc{font-size:10px;gap:9px}.loc svg{width:15px}
+  .destination p{font-size:19px}
+  #enterbar{gap:22px;margin-top:26px}#enter{height:47px;padding-inline:17px;font-size:14px;gap:9px}
+  #enter .tail{margin-left:5px}#enter>svg{width:20px}
+  #autostart{font-size:13px;gap:8px}.playcircle{width:30px;height:30px}
+  .navtop{margin-bottom:14px}.navtitle{gap:9px;font-size:13px}.navtop button{height:31px;width:31px}
+  #number{font-size:21px}.navtitle i{width:24px}.shot{border-radius:6px;aspect-ratio:1.35}
+  .shot[aria-current=true]{box-shadow:0 0 0 1.5px #161d18,0 0 0 3px var(--gold)}
+  #hudinfo{display:none}#modes button{font-size:13px;height:34px;padding:0 12px}#hud{bottom:calc(7.8vh + env(safe-area-inset-bottom))}
+}
+@media(max-height:600px){
+  :root{--pad:4vw;--bottom:7vh}
+  header{top:5vh}
+  #home{flex-direction:row;align-items:flex-end}
+  #shots{width:44vw}
+  h1{font-size:clamp(54px,17vh,86px)}.destination p{font-size:16px}
+  .navtitle i{display:none}#enterbar{gap:18px;margin-top:16px}#enter{height:39px;padding:0 14px}
+  #enter .tail{display:none}
+  #autostart{font-size:12px}#strip{gap:7px}
+}
+@media(max-width:629px) and (max-height:600px){
+  #home{flex-direction:column;gap:18px;align-items:flex-start}#shots{width:min(84%,360px)}
+  .destination p,.loc{display:none}.navtop{margin-bottom:9px}
+}
+@media(pointer:coarse),(max-width:850px){
+  #keys,#hudinfo{display:none}
+  #joystick{position:absolute;bottom:9vh;left:1vw;display:grid;place-items:center;pointer-events:auto;touch-action:none;width:98px;height:98px;border-radius:50%;border:1px solid #fff8;background:#1c303244}
+  #joystick i{width:42%;height:42%;border-radius:50%;background:#fff9;pointer-events:none}
+  #lift{flex-direction:column;gap:9px;bottom:9vh;position:absolute;right:1vw;pointer-events:auto}
+  .flying #lift{display:flex}
+  #lift button{width:44px;height:44px;touch-action:none}
+  #sink svg{transform:rotate(180deg)}
+}
+#closeup svg{width:18px;height:18px}#quality{font-size:13px}
+#quality[aria-pressed=true]{color:var(--gold);border-color:#ffd08188}
+@media(max-width:1280px){#keys{display:none}}
+@media(max-width:900px){#hudinfo{display:none}}
+@media(max-width:480px){.live header{left:4vw;right:4vw}.live header .wide{padding:0 12px}.live .actions{gap:6px}#exit{gap:5px}#modes button{padding:0 10px;gap:5px}}
+@media(max-width:342px){.live .actions .round{width:31px;height:31px}.live #exit svg{display:none}.live header .wide{padding:0 10px}}
+.live.cinema #hud{display:none!important}
+.cinema header,.cinema #transport,.cinema #shade{transition:opacity .4s ease}
+.cinema.quiet header,.cinema.quiet #transport,.cinema.quiet #shade{opacity:0;pointer-events:none}
+.cinema.quiet button,.cinema.quiet select,.cinema.quiet input{pointer-events:none}
+.cinema.quiet #viewport{cursor:none}
+#transport{position:absolute;bottom:calc(4.8vh + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(90vw,610px);border-radius:17px;background:rgba(10,23,27,.66);padding:7px 19px 12px;
+ border:1px solid #fff3;box-shadow:0 6px 26px #0002}
+.timeline{position:relative;display:flex;align-items:center;height:26px;margin:0 4px 4px}
+.timeline::before,#progress{height:3px;background:#fff4;border-radius:4px;width:100%;position:absolute;content:""}
+#progress{transform-origin:left;transform:scaleX(0);background:var(--gold)}
+#ticks i{position:absolute;height:7px;top:50%;margin-top:-3.5px;width:1px;background:#fffd}
+#scrub{width:calc(100% + 12px);left:-6px;position:absolute;margin:0;appearance:none;background:none;
+ height:29px;cursor:pointer;touch-action:none;outline-offset:1px;accent-color:var(--gold)}
+#scrub::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--gold);border-radius:100%}
+#scrub::-moz-range-thumb{width:12px;height:12px;background:var(--gold);border:none;border-radius:50%}
+.buttons{display:flex;align-items:center;gap:7px;font-size:14px}
+.buttons button{height:36px;min-width:34px;gap:6px;border-radius:99px}
+.buttons svg{width:18px;height:18px}
+#before svg{transform:rotate(180deg)}
+.buttons button:hover,#chapters:hover{background:#fff2}
+#pauseTour{width:36px;background:var(--gold);color:var(--jade)}
+#chapters{background:#fff0;color:var(--ink);font:inherit;padding:5px 4px;font-size:14px;
+  border:0;outline-offset:3px;cursor:pointer;letter-spacing:.05em;min-width:0;max-width:160px}
+#chapters option{background:#132124}
+.time{font:13px Arial;letter-spacing:.04em;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.duration{color:#fff9}
+#speed{width:55px;font-family:Arial}
+#take{border:1px solid #fff5;padding:0 13px;white-space:nowrap}
+@media(max-width:720px){
+ #transport{width:94vw;padding:4px 10px 8px;bottom:calc(4vh + env(safe-area-inset-bottom))}
+ .buttons{gap:2px;font-size:12px}
+ .buttons button{min-width:29px;height:33px}
+ #pauseTour{width:32px;height:32px}
+ #chapters{font-size:12px;max-width:120px;letter-spacing:0}
+ #take{padding:0 10px}#speed{width:41px}.duration,#take svg{display:none}
+ .time{font-size:12px}
+ #modes button{padding:0 9px;gap:5px}#modes #auto svg{display:none}
+}
+@media(max-width:445px){
+ #modes button{font-size:12px;padding:0 8px}#modes button:not(#resetmode) svg{display:none}
+ #modes #resetmode{width:30px}.navtitle{gap:7px}.navtitle i{width:13px}
+ #before,#after{min-width:25px}.buttons #take{padding:0 8px}
+}
+@media(max-width:369px){.time,.navtitle i,#enter .tail{display:none}#speed{margin-left:auto}#enterbar{gap:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<link rel="preload" as="image" fetchpriority="high" href="./assets/B.webp?v=15dbcdc9bdf18f">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 64 44"><circle cx="45.5" cy="10" r="4.4" fill="currentColor" stroke="none"/><path d="M2 33 16 15l6 7L34 4l26 30M9 34 20 21m-5 13 10-12L34 4m-11 30 12-16 13 16m-16 0 7-10m-1 10 4-5M2 39h58" stroke-width="2.1"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M20 12H4m6 6-6-6 6-6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8 19 12 7 19.2Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8-12v12" stroke-width="3"/></symbol>
+<symbol id="skip" viewBox="0 0 24 24"><path d="M4 5 15 12 4 19Z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2.2"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="m16.4 7.6-2.7 6.1-6.1 2.7 2.7-6.1Z"/><path d="m16.4 7.6-2.7 6.1-3.4-3.4Z" fill="currentColor"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h3.6L12 4v16l-5.4-5H3Zm12-1q3.6 4 0 8m3-11q6.5 7 0 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h3.6L12 4v16l-5.4-5H3Zm13 .5 5 5m0-5-5 5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M8.5 4H4v4.5m11.5-4.5H20v4.5M4 15.5V20h4.5m7 0H20v-4.5"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M4 8.5h4.5V4m7 0v4.5H20M4 15.5h4.5V20m7 0v-4.5H20"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.05" fill="currentColor" stroke="none"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="location" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+<symbol id="walk" viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.8"/><path d="m5 13 2-4 5-1 3 4 4 1M12 8l-2 6 5 3 1 5m-6-8-1 4-4 3"/></symbol>
+<symbol id="fly" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8Z"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4.2 10a8 8 0 1 1 .5 6M4 5v5h5"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+</svg>
+<main id="app">
+  <div id="stills" aria-hidden="true"></div>
+  <div id="stage" hidden><canvas id="viewport" aria-label="三维河谷，拖动环顾，W A S D 移动"></canvas></div>
+  <div id="shade"></div>
+  <header>
+    <div class="wordmark"><svg class="mark"><use href="#logo"/></svg><div>真实视界<small>TRUE VISTA</small></div></div>
+    <button id="exit" class="glass wide onstage"><svg><use href="#prev"/></svg>返回选景</button>
+    <div class="actions">
+      <button class="onstage wide glass" id="quality" aria-pressed="true" title="切换画质 V">精细</button>
+      <button id="audio" class="round glass" title="开启环境声" aria-label="开启环境声" aria-pressed="false"><svg><use href="#muted"/></svg></button>
+      <button id="help" class="round glass" title="操作与场景信息" aria-label="操作与场景信息"><svg><use href="#info"/></svg></button>
+      <button id="full" class="round glass" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+    </div>
+  </header>
+  <section id="home">
+    <div class="destination">
+      <div class="loc"><svg><use href="#location"/></svg>冰岛南部 <i></i> ÞÓRSMÖRK</div>
+      <h1>Krossá</h1>
+      <p>克罗萨河谷</p>
+      <div id="enterbar">
+        <button id="enter"><svg><use href="#compass"/></svg><span>进入漫游</span><svg class="tail"><use href="#go"/></svg></button>
+        <button id="autostart" title="播放 96 秒实时运镜"><span class="playcircle"><svg><use href="#play"/></svg></span><span>自动漫游</span></button>
+      </div>
+    </div>
+    <nav id="shots" aria-label="选择机位">
+      <div class="navtop">
+        <div class="navtitle" aria-live="polite"><b id="number"></b><span class="total">/ &nbsp;05</span><i></i><span id="name"></span></div>
+        <button class="round glass" id="tour" title="轮播预览图" aria-label="轮播预览图" aria-pressed="false"><svg><use href="#play"/></svg></button>
+        <button class="round glass" id="back" aria-label="上一机位" title="上一机位 ←"><svg><use href="#prev"/></svg></button>
+        <button class="round glass" id="next" aria-label="下一机位" title="下一机位 →"><svg><use href="#go"/></svg></button>
+      </div>
+      <div id="strip"></div>
+    </nav>
+  </section>
+  <section id="hud" class="onstage">
+    <div id="hudinfo"><span id="pos"></span><span id="height"></span></div>
+    <div id="modes" class="glass">
+      <button id="walkmode"><svg><use href="#walk"/></svg>步行</button>
+      <button id="flymode"><svg><use href="#fly"/></svg>飞行</button>
+      <button id="auto" title="自动漫游 T"><svg><use href="#play"/></svg>自动漫游</button>
+      <button id="closeup" title="切换特写 N"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg>近看</button>
+      <button id="resetmode" title="回到原机位 R" aria-label="回到原机位"><svg><use href="#reset"/></svg></button>
+    </div>
+    <div id="keys">拖动环顾<span>WASD 移动</span><span id="keymove">Q / E 升降</span></div>
+    <div id="joystick" aria-label="拖动控制移动"><i></i></div>
+    <div id="lift">
+      <button class="round glass" id="rise" aria-label="上升"><svg><use href="#up"/></svg></button>
+      <button class="round glass" id="sink" aria-label="下降"><svg><use href="#up"/></svg></button>
+    </div>
+  </section>
+  <section id="transport" class="glass" hidden aria-label="自动漫游控制">
+    <div class="timeline">
+      <span id="progress"></span><span id="ticks"></span>
+      <input id="scrub" type="range" min="0" max="96" value="0" step="0.1" aria-label="漫游进度">
+    </div>
+    <div class="buttons">
+      <button id="before" title="上一段" aria-label="上一段"><svg><use href="#skip"/></svg></button>
+      <button id="pauseTour" title="暂停" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+      <button id="after" title="下一段" aria-label="下一段"><svg><use href="#skip"/></svg></button>
+      <select id="chapters" aria-label="选择漫游段落"></select>
+      <div class="time"><span id="time">0:00</span><span class="duration"> / 1:36</span></div>
+      <button id="speed" title="切换运镜速度" aria-label="切换运镜速度">1×</button>
+      <button id="take" title="在当前位置自由飞行 T"><svg><use href="#compass"/></svg>接管</button>
+    </div>
+  </section>
+  <div id="notice" role="status"></div>
+</main>
+<dialog id="guide" aria-labelledby="guideheader">
+  <div class="head"><h2 id="guideheader">探索河谷</h2><button class="round glass" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+  <p>「自动漫游」从草甸启程，飞越河谷，约 96 秒回到草坡。拖动进度条调节位置，点击段名选择镜头。拖动画面或按移动键，即可从当前位置接管。轻点画面可以显示或隐藏控制栏。</p>
+  <dl>
+    <dt>自动漫游 / 暂停与继续</dt><dd>T / 空格</dd>
+    <dt>上一段 / 下一段</dt><dd>[ / ]</dd>
+    <dt>双瀑潭 / 云中雪峰</dt><dd>J / K</dd>
+    <dt>切换机位</dt><dd>1 – 5</dd>
+    <dt>风过草坡</dt><dd>G</dd>
+    <dt>近景特写 / 画质</dt><dd>N / V</dd>
+    <dt>环顾 / 调焦</dt><dd>鼠标拖动 / 滚轮</dd>
+    <dt>移动 / 加速</dt><dd>W A S D / Shift</dd>
+    <dt>飞行与步行切换</dt><dd>F</dd>
+    <dt>飞行下降 / 上升</dt><dd>Q / E</dd>
+    <dt>复位 / 返回选景</dt><dd>R / Esc</dd>
+    <dt>隐藏或显示界面</dt><dd>H</dd>
+  </dl>
+  <p>触屏左侧摇杆移动，滑动画面环顾。点「近看」可切换草叶、黑石、浅滩、瀑布、雪峰与草坡。空中和水上机位默认飞行。切到步行时会寻找可落脚的岸边。</p>
+  <details><summary>场景与素材来源</summary>
+  <p>以 Krossá 河谷为参考，裁切并改造冰岛高程数据，另行塑造河道、山峰、草甸和瀑布。海拔为场景估算值。环境声由浏览器合成。</p>
+  <p><a href="https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361?language=eng" target="_blank" rel="noopener">ÍslandsDEM v1.0</a> © Natural Science Institute of Iceland · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br><a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a> · CC0 · Kloofendal Overcast, Aerial Grass Rock, Rock Face 03, Aerial Rocks 02, Boulder 01<br>Three.js r180 · MIT</p>
+  </details>
+</dialog>
+
+<script>(()=>{var L={previews:[{thumb:"./assets/A-sm.webp?v=9f5c462ebe6c5b",cover:"./assets/A.webp?v=9da7729fba5aac"},{thumb:"./assets/B-sm.webp?v=86cd42f801cb5d",cover:"./assets/B.webp?v=15dbcdc9bdf18f"},{thumb:"./assets/C-sm.webp?v=7d8093cfba80eb",cover:"./assets/C.webp?v=96e0e0f29d2616"},{thumb:"./assets/D-sm.webp?v=9d99057f19efab",cover:"./assets/D.webp?v=ac6c27ee76459a"},{thumb:"./assets/E-sm.webp?v=c7109bf8af71d3",cover:"./assets/E.webp?v=38097d0412d0bd"}],resources:{"cameras.json":{url:"./assets/cameras.json?v=f5d003596b0d61",size:249,raw:249},"cliff.webp":{url:"./assets/cliff.webp?v=6feecea7e3a98f",size:548262,raw:548262},"cliffNormal.webp":{url:"./assets/cliffNormal.webp?v=351a02e5870cf6",size:551250,raw:551250},"grit.webp":{url:"./assets/grit.webp?v=51b455d331cf7e",size:297494,raw:297494},"gritNormal.webp":{url:"./assets/gritNormal.webp?v=42de925da9ff24",size:540760,raw:540760},"ground.bin":{url:"./assets/ground.bin?v=5f510abc07f056",size:11713983,raw:19899068},"hiker.bin":{url:"./assets/hiker.bin?v=7961ceb67cc86b",size:288651,raw:392032},"moss.webp":{url:"./assets/moss.webp?v=acf2c4c77312f4",size:266196,raw:266196},"mossNormal.webp":{url:"./assets/mossNormal.webp?v=3ca8b8b5c50e78",size:604164,raw:604164},"scan.bin":{url:"./assets/scan.bin?v=dfc40985f08c1f",size:239336,raw:270900},"sky.webp":{url:"./assets/sky.webp?v=c632de7fd8e085",size:21996,raw:21996}},scene:"./scene.js?v=92dd5a01862724"};function $(e,t){e.srcset||(e.onerror=()=>{e.onerror=null,e.removeAttribute("srcset")},e.srcset=L.previews[t].cover+" 1x")}async function Y(e,t,r,h){let d=await fetch(t.url,{signal:r});if(!d.ok||!d.body)throw Error(e+" HTTP "+d.status);let i=d.body.pipeThrough(new TransformStream({transform(o,u){h(o.length),u.enqueue(o)}}));e.endsWith(".bin")&&(i=i.pipeThrough(new DecompressionStream("gzip")));let c=new Uint8Array(await new Response(i).arrayBuffer());if(c.length!==t.raw)throw Error("Incomplete asset "+e);if(e==="ground.bin"){let o=new Uint8Array(c.length),u=c.length/4;for(let n=0;n<o.length;n++)o[n]=c[n%4*u+(n>>>2)]+(n<4?0:o[n-4]);return o}if(!e.endsWith(".webp"))return c;let m=new Image,b=URL.createObjectURL(new Blob([c],{type:"image/webp"}));try{return m.src=b,await m.decode(),m}finally{URL.revokeObjectURL(b)}}var q=0;async function Q(...e){if(!window.WebGL2RenderingContext)throw Error("WebGL2");let t=document.querySelector("#enter span"),r=new AbortController,h=Object.values(L.resources).reduce((u,n)=>u+n.size,0),d=0,i=-1,c,m,b={};function o(u){if(r.signal.aborted)return;clearTimeout(c),c=setTimeout(()=>r.abort(),5e4),d+=u;let n=Math.min(99,Math.floor(100*d/h));n!==i&&(i=n,t.textContent="载入 "+i+"%")}o(0);try{let u=import(L.scene+(q?"&retry="+q:"")).catch(k=>{throw q++,k}),n=Object.entries(L.resources).map(async([k,S])=>{b[k]=await Y(k,S,r.signal,o)});[m]=await Promise.all([u,...n])}catch(u){throw r.abort(),Object.assign(new Error("Failed to load scene assets",{cause:u}),{download:!0})}finally{clearTimeout(c)}return t.textContent="准备地形",m.createWalk(b,...e)}var s=e=>document.getElementById(e);function R(e,t){s(e).querySelector("use").setAttribute("href","#"+t)}function W(e,t){s(e).setAttribute("aria-label",t),s(e).title=t}var M,D,y=!1,f=null,l=1,v=!1,z=!1,A=null,N=["隔水黑岸","草甸望谷","分汊河洲","贴水双瀑","坡上回眸"];function g(e,t=2600){clearTimeout(D),s("notice").textContent=e,s("notice").classList.toggle("show",!!e),e&&(D=setTimeout(()=>g(""),t))}var B=[],O=[];for(let e=0;e<5;e++){let t=new Image;t.alt="",t.draggable=!1,t.src=L.previews[e].thumb,t.style.setProperty("--focal",[36,55,60,63,50][e]+"%");let r=document.createElement("button");r.setAttribute("aria-label","0"+(e+1)+" "+N[e]),r.title=N[e]+" · "+(e+1),r.className="shot",r.append(t.cloneNode()),r.onclick=()=>p(e),s("strip").append(r),s("stills").append(t),O.push(r),B.push(t)}function p(e){l=(e+5)%5;for(let t=0;t<5;t++)B[t].classList.toggle("current",t===l),t===l&&!v&&$(B[t],t),O[t].setAttribute("aria-current",t===l);s("number").textContent="0"+(l+1),s("name").textContent=N[l],v&&f.select(l),clearTimeout(M),y&&(M=setTimeout(()=>p(l+1),6e3))}function E(e){y=e,document.body.classList.toggle("playing",y),R("tour",y?"pause":"play"),s("tour").setAttribute("aria-pressed",y),W("tour",y?"暂停预览图轮播":"轮播预览图"),clearTimeout(M),e&&(M=setTimeout(()=>p(l+1),6e3))}s("back").onclick=()=>p(l-1);s("next").onclick=()=>p(l+1);s("tour").onclick=()=>E(!y);s("stills").addEventListener("pointerdown",e=>{A=e.clientX});window.addEventListener("pointerup",e=>{!v&&A!==null&&Math.abs(e.clientX-A)>54&&p(l+(e.clientX<A?1:-1)),A=null});p(l);async function C(e=!1){if(!(z||v)){z=!0,E(!1),g(""),s("enter").disabled=s("autostart").disabled=!0,s("enter").querySelector("span").textContent="准备地形",s("enter").setAttribute("aria-busy","true");try{f||(f=await Q(g,N,j)),f.start(l,e),s("stage").hidden=!1,document.body.classList.add("live"),v=!0,e?g(""):location.hash==="#falls"?f.nearView(4):location.hash==="#peaks"?f.nearView(5):location.hash==="#shore"?f.nearView(1):location.hash==="#meadow"?f.nearView(3):location.hash==="#grass"?f.nearView(0):matchMedia("(pointer:coarse)").matches?g("左侧摇杆移动，滑动画面环顾"):g("拖动环顾  ·  WASD 移动  ·  F 切换步行与飞行",3200),document.activeElement.blur()}catch(t){console.error(t),f?.stop(),g(t.download?"场景资源未能载入。请检查网络，再点「进入漫游」或「自动漫游」重试。":t.message==="WebGL2"?"浏览器未启用 WebGL 2。请用开启硬件加速的 Chrome 或 Edge 打开。":"三维场景加载失败，请使用新版 Chrome 或 Edge 重新打开。",7500)}finally{z=!1,s("enter").disabled=s("autostart").disabled=!1,s("enter").querySelector("span").textContent="进入漫游",s("enter").removeAttribute("aria-busy")}}}var I=["#shore","#meadow","#grass","#trail","#tour","#falls","#peaks"];function K(){v&&(I.includes(location.hash)&&history.replaceState(null,"",location.href.split("#")[0]),f.stop(),v=!1,g(""),s("stage").hidden=!0,j(-43,-30,1,0,!0),document.body.classList.remove("live","clean","flying"),document.activeElement.blur())}s("enter").onclick=()=>C();s("exit").onclick=K;s("autostart").onclick=()=>C(!0);I.includes(location.hash)&&(["#meadow","#trail","#grass","#tour"].includes(location.hash)?p(1):location.hash!=="#shore"&&p(3),requestAnimationFrame(()=>C(location.hash==="#tour")));var T=s("guide");function P(){E(!1),g(""),f?.resetInput(),T.showModal(),T.scrollTop=0}s("help").onclick=P;s("dismiss").onclick=()=>T.close();T.onclick=e=>{let t=T.getBoundingClientRect();(e.clientX<t.left||e.clientX>t.right||e.clientY<t.top||e.clientY>t.bottom)&&T.close()};document.fullscreenEnabled||(s("full").hidden=!0);s("full").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{g("浏览器当前未允许全屏，可使用 F11")}};document.addEventListener("fullscreenchange",()=>{let e=!!document.fullscreenElement;R("full",e?"shrink":"expand"),W("full",e?"退出全屏":"全屏")});document.addEventListener("keydown",e=>{if(!(e.altKey||e.metaKey||e.ctrlKey||T.open||e.isComposing)&&!(v&&e.target.tagName==="SELECT"&&!["KeyT","Escape"].includes(e.code))&&!(v&&e.target.tagName==="INPUT"&&/^(Arrow|Home|End|Page)/.test(e.code))){if(/^Digit[1-5]$/.test(e.code)||/^Numpad[1-5]$/.test(e.code)){E(!1),p(Number(e.code.slice(-1))-1);return}if(e.key==="?"){P();return}if(v)if(e.code==="Escape")K();else{if(e.code==="KeyH"&&matchMedia("(pointer:coarse)").matches)return;f.keydown(e)}else e.code==="ArrowLeft"?p(l-1):e.code==="ArrowRight"?p(l+1):e.code==="Escape"?E(!1):e.target.tagName!=="BUTTON"&&!e.repeat&&((e.code==="KeyT"||e.code==="Space")&&(C(!0),e.preventDefault()),e.code==="Enter"&&C())}});var a,x,w=!1,F,G=0,V=[];function j(e,t,r,h,d=!1){if(!w||!d&&a.currentTime<G)return;let i=a.currentTime;G=i+.064;let c=401.7-e,m=-48.7-t,b=Math.hypot(c,m,9-r),o=1/(1+(b/72)**2),u=1/(1+(b/49)**2),n=.73*(c*Math.sin(h)-m*Math.cos(h))/Math.max(7,b),S=[.322+.094*Math.min(1,Math.max(0,r/138))+.156*o,.063+.144*o,.018+.117*u];V.forEach(([X,H],U)=>{X.gain.setTargetAtTime(S[U],i,.26),H.pan.setTargetAtTime(U===0?.14*n*o:n*Math.sqrt(o),i,.154)})}function J(){a=new AudioContext,x=a.createGain(),x.gain.value=0,x.connect(a.destination);let e=a.sampleRate*10;for(let t=0;t<3;t++){let r=a.createBuffer(2,e,a.sampleRate);for(let o=0;o<2;o++){let u=r.getChannelData(o);for(let n=0;n<e;n++)u[n]=Math.random()*2-1}let h=a.createBufferSource();h.buffer=r,h.loop=!0;let d=a.createBiquadFilter();d.type="bandpass",d.frequency.value=[155,795,3300][t],d.Q.value=[.75,.56,.78][t];let i=a.createGain();i.gain.value=[.36,.078,.024][t];let c=a.createOscillator();c.frequency.value=[.081,.127,.23][t];let m=a.createGain();m.gain.value=i.gain.value*.28,c.connect(m).connect(i.gain);let b=a.createStereoPanner();V.push([i,b]),h.connect(d).connect(i).connect(b).connect(x),c.start(),h.start()}}s("audio").onclick=async()=>{try{a||J(),clearTimeout(F),w||await a.resume(),w=!w,x.gain.setTargetAtTime(w?.82:0,a.currentTime,.17),w&&!v&&j(-43,-30,1,0,!0),w||(F=setTimeout(()=>a.suspend(),850)),R("audio",w?"sound":"muted"),W("audio",w?"关闭环境声":"开启环境声"),s("audio").setAttribute("aria-pressed",w)}catch{g("浏览器当前无法开启环境声")}};document.addEventListener("visibilitychange",()=>{document.hidden&&y&&E(!1),w&&(document.hidden?a.suspend():a.resume())});})();
+</script>
+</body>
+</html>
