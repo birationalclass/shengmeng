@@ -1614,6 +1614,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  }
 }
 
+
+.summit-web,.summit-web canvas{position:absolute;inset:0;pointer-events:none}
+.summit-web{z-index:2;overflow:hidden;isolation:isolate;--web-type:14px}
+.summit-tour .summit-web .web-label{
+ position:absolute;left:0;top:0;margin:0;padding:0;border:none;background:none;
+ color:var(--thread);text-shadow:0 1px 2px #010617,0 0 4px #03112b,0 0 7px #001027;
+ font:500 var(--web-type)/1.55 Georgia,'PingFang SC','Microsoft YaHei','SimHei',sans-serif;
+ -webkit-text-stroke:2.7px #031126dd;paint-order:stroke fill;white-space:nowrap;pointer-events:auto;
+ box-shadow:none;border-radius:0;text-align:center;cursor:pointer;touch-action:manipulation
+}
+.summit-tour .summit-web .web-label:hover,.summit-tour .summit-web .web-label:focus-visible{
+ color:#fff7d7;text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px
+}
+.atlas.touring.globe .atlas-end button.summit-relations[aria-pressed=true]{color:#ffdf97;background:#75572955}
+.atlas.touring.globe .atlas-end button.summit-relations:hover{background:#fff3}
+.summit-web[hidden],.summit-web .web-label[hidden],.summit-relations[hidden]{display:none!important}
+
+
+@media(prefers-reduced-motion:no-preference){.summit-web:not([hidden]){animation:atlas-reveal .55s ease-out both}} @keyframes atlas-reveal{from{opacity:0}to{opacity:1}}
 .summit-caption[hidden],.summit-night[hidden],.summit-orbit[hidden]{display:none!important}
 .atlas.touring.globe .atlas-head{pointer-events:none;opacity:0}
 .atlas.touring.globe .atlas-end button{color:#fff}
@@ -9163,6 +9182,237 @@ window.RingAtlas=(host,origin,animate)=>{
   if(!animation||tour.hidden){play(null,{elapsed:end,paused:false});return}
   if(flight?.destination!==end)flyTo(end,5450,'orbit')
  };
+ // The overview and the flight share the same directed graph. Preserve
+ // the 3-D survey routes, including turns across the inner and outer lips.
+ function orbitalRelations(){
+  const control=document.createElement('button');
+  control.type='button';control.className='summit-relations';control.hidden=true;
+  control.innerHTML=icon('M5.6 14.9 10 7m4 .1 4.4 7.8M8 17h8 M14.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M7.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M21.5 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0');
+  nightJump.before(control);
+  const layer=document.createElement('div'),paper=document.createElement('canvas');
+  layer.className='summit-web';layer.hidden=true;
+  paper.setAttribute('aria-hidden','true');layer.append(paper);tour.append(layer);
+  const g=paper.getContext('2d'),storage='dvr-orbit-relations';
+  let enabled=true,lastW=0,lastH=0,selected=null;
+  try{enabled=localStorage.getItem(storage)!=='off'}catch{}
+  function sync(){
+   control.title=en?(enabled?'Hide relationships and names':'Show relationships and names'):
+    (enabled?'隐藏脉络网与名称':'显示脉络网与名称');
+   control.setAttribute('aria-label',control.title);
+   control.setAttribute('aria-pressed',String(enabled))
+  }
+  sync();
+  control.onclick=()=>{
+   enabled=!enabled;sync();wake();dirtyTour=true;
+   try{localStorage.setItem(storage,enabled?'on':'off')}catch{}
+  };
+  // Warm metal for the central implications, cool glass on the branches.
+  const colors=['#ffda88','#ffac83','#8ecbff','#83edcf','#cea8ff','#8bebfb'];
+  const inks=['#ffe6ae','#ffd4bd','#c3e2ff','#bcf8e7','#e3d4ff','#c3f5ff'];
+  const {R,r}=flightSpace;
+  function sample(p,height){
+   const x=p[0]*flightScale,y=p[1]*flightScale,z=p[2]*flightScale;
+   const rho=Math.hypot(x,y),f=(rho-R)/(rho*r);
+   const nx=f*x,ny=f*y,nz=z/r;
+   return {x,y,z,rho,nx,ny,nz,X:x+height*nx,Y:y+height*ny,Z:z+height*nz,sx:0,sy:0,visible:false}
+  }
+  const points=all.map(n=>{
+   const label=document.createElement('button');
+   label.className='web-label';label.type='button';label.textContent=n.label;
+   label.style.setProperty('--thread',inks[n.group]);
+   label.setAttribute('aria-haspopup','dialog');label.dataset.ring=n.id;
+   label.setAttribute('aria-label',(en?'Definition · ':'定义 · ')+n.entry.title);
+   label.onpointerenter=e=>{if(e.pointerType==='mouse'){selected=n.id;dirtyTour=true}};
+   label.onpointerleave=label.onblur=()=>{if(selected===n.id){selected=null;dirtyTour=true}};
+   label.onclick=()=>{selected=null;dialog.open('node',n.id,n.entry,en,n.color)};
+   layer.append(label);
+   return {n,label,p:sample(n.world,n.altitude),slot:-1,width:0}
+  });
+  // On a narrow display some names must yield to arrows. A tap on
+  // the visible junction still opens its definition. Ignore drags.
+  let tap=null;
+  tour.addEventListener('pointerdown',e=>{
+   tap=(!layer.hidden&&e.target===flightCanvas&&e.isPrimary&&e.button===0)?
+    {id:e.pointerId,x:e.clientX,y:e.clientY}:null
+  });
+  tour.addEventListener('pointermove',e=>{
+   if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>6)tap=null
+  });
+  tour.addEventListener('pointercancel',()=>{tap=null});
+  tour.addEventListener('pointerup',e=>{
+   const press=tap;tap=null;
+   if(!press||e.pointerId!==press.id||layer.hidden||Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)return;
+   const box=layer.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
+   let near=null,radius=e.pointerType==='touch'?12:7;
+   for(const it of points){
+    if(!it.p.visible)continue;
+    const d=Math.hypot(it.p.sx-x,it.p.sy-y);
+    if(d<radius){near=it;radius=d}
+   }
+   if(near)near.label.click()
+  });
+
+  const wires=links.map(l=>{
+   const a=nodes[l.a],b=nodes[l.b];
+   const path=l.world.map((p,i)=>{
+    const k=i/(l.world.length-1);
+    return sample(p,lerp(a.altitude,b.altitude,k)+4*Math.sin(k*Math.PI))
+   });
+   return {l,path,arrow:Math.round((arrowLocations[l.key]??.55)*(path.length-1))}
+  });
+  // Intersect the sight line from a known point of the tube to the
+  // observer. Dividing out the root at t=0 leaves a cubic. The only
+  // possible second obstruction is its interior local minimum.
+  function behind(p,x,y,z,mu){
+   if(mu<=0)return true;
+   if(p.rho>=R)return false;
+   const d=x*x+y*y+z*z,b=p.x*x+p.y*y+p.z*z;
+   const A=d*d,B=4*d*b,C=4*(b*b+d*R*p.rho-R*R*(x*x+y*y));
+   const disc=B*B-3*A*C;
+   if(disc<=0)return false;
+   const t=(Math.sqrt(disc)-B)/(3*A);
+   return t>0&&t<1&&((A*t+B)*t+C)*t+8*R*r*p.rho*mu<0
+  }
+  // A coarse screen-space integral image measures how much of the
+  // painted network a label would cover, without reading back the GPU.
+  let density=new Int32Array(0);
+  function draw(show,cam,w,h){
+   if(control.hidden===show)control.hidden=!show;
+   const on=show&&enabled;
+   if(layer.hidden===on)layer.hidden=!on;
+   if(!on){selected=null;return}
+   const k=Math.min(w,h),font=Math.min(20,Math.max(12.5,k*.0215));
+   const dpr=Math.min(2,Math.max(1,devicePixelRatio),Math.sqrt(3800000/(w*h)));
+   const width=Math.round(w*dpr),height=Math.round(h*dpr);
+   if(lastW!==w||lastH!==h||paper.width!==width||paper.height!==height){
+    paper.width=width;paper.height=height;lastW=w;lastH=h;
+    layer.style.setProperty('--web-type',font+'px');
+    for(const item of points)item.label.hidden=false;
+    for(const item of points){item.width=item.label.offsetWidth;item.slot=-1}
+   }
+   g.setTransform(width/w,0,0,height/h,0,0);g.clearRect(0,0,w,h);
+   g.lineCap='round';g.lineJoin='round';
+   const {position:[ox,oy,oz],forward:F,right:A,up:B}=cam,focal=h*cam.lens*.5;
+   function project(p){
+    const x=ox-p.x,y=oy-p.y,z=oz-p.z,mu=p.nx*x+p.ny*y+p.nz*z;
+    p.visible=false;
+    if(behind(p,x,y,z,mu))return false;
+    const X=p.X-ox,Y=p.Y-oy,Z=p.Z-oz,depth=X*F[0]+Y*F[1]+Z*F[2];
+    if(depth<=0)return false;
+    p.sx=w*.5+focal*(X*A[0]+Y*A[1]+Z*A[2])/depth;
+    p.sy=h*.5-focal*(X*B[0]+Y*B[1]+Z*B[2])/depth;
+    p.visible=true;p.cosine=mu/Math.sqrt(x*x+y*y+z*z);
+    return true
+   }
+   const scale=Math.min(1.55,Math.max(.80,k/760)),size=Math.max(.95,1.22*scale);
+   const cell=Math.max(5,font*.44),cols=Math.ceil(w/cell)+2,rows=Math.ceil(h/cell)+2;
+   if(density.length<cols*rows)density=new Int32Array(cols*rows);
+   density.fill(0,0,cols*rows);
+   const paths=Array.from({length:7},()=>new Path2D()),tips=[];
+   for(const {l,path,arrow} of wires){
+    const group=selected===l.a||selected===l.b?6:l.group;
+    const line=paths[group];
+    let pen=false;
+    for(const p of path){
+     if(!project(p)){pen=false;continue}
+     if(p.sx>0&&p.sx<w&&p.sy>0&&p.sy<h)
+      density[(1+Math.floor(p.sy/cell))*cols+1+Math.floor(p.sx/cell)]=1;
+     if(pen)line.lineTo(p.sx,p.sy);else line.moveTo(p.sx,p.sy);
+     pen=true
+    }
+    const p=path[arrow],a=path[arrow-2],b=path[arrow+2];
+    if(p.visible&&a.visible&&b.visible&&p.cosine>.075){
+     const dx=b.sx-a.sx,dy=b.sy-a.sy;
+     if(Math.hypot(dx,dy)>1.3*scale)tips.push([p.sx,p.sy,Math.atan2(dy,dx),group])
+    }
+   }
+   for(let i=0;i<paths.length;i++){
+    const active=i===6,col=active?'#fff0b3':colors[i],line=paths[i];
+    g.globalAlpha=selected&&!active?.26:1;
+    g.strokeStyle='#020d20b8';g.lineWidth=size*(active?5.1:3.1);g.stroke(line);
+    g.strokeStyle=col+'33';g.lineWidth=size*(active?7:4.5);g.stroke(line);
+    g.strokeStyle=col;g.lineWidth=size*(active?2:i===0?1.22:1);g.stroke(line)
+   }
+   for(const [x,y,a,i] of tips){
+    g.save();g.translate(x,y);g.rotate(a);g.scale(scale,scale);
+    g.globalAlpha=selected&&i!==6?.32:1;
+    g.beginPath();g.moveTo(-3.5,-3.3);g.lineTo(2.8,0);g.lineTo(-3.5,3.3);
+    g.strokeStyle='#09152d';g.lineWidth=3.4;g.stroke();
+    g.strokeStyle=i===6?'#fff':inks[i];g.lineWidth=1.7;g.stroke();g.restore()
+   }
+   g.globalAlpha=1;
+   const visible=[];
+   for(const it of points){
+    const p=it.p;
+    if(!project(p)||p.sx<0||p.sy<0||p.sx>w||p.sy>h){
+     it.label.hidden=true;it.slot=-1;continue
+    }
+    visible.push(it);
+    const r0=scale*(it.n.id===selected?5.6:it.n.group?3.2:4.1);
+    const col=colors[it.n.group];
+    g.beginPath();g.arc(p.sx,p.sy,r0+1.25,0,2*Math.PI);
+    g.fillStyle='#081428';g.fill();g.strokeStyle=col;g.lineWidth=1.1;g.stroke();
+    g.beginPath();g.arc(p.sx,p.sy,r0*.76,0,2*Math.PI);g.fillStyle=col;g.fill();
+    g.beginPath();g.arc(p.sx-r0*.17,p.sy-r0*.21,r0*.39,0,2*Math.PI);g.fillStyle='#fff';g.fill()
+   }
+   // Keep labels horizontal. Prefer the last valid placement as the
+   // globe turns, and reserve the navigation strips even when dimmed.
+   for(let y=1;y<rows;y++){
+    let total=0;
+    for(let i=y*cols+1;i<(y+1)*cols;i++){
+     total+=density[i];density[i]=total+density[i-cols]
+    }
+   }
+   function overlaps(x,y,w,h){
+    const l=Math.floor((x-w)/cell),r=Math.ceil((x+w)/cell);
+    const a=Math.floor((y-h)/cell)*cols,b=Math.ceil((y+h)/cell)*cols;
+    return density[b+r]-density[b+l]-density[a+r]+density[a+l]
+   }
+   const diameter=2*focal*(R+r)/Math.max(1,Math.hypot(ox,oy,oz));
+   const budget=Math.min(40,Math.max(9,Math.round((diameter/font)**1.45*.129)));
+   const boxes=[],pad=font*.6,top=h<470?40:Math.max(50,h*.068),bottom=h-top;
+   const options=[[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]];
+   const priority=it=>(it.n.id===selected?12:0)+(it.n.group?0:4)+(it.slot<0?0:1.2)+it.p.cosine;
+   visible.sort((a,b)=>priority(b)-priority(a));
+   for(const it of visible){
+    const {n,p,label}=it,x=p.sx,y=p.sy,bw=it.width/2+3,bh=font*.79;
+    if(p.cosine<.053||boxes.length>=budget){label.hidden=true;it.slot=-1;continue}
+    let chosen=-1,cx,cy,best=Infinity;
+    const sign=it.slot>=0?it.sign:(x<w*.5?-1:1);it.sign=sign;
+    for(let j=-1;j<24;j++){
+     const slot=j<0?it.slot:j;if(slot<0)continue;
+     const [dx,dy]=options[slot%8],extra=Math.floor(slot/8)*font*1.32;
+     const tx=x+dx*sign*(bw+pad+extra),ty=y+dy*(bh+pad+extra);
+     if(tx-bw<6||tx+bw>w-6||ty-bh<top||ty+bh>bottom)continue;
+     if(boxes.some(b=>Math.abs(tx-b.x)<b.w+bw+3&&Math.abs(ty-b.y)<b.h+bh+1))continue;
+     if(visible.some(a=>Math.abs(tx-a.p.sx)<bw+scale*5&&Math.abs(ty-a.p.sy)<bh+scale*5))continue;
+     const busy=overlaps(tx,ty,bw,bh);
+     const cost=busy+extra/font*1.35+(slot%8)*.17-(slot===it.slot?6:0);
+     if(cost<best){chosen=slot;cx=tx;cy=ty;best=cost}
+     if(cost<=0)break
+    }
+    it.slot=chosen;label.hidden=chosen<0;
+    if(chosen<0)continue;
+    boxes.push({x:cx,y:cy,w:bw,h:bh});
+    const ex=Math.max(cx-bw,Math.min(cx+bw,x)),ey=Math.max(cy-bh,Math.min(cy+bh,y));
+    const len=Math.hypot(ex-x,ey-y);
+    if(len>8*scale){
+     const t=6*scale/len;
+     g.beginPath();g.moveTo(x+(ex-x)*t,y+(ey-y)*t);g.lineTo(ex,ey);
+     g.strokeStyle='#07112eab';g.lineWidth=2.5;g.stroke();
+     g.strokeStyle=inks[n.group];g.lineWidth=.8;g.stroke()
+    }
+    label.style.transform='translate('+cx.toFixed(2)+'px,'+cy.toFixed(2)+'px) translate(-50%,-50%)';
+   }
+  }
+  return {draw,refresh(){lastW=0;dirtyTour=true}}
+ }
+ const relations=orbitalRelations();
+ document.fonts.ready.then(relations.refresh);
+
+
+
+
  const stage=host.closest('#stage'),headingBar=$('.atlas-head'),topBar=stage.querySelector('.top');
  let idle;
  function wake(){
@@ -9925,6 +10175,7 @@ window.RingAtlas=(host,origin,animate)=>{
   pose.quality=pose.holdDetail||(paused&&!pointer&&!parkedView) ? 1 : tourQuality;
   const pins=lens.paint(pose,airTime,w,h);
   if(parkedView)pose.alpha*=1-smooth(Math.max((Math.abs(zoomLog)-.12)/.27,(Math.hypot(...panShift)-.7)/1.8,(Math.abs(dragPitch)-.08)/.22));
+  relations.draw(inSpace&&displayCamera.clearance>155,displayCamera,w,h);
   showExamples(pins,w,h,pose)
   dirtyTour=false
  }
@@ -10104,6 +10355,7 @@ window.RingAtlas=(host,origin,animate)=>{
  bindCamera(flightCanvas);
 
  function clear(){
+  relations.draw(false);
   clearTimeout(idle);listenTour(false);host.classList.remove('calm');
   cancelAnimationFrame(animation);animation=0;
   host.classList.remove('touring','panorama','globe');orbitJump.hidden=false;nightJump.hidden=true;caption.hidden=false;tour.hidden=true;svg.inert=false;
@@ -10138,6 +10390,7 @@ window.RingAtlas=(host,origin,animate)=>{
   flight=resume?.flight||null;airTime=resume?.airTime??elapsed;
   spinPhase=resume?.spinPhase??0;attitude=ringAttitude(spinPhase);
   spinPaused=resume?.spinPaused??false;spaceAnchor=resume?.spaceAnchor??null;rotationButton=false;
+  if(entry==='orbit'&&!resume?.orbitSource)orbitSource=rig.summit(route.find(g=>g.list[0].id==='dvr'),1,1.6);
   tour.hidden=false;tour.style.opacity=1;toggle.hidden=false;
   host.classList.add('touring');svg.inert=true;pane.scrollLeft=0;
   listenTour(true);fitTour();
