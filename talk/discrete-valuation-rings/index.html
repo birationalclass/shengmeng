@@ -1422,7 +1422,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .atlas.opening .atlas-head,.atlas.opening .atlas-end{opacity:0;transition:none}
 .atlas .pending{opacity:0!important}
 .atlas .pending,.atlas .pending *{pointer-events:none!important}
-.atlas:not(.growing) .atlas-toggle{display:none}
+.atlas:not(.touring) .atlas-toggle{display:none}
 .atlas .atlas-toggle{color:var(--gold)}
 .returning-seed{position:fixed;left:0;top:0;width:1000px;height:865px;pointer-events:none;transform-origin:0 0;z-index:6;will-change:transform}
 .returning-seed canvas{width:100%;height:100%;display:block}
@@ -1433,6 +1433,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .atlas-end .ring-control[hidden]{display:none}
 .atlas:not(.growing) .branch-node:not(.muted):not(.faint){opacity:var(--depth-alpha,1)}
 .atlas-head h1{white-space:nowrap}
+/* A single summit in the cloud layer. No nodes from the overview can
+   intercept taps while the camera is touring the surface. */
+.atlas.touring .atlas-viewport{overflow:hidden;isolation:isolate}
+.atlas.touring:not(.panorama) :is(.crown,.ring-gold,.conduits,.ring-control){visibility:hidden!important}
+.atlas.touring .crown{min-width:0}
+.atlas.touring .ring-control{pointer-events:none}
+.summit-tour{position:absolute;inset:0;z-index:3;overflow:hidden;background:linear-gradient(#8eb5d1,#f7f4e9)}
+.summit-tour canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.summit-tour canvas:active{cursor:grabbing}
+.summit-tour.software canvas{mask-image:linear-gradient(transparent,#000 29% 72%,transparent)}
+.summit-name{position:absolute;left:7%;top:10%;font:400 min(4.8vw,calc(65vh / var(--length,9)),82px)/1.1 "Atlas Summit",Georgia,var(--book);
+ writing-mode:vertical-rl;letter-spacing:.05em;color:#10243d;text-shadow:0 .018em .012em #ffe4ab,0 0 .19em #fff8e7}
+.summit-name:lang(en){font:700 clamp(22px,2.5vw,50px)/1.2 Georgia,var(--book);writing-mode:horizontal-tb;max-width:42%;text-align:left}
+.summit-name:not(:lang(en))::after{content:'環論';font:600 .31em/1.12 STKaiti,KaiTi,serif;letter-spacing:.02em;
+ color:#fff4df;background:#a83f29;border:.07em solid #f7ce9e;outline:1px solid #a83f29;border-radius:.105em;
+ text-shadow:none;padding:.17em .055em;display:inline-block;margin-top:.72em;vertical-align:middle}
+@media(max-aspect-ratio:1/1){.summit-name{font-size:min(9vw,5vh);left:6%;top:8%}}
+@media(min-aspect-ratio:19/10){.summit-name{font-size:6vh}}
+
 @media screen and (min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:1.46/1){
  .atlas-choices{font-size:.86em;gap:.7em}
  .atlas-end{font-size:.73em}
@@ -4756,11 +4775,11 @@ window.RingRelief=(()=>{
    const seed=[...n.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,83);
    const rng=random(seed);
    n.kind=i<0?4:i;
-   n.altitude=[41,31,36,29,27][n.kind]+rng()*12;
+   n.altitude=[17,10,14,9,11][n.kind]+rng()*5.5;
    n.u=u;n.v=v;n.phase=rng()*tau;
    let nearest=160;
    for(const q of all)if(q!==n)nearest=min(nearest,Math.hypot(x-q.world[0],y-q.world[1],z-q.world[2]));
-   n.span=min(72,max(33,nearest*.72));
+   n.span=min(45,max(24,nearest*.49));
    const normal=[x*(d-R)/(d*r),y*(d-R)/(d*r),z/r];
    n.summit=[x+n.altitude*normal[0],y+n.altitude*normal[1],z+n.altitude*normal[2],1];
   }
@@ -4804,7 +4823,7 @@ window.RingRelief=(()=>{
    const stream=abs(c-.33*sin(4*u+.45)-.155*cos(8*u)-.13*sin(13*u)-.29*broad-.11*grit);
    const bank=stream-.079-.031*cos(7*u+v)-.032*fine;
    const ridges=sat(.59+.4*broad+.19*grit-.42*abs(fBm(2.2*X+broad,2*Y)));
-   const low=-29+soft(bank*4.2)*(.4+ridges*18+fine*2.4);
+   const low=-21+soft(bank*4.2)*(.3+ridges*13.8+fine*2.4);
    const t=sqrt(dist),twist=theta+n.phase+.29*t+.35*broad;
    const ribs=.17*sin(twist*5)+.1*sin(twist*9+grit)+.055*cos(15*twist+grit*2);
    const k=sat(1-t*(1+ribs-.16*grit-.096*fine));
@@ -4859,7 +4878,30 @@ window.RingRelief=(()=>{
   update(true);
   return {U,V,vertices:G,update,tip}
  }
- return {register,lift,terrain}
+ let textures;
+ function data(R,r,nodes){
+  if(textures)return textures;
+  const U=1440,V=448;
+  const terrainMap=terrain(R,r,nodes,U,V),P=terrainMap.vertices;
+  const colors=new Uint8ClampedArray(U*V*4);
+  for(let i=0,j=0;i<P.length;i+=9,j+=4){
+   const h=Math.hypot(Math.hypot(P[i],P[i+1])-R,P[i+2])-r;
+   colors[j]=P[i+6];colors[j+1]=P[i+7];colors[j+2]=P[i+8];colors[j+3]=(h+32)*255/64
+  }
+  const clouds=new Uint8Array(512*512*4);
+  for(let d=4;d<=512;d*=2){
+   const scale=d/512,amp=98*Math.pow(4/d,.68);
+   for(let y=0,k=0;y<512;y++)for(let x=0;x<512;x++,k+=4){
+    const X=x*scale,Y=y*scale,a=floor(X),b=floor(Y),u=soft(X-a),v=soft(Y-b);
+    const n=(i,j)=>lut[((i%d)&255)+(((j%d)&255)<<8)];
+    const z=mix(mix(n(a,b),n(a+1,b),u),mix(n(a,b+1),n(a+1,b+1),u),v);
+    clouds[k]=sat(((d===4?128:clouds[k])+z*amp)/255)*255
+   }
+  }
+  return textures={terrain:new Uint8Array(colors.buffer),noise:clouds,width:V,height:U}
+ }
+ return {register,lift,terrain,data}
+
 })();
 
 window.RingGold=(canvas,R,r,nodes)=>{
@@ -5018,7 +5060,7 @@ window.RingGold=(canvas,R,r,nodes)=>{
 window.RingSpace=(W,H)=>{
  'use strict';
  const R=293,r=R*20/67,outer=R+r,inner=R-r,ox=W/2,oy=H/2,deg=Math.PI/180;
- const full=[ox,oy,W*1.094,0,0,2450,0,0,0],N=96;
+ const full=[ox,oy,W*1.045,0,0,2450,0,0,0],N=96;
  // x, y, side of the tube. The levels respect the partial order, even
  // where paths turn around the upper and lower lips of the opening.
  const positions={
@@ -5113,17 +5155,6 @@ window.RingSpace=(W,H)=>{
    }
   }
  }
- // Arc of each dolly shot. Larger azimuths put the viewer alongside the
- // tube. The focus follows the individual branch, not the torus origin.
- // Both new peaks and the routes feeding them share a shot.
- const tracks=[
-  [-22,-5,1,-1,1080],[-5,15,-1,1,1160],[15,26,1,0,1150],
-  [18,4,0,-1,1160],[4,-14,-1,1,1190],
-  [-14,7,1,-1,1120],[7,24,-1,0,1120],[24,9,0,1,1110],[9,-12,1,0,1170],
-  [-12,5,0,-1,1160],[5,20,-1,1,1280],[16,-4,1,0,1560],
-  [-4,-18,0,-1,1450],[-18,4,-1,1,1430],
-  [-12,5,1,0,1120],[5,20,0,-1,1200]
- ];
  // Move the camera around the local centre of the current branch. Mouse
  // rotation is an independent quaternion in camera coordinates.
  function lens([,,,az,el,D,cx,cy,cz],[w,a,b,h]=[1,0,0,0]){
@@ -5138,7 +5169,6 @@ window.RingSpace=(W,H)=>{
    return [ox+(r*X+s*Y+t*Z)*scale,oy+(u*X+v*Y+f*Z)*scale,scale,d,p[3]/scale]
   }
  }
- function travel(a,b,u){return a.map((v,i)=>i===2||i===5?v*Math.pow(b[i]/v,u):v+(b[i]-v)*u)}
  // Equispaced height, with a very fine surface table. Project the wire
  // only after measuring the position in space, including the arrowhead.
  function onWire(l,t){
@@ -5147,33 +5177,7 @@ window.RingSpace=(W,H)=>{
   const u=Math.hypot(x,y),k=r/Math.hypot(u-R,z),v=(R+(u-R)*k)/u;
   return [x*v,y*v,z*k,1]
  }
- function stage(index,keys,nodes,lines){
-  const [az,bz,el,bl,D]=tracks[index],list=[...keys].map(id=>nodes[id]);
-  const centre=[0,1,2].map(i=>{
-   const values=list.map(n=>n.world[i]);
-   return (Math.min(...values)+Math.max(...values))/2
-  });
-  const first=[ox,oy,W,az,el,D,...centre],last=[ox,oy,W,bz,bl,D*.962,...centre];
-  let L=Infinity,E=-Infinity,T=Infinity,B=-Infinity;
-  for(let i=0;i<=10;i++){
-   const project=lens(travel(first,last,i/10));
-   for(const n of list){
-    const [x,y,k]=project(n.summit),[dx,dy,anchor]=n.init;
-    const w=172,offset=anchor==='start'?0:anchor==='end'?w:w/2;
-    L=Math.min(L,x-23*k,x+(dx-offset)*k);E=Math.max(E,x+23*k,x+(dx+w-offset)*k);
-    T=Math.min(T,y-23*k,y+(dy-17)*k);B=Math.max(B,y+23*k,y+(dy+17)*k)
-   }
-   for(const l of lines)for(let i=0;i<=N;i+=4){
-    const [x,y,k]=project(l.world[i]);
-    L=Math.min(L,x-15*k);E=Math.max(E,x+15*k);T=Math.min(T,y-15*k);B=Math.max(B,y+15*k)
-   }
-  }
-  first[2]=last[2]=Math.max(680,E-L+92,(B-T+70)*W/H);
-  first[0]=last[0]=(L+E)/2;
-  first[1]=(T+B)/2+5;last[1]=(T+B)/2-5;
-  return {first,last}
- }
- return {R,r,full,positions,model,lens,onWire,travel,stage}
+ return {R,r,full,positions,model,lens,onWire}
 };
 
 </script>
@@ -5333,6 +5337,230 @@ window.TailNorms={nodes,edges};
 <script>
 // The central nine nodes use exactly the projection in the running folio.
 // Each extension connects a pair of ring classes to a bilingual argument.
+// Fly along the same parametric terrain as the overview. A normal is
+// the local up vector. Positions below are in world units, not pixels.
+function mountainLens(canvas,space,nodes){
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,depth:true,powerPreference:'high-performance'});
+ if(!gl)return null;
+ const common=`#version 300 es
+ precision highp float;
+ precision highp int;
+ uniform vec3 eye,forward,right,up,origin,east,north,zenith,sun;
+ uniform vec2 focus,viewport;
+ uniform vec4 climate;
+ uniform float tick,lens,radius;
+ uniform sampler2D atlas,weather;
+ const float TAU=6.28318530718;
+ float sat(float x){return clamp(x,0.,1.);}
+ float cloud(vec2 uv){return textureLod(weather,fract(uv),0.).r;}
+ vec3 dir(vec2 ndc){
+  return normalize(forward*lens+right*ndc.x*(viewport.x/viewport.y)+up*ndc.y);
+ }
+ `;
+ const vert=common+`
+ uniform float divisions;
+ out vec3 world,tint;
+ out vec2 mapPos;
+ out float level;
+ void main(){
+  int side=int(divisions)+1;
+  vec2 f=vec2(gl_VertexID%side,gl_VertexID/side)/divisions*2.-1.;
+  vec2 d=f*(.48+.52*f*f)*151.;
+  vec2 ab=focus+vec2(d.x/radius,-d.y/87.46268657);
+  float u=ab.x,v=ab.y;
+  vec2 a=ab*vec2(293.,87.46268657);
+  vec2 folds=vec2(cloud(a*.018),cloud(a*.021+vec2(.2,.16)))-.5;
+  vec2 warp=folds*.0028+vec2(cloud(a*.054),cloud(a*.058+.57))*.0008-.0004;
+  vec2 uv=ab.yx/TAU+warp*vec2(1.,.38)*smoothstep(0.,6.,length(d))+.5/vec2(textureSize(atlas,0));
+  vec4 map=textureLod(atlas,uv,0.);
+  float h=map.a*64.-32.;
+  float crags=smoothstep(-18.,2.,h);
+  float furrows=cloud(a*.023);
+  h+=(1.67*(furrows-.5)+.77*(cloud(a*.062)-.5)+.4*(cloud(a*.17)-.5))*(.4+.8*crags)*smoothstep(0.,3.,length(d));
+  vec3 normal=vec3(cos(u)*cos(v),sin(u)*cos(v),sin(v));
+  vec3 p=vec3(293.*cos(u),293.*sin(u),0.)+(87.46268657+h)*normal-origin;
+  world=vec3(dot(p,east),dot(p,zenith),-dot(p,north));
+  level=h;tint=map.rgb;mapPos=a;
+  vec3 t=world-eye;
+  float z=dot(t,forward);
+  gl_Position=vec4(dot(t,right)*lens*viewport.y/viewport.x,dot(t,up)*lens,z*1.004-1.002,z);
+ }`;
+ const skyVert=`#version 300 es
+ precision highp float;
+ void main(){
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(p*2.-1.,1.,1.);
+ }`;
+ const atmosphere=common+`
+ out vec4 frag;
+ // A sunlit sea of condensate at the valley level. March the view ray
+ // from the upper edge down to the ground (or to the far horizon).
+ vec3 sky(vec3 V){
+  float h=max(V.y,0.);
+  float light=max(dot(V,sun),0.);
+  vec3 haze=mix(vec3(.938,.916,.864),vec3(1.,.787,.566),sat(.56-.6*V.x));
+  vec3 air=mix(haze,vec3(.09,.295,.516),1.-exp(-5.15*h));
+  vec2 cirrus=V.xz/max(.025,h+.056)*vec2(.16,.36);
+  float w=cloud(cirrus+vec2(tick*.0017,0.));
+  air=mix(air,vec3(1.,.969,.912),.53*smoothstep(.4,.74,w)*smoothstep(.01,.24,h));
+  float disk=distance(V,normalize(vec3(-.55,.084,-.83)));
+  air+=vec3(1.,.67,.265)*(.46*exp(-8.*disk)+.92*(1.-smoothstep(.015,.016,disk)));
+  return air+vec3(1.,.73,.37)*(.52*pow(light,26.)+.62*pow(light,150.));
+ }
+ float vapor(vec3 p){
+  vec2 path=vec2(tick*.34,tick*.19);
+  vec2 a=p.xz+path;
+  float puff=cloud(a*.0074+p.y*vec2(.002,.004));
+  float curl=cloud(a*.022-path*.003-p.y*.007);
+  return (puff-.48)*15.+(curl-.5)*4.8+climate.z-p.y;
+ }
+ vec3 airlight(vec3 rgb,vec3 V,float end){
+  float fade=1.-exp(-.000023*end*end);
+  vec3 horizon=sky(V);
+  rgb=mix(rgb,horizon,.83*fade);
+  if(V.y>-.008)return rgb;
+  float stepD=max(.8,min(7.,1.62/(-V.y)));
+  float begin=max(0.,(eye.y-climate.z-9.)/(-V.y));
+  if(begin>=end)return rgb;
+  float remain=1.;
+  vec3 added=vec3(0.);
+  float offset=.08*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+  for(int i=0;i<13;i++){
+   float dist=begin+(float(i)+.7*offset)*stepD;
+   if(dist>=end||remain<.008)break;
+   vec3 p=eye+V*dist;
+   float fog=vapor(p);
+   if(fog<-.8)continue;
+   float sunlit=sat(.24+(fog-vapor(p+sun*3.4))*.238);
+   float thick=1.-exp(-.158*min(end-dist,stepD)*smoothstep(-1.,4.1,fog));
+   vec3 lit=mix(vec3(.59,.71,.81),vec3(1.,.979,.925),sunlit);
+   lit=mix(lit,horizon,.7*smoothstep(48.,170.,dist));
+   added+=remain*thick*lit;
+   remain*=1.-thick;
+  }
+  return rgb*remain+added;
+ }
+ `;
+ const skyFrag=atmosphere+`
+ void main(){
+  vec3 V=dir(2.*gl_FragCoord.xy/viewport-1.);
+  frag=vec4(airlight(sky(V),V,470.),1.);
+ }`;
+ const rockFrag=atmosphere+`
+ in vec3 world,tint;
+ in vec2 mapPos;
+ in float level;
+ void main(){
+  vec3 V=normalize(world-eye);
+  vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
+  if(dot(normal,V)>0.)normal=-normal;
+  vec2 p=mapPos;
+  float veins=cloud(p*.096+level*.015);
+  float grit=cloud(p*.49+level*.05);
+  float stratum=sin(3.7*level+veins*11.+grit*4.7);
+  float cut=cloud(p*vec2(.135,.044)+.018*level);
+  float ridge=sat(.32+2.6*(veins-.5)+1.2*(grit-.5));
+  float flatness=sat(normal.y);
+  float steep=1.-flatness;
+  float ice=climate.x*smoothstep(-.34,.23,(level-3.)*.049+.65*(flatness-.62)+.6*(cut-.52)+.28*(grit-.5));
+  float soil=smoothstep(-18.,-1.,level);
+  vec3 granite=mix(vec3(.19,.23,.27),vec3(.49,.49,.45),sat(ridge+.26*stratum));
+  vec3 pigment=mix(tint,granite,climate.x*.78);
+  pigment=mix(pigment,vec3(.19,.22,.24),.37*steep);
+  pigment*=.77+.22*ridge+.28*grit+(veins-.5)*.38+.046*stratum;
+  pigment=mix(pigment,vec3(.956,.969,.974)*(.93+.12*grit),ice);
+  float sunward=dot(sun,normal);
+  float direct=sat(sunward+(.32*ridge+.23*grit-.275));
+  for(int i=1;i<6;i++){
+   float t=float(i*i)*.68;
+   vec2 st=(mapPos+sun.xz*vec2(t,-t))/vec2(293.,87.46268657);
+   float terrain=textureLod(atlas,st.yx/TAU+.5/vec2(textureSize(atlas,0)),0.).a*64.-32.;
+   direct*=1.-.76*smoothstep(.5,2.35,terrain-level-sun.y*t);
+  }
+  vec3 skyFill=mix(vec3(.18,.225,.303),vec3(.414,.50,.66),.18+.82*flatness);
+  vec3 light=skyFill+direct*vec3(.83,.684,.512);
+  vec3 color=pigment*light+vec3(.038,.056,.081)*(.6+steep);
+  color+=direct*ice*vec3(.105,.083,.041);
+  color=mix(color,vec3(.36,.5,.56),.11*(1.-soil));
+  float range=length(world-eye);
+  float bank=smoothstep(23.,36.,length(world.xz))*(1.-climate.y);
+  color=mix(color,sky(V),smoothstep(100.,147.,length(world.xz)));
+  vec3 lit=airlight(color,V,range);
+  if(bank>.001)lit=mix(lit,airlight(sky(V),V,470.),bank);
+  frag=vec4(lit,1.);
+ }`;
+ const shaders=[],programs=[],buffers=[],textures=[];
+ function program(vs,fs){
+  const p=gl.createProgram();programs.push(p);
+  for(const [type,code] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+   const s=gl.createShader(type);shaders.push(s);gl.shaderSource(s,code);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   gl.attachShader(p,s)
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  const uniforms={};
+  for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){
+   const {name}=gl.getActiveUniform(p,i);uniforms[name]=gl.getUniformLocation(p,name)
+  }
+  return {p,uniforms}
+ }
+ function texture(slot,w,h,pixels){
+  const item=gl.createTexture();textures.push(item);
+  gl.activeTexture(gl.TEXTURE0+slot);gl.bindTexture(gl.TEXTURE_2D,item);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+ }
+ const sky=program(skyVert,skyFrag),land=program(vert,rockFrag);
+ const map=RingRelief.data(space.R,space.r,nodes);
+ texture(0,map.width,map.height,map.terrain);texture(1,512,512,map.noise);
+ const mesh=gl.createBuffer();buffers.push(mesh);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh);
+ let N=0;
+ function tessellate(size){
+  if(size===N)return;
+  N=size;
+  const ids=new Uint32Array(N*N*6);
+  for(let i=0,k=0;i<N;i++)for(let j=0;j<N;j++){
+   const a=i*(N+1)+j,b=a+N+1;
+   ids[k++]=a;ids[k++]=b;ids[k++]=b+1;ids[k++]=b+1;ids[k++]=a+1;ids[k++]=a
+  }
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STATIC_DRAW)
+ }
+ function bind(item,values){
+  gl.useProgram(item.p);
+  for(const [key,id] of Object.entries(item.uniforms)){
+   if(key==='atlas'||key==='weather'){gl.uniform1i(id,key==='atlas'?0:1);continue}
+   const value=values[key];
+   if(typeof value==='number')gl.uniform1f(id,value);
+   else gl['uniform'+value.length+'fv'](id,value)
+  }
+ }
+ const {sin,cos}=Math;
+ function paint(pose,time,width,height,still){
+  const {u,v,yaw,pitch,range,aim,ice,fog}=pose;
+  const scale=Math.min(still?1.55:1.25,devicePixelRatio||1,Math.sqrt((still?1660000:796000)/(width*height)));
+  const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  tessellate(still?440:w<700?232:320);
+  const a=cos(u),b=sin(u),c=cos(v),s=sin(v),r=space.R+space.r*c;
+  const x=sin(yaw),z=cos(yaw),co=cos(pitch),si=sin(pitch);
+  const values={viewport:[w,h],focus:[u,v],radius:r,origin:[r*a,r*b,space.r*s],
+   zenith:[a*c,b*c,s],east:[-b,a,0],north:[-a*s,-b*s,c],
+   forward:[-co*x,-si,-co*z],right:[z,0,-x],up:[-si*x,co,-si*z],
+   eye:[range*co*x,aim+range*si,range*co*z],sun:[-.77,.56,.305],
+   lens:Math.min(2.22,1.83*w/h),climate:[ice,pose.passage,fog,0],tick:time*.001,divisions:N};
+  gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);bind(sky,values);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.enable(gl.DEPTH_TEST);bind(land,values);gl.drawElements(gl.TRIANGLES,6*N*N,gl.UNSIGNED_INT,0)
+ }
+ return {paint,destroy(){
+  for(const b of buffers)gl.deleteBuffer(b);
+  for(const p of programs)gl.deleteProgram(p);
+  for(const s of shaders)gl.deleteShader(s);
+  for(const t of textures)gl.deleteTexture(t)
+ }}
+}
+
 window.RingAtlas=(host,origin,animate)=>{
  'use strict';
  const {specs,edges,paths,camera,turn,popup,esc}=RingModel;
@@ -5393,7 +5621,7 @@ window.RingAtlas=(host,origin,animate)=>{
  const labels=en?['All','Factorization','Ideals & closure','Local','Chains','Norms']:['全景','因子分解','理想与整闭性','局部结构','素理想链','范数'];
  const heading=en?'Integral domains':'交换整环的关系';
  const restoreLabel=en?'Restore the original view':'恢复正面视角';
- const replayLabel=en?'Replay the expansion':'重播展开动画';
+ const replayLabel=en?'Replay the flight':'重播群山巡游';
  const familyColor=['#193953','#a43d27','#275e92','#08766b','#6542a3','#007b9a'];
  const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
  const jewels=RingJewels();
@@ -5439,7 +5667,7 @@ window.RingAtlas=(host,origin,animate)=>{
   links.map(bundle).join('')+all.map(vertex).join('')+'</g></svg></div>'+
   '<div class="atlas-end"><div>'+
   '<label class="ring-control"><span>'+glassLabel+'</span><input aria-label="'+glassLabel+'" min="0" max="100" type="range" step="1" value="'+transparency+'"><output>'+transparency+'%</output></label>'+
-  button('atlas-toggle',en?'Pause growth':'暂停生长','M8 5v14M16 5v14')+
+  button('atlas-toggle',en?'Pause flight':'暂停巡游','M8 5v14M16 5v14')+
   button('atlas-home',restoreLabel,'M3 11L12 4L21 11M5 10v10h14V10M10 20v-6h4v6')+
   button('atlas-replay',replayLabel,'M4 10a8 8 0 1 1 1 7M4 4v6h6M10 8.8l5 3.2-5 3.2Z')+'</div></div>';
  const $=q=>host.querySelector(q),svg=$('.crown'),pane=$('.atlas-viewport'),gold=$('.ring-gold');
@@ -5546,7 +5774,7 @@ window.RingAtlas=(host,origin,animate)=>{
    // Keep the endpoints coincident with the rising summits. Wires span
    // the passes above the land, never along a chord through the tube.
    const rise=lerp(summitHeight(nodes[l.a]),summitHeight(nodes[l.b]),u);
-   const world=RingRelief.lift(datum,rise-Math.min(32,l.length*.215)*Math.sin(Math.PI*u),space.R),p=project(world);
+   const world=RingRelief.lift(datum,rise-Math.min(13,l.length*.12)*Math.sin(Math.PI*u),space.R),p=project(world);
    if(amount<1&&l.seed){
     const k=Math.max(0,Math.min(60,u*60)),i=Math.min(59,Math.floor(k)),a=l.seed[i],b=l.seed[i+1];
     for(let j=0;j<2;j++)p[j]=lerp([W/2,H/2][j]+(lerp(a[j],b[j],k-i)-[500,432.5][j])*s,p[j],amount);
@@ -5559,7 +5787,7 @@ window.RingAtlas=(host,origin,animate)=>{
   const tip=sample(at),before=sample(at-.001),after=sample(at+.001);
   const deg=Math.atan2(after[1]-before[1],after[0]-before[0])*180/Math.PI;
   const a=sample(0);
-  const wide=!!press||amount===1&&elapsed>=pullStart&&animation;
+  const wide=!!press;
   const count=amount<1&&l.seed?60:Math.max(5,Math.min(wide?74:160,Math.ceil(l.length*t/(wide?9:4.5))));
   const points=[a];let path='M'+xy(a),station=-1;
   for(let i=1;i<=count;i++){
@@ -5597,7 +5825,7 @@ window.RingAtlas=(host,origin,animate)=>{
   c.setTransform(k,0,0,k,width/2-k*x,height/2-k*y);
   const playing=host.classList.contains('growing');
   flowTime+=dt;
-  const fast=!printing.matches&&!!(press||animation&&elapsed>=pullStart);
+  const fast=!printing.matches&&!!press;
   const queue=links.filter(l=>!l.waiting&&l.optics&&l.progress!==0);
   // Paint the more distant glass first. The front edge is always unbroken
   // at crossings, and the current implication remains legible in close-up.
@@ -5650,8 +5878,7 @@ window.RingAtlas=(host,origin,animate)=>{
     c.restore()
    }
   }
-  const useLetters=lettersReady&&!printing.matches&&!silent.matches&&
-   (playing&&elapsed>=pullStart-420||svg.classList.contains('turning')||movingLabels&&(!playing||elapsed>=spread));
+  const useLetters=lettersReady&&!printing.matches&&!silent.matches&&(svg.classList.contains('turning')||movingLabels);
   svg.classList.toggle('cached-names',useLetters);
   if(useLetters){
    c.save();c.imageSmoothingEnabled=true;
@@ -5765,7 +5992,7 @@ window.RingAtlas=(host,origin,animate)=>{
  }
  function lay(q){
   angle=q;
-  if(host.classList.contains('growing')){direct(elapsed,true);paintPipes()}
+  if(animation){direct(elapsed)}
   else renderSpace(full,1,null)
  }
  function renderSpace(frame,amount,shot,reveal=1){
@@ -5840,297 +6067,150 @@ window.RingAtlas=(host,origin,animate)=>{
   if(!item||item.waiting||item.el.classList.contains('faint'))return;
   light(null);dialog.open(item.id?'node':'edge',item.id||item.key,item.entry,en,item.color||nodes[item.b].color);
  }
- // Pair independent neighbours on the torus. Each row is a chapter,
- // each shot has a shared arrival and birth, then optional outgoing wires.
- const chapters=[
-  ['hfd ffd','gcd bfd','schreier ded','pre prufer','krull semiNormal'],
-  ['rankone cdvr','reg complete','gor hensel','cm semilocal'],
-  ['nlocal ucat','affine cat','noeth cic','accp coherent','atomic mori'],
-  ['ultra banach','norm']
- ];
- const additions=links.filter(l=>l.group);
- function implied(source,target,except){
-  const todo=[source],visited=new Set();
-  while(todo.length){
-   const id=todo.pop();if(visited.has(id))continue;visited.add(id);
-   for(const edge of links)if(edge!==except&&edge.a===id){
-    if(edge.b===target)return true;
-    todo.push(edge.b)
-   }
-  }
-  return false
- }
- const nearest=additions.filter(l=>!implied(l.a,l.b,l));
- const shown=new Set(core);
- const shots=chapters.flatMap(chapter=>chapter.map((pair,i)=>{
-  const ids=pair.split(' ');
-  // Evaluate both against the same set. Neither partner can supply
-  // the other with an incoming wire while it is still growing.
-  const incoming=nearest.filter(l=>ids.includes(l.b)&&shown.has(l.a));
-  const outgoing=nearest.filter(l=>ids.includes(l.a)&&shown.has(l.b));
-  const lines=[...incoming,...outgoing];
-  for(const id of ids){
-   if(shown.has(id)||!lines.some(l=>l.a===id||l.b===id))throw Error('Invalid growth order at '+id);
-  }
-  for(const l of incoming){l.el.dataset.batch=l.b;l.el.dataset.wave='in'}
-  for(const l of outgoing){l.el.dataset.batch=l.a;l.el.dataset.wave='out'}
-  for(const id of ids)shown.add(id);
-  return {ids,lines,incoming,outgoing,newChapter:i===0}
- }));
- if(shown.size!==all.length||shots.flatMap(s=>s.lines).length!==additions.length)throw Error('Incomplete atlas');
- shots.forEach(({ids},index)=>{
-  for(const id of ids)nodes[id].el.dataset.round=String(index+1)
- });
- const full=space.full,opening=[W/2,H/2+54,1480,-15,1,1780,0,62,0],spread=2190,pullTime=7340;
+ // A geographic tour. Route order is independent of the mathematical arrows.
+ const route='field banach dvr val cdvr rankone reg complete affine gor cm ucat hensel nlocal cat local semilocal mori coherent noeth cic ic atomic semiNormal accp krull prufer schreier gcd ded bez ultra ed norm pid ufd ffd hfd bfd pre'.split(' ').map(id=>nodes[id]);
+ const full=space.full;
  space.model(nodes,links);
  RingRelief.register(all,space.R,space.r);
  for(const n of all)n.el.dataset.terrain=['glacier','ochre','basalt','jade','pine'][n.kind];
- function summitHeight(n){return lerp(n.foot??-29,n.altitude,n.waiting?0:smooth(n.fill))}
- let currentShot=null,previousFrame='',pullStart=0,returning=null;
- function score(){
-  let next=spread+300,from=opening;
-  // Freeze the set of eligible sources throughout each wave. An arrival
-  // never grants permission to launch another wire in that same wave.
-  const ready=new Set(core);
-  function wave(lines){
-   if(!lines.length)return;
-   const duration=1190+Math.min(1060,Math.max(...lines.map(l=>l.length))*.84);
-   for(const l of lines){
-    if(!ready.has(l.a))throw Error('Premature tube '+l.key);
-    l.start=next;l.duration=duration
-   }
-   next+=duration
-  }
-  for(const [index,shot] of shots.entries()){
-   const list=shot.lines;
-   shot.keys=new Set(list.flatMap(l=>[l.a,l.b]));
-   const {first,last}=space.stage(index,shot.keys,nodes,list);
-   shot.first=first;shot.last=last;
-   const shift=Math.hypot(first[6]-from[6],first[7]-from[7],.4*(first[2]-from[2]),(first[3]-from[3])*12);
-   shot.from=from;shot.begin=next;
-   next+=Math.min(1920,510+shift*1.56)+(shot.newChapter?230:0);
-   shot.land=next;
-   next+=180;
-   wave(shot.incoming);
-   for(const id of shot.ids)nodes[id].at=next;
-   next+=dropTime+settleTime;
-   for(const id of shot.ids)ready.add(id);
-   wave(shot.outgoing);
-   if(shot.outgoing.length)next+=900;
-   shot.end=next;from=last
-  }
-  pullStart=next+700;
-  return pullStart+pullTime
- }
- function glide(u){
-  u=Math.min(1,Math.max(0,u));return u*u*u*(10+u*(6*u-15))
- }
- function pointCamera([x,y,width],shot){
+ function summitHeight(n){return n.altitude}
+ function pointCamera([x,y,width]){
   const height=width*H/W;
-  const rect=[x-width/2,y-height/2,width,height].map(a=>a.toFixed(3)).join(' ');
-  if(previousFrame!==rect){svg.setAttribute('viewBox',rect);previousFrame=rect}
-  const close=smooth((W-width)/245);
-  if(!close){
-   for(const n of all)if(n.fullyShown&&n.text.style.opacity!=='1'){
-    n.text.style.opacity=n.pin.style.opacity='1';n.hit.style.pointerEvents=''
-   }
-   return
-  }
-  const hot=[],labels=[];
-  for(const n of all){
-   if(n.waiting||!n.atScreen)continue;
-   const [px,py]=n.atScreen,k=n.scale;
-   const r={n,px,py,x:px+n.labelCenter[0]*k,y:py+n.labelCenter[1]*k,w:n.w*k*.5,h:17*k};
-   if(shot?.keys.has(n.id))hot.push(r);
-   labels.push(r)
-  }
-  const placed=hot.slice();
-  for(const r of labels){
-   const {n}=r;
-   if(!n.fullyShown)continue;
-   const gap=Math.min(width/2-Math.abs(r.x-x)-r.w,height/2-Math.abs(r.y-y)-r.h);
-   let alpha=1-close*(1-smooth((gap-2)/24));
-   if(!n.track&&!shot?.keys.has(n.id)){
-    for(const f of labels){
-     if(f===r)continue;
-     const d=Math.hypot(Math.max(Math.abs(f.px-r.x)-r.w,0),Math.max(Math.abs(f.py-r.y)-r.h,0));
-     alpha=Math.min(alpha,1-close*(1-smooth((d-16*f.n.scale)/15)))
-    }
-    for(const f of placed){
-     const a=Math.max(Math.abs(f.x-r.x)-f.w-r.w,Math.abs(f.y-r.y)-f.h-r.h);
-     alpha=Math.min(alpha,1-close*(1-smooth(a/21)))
-    }
-    if(alpha>.01)placed.push(r)
-   }
-   n.text.style.opacity=n.pin.style.opacity=alpha;
-   n.hit.style.pointerEvents=alpha<.1?'none':''
-  }
+  svg.setAttribute('viewBox',[x-width/2,y-height/2,width,height].join(' '));
  }
- let lastPose='',relabel=false;
- function direct(t,force=false){
-  const {travel}=space;
-  let shot=null,frame=opening;
-  if(t>=pullStart){
-   const u=glide((t-pullStart)/pullTime);
-   if(u>.12)host.classList.add('pulling');
-   frame=travel(shots.at(-1).last,full,u);
-   frame[3]+=30*Math.sin(Math.PI*u);frame[4]-=4*Math.sin(Math.PI*u)
-  }else if(t>=shots[0].begin){
-   shot=shots.find(s=>t<s.end)||shots.at(-1);
-   if(t<shot.land){
-    frame=travel(shot.from,shot.first,glide((t-shot.begin)/(shot.land-shot.begin)))
-   }else{
-    const u=shot.lines.reduce((sum,l)=>sum+smooth((t-l.start)/l.duration),0)/shot.lines.length;
-    frame=travel(shot.first,shot.last,u)
-   }
-  }
-  if(shot!==currentShot){
-   for(const n of all)n.el.classList.toggle('distant',!!shot&&!shot.keys.has(n.id));
-   for(const l of links)l.el.classList.toggle('distant',!!shot&&!shot.lines.includes(l));
-   currentShot=shot
-  }
-  const amount=glide(t/spread);
-  const pose=frame.join(',')+';'+amount+';'+all.filter(n=>!n.waiting).length+';'+Math.min(3010,t)+';'+all.filter(n=>n.fill>0&&n.fill<1).map(n=>n.fill);
-  if(!force&&lastPose===pose)return;
-  lastPose=pose;
-  const dawn=.89*glide((t-220)/2470);
-  renderSpace(frame,amount,shot,dawn+.11*glide((t-pullStart)/4850))
- }
- let elapsed=0,paused=false;
+ const wrap=d=>Math.atan2(Math.sin(d),Math.cos(d));
+ const tour=document.createElement('div');
+ tour.className='summit-tour';tour.hidden=true;
+ tour.innerHTML='<canvas aria-hidden="true"></canvas><button type="button" class="summit-name"></button>';
+ pane.append(tour);
+ const title=tour.querySelector('button');
+ let lens=null,flightCanvas=tour.querySelector('canvas'),fallback=false,stop=null;
+ let elapsed=0,paused=false,previousFrame='',relabel=false,dragYaw=0,dragPitch=0;
+ let pointer=null,dirtyTour=true;
  const toggle=$('.atlas-toggle');
+ const focusTime=3600,firstTime=5900,moveTime=2100,cycle=focusTime+moveTime;
+ const lastArrival=firstTime+moveTime+(route.length-2)*cycle,end=lastArrival+focusTime+4400;
+ function poseAt(t){
+  const k=t<firstTime+moveTime?0:Math.min(route.length-1,1+Math.floor((t-firstTime-moveTime)/cycle));
+  const age=k===0?t:t-(firstTime+moveTime+(k-1)*cycle);
+  const local=k?focusTime:firstTime;
+  const move=smooth((age-local)/moveTime),out=smooth((t-lastArrival-focusTime)/4000);
+  const a=route[k],b=route[Math.min(k+1,route.length-1)];
+  const passage=a===b?0:Math.sin(move*Math.PI);
+  const ice=n=>n.kind===0?1:n.kind===2?.47:n.id==='field'?.15:.06;
+  const u=a.u+wrap(b.u-a.u)*move,v=a.v+wrap(b.v-a.v)*move;
+  const intro=1-smooth(t/firstTime),sweep=lerp(-.38,.34,smooth((age+500)/(local+1000)));
+  const az=k===0?lerp(.84,-.38,1-intro):k%2===0?-sweep:sweep;
+  const node=move<.5?a:b,alt=lerp(a.altitude,b.altitude,move);
+  const wide=Math.max(0,1-tour.clientWidth/Math.max(1,tour.clientHeight));
+  return {u,v,node,out,passage,ice:lerp(ice(a),ice(b),move),
+   yaw:az+dragYaw+.12*Math.sin(t/3700),pitch:.135+passage*.57+intro*.047+out*.95+dragPitch,
+   aim:alt*.44-2-3*passage,range:96+1.6*(alt-11)+12*intro+passage*30+out*140+wide*10,
+   fog:-4.+intro*5+passage*7+.85*Math.sin(t*.00047),
+   alpha:smooth((age-180)/740)*(1-smooth((age-local+30)/850))*(1-out)};
+ }
+ function prepare(){
+  if(lens)return;
+  try{lens=mountainLens(flightCanvas,space,all)}catch(e){console.warn('Summit renderer',e)}
+  if(!lens){
+   // A CPU depth buffer still provides a three-dimensional view offline
+   // on systems that have disabled GPU contexts.
+   flightCanvas.replaceWith(flightCanvas=document.createElement('canvas'));
+   fallback=true;tour.classList.add('software');
+   const cpu=RingGold(flightCanvas,space.R,space.r,all);
+   lens={paint(p,time,w,h,still){
+    const [x,y,z]=p.node.summit,du=Math.cos(p.u),dv=Math.sin(p.u);
+    const frame=[W/2,H/2+6,Math.max(235,163*w/h),0,0,1550,x,y,z];
+    const a=Math.cos(p.v),b=Math.sin(p.v),c=Math.cos(p.yaw),d=Math.sin(p.yaw);
+    const e=[-dv,du,0],l=[-du*b,-dv*b,a],m=[du*a,dv*a,b];
+    const dot=(v,t)=>v[0]*t[0]+v[1]*t[1]+v[2]*t[2];
+    const project=pt=>{
+     const t=[pt[0]-x,pt[1]-y,pt[2]-z],X=dot(e,t)*c-dot(l,t)*d,Z=dot(e,t)*d+dot(l,t)*c,Y=dot(t,m);
+     const depth=Y*.8-Z*.6,sz=1550/(1550-depth);
+     return [W/2+X*sz,H/2-(Z*.8+Y*.6)*sz,sz,depth,1/sz]
+    };
+    cpu.paint(frame,project,1,!still,[w,h])
+   },destroy:cpu.destroy}
+  }
+ }
+ function direct(t){
+  if(tour.hidden||!host.isConnected)return;
+  const pose=poseAt(t),n=pose.node;
+  if(n!==stop){
+   stop=n;title.textContent=n.label;title.style.setProperty('--length',n.label.length+1.7);title.setAttribute('aria-label',(en?'Definition · ':'定义 · ')+n.entry.title);
+   tour.dataset.summit=n.id
+  }
+  const w=tour.clientWidth,h=tour.clientHeight;
+  if(w<=0||h<=0)return;
+  const fade=1-smooth((pose.out-.18)/.76);
+  tour.style.opacity=fade;
+  title.style.opacity=pose.alpha;
+  title.style.visibility=pose.alpha<.06?'hidden':'visible';
+  if(fade<1&&svg.inert){
+   svg.inert=false;host.classList.add('panorama');
+   renderSpace(full,1,null);paintPipes()
+  }
+  if(fade>.002)lens.paint(pose,t,w,h,paused||!!dialog.el.open);
+  dirtyTour=false
+ }
  function pause(on){
   paused=on;
-  const label=on?(en?'Resume growth':'继续生长'):(en?'Pause growth':'暂停生长');
-  if(animation&&paused&&!press){direct(elapsed,true);paintPipes()}
+  const label=on?(en?'Resume flight':'继续巡游'):(en?'Pause flight':'暂停巡游');
   toggle.title=label;toggle.setAttribute('aria-label',label);
   toggle.innerHTML=icon(on?'M7 4L20 12L7 20Z':'M8 5v14M16 5v14');
+  if(on)direct(elapsed)
  }
  toggle.onclick=()=>pause(!paused);
- // Suppress focus and hit testing for every unrevealed path and label.
- function pending(item,hide){
-  if(item.waiting===hide)return;
-  item.waiting=hide;
-  item.el.classList.toggle('pending',hide);
-  item.el.setAttribute('tabindex',hide?'-1':'0');
-  item.el.setAttribute('aria-hidden',String(hide))
- }
- const clear=()=>{
-  cancelAnimationFrame(animation);animation=0;
-  if(seed){ValFolio.restore();seed.remove();seed=null}host.classList.remove('growing','opening','pulling');
-  for(const item of [...all,...links]){
-   if(item.waiting)pending(item,false);
-   item.el.style.removeProperty('opacity');
-   item.el.classList.remove('tracing','distant','settled');
-   item.fullyShown=false;item.progress=1;
-   if(item.text){item.fill=1;item.bud.dataset.fill='1';item.text.style.removeProperty('opacity');item.pin.style.removeProperty('opacity');item.hit.style.removeProperty('pointer-events')}
-  }
-
-  viewFrame=full;currentShot=null;lastPose='';returning=null;pointCamera(full)
+ title.onclick=()=>{if(stop)read(stop)};
+ flightCanvas.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  pointer={x:e.clientX,y:e.clientY};flightCanvas.setPointerCapture(e.pointerId)
  };
- function finish(){
-  if(animation||seed){clear();lay(angle)}
+ flightCanvas.onpointermove=e=>{
+  if(!pointer||!e.isPrimary)return;
+  dragYaw-=(e.clientX-pointer.x)*4/Math.max(280,tour.clientWidth);
+  dragPitch=Math.min(.94,Math.max(-.12,dragPitch+(e.clientY-pointer.y)*1.6/tour.clientHeight));
+  pointer.x=e.clientX;pointer.y=e.clientY;dirtyTour=true
+ };
+ flightCanvas.onlostpointercapture=()=>{pointer=null};
+ function clear(){
+  cancelAnimationFrame(animation);animation=0;
+  host.classList.remove('touring','panorama');tour.hidden=true;svg.inert=false;
+  pointer=null;stop=null;
+  toggle.hidden=true;paused=false;
+  angle=unit;viewFrame=full;pointCamera(full)
  }
- function paintAt(t,delta){
-  const open=t<0?0:1;
-
-  for(const n of all){
-   if(n.fullyShown)continue;
-   const age=t-n.at;
-   const hidden=n.group?age<0:t < -365;
-   pending(n,hidden);
-   n.fill=n.group?Math.min(1,Math.max(0,age/dropTime)):1;
-   n.bud.dataset.fill=String(n.fill);
-   if(n.group&&hidden)continue;
-   n.el.style.opacity=n.group?1:open;
-   n.text.style.opacity=n.pin.style.opacity=n.group?smooth((age-515)/405):smooth((t-865)/650);
-   n.fullyShown=n.group?age>=dropTime:t>=1515;
-   if(n.fullyShown)n.el.classList.add('settled')
-  }
-  for(const l of links){
-   if(l.fullyShown)continue;
-   if(!l.group){
-    pending(l,t < -365);l.el.style.opacity=open;l.fullyShown=t>=25;if(l.fullyShown)l.el.classList.add('settled');continue
-   }
-   const age=t-l.start;
-   const wait=age<0||!nodes[l.a].fullyShown;
-   pending(l,wait);
-   if(wait)continue;
-   const progress=smooth(age/l.duration);
-   l.progress=progress;
-   l.el.style.opacity=smooth(age/170);
-   l.el.classList.toggle('tracing',age<l.duration+100);
-   l.fullyShown=age>=l.duration+100;
-   if(l.fullyShown)l.el.classList.add('settled')
-  }
-  direct(t);
-  paintPipes(delta)
+ function finish(){
+  if(animation||!tour.hidden){clear();lay(unit);locate()}
  }
  function play(from,resume){
-  clear();flowTime=0;angle=unit;renderSpace(full,1,null,silent.matches?1:0);select(0);
-  if(silent.matches)return;
-  pointCamera(opening);
-  const m=svg.getScreenCTM();if(!m){pointCamera(full);return}
-  const r=from?.rect,has=r&&r.width>0&&r.top<innerHeight&&r.bottom>0;
-  const time=has?1660:1080,end=score();
-  elapsed=resume?Math.max(0,resume.elapsed):-time;
+  clear();select(0);
+  if(silent.matches){lay(unit);return}
+  prepare();
+  elapsed=Math.max(0,resume?.elapsed||0);
+  dragYaw=resume?.yaw||0;dragPitch=resume?.pitch||0;
+  tour.hidden=false;tour.style.opacity=1;toggle.hidden=false;
+  host.classList.add('touring');svg.inert=true;pane.scrollLeft=0;
   pause(!!resume?.paused);
-  host.classList.add('growing');
-  for(const l of additions)l.progress=0;
-  if(!resume){
-   host.classList.add('opening');
-   // Return the actual parked canvas to the centre. No icon or bitmap swap.
-   seed=document.createElement('div');seed.className='returning-seed';
-   seed.setAttribute('aria-hidden','true');
-   const dock=ValFolio.take();flowTime=dock.time;seed.append(dock.canvas);
-   document.body.append(seed)
-  }
-  const dest=[m.a*W/2+m.e,m.d*H/2+m.f];
-  const start=has?[r.left+r.width/2,r.top+r.height/2]:dest;
-  const endScale=m.a*s;
   let last=performance.now();
   const frame=clock=>{
-   // A long task, a background tab or a definition popup must not fast-forward the tree.
-   const delta=Math.min(90,Math.max(0,clock-last));last=clock;
-   const hold=paused||document.hidden||dialog.el.open;
-   // During a guided shot, ease back from a manual inspection before the
-   // next implication. A paused or completed map retains the chosen angle.
-   if(!hold&&!press&&angle!==unit){
-    if(!returning)runningView();
-    if(returning){
-     const u=glide((returning.ms+=delta)/1250),q=returning.from.map((a,i)=>lerp(a,unit[i],u));
-     const norm=Math.hypot(...q);
-     angle=u===1?unit:q.map(a=>a/norm);lastPose='';
-     if(u===1)returning=null
-    }
+   const dt=Math.min(100,Math.max(0,clock-last));last=clock;
+   const hold=paused||document.hidden||dialog.el.open||pointer||document.getElementById('mode-picker')?.open||document.getElementById('toc')?.open;
+   if(!hold){
+    elapsed+=dt;
+    const q=Math.exp(-dt*.0009);
+    dragYaw*=q;dragPitch*=q
    }
-   const advance=hold?0:delta;
-   elapsed+=advance;
-   const t=elapsed;
-   if(seed){
-    const u=smooth(1+t/time),fold=1-u;
-    const centre=between(start,dest,u);centre[0]=lerp(dest[0],start[0],fold*fold*(2-fold));
-    const zoom=lerp(has?r.width/1000:.20*endScale,endScale,u);
-    seed.style.transform='translate3d('+(centre[0]-500*zoom)+'px,'+(centre[1]-432.5*zoom)+'px,0) scale('+zoom+')';
-    if(t<0)RingModel.seed(seed.firstChild,flowTime+advance);
-    else{ValFolio.restore();seed.remove();seed=null;host.classList.remove('opening')}
-   }
-   if(t>=end){
-    clear();lay(angle);lastFlow=clock;return
-   }
-   if(!hold||!animation)paintAt(t,advance);
+   if(elapsed>=end){finish();return}
+   if(!hold||dirtyTour||!animation)direct(elapsed);
    animation=requestAnimationFrame(frame)
   };
   frame(last)
  }
- let lastWidth=0,lastHeight=0;
- function runningView(){
-  if(angle.slice(1).every(v=>!v)){angle=unit;return}
-  returning={from:angle[0]<0?angle.map(v=>-v):angle,ms:0}
- }
+
  function locate(){
-  if(seed&&(Math.abs(svg.clientWidth-lastWidth)>2||Math.abs(svg.clientHeight-lastHeight)>2))elapsed=0;
-  lastWidth=svg.clientWidth;lastHeight=svg.clientHeight;
-  resample();if(veil>0){if(animation)direct(elapsed,true);else lay(angle)}paintPipes()
+  resample();if(animation){dirtyTour=true;direct(elapsed);return}
+  if(veil>0)lay(angle);paintPipes();
   pane.scrollLeft=(pane.scrollWidth-pane.clientWidth)/2;
  }
  function reset(){
@@ -6146,7 +6226,7 @@ window.RingAtlas=(host,origin,animate)=>{
  svg.onpointerleave=()=>light(null);
  svg.onfocusin=e=>{if(!animation)light(get(e))};svg.onfocusout=()=>light(null);
  svg.onpointerdown=e=>{
-  if(e.button!==0||!e.isPrimary||(animation&&elapsed<spread))return;
+  if(e.button!==0||!e.isPrimary||animation)return;
   block=false;
   if(e.pointerType==='touch'&&family&&pane.scrollWidth>pane.clientWidth)return;
   press={x:e.clientX,y:e.clientY,id:e.pointerId};
@@ -6156,7 +6236,7 @@ window.RingAtlas=(host,origin,animate)=>{
   const dx=e.clientX-press.x,dy=e.clientY-press.y;
   if(!block&&Math.hypot(dx,dy)<5)return;
   if(!block){light(null);svg.setPointerCapture(e.pointerId);block=true;svg.classList.add('turning')}
-  returning=null;previousFrame='';
+  previousFrame='';
   angle=turn(angle,dx,dy,cssSize?.[0]||svg.clientWidth);
   press.x=e.clientX;press.y=e.clientY;
   if(!dragPaint)dragPaint=requestAnimationFrame(()=>{dragPaint=0;if(press)lay(angle)})
@@ -6171,18 +6251,18 @@ window.RingAtlas=(host,origin,animate)=>{
  svg.onkeydown=e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();read(get(e))}
  };
- const observe=new ResizeObserver(()=>{resample();paintPipes()});
+ const observe=new ResizeObserver(()=>{if(animation)dirtyTour=true;else{resample();paintPipes()}});
  observe.observe(svg);
  window.addEventListener('resize',locate);window.addEventListener('beforeprint',reset);
  printing.addEventListener('change',locate);
  silent.addEventListener('change',finish);
- ambient=requestAnimationFrame(drift);pointCamera(full);locate();if(animate)play(origin);else{lay(unit);select(0)}
- return {show(){},finish,snapshot(){return {family,angle,scroll:pane.scrollLeft,playing:!!animation,elapsed,paused}},
+ toggle.hidden=true;ambient=requestAnimationFrame(drift);pointCamera(full);locate();if(animate)play(origin);else{lay(unit);select(0)}
+ return {show(){},finish,snapshot(){return {family,angle,scroll:pane.scrollLeft,playing:!!animation,elapsed,paused,yaw:dragYaw,pitch:dragPitch}},
   restore(o){
    if(o.playing)play(null,o);else{finish();select(o.family)}
-   if(!o.playing||o.elapsed>=spread)lay(o.angle);pane.scrollLeft=o.scroll
+   if(!o.playing)lay(o.angle);pane.scrollLeft=o.scroll
   },
-  destroy(){retired=true;cancelAnimationFrame(letterFrame);cancelAnimationFrame(dragPaint);cancelAnimationFrame(ambient);observe.disconnect();clear();surface.destroy();dialog.destroy();window.removeEventListener('resize',locate);window.removeEventListener('beforeprint',reset);printing.removeEventListener('change',locate);
+  destroy(){retired=true;lens?.destroy();cancelAnimationFrame(letterFrame);cancelAnimationFrame(dragPaint);cancelAnimationFrame(ambient);observe.disconnect();clear();surface.destroy();dialog.destroy();window.removeEventListener('resize',locate);window.removeEventListener('beforeprint',reset);printing.removeEventListener('change',locate);
    window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);
    silent.removeEventListener('change',finish)}
  };
@@ -6883,7 +6963,7 @@ function go(i,k=0,immediate=false,detail){
    page.innerHTML=template(s);
    if(s.id==='tail'){
     const overview=old<0&&new URLSearchParams(location.search).get('view')==='terrain';
-    board=RingAtlas($('.atlas'),origin,!overview&&(transfer||old<0));
+    board=RingAtlas($('.atlas'),origin,!overview&&(changed||old<0));
    }
    else if($('.board')){
     const caption=s.cards.find(c=>c.style==='figcaption');
