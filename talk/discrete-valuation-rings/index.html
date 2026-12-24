@@ -1526,7 +1526,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  border:1px solid #ffffff96;border-radius:.42em;
  box-shadow:0 .18em .74em #0d223321,inset 0 1px 0 #fff6;
  padding:.39em .72em;backdrop-filter:blur(8px)}
-.peak-example small{font:600 .57em/1.2 var(--ui);color:#835217}
+
 .peak-example .katex{font-size:1.11em}
 .summit-caption{position:absolute;z-index:3;inset:auto 50% max(1.9vh,env(safe-area-inset-bottom)) auto;transform:translateX(50%);display:flex;gap:.65em;align-items:center;justify-content:center;color:white;font:500 clamp(15px,min(1.35vw,2.3vh),27px)/1.3 var(--ui);text-shadow:0 1px 4px #072440b5;white-space:nowrap}
 .summit-caption-text{display:flex;align-items:center;gap:.72em;letter-spacing:.08em}
@@ -1597,6 +1597,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   font-size:min(8vw,calc((69vh - var(--titles-y,26vh)) / (1.23 * var(--length))),4.85vh)
  }
 }
+
+.summit-caption[hidden],.summit-orbit[hidden]{display:none!important}
+.atlas.touring.globe .atlas-head{pointer-events:none;opacity:0}
+.atlas.touring.globe .atlas-end button{color:#fff}
+.atlas.touring.globe .summit-tour:after{opacity:.15}
+.atlas.touring .peak-example{padding:.34em .65em}
+.atlas.touring .peak-example>.katex{font-size:1.12em}
+@media screen and (max-width:660px){.atlas.touring .peak-example{padding:.29em .45em}}
+
+.atlas.touring.globe .summit-tour:before{height:calc(var(--top-h,6vh) + 1vh);background:linear-gradient(#fdf9f0f5 0%,#fcfaf2da 65%,transparent)}
+.atlas.touring.globe .atlas-end button{filter:drop-shadow(0 1px 3px #000)}
 
 
 @media screen and (min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:1.46/1){
@@ -1894,16 +1905,16 @@ window.ValPadicPages=function(page,c,en){
    t(r`对每个 $K$，沿包含映射 $\mathcal O_K\hookrightarrow\mathcal A$ 取同一个 $\mathfrak M$ 的原像`,
      r`For each $K$, contract the same $\mathfrak M$ along the inclusion $\mathcal O_K\hookrightarrow\mathcal A$. Put`),
    r`P_K=\mathfrak M\cap\mathcal O_K.`,
-   t(r`因 $\mathfrak M$ 是素理想，$P_K$ 也是素理想。又 $p\in P_K$，故 $P_K\ne(0)$。由第 17 页，`,
-     r`As $\mathfrak M$ is prime, so is $P_K$. Also $p\in P_K$, so $P_K\ne(0)$. By slide 17,`),
+   t(r`因 $\mathfrak M$ 是素理想，$P_K$ 也是素理想。又 $p\in P_K$，故 $P_K\ne(0)$。由第 21 页，`,
+     r`As $\mathfrak M$ is prime, so is $P_K$. Also $p\in P_K$, so $P_K\ne(0)$. By slide 21,`),
    r`P_K\cap\mathbb Z=p\mathbb Z.`));
  add(2,t('在各个数域上归一化','Normalizing on each number field'),
   c(0,'blue','记号',t('局部化给出的离散赋值','The discrete valuation from localization'),
-   t(r`设 $P_K=\mathfrak M\cap\mathcal O_K$。由第 18 页，$R_K=(\mathcal O_K)_{P_K}$ 是离散赋值环。记`,
-     r`Let $P_K=\mathfrak M\cap\mathcal O_K$. By slide 18, $R_K=(\mathcal O_K)_{P_K}$ is a DVR. Write`),
+   t(r`设 $P_K=\mathfrak M\cap\mathcal O_K$。由第 22 页，$R_K=(\mathcal O_K)_{P_K}$ 是离散赋值环。记`,
+     r`Let $P_K=\mathfrak M\cap\mathcal O_K$. By slide 22, $R_K=(\mathcal O_K)_{P_K}$ is a DVR. Write`),
    r`w_K=\operatorname{ord}_{R_K}\colon K^\times\twoheadrightarrow\mathbb Z.`),
   c(1,'','证明',t(r`使 $p$ 的赋值等于 $1$`,r`Giving $p$ value $1$`),
-   t(r`因 $p\in P_KR_K$，故 $w_K(p)>0$。对 $x\in K^\times$，按第 20 页令`,
+   t(r`因 $p\in P_KR_K$，故 $w_K(p)>0$。对 $x\in K^\times$，按第 24 页令`,
      r`Since $p\in P_KR_K$, we have $w_K(p)>0$. For $x\in K^\times$, set`),
    r`v_K(x)=\frac{w_K(x)}{w_K(p)}\in\mathbb Q,\quad v_K(0)=+\infty.`,
    t(r`除以正数 $w_K(p)$ 保持赋值的两条运算律，且`,
@@ -1929,8 +1940,8 @@ window.ValPadicPages=function(page,c,en){
    t(r`取 $R_K$ 的一致化元 $\pi_K$。因 $\pi_K\in P_LR_L$，故 $c=w_L(\pi_K)>0$。`,
      r`Choose a uniformizer $\pi_K$ of $R_K$. Since $\pi_K\in P_LR_L$, we have $c=w_L(\pi_K)>0$.`)),
   c(2,'','证明',t('约去共同的倍数','Canceling the common factor'),
-   t(r`由第 15 页，写 $x=\pi_K^n u$，其中 $n=w_K(x)\in\mathbb Z$，$u\in R_K^\times$。`,
-     r`By slide 15, write $x=\pi_K^n u$ with $n=w_K(x)\in\mathbb Z$ and $u\in R_K^\times$.`),
+   t(r`由第 18 页，写 $x=\pi_K^n u$，其中 $n=w_K(x)\in\mathbb Z$，$u\in R_K^\times$。`,
+     r`By slide 18, write $x=\pi_K^n u$ with $n=w_K(x)\in\mathbb Z$ and $u\in R_K^\times$.`),
    t(r`因 $u,u^{-1}\in R_L$，故 $w_L(u)=0$。于是`,
      r`Both $u,u^{-1}\in R_L$, so $w_L(u)=0$. Hence`),
    r`w_L(x)=n\,c=c\,w_K(x).`,
@@ -1956,8 +1967,8 @@ window.ValPadicPages=function(page,c,en){
    t(r`在这个数域中计算各项的赋值，得`,
      r`Evaluate all terms in this one field to obtain`),
    r`\begin{aligned}v(xy)&=v(x)+v(y),\\v(x+y)&\ge\min\{v(x),v(y)\}.\end{aligned}`,
-   t(r`由第 23 页，$v|_{\mathbb Q^\times}=v_p$。故 $v$ 就是所求的延拓。`,
-     r`By slide 23, $v|_{\mathbb Q^\times}=v_p$. This proves existence.`)));
+   t(r`由第 27 页，$v|_{\mathbb Q^\times}=v_p$。故 $v$ 就是所求的延拓。`,
+     r`By slide 27, $v|_{\mathbb Q^\times}=v_p$. This proves existence.`)));
  add(5,t('构造两个不同的极大理想','Two distinct maximal ideals'),
   c(0,'blue','记号',t('两个共轭的代数整数','Two conjugate algebraic integers'),
    t(r`仍取同一个素数 $p$。设 $\alpha,\beta$ 为 $T^2-T+p$ 的两个根。由首一性，两根都是代数整数，且`,
@@ -1980,8 +1991,8 @@ window.ValPadicPages=function(page,c,en){
    r`\beta\notin\mathfrak M_1,\quad\alpha\notin\mathfrak M_2,\quad\mathfrak M_1\ne\mathfrak M_2.`));
  add(6,t('在同一个代数数上比较两种延拓','Comparing two extensions'),
   c(0,'blue','命题',t('延拓的非唯一性','Nonuniqueness'),
-   t(r`分别从 $\mathfrak M_1,\mathfrak M_2$ 出发，按第 22–25 页构造 $v_1,v_2$。两者在 $\mathbb Q$ 上均等于 $v_p$。`,
-     r`Apply slides 22–25 to $\mathfrak M_1,\mathfrak M_2$ to obtain $v_1,v_2$. Both restrict to $v_p$ on $\mathbb Q$.`),
+   t(r`分别从 $\mathfrak M_1,\mathfrak M_2$ 出发，按第 26–29 页构造 $v_1,v_2$。两者在 $\mathbb Q$ 上均等于 $v_p$。`,
+     r`Apply slides 26–29 to $\mathfrak M_1,\mathfrak M_2$ to obtain $v_1,v_2$. Both restrict to $v_p$ on $\mathbb Q$.`),
    t(r`则在 $K=\mathbb Q(\alpha)=\mathbb Q(\beta)$ 中，$v_1(\alpha)\ne v_2(\alpha)$。`,
      r`Then in $K=\mathbb Q(\alpha)=\mathbb Q(\beta)$ we have $v_1(\alpha)\ne v_2(\alpha)$.`)),
   c(1,'','证明',t(r`由 $\mathfrak M_1$ 得到的赋值`,r`The valuation from $\mathfrak M_1$`),
@@ -2148,58 +2159,100 @@ page('unique',2,'09:30','离散性与唯一分解',
   r`否则，选定一个不可约元 $\pi$。对任一不可约元 $p$，由整除可比，$p\mid\pi$ 或 $\pi\mid p$，故 $p$ 与 $\pi$ 相伴。分解 $x\in Q(R)^\times$ 的分子、分母，唯一得到`,
   r`x=\pi^{\textcolor{#99530c}{r}}u\quad\xmapsto{\ \ v\ \ }\quad r\in\mathbb Z,\quad u\in R^\times.`,
   r`相乘时指数相加，求和时提出较小次幂。故 $v$ 为离散赋值，且 $R=\{v\ge0\}$。`));
-page('height',3,'10:30','高度 1 素理想处的局部化',
- c(0,'gold','定理','局部化得到离散赋值环',
-  r`设 $A$ 是诺特整闭整环，$\mathfrak p$ 是 $A$ 的**高度 1 素理想**$\colon\ \mathfrak p\ne(0)$，且不存在素理想 $\mathfrak q$ 使 $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$。`,
-  r`则 $A_{\mathfrak p}$ 是离散赋值环。`),
- c(1,'','证明','理想的收缩与扩张',
-  r`令 $R=A_{\mathfrak p}$。对 $R$ 的任一理想 $J$，令 $I=\{a\in A:a/1\in J\}$。因 $s\notin\mathfrak p$ 时 $s/1$ 可逆，`,
-  r`\frac as\in J\iff\frac a1\in J\iff a\in I.`,
-  r`故 $J=IR$。由 $A$ 诺特，$I$ 有限生成，同一组元也生成 $J$，故 $R$ 诺特。`,
-  r`若 $J$ 是素理想，则 $I$ 也是素理想。事实上，$ab\in I$ 意味着 $(a/1)(b/1)\in J$，故 $a\in I$ 或 $b\in I$，且 $1\notin I$。`,
-  r`又 $s\notin\mathfrak p$ 时 $s/1\notin J$，故 $I\subseteq\mathfrak p$。因 $\mathfrak p$ 的高度为 $1$，只有 $I=(0)$ 或 $I=\mathfrak p$。`),
- c(2,'','证明','确定极大理想并验证整闭性',
-  r`令 $\mathfrak m=\mathfrak pR$。分子在 $\mathfrak p$ 中的分式组成 $\mathfrak m$，其中不含 $1$。若 $a\notin\mathfrak p$，则 $a/s$ 有逆元 $s/a$。故 $\mathfrak m$ 是唯一极大理想，也是唯一非零素理想。`,
-  r`设 $x\in Q(R)=Q(A)$ 在 $R$ 上整，满足`,
-  r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`,
-  r`取公分母 $s\notin\mathfrak p$，使各 $sc_i\in A$。乘以 $s^n$ 得`,
-  r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i}c_i}_{\in A}(sx)^i=0.`,
-  r`故 $sx$ 在 $A$ 上整。由 $A$ 整闭，$sx\in A$，故 $x=(sx)/s\in R$。`));
-page('multiplier',3,'12:30','局部整环中的分式',
- c(0,'blue','引理','构造乘子',
-  r`设 $(R,\mathfrak m)$ 是诺特局部整环。若 $\mathfrak m$ 是 $R$ 唯一的非零素理想，则有`,
-  r`\exists\,z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
- c(1,'','证明','根理想的交公式',
-  r`取 $0\ne x\in\mathfrak m$。两个素理想中，$(0)$ 不含 $x$，只有 $\mathfrak m$ 含 $x$。对所有包含 $(x)$ 的素理想 $\mathfrak p$ 取交，得`,
-  r`\sqrt{(x)}=\bigcap_{\mathfrak p\supseteq(x)}\mathfrak p=\textcolor{#99530c}{\mathfrak m}.`),
- c(2,'','证明','取最小指数，构造分式',
-  r`$R$ 诺特，写 $\mathfrak m=(a_1,\ldots,a_r)$。由 $a_i\in\sqrt{(x)}$，可取 $d_i\ge1$ 使 $a_i^{d_i}\in(x)$。令 $d=\max_i d_i$，则各 $a_i^d\in(x)$。`,
-  r`$\mathfrak m^{rd}$ 由 $rd$ 个生成元的乘积生成。每个乘积中必有某个 $a_i$ 至少出现 $d$ 次，故 $\mathfrak m^{rd}\subseteq(x)$。`,
-  r`取使 $\mathfrak m^n\subseteq(x)$ 的最小 $n\ge1$。由最小性可取 $y\in\mathfrak m^{n-1}\setminus(x)$。因 $y\notin(x)$，故 $z=y/x\notin R$，且`,
-  r`y\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\ \div x\ }\ z\mathfrak m\subseteq R.`));
-page('determinant',3,'14:00','极大理想的生成元',
- c(0,'blue','引理','整闭性迫使极大理想为主理想',
-  r`设 $(R,\mathfrak m)$ 是诺特整闭局部整环，且 $\mathfrak m\ne(0)$。取 $z\in Q(R)\setminus R$ 使 $z\mathfrak m\subseteq R$，则有`,
+page('height',3,'10:30',r`高度 1 素理想处的局部化`,
+ c(0,'gold','定理',r`局部化得到离散赋值环`,
+  r`设 $A$ 是诺特整闭整环，$\mathfrak p$ 是高度 $1$ 的素理想。则 $R=A_{\mathfrak p}$ 是离散赋值环。`,
+  r`R=\left\{\frac as:a\in A,\ s\in A\setminus\mathfrak p\right\}\subseteq Q(A).`),
+ c(1,'','证明',r`把理想收回到原环`,
+  r`取 $R$ 的理想 $J$，令 $I=J\cap A$。`,
+  r`因 $s\notin\mathfrak p$，$s/1$ 在 $R$ 中可逆，故`,
+  r`\frac a{\textcolor{#106b69}{s}}\in J\iff\frac a1\in J\iff a\in\textcolor{#99530c}{I}.`),
+ c(2,'','证明',r`同一组元生成扩张理想`,
+  r`故 $J=IR$。由 $A$ 诺特，$I$ 有限生成。`,
+  r`I=(a_1,\ldots,a_t)_A\implies J=(a_1,\ldots,a_t)_R.`,
+  r`每个理想都有限生成，故 $R$ 诺特。`));
+page('localprimes',3,'11:10',r`高度 1 的作用`,
+ c(0,'blue','引理',r`唯一的非零素理想`,
+  r`高度 $1$ 意味着 $\mathfrak p\ne(0)$，且 $(0)$ 与 $\mathfrak p$ 之间没有其他素理想。令 $\mathfrak m=\mathfrak pR$，则`,
+  r`\operatorname{Spec} R=\{(0),\textcolor{#99530c}{\mathfrak m}\}.`),
+ c(1,'','证明',r`先判别单位`,
+  r`$\mathfrak m$ 由分子属于 $\mathfrak p$ 的分式组成。因分母不在 $\mathfrak p$ 中，$1\notin\mathfrak m$。`,
+  r`\frac as\notin\mathfrak m\implies a\notin\mathfrak p\implies\frac sa\in R.`,
+  r`故 $\mathfrak m$ 是唯一极大理想。`),
+ c(2,'','证明',r`再收缩素理想`,
+  r`取非零素理想 $J\subset R$，令 $I=J\cap A$。`,
+  r`ab\in I\implies ab\in J\implies a\in I\ \lor\ b\in I.`,
+  r`故 $I$ 是素理想。因 $J=IR\ne(0)$ 且 $J$ 不含单位，$(0)\subsetneq I\subseteq\mathfrak p$。由高度 $1$ 得`,
+  r`I=\mathfrak p\implies J=\mathfrak pR=\mathfrak m.`));
+page('clear',3,'11:55',r`局部化保持整闭性`,
+ c(0,'blue','引理',r`整性方程`,
+  r`设 $x\in Q(R)=Q(A)$ 在 $R$ 上整。要证 $x\in R$。写出首一方程`,
+  r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`),
+ c(1,'','证明',r`选取公分母`,
+  r`写 $c_i=a_i/s_i$，取 $s=\prod_i s_i$。`,
+  r`因 $\mathfrak p$ 为素理想，各 $s_i\notin\mathfrak p$，故 $s\notin\mathfrak p$。于是`,
+  r`\textcolor{#106b69}{s}c_i=a_i\prod_{j\ne i}s_j\in A.`),
+ c(2,'','证明',r`保留首一项`,
+  r`令 $y=sx$。原式乘以 $s^n$ 得`,
+  r`y^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i-1}(\textcolor{#106b69}{s}c_i)}_{\in A}y^i=0.`,
+  r`故 $y$ 在 $A$ 上整。由 $A$ 整闭，$y\in A$，从而 $x=y/s\in R$。`));
+page('powerbound',3,'12:40',r`从根理想到理想幂`,
+ c(0,'blue','引理',r`控制极大理想的幂`,
+  r`在上述诺特局部整环 $(R,\mathfrak m)$ 中，取 $0\ne x\in\mathfrak m$。则存在正整数 $N$ 使`,
+  r`\mathfrak m^N\subseteq(x).`),
+ c(1,'','证明',r`逐个考察生成元`,
+  r`只有 $\mathfrak m$ 是包含 $(x)$ 的素理想，故`,
+  r`\sqrt{(x)}=\bigcap_{\mathfrak q\supseteq(x),\ \mathfrak q\ \mathrm{prime}}\mathfrak q=\mathfrak m.`,
+  r`写 $\mathfrak m=(a_1,\ldots,a_t)$。对每个 $i$，取 $d_i\ge1$ 使 $a_i^{d_i}\in(x)$。`),
+ c(2,'','证明',r`统一选取指数`,
+  r`N=1+\sum_{i=1}^t(d_i-1).`,
+  r`若每个 $a_i$ 至多出现 $d_i-1$ 次，乘积至多有 $N-1$ 个因子。`,
+  r`故 $N$ 个生成元的任意乘积均含某个 $a_i^{d_i}$，从而 $\mathfrak m^N\subseteq(x)$。`));
+page('multiplier',3,'13:25',r`构造一个环外的分式`,
+ c(0,'blue','引理',r`构造乘子`,
+  r`取 $0\ne x\in\mathfrak m$，令 $n$ 是满足 $\mathfrak m^n\subseteq(x)$ 的最小非负整数。则存在`,
+  r`z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
+ c(1,'','证明',r`退回一层`,
+  r`因 $\mathfrak m^0=R\not\subseteq(x)$，故 $n\ge1$。由最小性可取`,
+  r`\textcolor{#106b69}{y}\in\mathfrak m^{n-1}\setminus(x).`),
+ c(2,'','证明',r`除以 $x$`,
+  r`令 $z=y/x$。若 $z\in R$，则 $y=xz\in(x)$，矛盾。`,
+  r`对任意 $a\in\mathfrak m$，`,
+  r`\textcolor{#106b69}{y}a\in\mathfrak m^n\subseteq(x)\implies za=\frac{ya}{x}\in R.`));
+page('determinant',3,'14:10',r`极大理想的生成元`,
+ c(0,'blue','引理',r`整闭性迫使极大理想为主理想`,
+  r`设 $(R,\mathfrak m)$ 是诺特整闭局部整环，$\mathfrak m\ne(0)$。若 $z\in Q(R)\setminus R$ 且 $z\mathfrak m\subseteq R$，则`,
   r`z\mathfrak m=R,\qquad \mathfrak m=z^{-1}R.`),
- c(1,'','证明','把乘法写成矩阵',
-  r`反设 $z\mathfrak m\subseteq\mathfrak m$。取 $\mathfrak m$ 的生成元 $a_1,\ldots,a_\ell$，令 $\mathbf a=(a_1,\ldots,a_\ell)^t\ne0$。`,
-  r`za_i=\sum_j c_{ij}a_j\ \Longrightarrow\ \textcolor{#99530c}{z\mathbf a=C\mathbf a}.`,
-  r`其中 $C=(c_{ij})\in M_\ell(R)$。`),
- c(2,'','证明','用行列式构造首一方程',
-  r`(zI-C)\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \det(zI-C)=0.`,
-  r`\underbrace{\textcolor{#99530c}{\det(TI-C)}}_{\text{首一多项式}}\in R[T]\ \xRightarrow{\ R\ \text{整闭}\ }\ z\in R,\ \text{矛盾}.`,
-  r`故理想 $z\mathfrak m$ 含有单位，因而等于 $R$。`));
-page('order',3,'16:00','从一致化元到离散赋值',
- c(0,'blue','引理','主极大理想判别',
-  r`设 $(R,\mathfrak m)$ 为诺特局部整环。若 $0\ne\mathfrak m=(\pi)$，则 $R$ 是离散赋值环。`),
- c(1,'','证明','确定最大的指数',
-  r`由第 4 页，$\bigcap_{n\ge1}\pi^nR=0$。故对 $0\ne b\in R$，存在最大的 $n\ge0$ 使 $b\in\pi^nR$。于是`,
-  r`b=\pi^nu,\qquad u\notin(\pi)\ \Longrightarrow\ u\in R^\times.`,
-  r`对 $x\in Q(R)^\times$，分别分解分子、分母，得 $x=\pi^r u$，其中 $r\in\mathbb Z$。指数唯一，否则约去较小次幂后，单位就属于 $(\pi)$。`),
- c(2,'','证明','验证赋值公理',
-  r`令 $v(\pi^r u)=r$，$v(0)=+\infty$。则 $v(xy)=v(x)+v(y)$。若 $x=\pi^ru$，$y=\pi^sw$，其中 $u,w$ 为单位，$r\le s$，则`,
-  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge r=\min\{r,s\}.`,
-  r`因 $v(\pi)=1$ 且 $R=\{v\ge0\}$，故 $A_{\mathfrak p}=R$ 是离散赋值环。`));
+ c(1,'','证明',r`若像落在极大理想中`,
+  r`反设 $z\mathfrak m\subseteq\mathfrak m$。取 $\mathfrak m$ 的生成元 $a_1,\ldots,a_t$，记 $\mathbf a=(a_1,\ldots,a_t)^t\ne0$。`,
+  r`za_i=\sum_j c_{ij}a_j,\qquad c_{ij}\in R.`,
+  r`令 $C=(c_{ij})$，则 $(zI-C)\mathbf a=0$。`),
+ c(2,'','证明',r`行列式给出首一方程`,
+  r`在 $Q(R)$ 上，矩阵有非零核，故`,
+  r`\det(zI-C)=0,\quad P(T)=\det(TI-C)\in R[T].`,
+  r`$P$ 首一，故 $z$ 在 $R$ 上整。由整闭性得 $z\in R$，矛盾。故 $z\mathfrak m\not\subseteq\mathfrak m$，这个理想含单位，等于 $R$。`));
+page('order',3,'15:20',r`一致化元与指数的唯一性`,
+ c(0,'blue','引理',r`指数唯一`,
+  r`设 $R$ 为诺特局部整环，$0\ne\mathfrak m=(\pi)$。每个 $x\in Q(R)^\times$ 唯一写成`,
+  r`x=\pi^ru,\qquad r\in\mathbb Z,\quad u\in R^\times.`),
+ c(1,'','证明',r`取最大的指数`,
+  r`由第 4 页，$\bigcap_{n\ge1}\pi^nR=0$。对 $0\ne b\in R$，取使 $b\in\pi^nR$ 的最大 $n\ge0$。`,
+  r`b=\pi^nu,\quad b\notin\pi^{n+1}R\implies u\notin\mathfrak m\implies u\in R^\times.`),
+ c(2,'','证明',r`分子与分母`,
+  r`\frac{\pi^nu}{\pi^mw}=\pi^{n-m}(uw^{-1}),\quad uw^{-1}\in R^\times.`,
+  r`若 $\pi^ru=\pi^sv$，$r<s$，则 $u=\pi^{s-r}v\in\mathfrak m$，矛盾。`));
+page('ordval',3,'16:25',r`从指数到离散赋值`,
+ c(0,'gold','定理',r`局部化定理的结论`,
+  r`取 $\pi=z^{-1}$，则 $\mathfrak m=(\pi)$。在 $Q(R)$ 上定义`,
+  r`v(\pi^ru)=r\quad(u\in R^\times),\qquad v(0)=+\infty.`),
+ c(1,'','证明',r`乘法与加法`,
+  r`设 $x=\pi^ru$，$y=\pi^sw$，其中 $u,w$ 为单位，$r\le s$。`,
+  r`xy=\pi^{r+s}uw\implies v(xy)=r+s.`,
+  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\implies v(x+y)\ge r.`),
+ c(2,'','证明',r`找回原来的环`,
+  r`由上页的分解，$x\ne0$ 属于 $R$ 当且仅当其指数非负。且 $v(\pi)=1$，故值群是 $\mathbb Z$。`,
+  r`A_{\mathfrak p}=R=\{x\in Q(R):v(x)\ge0\}.`,
+  r`这就证明了 $A_{\mathfrak p}$ 是离散赋值环。`));
 page('intersection',3,'17:30','高度 1 局部化的交',
  c(0,'gold','定理','诺特整闭整环的交定理',
   r`设 $A$ 为诺特整闭整环。则在分式域 $Q(A)$ 中有`,
@@ -2260,7 +2313,7 @@ page('powers',4,'21:00','素理想幂的收缩',
   r`由 $sa\equiv0\pmod{P^j}$ 得 $a\equiv0\pmod{P^j}$，即 $a\in P^j$。`));
 page('extension',4,'22:00','代数数的赋值',
  c(0,'blue','推论',r`由 $R_P$ 得到赋值`,
-  r`设 $R=\mathcal O_K$，$p$ 为素数，$P\mid p$。由第 18 页，$R_P$ 是离散赋值环。因 $PR_P\ne(0)$，取归一化的离散赋值`,
+  r`设 $R=\mathcal O_K$，$p$ 为素数，$P\mid p$。由第 22 页，$R_P$ 是离散赋值环。因 $PR_P\ne(0)$，取归一化的离散赋值`,
   r`w=\operatorname{ord}_{R_P}\colon K^\times\twoheadrightarrow\mathbb Z.`,
   r`对 $0\ne a\in R$，由 $P^jR_P\cap R=P^j$ 得`,
   r`w(a)=\max\{j\ge0:a\in P^j\}.`),
@@ -2482,57 +2535,99 @@ page('unique',2,'09:30',r`Discreteness and unique factorization`,
   r`x=\pi^{\textcolor{#99530c}{r}}u\quad\xmapsto{\ \ v\ \ }\quad r\in\mathbb Z,\quad u\in R^\times.`,
   r`Exponents add in products. Factor out the lower power in sums. Thus $v$ is discrete and $R=\{v\ge0\}$.`));
 page('height',3,'10:30',r`Localizing at a height-one prime`,
- c(0,'gold','定理',r`When localization gives a DVR`,
-  r`Let $A$ be a Noetherian integrally closed domain and $\mathfrak p$ a **height-one prime** of $A\colon\ \mathfrak p\ne(0)$ and no prime $\mathfrak q$ satisfies $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$.`,
-  r`Then $A_{\mathfrak p}$ is a DVR.`),
- c(1,'','证明',r`Contract and extend an ideal`,
-  r`Set $R=A_{\mathfrak p}$. For any ideal $J$ of $R$, let $I=\{a\in A:a/1\in J\}$. If $s\notin\mathfrak p$, then $s/1$ is a unit. Thus`,
-  r`\frac as\in J\iff\frac a1\in J\iff a\in I.`,
-  r`Hence $J=IR$. Since $A$ is Noetherian, a finite set generates $I$. It also generates $J$ over $R$, so $R$ is Noetherian.`,
-  r`If $J$ is prime, so is $I$. Indeed $ab\in I$ gives $(a/1)(b/1)\in J$, hence $a\in I$ or $b\in I$. Also $1\notin I$.`,
-  r`As $J$ contains no unit, $I\subseteq\mathfrak p$. Height one forces $I=(0)$ or $I=\mathfrak p$.`),
- c(2,'','证明',r`Maximal ideal and integral closure`,
-  r`The fractions with numerator in $\mathfrak p$ form $\mathfrak m=\mathfrak pR$, which excludes $1$. If $a\notin\mathfrak p$, then $s/a$ inverts $a/s$. So $\mathfrak m$ is the unique maximal ideal and the only nonzero prime.`,
-  r`If $x\in Q(R)=Q(A)$ is integral over $R$, write`,
-  r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`,
-  r`Choose $s\notin\mathfrak p$ with all $sc_i\in A$. Multiply by $s^n$ to get`,
-  r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i}c_i}_{\in A}(sx)^i=0.`,
-  r`Thus $sx$ is integral over $A$. Since $A$ is integrally closed, $sx\in A$, so $x=(sx)/s\in R$.`));
-page('multiplier',3,'12:30',r`Fractions in a local domain`,
+ c(0,'gold','定理',r`Localization gives a DVR`,
+  r`Let $A$ be a Noetherian integrally closed domain and $\mathfrak p$ a height-one prime. Then $R=A_{\mathfrak p}$ is a DVR.`,
+  r`R=\left\{\frac as:a\in A,\ s\in A\setminus\mathfrak p\right\}\subseteq Q(A).`),
+ c(1,'','证明',r`Contract an ideal to $A$`,
+  r`For an ideal $J$ of $R$, put $I=J\cap A$.`,
+  r`Since $s\notin\mathfrak p$, $s/1$ is a unit in $R$. Thus`,
+  r`\frac a{\textcolor{#106b69}{s}}\in J\iff\frac a1\in J\iff a\in\textcolor{#99530c}{I}.`),
+ c(2,'','证明',r`Extend the generators`,
+  r`Thus $J=IR$. As $A$ is Noetherian, $I$ is finitely generated.`,
+  r`I=(a_1,\ldots,a_t)_A\implies J=(a_1,\ldots,a_t)_R.`,
+  r`Every ideal is finitely generated, so $R$ is Noetherian.`));
+page('localprimes',3,'11:10',r`Where height one enters`,
+ c(0,'blue','引理',r`The only nonzero prime`,
+  r`Height one means $\mathfrak p\ne(0)$ with no prime strictly between $(0)$ and $\mathfrak p$. For $\mathfrak m=\mathfrak pR$,`,
+  r`\operatorname{Spec} R=\{(0),\textcolor{#99530c}{\mathfrak m}\}.`),
+ c(1,'','证明',r`Identify the units`,
+  r`Fractions in $\mathfrak m$ have numerator in $\mathfrak p$ and denominator outside it, so $1\notin\mathfrak m$.`,
+  r`\frac as\notin\mathfrak m\implies a\notin\mathfrak p\implies\frac sa\in R.`,
+  r`Thus $\mathfrak m$ is the unique maximal ideal.`),
+ c(2,'','证明',r`Contract a prime`,
+  r`Take a nonzero prime $J\subset R$. For $I=J\cap A$,`,
+  r`ab\in I\implies ab\in J\implies a\in I\ \lor\ b\in I.`,
+  r`Thus $I$ is prime. Since $J=IR\ne(0)$ contains no unit, $(0)\subsetneq I\subseteq\mathfrak p$. Height one gives`,
+  r`I=\mathfrak p\implies J=\mathfrak pR=\mathfrak m.`));
+page('clear',3,'11:55',r`Integral closure under localization`,
+ c(0,'blue','引理',r`An integral equation`,
+  r`Suppose $x\in Q(R)=Q(A)$ is integral over $R$. To show $x\in R$, start with a monic equation`,
+  r`x^n+\sum_{i=0}^{n-1}c_ix^i=0,\qquad c_i\in R.`),
+ c(1,'','证明',r`A common denominator`,
+  r`Write $c_i=a_i/s_i$ and take $s=\prod_i s_i$.`,
+  r`Each $s_i$ lies outside the prime $\mathfrak p$, so $s\notin\mathfrak p$. Hence`,
+  r`\textcolor{#106b69}{s}c_i=a_i\prod_{j\ne i}s_j\in A.`),
+ c(2,'','证明',r`Keep the equation monic`,
+  r`Set $y=sx$ and multiply by $s^n$ to get`,
+  r`y^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i-1}(\textcolor{#106b69}{s}c_i)}_{\in A}y^i=0.`,
+  r`Thus $y$ is integral over $A$. Integral closure gives $y\in A$, hence $x=y/s\in R$.`));
+page('powerbound',3,'12:40',r`From a radical to a power`,
+ c(0,'blue','引理',r`A power of the maximal ideal`,
+  r`Take $0\ne x\in\mathfrak m$ in our Noetherian local domain $(R,\mathfrak m)$. For some positive integer $N$,`,
+  r`\mathfrak m^N\subseteq(x).`),
+ c(1,'','证明',r`One generator at a time`,
+  r`Only $\mathfrak m$ is prime and contains $(x)$. Thus`,
+  r`\sqrt{(x)}=\bigcap_{\mathfrak q\supseteq(x),\ \mathfrak q\ \mathrm{prime}}\mathfrak q=\mathfrak m.`,
+  r`Write $\mathfrak m=(a_1,\ldots,a_t)$. For each $i$ choose $d_i\ge1$ with $a_i^{d_i}\in(x)$.`),
+ c(2,'','证明',r`A common exponent`,
+  r`N=1+\sum_{i=1}^t(d_i-1).`,
+  r`Using each $a_i$ at most $d_i-1$ times gives at most $N-1$ factors.`,
+  r`Every product of $N$ generators contains some $a_i^{d_i}$. Hence $\mathfrak m^N\subseteq(x)$.`));
+page('multiplier',3,'13:25',r`Constructing a fraction outside $R$`,
  c(0,'blue','引理',r`A multiplier`,
-  r`Let $(R,\mathfrak m)$ be a Noetherian local domain. If $\mathfrak m$ is its only nonzero prime ideal, then`,
-  r`\exists\,z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
- c(1,'','证明',r`Intersect all primes containing $(x)$`,
-  r`Take $0\ne x\in\mathfrak m$. The only primes are $(0)$ and $\mathfrak m$. Since $x\notin(0)$, only $\mathfrak m$ occurs in the intersection for the radical.`,
-  r`\sqrt{(x)}=\bigcap_{\mathfrak p\supseteq(x)}\mathfrak p=\textcolor{#99530c}{\mathfrak m}.`),
- c(2,'','证明',r`The least exponent and the fraction`,
-  r`Since $R$ is Noetherian, write $\mathfrak m=(a_1,\ldots,a_r)$. Each $a_i\in\sqrt{(x)}$, so $a_i^{d_i}\in(x)$ for some $d_i\ge1$. Set $d=\max_i d_i$. Then all $a_i^d\in(x)$.`,
-  r`Products of $rd$ generators generate $\mathfrak m^{rd}$. Each contains at least $d$ copies of some $a_i$, so $\mathfrak m^{rd}\subseteq(x)$.`,
-  r`Take the least $n\ge1$ with $\mathfrak m^n\subseteq(x)$. By minimality, choose $y\in\mathfrak m^{n-1}\setminus(x)$. Since $y\notin(x)$, we have $z=y/x\notin R$ and`,
-  r`y\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\ \div x\ }\ z\mathfrak m\subseteq R.`));
-page('determinant',3,'14:00',r`A generator of the maximal ideal`,
+  r`For $0\ne x\in\mathfrak m$, take the least $n\ge0$ with $\mathfrak m^n\subseteq(x)$. There exists`,
+  r`z\in Q(R)\setminus R,\qquad z\mathfrak m\subseteq R.`),
+ c(1,'','证明',r`One power earlier`,
+  r`As $\mathfrak m^0=R\not\subseteq(x)$, we have $n\ge1$. By minimality choose`,
+  r`\textcolor{#106b69}{y}\in\mathfrak m^{n-1}\setminus(x).`),
+ c(2,'','证明',r`Divide by $x$`,
+  r`Put $z=y/x$. If $z\in R$, then $y=xz\in(x)$, a contradiction.`,
+  r`For each $a\in\mathfrak m$,`,
+  r`\textcolor{#106b69}{y}a\in\mathfrak m^n\subseteq(x)\implies za=\frac{ya}{x}\in R.`));
+page('determinant',3,'14:10',r`A generator of the maximal ideal`,
  c(0,'blue','引理',r`Integral closure forces principality`,
-  r`Let $(R,\mathfrak m)$ be a Noetherian integrally closed local domain with $\mathfrak m\ne(0)$. Take $z\in Q(R)\setminus R$ with $z\mathfrak m\subseteq R$. Then`,
+  r`Let $(R,\mathfrak m)$ be a Noetherian integrally closed local domain with $\mathfrak m\ne(0)$. If $z\in Q(R)\setminus R$ and $z\mathfrak m\subseteq R$, then`,
   r`z\mathfrak m=R,\qquad \mathfrak m=z^{-1}R.`),
- c(1,'','证明',r`Multiplication as a matrix`,
-  r`Suppose $z\mathfrak m\subseteq\mathfrak m$. Choose generators $a_1,\ldots,a_\ell$ of $\mathfrak m$ and set $\mathbf a=(a_1,\ldots,a_\ell)^t\ne0$.`,
-  r`za_i=\sum_j c_{ij}a_j\ \Longrightarrow\ \textcolor{#99530c}{z\mathbf a=C\mathbf a}.`,
-  r`Here $C=(c_{ij})\in M_\ell(R)$.`),
- c(2,'','证明',r`The determinant trick`,
-  r`(zI-C)\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \det(zI-C)=0.`,
-  r`\underbrace{\textcolor{#99530c}{\det(TI-C)}}_{\text{monic}}\in R[T]\ \xRightarrow{\ R\ \text{integrally closed}\ }\ z\in R.`,
-  r`Contradiction. Hence $z\mathfrak m$ contains a unit and equals $R$.`));
-page('order',3,'16:00',r`From a uniformizer to a discrete valuation`,
- c(0,'blue','引理',r`A principal maximal ideal`,
-  r`Let $(R,\mathfrak m)$ be a Noetherian local domain. If $0\ne\mathfrak m=(\pi)$, then $R$ is a DVR.`),
- c(1,'','证明',r`Find the largest exponent`,
-  r`By slide 4, $\bigcap_{n\ge1}\pi^nR=0$. For $0\ne b\in R$ take the largest $n\ge0$ with $b\in\pi^nR$. Then`,
-  r`b=\pi^nu,\qquad u\notin(\pi)\ \Longrightarrow\ u\in R^\times.`,
-  r`Factor numerator and denominator of $x\in Q(R)^\times$ to get $x=\pi^ru$, $r\in\mathbb Z$. Two different exponents would put a unit in $(\pi)$ after cancellation.`),
- c(2,'','证明',r`Verify the valuation axioms`,
-  r`Set $v(\pi^ru)=r$ and $v(0)=+\infty$. Then $v(xy)=v(x)+v(y)$. For $x=\pi^ru$, $y=\pi^sw$ with units $u,w$ and $r\le s$,`,
-  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge r=\min\{r,s\}.`,
-  r`Since $v(\pi)=1$ and $R=\{v\ge0\}$, we conclude that $A_{\mathfrak p}=R$ is a DVR.`));
+ c(1,'','证明',r`Suppose the image lies in $\mathfrak m$`,
+  r`Suppose $z\mathfrak m\subseteq\mathfrak m$. For generators $a_1,\ldots,a_t$ of $\mathfrak m$, set $\mathbf a=(a_1,\ldots,a_t)^t\ne0$.`,
+  r`za_i=\sum_j c_{ij}a_j,\qquad c_{ij}\in R.`,
+  r`Thus $(zI-C)\mathbf a=0$ for $C=(c_{ij})$.`),
+ c(2,'','证明',r`A monic equation`,
+  r`Over $Q(R)$ the kernel is nonzero. Hence`,
+  r`\det(zI-C)=0,\quad P(T)=\det(TI-C)\in R[T].`,
+  r`The monic $P$ makes $z$ integral, forcing $z\in R$, a contradiction. Thus $z\mathfrak m\not\subseteq\mathfrak m$, so the ideal contains a unit and equals $R$.`));
+page('order',3,'15:20',r`Powers of a uniformizer`,
+ c(0,'blue','引理',r`A unique exponent`,
+  r`Let $R$ be a Noetherian local domain with $0\ne\mathfrak m=(\pi)$. Each $x\in Q(R)^\times$ has a unique form`,
+  r`x=\pi^ru,\qquad r\in\mathbb Z,\quad u\in R^\times.`),
+ c(1,'','证明',r`The largest exponent`,
+  r`By slide 4, $\bigcap_{n\ge1}\pi^nR=0$. For $0\ne b\in R$ take the largest $n\ge0$ with $b\in\pi^nR$.`,
+  r`b=\pi^nu,\quad b\notin\pi^{n+1}R\implies u\notin\mathfrak m\implies u\in R^\times.`),
+ c(2,'','证明',r`Numerator and denominator`,
+  r`\frac{\pi^nu}{\pi^mw}=\pi^{n-m}(uw^{-1}),\quad uw^{-1}\in R^\times.`,
+  r`If $\pi^ru=\pi^sv$ with $r<s$, then $u=\pi^{s-r}v\in\mathfrak m$, impossible.`));
+page('ordval',3,'16:25',r`From exponents to a valuation`,
+ c(0,'gold','定理',r`Conclusion of the theorem`,
+  r`Take $\pi=z^{-1}$, so $\mathfrak m=(\pi)$. On $Q(R)$ define`,
+  r`v(\pi^ru)=r\quad(u\in R^\times),\qquad v(0)=+\infty.`),
+ c(1,'','证明',r`Products and sums`,
+  r`Write $x=\pi^ru$, $y=\pi^sw$ with $u,w$ units and $r\le s$.`,
+  r`xy=\pi^{r+s}uw\implies v(xy)=r+s.`,
+  r`x+y=\pi^r\underbrace{(u+\pi^{s-r}w)}_{\in R}\implies v(x+y)\ge r.`),
+ c(2,'','证明',r`Recover the ring`,
+  r`By the factorization, nonzero elements of $R$ are exactly those with nonnegative exponent. Since $v(\pi)=1$, the value group is $\mathbb Z$.`,
+  r`A_{\mathfrak p}=R=\{x\in Q(R):v(x)\ge0\}.`,
+  r`Thus $A_{\mathfrak p}$ is a DVR.`));
 page('intersection',3,'17:30','Intersecting the localizations',
  c(0,'gold','定理','Intersection at height one',
   r`Let $A$ be a Noetherian integrally closed domain. Then inside $Q(A)$,`,
@@ -2593,7 +2688,7 @@ page('powers',4,'21:00',r`Contracting powers of a prime`,
   r`Now $sa\equiv0\pmod{P^j}$ gives $a\equiv0\pmod{P^j}$, so $a\in P^j$.`));
 page('extension',4,'22:00',r`Valuations of algebraic numbers`,
  c(0,'blue','推论',r`The valuation from $R_P$`,
-  r`Let $R=\mathcal O_K$ and $P\mid p$ for a prime number $p$. By slide 18, $R_P$ is a DVR. As $PR_P\ne(0)$, take its normalized valuation`,
+  r`Let $R=\mathcal O_K$ and $P\mid p$ for a prime number $p$. By slide 22, $R_P$ is a DVR. As $PR_P\ne(0)$, take its normalized valuation`,
   r`w=\operatorname{ord}_{R_P}\colon K^\times\twoheadrightarrow\mathbb Z.`,
   r`For $0\ne a\in R$, contraction $P^jR_P\cap R=P^j$ gives`,
   r`w(a)=\max\{j\ge0:a\in P^j\}.`),
@@ -5837,10 +5932,13 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  precision highp float;
  precision highp int;
  precision highp sampler3D;
+ precision highp sampler2D;
  uniform vec3 fieldIsland,eye,forward,right,up,origin,east,north,zenith,sun;
  uniform vec2 focus,viewport;
  uniform float tick,lens,radius,fog,cloudTop,cloudScale,passage;
  uniform vec3 skyKey;
+ uniform float orbit,blend;
+ uniform sampler2D mountainBanks,previous;
  uniform sampler2D atlas,relief,scene;
  uniform highp sampler2D depths;
  uniform sampler3D weather;
@@ -5865,6 +5963,8 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  uniform float patchIndex;
  flat out vec4 climateAt,materialAt;
  out float valley,shade;
+ out vec2 modelXY;
+ out vec3 reliefNormal;
  out vec3 world,mapPos;
  out float level;
 
@@ -5891,6 +5991,8 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   float A=cos(site.x),B=sin(site.x),C=cos(site.y),D=sin(site.y);
   vec3 delta=(P-vec3(A*(R+r*C),B*(R+r*C),r*D))*site.z;
   vec2 d=vec2(dot(delta,vec3(-B,A,0.)),dot(delta,vec3(-A*D,-B*D,C)));
+  modelXY=d/site.z;
+  reliefNormal=N;
   vec2 xy=mat2(meta.x,meta.y,meta.y,-meta.x)*d;
   vec2 sheet=vec2(8.,5.),page=vec2(mod(meta.z,8.),floor(meta.z/8.));
   vec2 dims=vec2(textureSize(relief,0))/sheet;
@@ -5907,6 +6009,8 @@ function mountainLens(canvas,space,nodes,poseAt,end){
    // rock coordinates and follows the geometry as the camera circles it.
    vec2 ridgeGrad=vec2(textureLod(relief,uv+ox*2.,0.).r-textureLod(relief,uv-ox*2.,0.).r,
                        textureLod(relief,uv+oy*2.,0.).r-textureLod(relief,uv-oy*2.,0.).r);
+   vec2 grad=mat2(meta.x,meta.y,meta.y,-meta.x)*ridgeGrad*site.w*site.z*31.875;
+   reliefNormal=normalize(N-grad.x*vec3(-B,A,0.)-grad.y*vec3(-A*D,-B*D,C));
    float cuts=0.;
    float safeEdge=1.-smoothstep(.83,.986,max(abs(xy.x),abs(xy.y)));
    for(int k=0;k<3;k++){
@@ -5922,7 +6026,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
    float grit=(.37-abs(field(seed)-.46)*1.42)+.35*(field(seed*2.6)-.52)+.18*(field(seed*5.35)-.5);
    float flutes=abs(field(seed*vec3(3.7,3.1,1.9)+.46*field(seed))-.54);
    float sharpen=clamp(-cuts*.61,-.027,.027);
-   float erosion=(grit-.64*flutes+.04)*.054*factor*sat(.22+length(ridgeGrad)*12.);
+   float erosion=(grit-.64*flutes+.04)*.036*factor*sat(.22+length(ridgeGrad)*12.);
    h+=(sharpen+erosion*(1.12+3.*edge))*(1.-edge)*altitude*smoothstep(.0,.075,length(xy));
    // Horizon occlusion along the oblique sky key, projected onto the DEM chart.
    vec3 key=skyKey;
@@ -5946,7 +6050,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   level=h;
   vec3 t=world-eye;
   float depth=dot(t,forward);
-  gl_Position=vec4(dot(t,right)*lens*viewport.y/viewport.x,dot(t,up)*lens,depth*1.0009-.60,depth);
+  gl_Position=vec4(dot(t,right)*lens*viewport.y/viewport.x,dot(t,up)*lens,depth*1.00010-.60,depth);
  }`;
  const skyVert=`#version 300 es
  precision highp float;
@@ -5959,6 +6063,12 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  in float level,altitude;
  flat in vec4 climateAt,materialAt;
  in float valley,shade;
+ in vec2 modelXY;
+ in vec3 reliefNormal;
+ // Use trilinear mipmapping on subpixel strata; cloud noise uses its own LOD.
+ float grainAt(vec3 uv){
+  return texture(weather,uv/64.,.24).r;
+ }
  uniform float patchIndex;
  out vec4 frag;
  void main(){
@@ -5969,30 +6079,31 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   vec3 N=normalize(P-vec3(normalize(P.xy)*R,0.));
   vec3 n=normalize(diff+N*1e-12);
   if(dot(n,N)<0.)n=-n;
+  n=normalize(mix(normalize(reliefNormal),n,.22));
   vec3 L=-normalize(P);
   float cliff=1.-max(0.,dot(n,N)),role=materialAt.w;
   float slope=level/altitude;
   // Broken bedding planes, dark runnels and snow in the lee of ridges.
-  vec3 q=P+N*.39*level;
-  float broad=field(q*.78),v=field(q*2.8),grain=field(q*13.2)-.5;
-  vec3 warp=vec3(dot(q,east),level*.79,dot(q,north));
+  vec3 q=vec3(modelXY,level*1.39);
+  float broad=grainAt(q*.78),v=grainAt(q*2.8),grain=grainAt(q*13.2)-.5;
+  vec3 warp=vec3(modelXY.x,level*.79,modelXY.y);
   vec3 rockXYZ=warp*vec3(11.6,4.4,14.4)+.83*v+.91*broad;
-  float seam=abs(field(rockXYZ)-.5);
-  float grit=field(rockXYZ*2.35)-.5;
+  float seam=abs(grainAt(rockXYZ)-.5);
+  float grit=grainAt(rockXYZ*2.35)-.5;
   float chips=.26*(v-.5)+.25*(broad-.5)+.105*grain+.067*grit;
-  float strata=sin(level*12.+broad*6.8+v*2.7+grain);
+  float strata=sin(level*10.+broad*4.8+v*1.7+grain)*(1.-smoothstep(.045,.231,fwidth(level)));
   // Fine bedding and cleavage vary along and across the direction of dip.
-  vec3 strataUV=vec3(dot(q,north),dot(q,east),level);
-  float split=field((strataUV.xyz+vec3(level*.25,level*.14,.21*grain))*vec3(23.,11.,4.5));
-  float grit2=field(rockXYZ*5.95+.4*split)-.5;
-  float dust=abs(field(q*17.+split*.63)-.49);
-  float strataFine=sin(level*42.+broad*19.+v*8.41+grit+grain+6.8*split+dot(P,east)*2.5);
-  vec3 crease=vec3(field(rockXYZ*.72),field(rockXYZ+.7),field(rockXYZ*.84+.23))-.5;
-  n=normalize(n+crease*(.15+.29*sat(cliff*3.))*role);
+  vec3 strataUV=vec3(modelXY.y,modelXY.x,level);
+  float split=grainAt((strataUV.xyz+vec3(level*.25,level*.14,.21*grain))*vec3(23.,11.,4.5));
+  float grit2=grainAt(rockXYZ*5.95+.4*split)-.5;
+  float dust=abs(grainAt(q*17.+split*.63)-.49);
+  float strataFine=(1.-smoothstep(.008,.083,fwidth(level)))*sin(level*42.+broad*19.+v*8.41+grit+grain+6.8*split+modelXY.x*2.5);
+  vec3 crease=vec3(grainAt(rockXYZ*.72),grainAt(rockXYZ+.7),grainAt(rockXYZ*.84+.23))-.5;
+  n=normalize(n+crease*(.11+.16*sat(cliff*3.))*role);
   float cap=climateAt.y,trees=climateAt.z;
   float deposition=slope-cap+.66*valley-.93*cliff*role+.68*chips+.024*strata;
-  float snow=cap>1.?0.:smoothstep(-.096,.096,deposition+.161*grit2+.132*(split-.4));
-  vec3 stone=materialAt.rgb*(.94+.67*chips+.062*strata+.32*grit+ .061*strataFine+.49*grit2+.28*(split-.51)+.41*(dust-.24));
+  float snow=cap>1.?0.:smoothstep(-.125,.125,deposition+.06*grit2+.086*(split-.48));
+  vec3 stone=materialAt.rgb*(.94+.67*chips+.062*strata+.32*grit+ .061*strataFine+.29*grit2+.25*(split-.51)+.41*(dust-.24));
   stone*=1.-.22*(1.-smoothstep(.0,.059,seam))*role;
   vec3 grove=mix(vec3(.019,.107,.089),vec3(.484,.558,.215),sat(.34+1.32*chips+.32*grain));
   float forest=smoothstep(.0,.13,trees-slope+.24*chips)*(1.-smoothstep(.16,.49,cliff+.12*valley));
@@ -6010,23 +6121,38 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  }`;
  const skyFrag=common+`
  out vec4 frag;
- float distanceAt(vec2 st){return .3/max(.0003,1.00045-textureLod(depths,st,0.).r);}
+ float distanceAt(vec2 st){return .3/max(.00005,1.00005-textureLod(depths,st,0.).r);}
+ // Positive root of |O+tV|²=skyRadius². The sky shell and sea torus
+ // share world origin (0,0,0), regardless of the observer's local chart.
+ const float skyRadius=3200.;
  vec3 sky(vec3 V,vec3 L,float bright){
-  float glow=sat(dot(V,L));
-  float h=max(V.y+.204,0.);
-  vec3 rim=mix(vec3(.818,.882,.911),vec3(1.,.81,.56),bright*(.22+.78*pow(glow,5.)));
-  vec3 blue=mix(vec3(.18,.39,.60),vec3(.09,.31,.54),bright);
-  vec3 wind=global(V)*vec3(14.,14.,28.)+vec3(.056*tick,0.,.005*tick);
+  vec3 O=origin+global(eye),D=global(V);
+  float b=dot(O,D),t=-b+sqrt(max(0.,b*b+skyRadius*skyRadius-dot(O,O)));
+  vec3 shell=(O+t*D)/skyRadius;
+  float glow=sat(dot(V,L)),h=max(V.y+.172,0.);
+  vec3 rim=mix(vec3(.821,.895,.945),vec3(1.,.82,.58),bright*(.28+.72*pow(glow,5.)));
+  vec3 blue=mix(vec3(.163,.374,.611),vec3(.123,.336,.564),bright);
+  vec3 wind=shell*vec3(15.,15.,28.)+vec3(.024*tick,0.,.004*tick);
   float streak=.59*field(wind)+.27*field(wind*2.95)+.12*field(wind*7.81);
-  float veil=smoothstep(.47,.85,streak)*.37;
+  float veil=smoothstep(.47,.85,streak)*.32;
   vec3 clearSky=mix(rim,blue,1.-exp(-3.9*h));
-  float dawn=pow(sat(dot(V,skyKey)),5.);
-  clearSky+=vec3(.15,.091,.031)*dawn;
-  clearSky=mix(clearSky,mix(vec3(.99,.918,.818),vec3(.974,.974,1.),h),veil+.046);
-  return clearSky+bright*vec3(1.,.63,.31)*(.16*pow(glow,23.)+.42*pow(glow,172.));
+  clearSky+=vec3(.15,.091,.031)*pow(sat(dot(V,skyKey)),5.);
+  clearSky=mix(clearSky,mix(vec3(.99,.918,.818),vec3(.974,.974,1.),min(h,1.)),veil+.046);
+  clearSky+=bright*vec3(1.,.63,.31)*(.16*pow(glow,23.)+.42*pow(glow,172.));
+  if(orbit<.001)return clearSky;
+  vec3 atlasPoint=shell*482.;
+  vec3 cell=floor(atlasPoint),df=fract(atlasPoint)-.5;
+  float seed=field(cell+.5);
+  float star=smoothstep(.975,1.,seed)*exp(-19.*dot(df,df));
+  vec3 deep=vec3(.011,.026,.062)+vec3(.036,.057,.092)*streak+
+    .21*pow(glow,23.)*vec3(.87,.51,.25)+star*vec3(.85,.92,1.);
+  return mix(clearSky,deep,smoothstep(.02,.93,orbit));
  }
- // A contiguous inversion layer, its upper edge broken up by drifting lobes.
- // Heights are local distances from the toroidal ocean, not screen-space masks.
+ // Density and height of the cloud banks are determined geographically.
+ vec2 bank(vec3 P){
+  vec2 a=vec2(atan(P.y,P.x),atan(P.z,length(P.xy)-R))/TAU;
+  return textureLod(mountainBanks,a+.5/vec2(textureSize(mountainBanks,0)),0.).rg;
+ }
  float billow(vec3 a){
   float s=field(a);
   s+=.519*field(a*2.36+.31*s);
@@ -6036,19 +6162,21 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  }
  float density(vec3 P){
   float h=heightAboveSea(P);
-  if(h>cloudTop+3.28)return 0.;
-  if(h<cloudTop-1.9)return 1.;
-  vec3 a=(P+vec3(-.214,.085,.093)*tick)*.356;
+  if(h>9.)return 0.;
+  vec2 info=bank(P);
+  if(info.x<.035)return 0.;
+  vec3 a=(P+vec3(-.14,.064,.073)*tick)*.326;
   float mass=billow(a);
-  float top=cloudTop+cloudScale*(mass*1.96+.65*(field(a*.41)-.44));
-  return smoothstep(-.46,.57,top-h);
+  float cover=smoothstep(.11,.64,info.x+.31*mass);
+  float top=info.y*8.+cloudScale*(mass*1.87+.66*(field(a*.41)-.44))-(1.-info.x)*2.1;
+  return cover*smoothstep(-.46,.57,top-h);
  }
  vec3 atmosphere(vec3 color,vec3 O,vec3 V,float dist,float bright,vec3 horizon){
   vec3 seed=fract(gl_FragCoord.xyx*.1031);
   seed+=dot(seed,seed.yzx+33.33);
   float skip=fract((seed.x+seed.y)*seed.z);
   vec3 light=vec3(0.);
-  float trans=1.,end=min(172.,dist);
+  float trans=1.,end=min(158.,dist);
   float glow=pow(sat(dot(V,skyKey)),6.);
   // Take larger steps in empty air, then resolve a thin layer of billows.
   float t=0.;
@@ -6112,6 +6240,33 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   color+=(ripple-.25)*vec3(.042,.085,.104);
   return mix(color,vec3(.87,.96,.955),foam*(.26+.74*field(w2*3.3)));
  }
+ vec3 planet(vec3 P,vec3 ray,vec4 pixel){
+  vec3 normal=normalize(P-vec3(normalize(P.xy)*R,0.));
+  float mu=sat(dot(normal,-ray)),edge=pow(1.-mu,3.);
+  float day=.54+.46*sat(dot(normal,normalize(vec3(.74,.08,-.77))));
+  float angle=dot(P,vec3(.28,.12,.13))+.036*tick;
+  float n=field(P*.019+field(P*.072+.36));
+  float streak=field(P*.21+.43*n+tick*.009);
+  float shallows=smoothstep(.56,.98,n*.72+streak*.28);
+  vec3 blue=mix(vec3(.014,.135,.292),vec3(.009,.46,.616),shallows);
+  blue+=vec3(.016,.052,.063)*(streak+.29*sin(angle)+n);
+  vec3 L=normalize(-P);
+  float sheen=pow(sat(dot(reflect(ray,normal),L)),34.)*exposure(P+normal);
+  blue+=vec3(.93,.69,.41)*sheen*.76;
+  vec3 base=pixel.a>.70?pixel.rgb:blue;
+  vec3 shift=vec3(field(.058*P),field(.046*P+4.11),field(.031*P+1.23))-.5;
+  vec3 wind=normalize(vec3(-P.y,P.x,12.));
+  vec2 map=bank(P+shift*14.);
+  float lee=bank(P+shift*26.-wind*(13.+shift.z*23.)).x;
+  float scroll=tick*.009;
+  float puffs=billow(P*.15+vec3(-scroll,scroll,0.));
+  float moor=max(map.x*.88,lee*.65);
+  float cover=smoothstep(.15,.91,moor+.71*puffs)*smoothstep(.016,.23,moor);
+  if(pixel.a>.70)cover*=.18;
+  vec3 mist=mix(vec3(.42,.62,.79),vec3(1.,1.,.982),sat(.68+puffs));
+  base=mix(base,mist,cover*.93)*(.20+.84*day);
+  return mix(base,vec3(.294,.723,1.),edge*.83)+edge*vec3(.095,.166,.22);
+ }
  void main(){
   vec2 st=gl_FragCoord.xy/viewport;
   vec3 V=dir(st*2.-1.);
@@ -6127,20 +6282,28 @@ function mountainLens(canvas,space,nodes,poseAt,end){
    distanceScene=hit;
    vec3 Q=global(eye+hit*V-sun);
    c=mix(vec3(1.24,.82,.395),vec3(1.38,1.28,1.025),sqrt(disc)/starRadius)+.062*field(Q*1.4);
-  }else if(distanceScene<890.){
+  }else if(distanceScene<4900.){
    vec4 pixel=textureLod(scene,st,0.);
    vec3 P=O+global(V)*distanceScene;
-   c=pixel.a>.70?pixel.rgb:water(V,P,distanceScene,sat((pixel.a-.03)/.46),local(-normalize(P)),exposure(P+normalize(O-P)*.14));
+   c=orbit>.999?pixel.rgb:pixel.a>.70?pixel.rgb:water(V,P,distanceScene,sat((pixel.a-.03)/.46),local(-normalize(P)),exposure(P+normalize(O-P)*.14));
    float haze=1.-exp(-.00103*distanceScene-.0000122*distanceScene*distanceScene);
    if(pixel.a<.70)haze+=.69*(1.-haze)*smoothstep(38.,104.,distanceScene);
    c=mix(c,horizon,haze);
+   if(orbit>0.)c=mix(c,planet(P,global(V),pixel),orbit);
   }
-  vec3 clouds=atmosphere(c,O,global(V),distanceScene,bright,horizon);
-  // A passing bank of cloud bridges two different mountain charts.
-  if(passage>.0){
-    float wisps=billow(global(V)*3.71+tick*.31);
-    clouds=mix(clouds,mix(vec3(.73,.822,.90),vec3(1.,.997,.976),sat(.53+wisps*.68)),smoothstep(.13,.84,passage));
+  if(orbit>0. && distanceScene>4900.){
+   vec3 ray=global(V);
+   float tt=0.,gap=3200.;
+   for(int i=0;i<27;i++){
+    float sd=heightAboveSea(O+tt*ray);
+    gap=min(gap,sd);tt+=max(2.,sd);
+    if(tt>2500.||sd<1.)break;
+   }
+   c+=orbit*vec3(.08,.38,.84)*exp(-.111*max(0.,gap))*.72;
   }
+  vec3 clouds=c;
+  if(orbit<.999)clouds=mix(atmosphere(c,O,global(V),distanceScene,bright,horizon),c,orbit);
+  if(blend>.0001)clouds=mix(clouds,textureLod(previous,st,0.).rgb,blend);
   frag=vec4(clouds,1.);
  }`;
  const shaders=[],programs=[],buffers=[],textures=[];
@@ -6160,7 +6323,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  }
  const map=RingRelief.data(space.R,space.r,nodes);
  const sky=program(skyVert,skyFrag),land=program(vert,rockFrag);
- const units={atlas:0,relief:1,weather:2,scene:3,depths:4};
+ const units={atlas:0,relief:1,weather:2,scene:3,depths:4,mountainBanks:5,previous:6};
  const flat=gl.TEXTURE_2D;
  function texture(slot,w,h,pixels,filter,depth=0){
   const item=gl.createTexture(),target=depth?gl.TEXTURE_3D:flat;textures.push(item);
@@ -6174,6 +6337,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  texture(0,map.width,map.height,map.terrain,gl.NEAREST);
  texture(1,map.size*8,map.size*5,map.tile,gl.LINEAR);
  texture(2,64,64,map.noise,gl.LINEAR,64);
+ gl.generateMipmap(gl.TEXTURE_3D);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
  const colors=texture(3,0,0,null,gl.NEAREST),depths=texture(4,0,0,null,gl.NEAREST);
  const buffer=gl.createFramebuffer();
  const sites=new Float32Array(nodes.flatMap(n=>[n.u,n.v,1/n.span,n.gain]));
@@ -6181,10 +6345,37 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  const materials=new Float32Array(nodes.flatMap(n=>[...n.rock.map(c=>c/255),n.rough]));
  const tiles=new Float32Array(nodes.flatMap(n=>[n.c,n.s,n.dem,n.kind]));
  const D=space.R,r=space.r,fieldIsland=nodes.find(n=>n.id==='field');
+ // Construct the cloud climatology once in the same periodic coordinates
+ // as the ground. Each massif contributes a soft lobe. The clear channels
+ // between them are real gaps through which we see the water surface.
+ const BW=1024,BH=384,cloudMap=new Uint8Array(BW*BH*2);
+ for(const n of nodes){
+  const R0=D+r*Math.cos(n.v),rx=(n.span*1.07+18)/R0,ry=(n.span*.82+14)/r;
+  const sx=BW/(2*Math.PI),sy=BH/(2*Math.PI);
+  for(let y=Math.floor((n.v-ry)*sy);y<=(n.v+ry)*sy;y++){
+   for(let x=Math.floor((n.u-rx)*sx);x<=(n.u+rx)*sx;x++){
+    const i=2*((x+BW)%BW+BW*((y+BH)%BH));
+    const d=Math.hypot((x/sx-n.u)/rx,(y/sy-n.v)/ry);
+    if(d>=1)continue;
+    const f=Math.min(1,(1-d)/.64);
+    const q=Math.round(255*f*f*(3-2*f));
+    if(q>cloudMap[i]){cloudMap[i]=q;cloudMap[i+1]=Math.round(255*n.deckAltitude/8)}
+   }
+  }
+ }
+ const banks=texture(5,BW,BH,null,gl.LINEAR);
+ gl.texImage2D(flat,0,gl.RG8,BW,BH,0,gl.RG,gl.UNSIGNED_BYTE,cloudMap);
+ const prevFrame=texture(6,1,1,null,gl.LINEAR);
+ gl.texParameteri(flat,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(flat,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ let lastShot=-1;
  let lastW=0,lastH=0;
  function resize(w,h){
   if(w===lastW&&h===lastH)return;
   lastW=canvas.width=w;lastH=canvas.height=h;
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(flat,prevFrame);
+  gl.texImage2D(flat,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  lastShot=-1;
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(flat,colors);
   gl.texImage2D(flat,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(flat,depths);
@@ -6242,48 +6433,69 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  // Anticipate the next ridge, then ease down its far slope.
  // The live sample below still protects the user's hand-steered camera.
  const stride=60;
- const envelope=Float32Array.from({length:Math.ceil(end/stride)+1},(_,i)=>{
-  const p=poseAt(i*stride,0),v=p.v-cos(p.yaw)*p.range/r;
-  const u=p.u+sin(p.yaw)*p.range/(D+r*cos(.5*(p.v+v)));
-  return above(u,v,p.clearance)
- });
- for(let i=1;i<envelope.length;i++)envelope[i]=Math.max(envelope[i],envelope[i-1]-.81);
- for(let i=envelope.length-2;i>=0;i--)envelope[i]=Math.max(envelope[i],envelope[i+1]-.81);
- const altitude=envelope.map((a,i)=>{
-  let sum=0;
-  for(let k=-4;k<=4;k++)sum+=(envelope[i+k]??a)*(5-Math.abs(k));
-  return sum/25;
- });
+ // The terrain envelope is local to each glide. Sampling across a
+ // dissolve would lift one shot to match an unrelated summit.
  function flightFloor(time){
-  const a=time/stride,i=Math.floor(a);
-  return (altitude[i]||0)*(1-a+i)+(altitude[i+1]||0)*(a-i)
+  const g=poseAt(time,0).shot;
+  let floor=0;
+  for(let j=-2;j<=2;j++){
+   const p=poseAt(Math.max(g.start,Math.min(g.start+g.length-.01,time+j*220)),0);
+   const v=p.v-cos(p.yaw)*p.range/r;
+   const u=p.u+sin(p.yaw)*p.range/(D+r*cos(.5*(p.v+v)));
+   floor=Math.max(floor,above(u,v,p.clearance)-Math.abs(j)*.18)
+  }
+  return floor
  }
  function paint(pose,time,width,height,still){
-  const {yaw,range,aim,fog,cloud,passage}=pose;
-  const scale=Math.min(still?1.7:1.35,Math.max(still?1.4:1.10,devicePixelRatio||1),Math.sqrt((still?2280000:1190000)/(width*height)));
+  const {yaw,range,aim,fog,cloud,passage,out}=pose;
+  const scale=Math.min(1.5,Math.max(1.12,devicePixelRatio||1),Math.sqrt(1410000/(width*height)));
   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
-  resize(w,h);const N=still?180:w<640?112:144;tessellate(N);
-  const v=pose.v-cos(yaw)*range/r;
-  const u=pose.u+sin(yaw)*range/(D+r*cos(.5*(pose.v+v)));
-  const center=chart(u,v),clearance=Math.max(flightFloor(time),above(u,v,pose.clearance));
+  resize(w,h);const N=w<640?160:236;tessellate(N);
+  const smooth=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+  const turn=smooth((out-.15)/.85);
+  const v0=pose.v-cos(yaw)*range/r;
+  const u0=pose.u+sin(yaw)*range/(D+r*cos(.5*(pose.v+v0)));
+  const v=v0+(-1.06+pose.pitch-v0)*turn,u=u0+pose.drag*turn;
+  const center=chart(u,v);
+  // Increase eye distance geometrically along the torus normal; the camera
+  // gently tilts from the last peak towards the centre of the planetary ring.
+  const rise=6.*(Math.exp(out*Math.log(204.))-1.);
+  const clearance=Math.max(above(u,v,pose.clearance),flightFloor(time))+rise;
+  const orbit=smooth((rise-6.)/210.);
   const a=cos(u),b=sin(u),c=cos(v),s=sin(v);
   const zenith=[a*c,b*c,s],east=[-b,a,0],north=[-a*s,-b*s,c];
   const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  const cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];
+  const norm=t=>{const len=Math.hypot(...t)||1;return t.map(x=>x/len)};
   const target=chart(pose.u,pose.v,aim).map((x,i)=>x-center[i]);
   const X=dot(target,east),Z=-dot(target,north),Y=dot(target,zenith)-clearance;
-  const length=Math.hypot(X,Z),x=-X/length,z=-Z/length;
-  const pitch=Math.atan2(-Y,length)+pose.pitch-.019-.06*pose.passage;
-  const co=cos(pitch),si=sin(pitch);
-  const key=globalKey(.82*(Math.cos(pose.node.dem*4.73)>.28?1:-1),.64,-.34);
-  function globalKey(side,top,front){
-   const len=Math.hypot(side,top,front);
-   return east.map((val,i)=>(val*(side*z-front*x)+zenith[i]*top+north[i]*(side*x+front*z))/len)
-  }
-  const fov=Math.min(.80*range/(pose.alt-cloud),.64*range*w/(pose.width*h),5.9);
+  const elev=Math.atan2(Y,Math.hypot(X,Z))+.017-(1-turn)*pose.pitch;
+  const A=Math.atan2(X,Z);
+  const towards=[sin(A)*cos(elev),sin(elev),cos(A)*cos(elev)];
+  const atCenter=norm([0,-(D*c+r)-clearance,-D*s]);
+  const recenter=smooth((out-.23)/.68);
+  const view=norm(towards.map((x,i)=>x+(atCenter[i]-x)*recenter));
+  // Preserve the initial heading as the summit passes under the eye.
+  // Turn gradually toward the orbital horizon, independent of the target's azimuth.
+  const h0=out>0.?Math.atan2(-sin(yaw),cos(yaw)):A;
+  const bankAngle=h0+(-.12-h0)*smooth((out-.07)/.93);
+  const guide=[-cos(bankAngle),0,sin(bankAngle)];
+  const top=norm(cross(guide,view)),side=norm(cross(view,top));
+  const fixed=pose.group;
+  const eu=cos(fixed.u),ev=sin(fixed.u),cu=cos(fixed.v),cv=sin(fixed.v);
+  const E=[-ev,eu,0],T=[-eu*cv,-ev*cv,cu],N0=[cu*eu,cu*ev,cv];
+  const sign=Math.cos(pose.node.dem*4.73)>.28?1:-1;
+  const l1=.82*sign*cos(fixed.az)-.34*sin(fixed.az),l2=.82*sign*sin(fixed.az)+.34*cos(fixed.az);
+  const key=norm(E.map((e,i)=>l1*e+l2*T[i]+.64*N0[i]));
+  const lens0=pose.sea?1.87:Math.min(.80*fixed.range/(pose.alt-cloud),.64*fixed.range*w/(pose.width*h),5.9);
+  const finalRadius=r+1220.,midDist=D*D+2.*D*finalRadius*cos(1.06)+finalRadius*finalRadius;
+  const fit=.82*Math.min(1.31,w/h)*Math.sqrt(midDist-392**2)/392;
+  const lens=lens0+(fit-lens0)*smooth(out/.95);
+  const blend=pose.shot.id===lastShot+1&&lastShot>=0&&pose.age<1190?1.-smooth(pose.age/1190):0;
   const values={skyKey:key,cloudTop:cloud,cloudScale:Math.min(1.56,.111*pose.alt+.36),passage,fieldIsland:fieldIsland.world.slice(0,3),viewport:[w,h],focus:[.5*(pose.u+u),.5*(pose.v+v)],radius:D+r*cos(.5*(pose.v+v)),origin:center,
-   zenith,east,north,forward:[-co*x,-si,-co*z],right:[z,0,-x],up:[-si*x,co,-si*z],
+   zenith,east,north,forward:view,right:side,up:top,
    eye:[0,clearance,0],sun:[0,-(D*c+r),-D*s],
-   lens:1.72+(fov-1.72)*(1.-passage)*(1.-pose.out),fog,tick:time*.001,divisions:N,patchIndex:-1};
+   lens,fog,tick:time*.001,orbit,blend,divisions:N,patchIndex:-1};
   gl.viewport(0,0,w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);bind(land,values);gl.drawElements(gl.TRIANGLES,6*N*N,gl.UNSIGNED_INT,0);
@@ -6292,13 +6504,19 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   for(let i=0;i<nodes.length;i++){
    const p=nodes[i].world;
    const d=Math.hypot(p[0]-center[0],p[1]-center[1],p[2]-center[2]);
-   if(nodes[i]!==pose.node)continue;
-   const detail=still?560:w<700?264:400;
+   if(nodes[i]!==pose.node&&d>clearance*3.8&&out<.64)continue;
+   const detail=nodes[i]===pose.node&&out<.73?(w<700?288:400):out>.72?56:108;
    tessellate(detail);gl.uniform1f(land.uniforms.divisions,detail);gl.uniform1f(land.uniforms.patchIndex,i);
    gl.drawElements(gl.TRIANGLES,detail*detail*6,gl.UNSIGNED_INT,0)
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.disable(gl.DEPTH_TEST);bind(sky,values);gl.drawArrays(gl.TRIANGLES,0,3);
+  // Capture one outgoing frame at the end of each low dolly. A brief
+  // dissolve avoids high-speed spins on the passage between distant sites.
+  if(pose.age>pose.shot.length-250&&pose.age<pose.shot.length&&lastShot!==pose.shot.id){
+   gl.activeTexture(gl.TEXTURE6);gl.bindTexture(flat,prevFrame);
+   gl.copyTexSubImage2D(flat,0,0,0,0,0,w,h);lastShot=pose.shot.id
+  }
   // Choose a visible ridge on each side, then keep the same 3-D anchors
   // throughout the orbit. The leaders are projected with the terrain lens.
   const markers=[];
@@ -6855,7 +7073,7 @@ window.RingAtlas=(host,origin,animate)=>{
   light(null);dialog.open(item.id?'node':'edge',item.id||item.key,item.entry,en,item.color||nodes[item.b].color);
  }
  // A geographic tour. Route order is independent of the mathematical arrows.
- const itinerary='field|banach|dvr|val|cdvr|rankone|reg|complete|affine|gor|cm|ucat|hensel|nlocal|cat|local|semilocal|mori|coherent|noeth|cic|ic|atomic|semiNormal|accp|krull|prufer|schreier|gcd|ded|bez|ultra|ed|norm|pid|ufd|ffd|hfd|bfd|pre';
+ const itinerary='field|banach|dvr|val|ultra|ed|bez|ded|norm|pid|ufd|ffd|hfd|bfd|gcd|schreier|prufer|accp|pre|semiNormal|atomic|ic|krull|cic|coherent|noeth|mori|semilocal|local|cat|nlocal|ucat|hensel|reg|rankone|cdvr|complete|affine|gor|cm';
  const full=space.full;
  space.model(nodes,links);
  RingRelief.register(all,space.R,space.r);
@@ -6924,9 +7142,8 @@ window.RingAtlas=(host,origin,animate)=>{
  for(let i=0;i<2;i++){
   const group=document.createElement('div');
   group.className='summit-pin';
-  group.innerHTML='<svg aria-hidden="true"><path class="pin-outline"/><path class="pin-link"/><circle r="8" fill="#d9ab58" fill-opacity=".27"/><circle r="4.1" fill="#e5ad53" stroke="#fff8d7" stroke-width="1.7"/></svg><div class="peak-example"><small></small><span></span></div>';
+  group.innerHTML='<svg aria-hidden="true"><path class="pin-outline"/><path class="pin-link"/><circle r="8" fill="#d9ab58" fill-opacity=".27"/><circle r="4.1" fill="#e5ad53" stroke="#fff8d7" stroke-width="1.7"/></svg><div class="peak-example"><span></span></div>';
   const badge=group.lastElementChild;
-  badge.querySelector('small').textContent=(en?'Example ':'例 ')+(i+1);
   annotation.append(group);
   badges.push({group,badge,paths:group.querySelectorAll('path'),dots:group.querySelectorAll('circle')});
  }
@@ -6970,7 +7187,7 @@ window.RingAtlas=(host,origin,animate)=>{
  }
  function seek(step){
   const k=(poseAt(elapsed).group.k+step+route.length)%route.length;
-  elapsed=cycle*k+650;dragYaw=dragPitch=0;
+  elapsed=route[k].start+1170;dragYaw=dragPitch=0;
   if(host.classList.contains('panorama')){host.classList.remove('panorama');svg.inert=true}
   direct(elapsed);wake()
  }
@@ -6978,7 +7195,9 @@ window.RingAtlas=(host,origin,animate)=>{
  caption.querySelector('.summit-next').onclick=()=>seek(1);
  const deckLevels=[0.3,0.32,0.3,0.53,0.54,0.32,0.28,0.47,0.43,0.32,0.44,0.26,0.35,0.27,0.37,0.4,0.3,0.5,0.46,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.39,0.59,0.49,0.57,0.53,0.47,0.5,0.56,0.54,0.3,0.43,0.19,0.4],profileWidths=[0.85,0.62,0.78,0.72,0.72,0.76,0.9,0.6,0.64,0.85,0.68,0.69,0.7,0.75,0.5,0.58,0.84,0.55,0.39,0.56,0.52,0.61,0.58,0.65,0.64,0.61,0.65,0.64,0.6,0.71,0.54,0.9,0.89,0.72,0.67,0.58,0.81,0.43,0.49,0.63];
  const route=itinerary.split('|').map((id,k)=>{
-  const n=nodes[id],{u,v}=n,az=RingRelief.views[id][0];
+  const n=nodes[id],{u,v}=n;
+  const az=Math.PI/2+Math.max(-.27,Math.min(.27,.42*wrap(RingRelief.views[id][0]-Math.PI/2)));
+  n.deckAltitude=n.altitude*deckLevels[n.dem];
   const range=Math.max(19,n.span*2.08+n.altitude*.61);
   // Orient each real crop so the middle of the orbit looks along the chosen bearing.
   const ev=v-Math.cos(az)*range/space.r,eu=u+Math.sin(az)*range/(space.R+space.r*Math.cos(.5*(v+ev)));
@@ -6992,6 +7211,16 @@ window.RingAtlas=(host,origin,animate)=>{
  let elapsed=0,paused=false,previousFrame='',relabel=false,dragYaw=0,dragPitch=0;
  let pointer=null,dirtyTour=true;
  const toggle=$('.atlas-toggle');
+ const orbitJump=document.createElement('button');
+ orbitJump.type='button';orbitJump.className='summit-orbit';
+ const orbitName=en?'View the entire torus':'查看完整环面';
+ orbitJump.title=orbitName;orbitJump.setAttribute('aria-label',orbitName);
+ orbitJump.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><g transform="rotate(-24 12 12)"><ellipse cx="12" cy="11.7" rx="10.1" ry="6.9"/><ellipse cx="12" cy="10.9" rx="4.85" ry="2.35"/><path d="M2.8 14.7c2 6.8 16.4 6.8 18.4 0"/></g></svg>';
+ toggle.before(orbitJump);
+ orbitJump.onclick=()=>{
+  if(!animation||tour.hidden){play(null,{elapsed:end,paused:false});return}
+  dragYaw=dragPitch=0;elapsed=end;pause(false);direct(end);wake()
+ };
  const stage=host.closest('#stage'),headingBar=$('.atlas-head'),topBar=stage.querySelector('.top');
  let idle;
  function wake(){
@@ -7020,31 +7249,57 @@ window.RingAtlas=(host,origin,animate)=>{
  function listenTour(on){
   for(const event of activities)stage[on?'addEventListener':'removeEventListener'](event,wake,true)
  }
- const focusTime=6800,firstTime=focusTime,moveTime=2200,cycle=focusTime+moveTime;
- const lastArrival=(route.length-1)*cycle,end=lastArrival+focusTime+4000;
+ // Survey stops follow a short open tour on the torus. The cost used for
+ // ordering is ds²=(R+r cos v)²du²+r²dv², sampled along each candidate leg.
+ // Long stretches of open water have their own horizon-level tracking shot.
+ const focusTime=6800,cycle=9000,shots=[];
+ let clockEnd=0;
+ const addShot=(g,length,sea=null)=>{
+  shots.push({g,sea,start:clockEnd,length,id:shots.length});
+  clockEnd+=length
+ };
+ for(const g of route){
+  g.start=clockEnd;addShot(g,cycle);
+  const b=route[g.k+1];
+  if(!b)continue;
+  const du=wrap(b.u-g.u),dv=wrap(b.v-g.v);
+  const um=g.u+.5*du,vm=g.v+.5*dv,scale=space.R+space.r*Math.cos(vm);
+  const len=Math.hypot(du*scale,dv*space.r);
+  const clear=Math.min(...route.map(m=>Math.hypot(wrap(m.u-um)*scale,wrap(m.v-vm)*space.r)-m.span));
+  if(len>151&&clear>40)addShot(g,5100,{um,vm,scale,bearing:Math.atan2(-du*scale,dv*space.r)});
+ }
+ const lastArrival=clockEnd-cycle,ascent=18800,end=clockEnd+ascent;
+ const easeInOut=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(10+x*(-15+6*x))};
+ const cameraAt=(u,v,az,range)=>{
+  const ev=v-Math.cos(az)*range/space.r;
+  return [u+Math.sin(az)*range/(space.R+space.r*Math.cos(.5*(v+ev))),ev]
+ };
  function poseAt(t,offset=dragYaw){
-  const k=Math.min(route.length-1,Math.floor(t/cycle)),age=t-k*cycle;
-  const a=route[k],b=route[Math.min(k+1,route.length-1)];
-  const move=a===b?0:smooth((age-focusTime)/moveTime);
-  const out=smooth((t-lastArrival-focusTime)/3800);
-  const group=move<.5?a:b,passage=Math.sin(move*Math.PI);
-  const u=a.u+wrap(b.u-a.u)*move,v=a.v+wrap(b.v-a.v)*move;
-  const sweep=(g,h)=>g.az+(.19+.055*Math.cos(g.k*4.6))*h;
-  const spin=smooth(age/focusTime)*2-1,da=sweep(a,spin);
-  const yaw=da+wrap(sweep(b,-1)-da)*move+offset;
-  const alt=lerp(a.alt,b.alt,move),span=lerp(a.span,b.span,move);
-  const drift=(1.-spin)*.033*(1.-move)+.066*move;
-  const range=lerp(a.range,b.range,move)*(1.+drift)+out*92;
-  const view=lerp(a.tilt,b.tilt,move);
-  const curve=(Math.cos(yaw)**2/space.r+Math.sin(yaw)**2*Math.cos(v)/(space.R+space.r*Math.cos(v)));
-  const bench=range*range*.5*curve;
-  const cloud=alt*lerp(a.deck,b.deck,move);
-  const hill=lerp(cloud,alt,.52);
-  const width=span*lerp(a.width,b.width,move);
-  const clearance=Math.max(cloud+2.35,hill+Math.tan(view)*range+bench)+2.6*passage+out*36;
-  return {u,v,node:group.list[0],group,out,passage,drag:offset,yaw,pitch:dragPitch,alt,span,cloud,width,range,clearance,
-   aim:hill+1.35*passage, fog:.91+.085*Math.sin(t*.00029),
-   alpha:(1.-smooth((age-focusTime+400)/690))*(k?smooth((age+20)/640):1.)*(1.-out)};
+  const shot=shots.find(s=>t<s.start+s.length)||shots[shots.length-1];
+  const g=shot.g,age=t-shot.start,sea=shot.sea;
+  const out=smooth((t-clockEnd)/ascent);
+  const f=Math.min(1,age/shot.length),k=g.k;
+  const sweep=.5-.5*Math.cos(Math.PI*f);
+  let u=g.u,v=g.v;
+  const {span,alt}=g,width=span*g.width,cloud=alt*g.deck;
+  // A slow dolly just above the local cloud bank. Neither the field of
+  // view nor the lighting rotates with the eye. Bank and pitch stay level.
+  let yaw=g.az+.105*(sweep-.5)+offset;
+  let range=g.range*(1.012-.024*sweep);
+  let aim=lerp(cloud,alt,.53);
+  let clearance=cloud+Math.min(4.45,Math.max(2.15,(alt-cloud)*.56+g.tilt*4.6));
+  if(sea){
+   // A short geodesic glide over the sparsest part of this leg.
+   const d=9*(f-.5);
+   const ey=sea.vm+d*Math.cos(sea.bearing)/space.r;
+   const ex=sea.um-d*Math.sin(sea.bearing)/sea.scale;
+   yaw=sea.bearing+offset;range=25;
+   v=ey+Math.cos(yaw)*range/space.r;
+   u=ex-Math.sin(yaw)*range/(space.R+space.r*Math.cos(.5*(v+ey)));
+   clearance=3.45;aim=1.25;
+  }
+  return {u,v,node:g.list[0],group:g,shot,age,sea:!!sea,out,passage:sea?1:0,drag:offset,yaw,pitch:dragPitch,alt,span,cloud,width,range,clearance,aim,
+   fog:1,alpha:sea?0:(shot.id?smooth((age-540)/630):1)*(1.-smooth((age-shot.length+680)/665))};
  }
  function prepare(){
   if(lens)return;
@@ -7052,12 +7307,16 @@ window.RingAtlas=(host,origin,animate)=>{
   if(!lens){
    // A CPU depth buffer still provides a three-dimensional view offline
    // on systems that have disabled GPU contexts.
-   flightCanvas.replaceWith(flightCanvas=document.createElement('canvas'));
+   const cpuCanvas=document.createElement('canvas');
+   for(const prop of ['onpointerdown','onpointermove','onlostpointercapture'])cpuCanvas[prop]=flightCanvas[prop];
+   flightCanvas.replaceWith(cpuCanvas);flightCanvas=cpuCanvas;
    fallback=true;tour.classList.add('software');
    // A height-field scan in camera order. Use the same survey, azimuth and
    // cloud deck if this projector has disabled WebGL 2.
    const ctx=flightCanvas.getContext('2d',{alpha:false});
    let weather,layer,frame,gridW=0,gridH=0;
+   const sphere=document.createElement('canvas');
+   const globe=RingGold(sphere,space.R,space.r,all);
    function bank(w,h){
     const img=document.createElement('canvas');img.width=w;img.height=h;
     const c=img.getContext('2d'),strip=c.createImageData(w,h);
@@ -7090,6 +7349,28 @@ window.RingAtlas=(host,origin,animate)=>{
      frame=ctx.createImageData(W,H);
     }
     ctx.fillStyle=layer;ctx.fillRect(0,0,W,H);
+    if(p.out>0 || p.sea){
+     const R=space.R,r=space.r;
+     const ca=Math.cos(p.drag),sa=Math.sin(p.drag);
+     const tilt=(p.sea?.14:.78)-p.pitch,ct=Math.cos(tilt),st=Math.sin(tilt);
+     const D=705+845*p.out;
+     const projection=([x,y,z])=>{
+      const X=ca*x-sa*y,Y=sa*x+ca*y;
+      const Z=Y*ct+z*st,k=D/(D-Z);
+      return [880+X*k,410-(z*ct-Y*st)*k,k,Z,1/k]
+     };
+     const span=Math.max(920,w/h*812);
+     const fraction=p.sea?.38:.39+.61*p.out;
+     if(!p.sea){
+      const sky=ctx.createRadialGradient(W*.48,H*.5,0,W*.48,H*.5,.66*W);
+      sky.addColorStop(0,'#133054');sky.addColorStop(1,'#080f1c');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H)
+     }
+     globe.paint([880,410,span*fraction,0,0,D,0,0,0],projection,1,true,[W,H]);
+     ctx.drawImage(sphere,0,0,W,H);
+     if(p.sea||p.out>.36)return;
+     ctx.save();ctx.globalAlpha=1-smooth(p.out/.36);
+    }
     const flow=Math.sin(time*.00018);
     ctx.drawImage(weather,-W*(.16+.08*flow),H*.364,W*1.45,H*.69);
     const n=p.node,A=n.altitude,dx=Math.cos(p.yaw),dy=Math.sin(p.yaw);
@@ -7114,12 +7395,12 @@ window.RingAtlas=(host,origin,animate)=>{
       if(height<p.cloud*.54||Y>=state[x]){old=height;continue}
       const t=height/A,slope=Math.abs(height-old)*zoom/skip;
       const edgeLight=(height-old)*zoom/skip;
-      const sun=Math.min(1.24,Math.max(.46,.87+.37*Math.tanh(edgeLight)-.12*Math.min(1,slope)+.07*Math.sin(x*78.+t*399.)));
+      const sun=Math.min(1.24,Math.max(.46,.87+.37*Math.tanh(edgeLight)-.12*Math.min(1,slope)+.07*Math.sin(53*a+36*b+t*93.)));
       const rock=t>n.snow+.14*slope?[243,246,250]:t<n.trees&&slope<.39?[73,102,53]:strike;
       const fog=1.-smooth((height-p.cloud)/(A*.26)+.55);
       const r=edge(lerp(rock[0]*sun,219,fog)),g=edge(lerp(rock[1]*sun,229,fog)),b0=edge(lerp(rock[2]*sun,244,fog));
       for(let y=Math.max(0,Y);y<state[x];y++)for(let u=x;u<Math.min(x+skip,W);u++){
-       const i=(y*W+u)*4,relight=.94+.047*Math.cos(y*.46+x*.19)+.065*Math.sin(x*.63-y*.28)+.06*Math.sin(x*124.+y*619.);
+       const i=(y*W+u)*4,relight=.94+.048*Math.cos(a*42+b*28)+.052*Math.sin(a*78-b*62)+.037*Math.sin(a*132+b*91);
        pixels[i]=r*relight;pixels[i+1]=g*relight;pixels[i+2]=b0*relight;pixels[i+3]=255*(1.-smooth((y-y0-zoom*(mid-p.cloud)*.58)/(.17*H)))
       }
       state[x]=Math.max(0,Y);old=height;
@@ -7131,8 +7412,8 @@ window.RingAtlas=(host,origin,animate)=>{
     overlay.getContext('2d').putImageData(frame,0,0);ctx.drawImage(overlay,0,0);
     const cloudY=y0+zoom*(mid-p.cloud)-H*.169;
     ctx.drawImage(weather,-W*(.31-.23*flow),cloudY,W*1.72,H*.64);
-    if(p.passage>0){ctx.globalAlpha=smooth(p.passage*1.23);ctx.drawImage(weather,0,-1.25*H,W,2.45*H);ctx.globalAlpha=1}
-   },destroy(){weather=frame=null}}
+    if(p.out>0)ctx.restore();
+   },destroy(){globe.destroy();weather=frame=null}}
   }
  }
  function direct(t){
@@ -7152,16 +7433,14 @@ window.RingAtlas=(host,origin,animate)=>{
   }
   const w=tour.clientWidth,h=tour.clientHeight;
   if(w<=0||h<=0)return;
-  const fade=1-smooth((pose.out-.18)/.76);
+  const fade=1;
+  host.classList.toggle('globe',t>=clockEnd);
+  caption.hidden=!!pose.sea||t>=clockEnd;
+  orbitJump.hidden=t>=end;toggle.hidden=t>=end;
   tour.style.opacity=fade;
   title.style.opacity=pose.alpha;
   title.style.visibility=pose.alpha<.06?'hidden':'visible';
-  if(fade<1&&svg.inert){
-   host.classList.remove('calm');
-   svg.inert=false;host.classList.add('panorama');
-   renderSpace(full,1,null);paintPipes()
-  }
-  if(fade>.002){const pins=lens.paint(pose,t,w,h,paused||!!dialog.el.open);showExamples(pins,w,h,pose)}
+  {const pins=lens.paint(pose,t,w,h,paused||!!dialog.el.open);showExamples(pins,w,h,pose)}
   dirtyTour=false
  }
  function pause(on){
@@ -7179,15 +7458,15 @@ window.RingAtlas=(host,origin,animate)=>{
  };
  flightCanvas.onpointermove=e=>{
   if(!pointer||!e.isPrimary)return;
-  dragYaw-=(e.clientX-pointer.x)*4/Math.max(280,tour.clientWidth);
-  dragPitch=Math.min(.108,Math.max(-.11,dragPitch+(e.clientY-pointer.y)*.63/tour.clientHeight));
+  dragYaw-=(e.clientX-pointer.x)*(elapsed>=end?3.5:1.9)/Math.max(280,tour.clientWidth);
+  dragPitch=elapsed>=end?Math.min(1.79,Math.max(-.5,dragPitch+(e.clientY-pointer.y)*2.9/tour.clientHeight)):Math.min(.092,Math.max(-.08,dragPitch+(e.clientY-pointer.y)*.42/tour.clientHeight));
   pointer.x=e.clientX;pointer.y=e.clientY;dirtyTour=true
  };
  flightCanvas.onlostpointercapture=()=>{pointer=null};
  function clear(){
   clearTimeout(idle);listenTour(false);host.classList.remove('calm');
   cancelAnimationFrame(animation);animation=0;
-  host.classList.remove('touring','panorama');tour.hidden=true;svg.inert=false;
+  host.classList.remove('touring','panorama','globe');orbitJump.hidden=false;caption.hidden=false;tour.hidden=true;svg.inert=false;
   pointer=null;stop=null;
   toggle.hidden=true;paused=false;
   angle=unit;viewFrame=full;pointCamera(full)
@@ -7199,10 +7478,10 @@ window.RingAtlas=(host,origin,animate)=>{
  let initialStop=route.findIndex(g=>g.list.some(n=>n.id===requested));
  function play(from,resume){
   clear();select(0);
-  if(silent.matches){lay(unit);return}
+  if(silent.matches&&resume?.elapsed!==end){lay(unit);return}
   prepare();
-  const start=initialStop>0?firstTime+moveTime+(initialStop-1)*cycle+700:0;
-  initialStop=-1;elapsed=Math.max(0,resume?.elapsed??start);
+  const start=initialStop!==-2&&new URLSearchParams(location.search).get('view')==='orbit'?end:initialStop>0?route[initialStop].start+1350:0;
+  initialStop=-2;elapsed=Math.max(0,resume?.elapsed??start);
   dragYaw=resume?.yaw||0;dragPitch=resume?.pitch||0;
   tour.hidden=false;tour.style.opacity=1;toggle.hidden=false;
   host.classList.add('touring');svg.inert=true;pane.scrollLeft=0;
@@ -7210,13 +7489,13 @@ window.RingAtlas=(host,origin,animate)=>{
   let last=performance.now();
   const frame=clock=>{
    const dt=Math.min(100,Math.max(0,clock-last));last=clock;
-   const hold=paused||document.hidden||dialog.el.open||pointer||document.getElementById('mode-picker')?.open||document.getElementById('toc')?.open;
+   const hold=elapsed>=end||paused||document.hidden||dialog.el.open||pointer;
    if(!hold){
     elapsed+=dt;
     const q=Math.exp(-dt*.0009);
-    dragYaw*=q;dragPitch*=q
+    if(elapsed<end){dragYaw*=q;dragPitch*=q}
    }
-   if(elapsed>=end){finish();return}
+   if(elapsed>=end)elapsed=end;
    if(!hold||dirtyTour||!animation)direct(elapsed);
    animation=requestAnimationFrame(frame)
   };
@@ -7271,7 +7550,7 @@ window.RingAtlas=(host,origin,animate)=>{
  window.addEventListener('resize',locate);window.addEventListener('beforeprint',reset);
  printing.addEventListener('change',locate);
  silent.addEventListener('change',finish);
- toggle.hidden=true;ambient=requestAnimationFrame(drift);pointCamera(full);locate();if(animate)play(origin);else{lay(unit);select(0)}
+ toggle.hidden=true;ambient=requestAnimationFrame(drift);pointCamera(full);locate();if(new URLSearchParams(location.search).get('view')==='orbit')play(null,{elapsed:end});else if(animate)play(origin);else{lay(unit);select(0)}
  return {show(){},finish,snapshot(){return {family,angle,scroll:pane.scrollLeft,playing:!!animation,elapsed,paused,yaw:dragYaw,pitch:dragPitch}},
   restore(o){
    if(o.playing)play(null,o);else{finish();select(o.family)}
@@ -7326,24 +7605,6 @@ window.ValProofCues={
  unique:{
   1:{1:r`\begin{aligned}v(a)\ge v(b)&\ \Rightarrow\ a/b\in R,\ \textcolor{#99530c}{r=0},\\ v(a)<v(b)&\ \Rightarrow\ a=0\cdot b+r,\ \textcolor{#99530c}{r=a}.\end{aligned}`},
   2:{2:r`x=\pi^{\textcolor{#99530c}{r}}\textcolor{#106b69}{u}\quad\xmapsto{\ \ v\ \ }\quad\textcolor{#99530c}{r}\in\mathbb Z,\quad \textcolor{#106b69}{u}\in R^\times.`}
- },
- height:{
-  1:{1:r`\frac a{\textcolor{#106b69}{s}}\in J\ \xLeftrightarrow{\times\,s/1}\ \frac a1\in J\iff a\in\textcolor{#99530c}{I}.`},
-  2:{
-   2:r`x^n+\sum_{i=0}^{n-1}\textcolor{#106b69}{c_i}x^i=0,\qquad \textcolor{#106b69}{c_i}\in R.`,
-   4:r`(sx)^n+\sum_{i=0}^{n-1}\underbrace{s^{n-i-1}(\textcolor{#99530c}{s}\textcolor{#106b69}{c_i})}_{\in A}(sx)^i=0.`
-  }
- },
- multiplier:{
-  2:{3:r`\textcolor{#106b69}{y}\mathfrak m\subseteq\mathfrak m^n\subseteq(x)\ \xRightarrow{\div\,x}\ \underbrace{\textcolor{#106b69}{y}/x}_{\textcolor{#99530c}{z}}\,\mathfrak m\subseteq R.`}
- },
- determinant:{
-  1:{1:r`za_i=\sum_j \textcolor{#106b69}{c_{ij}}a_j\ \Longrightarrow\ z\mathbf a=\textcolor{#106b69}{C}\mathbf a.`},
-  2:{0:r`(zI-\textcolor{#106b69}{C})\mathbf a=0\ \xRightarrow{\ \mathbf a\ne0\ }\ \textcolor{#99530c}{\det(zI-C)}=0.`}
- },
- order:{
-  1:{1:r`b=\pi^n\textcolor{#106b69}{u},\qquad\textcolor{#106b69}{u}\notin(\pi)\ \Longrightarrow\ \textcolor{#106b69}{u}\in R^\times.`},
-  2:{1:r`x+y=\pi^{\textcolor{#99530c}{r}}\underbrace{(u+\pi^{\textcolor{#106b69}{s-r}}w)}_{\in R}\ \Longrightarrow\ v(x+y)\ge\textcolor{#99530c}{r}=\min\{r,s\}.`}
  },
  ideal:{
   1:{2:r`1=pr\ (r\in R)\ \Longrightarrow\ r=\textcolor{#99530c}{\frac1p}\in R\cap\mathbb Q=\textcolor{#106b69}{\mathbb Z},`},
@@ -7407,10 +7668,14 @@ const plans={
  triangle:{1:'0011',2:'011'},
  dvr:{1:'001223'},
  unique:{1:'012',2:'0112'},
- height:{1:'00122',2:'011223'},
- multiplier:{1:'01',2:'0123'},
+ height:{1:'001',2:'011'},
+ localprimes:{1:'011',2:'0012'},
+ clear:{1:'011',2:'001'},
+ powerbound:{1:'001',2:'011'},
+ multiplier:{1:'01',2:'001'},
  determinant:{1:'011',2:'012'},
- order:{1:'012',2:'012'},
+ order:{1:'01',2:'01'},
+ ordval:{1:'001',2:'011'},
  ideal:{1:'0011',2:'00112'},
  integers:{1:'00112',2:'01122'},
  powers:{1:'0112',2:'0122'},
@@ -7589,8 +7854,8 @@ function axiomList(rows){
   '</span><span class="axiom-law">'+tex(expr)+'</span></li>').join('')+'</ul>';
 }
 const treePage=chineseSlides.findIndex(s=>s.id==='unique');
-const localizationSteps=['height','multiplier','determinant','order'];
-const proofPages=new Set(['noetherian','nakayama','separation','definition','local','height','determinant','ideal','integers','powers','product','padic']);
+const localizationSteps=['height', 'localprimes', 'clear', 'powerbound', 'multiplier', 'determinant', 'order', 'ordval'];
+const proofPages=new Set(['noetherian','nakayama','separation','definition','local','height','localprimes','clear','powerbound','determinant','ordval','ideal','integers','powers','product','padic']);
 // Optional reading, independent of the slide counter and the proof steps.
 const equivalence=$('#equivalence');
 function equivalenceLink(id){
@@ -7656,8 +7921,8 @@ function intersectionProof(para,display,title){
        r`Set $R=A_{\mathfrak p}$ and $\mathfrak m=\mathfrak pR$. If $z\in R$, some $s\notin\mathfrak p$ would satisfy $sz\in A$, contrary to $D(z)=\mathfrak p$. Thus $z=bx\notin R$, so $x\notin R$. Since $z\mathfrak p\subseteq A$, we have`)+
   display(r`z\notin R,\qquad z\mathfrak m\subseteq R.`)+
   title(4,'证明高度恰为 1','Show that the height is one')+
-  para(r`第 12 页的清分母论证对任意素理想都成立，故 $R$ 是诺特整闭局部整环。由第 14 页引理，$\mathfrak m=z^{-1}R\ne(0)$。由第 15 页，$R$ 的每个非零元都是单位乘以 $z^{-1}$ 的非负整数次幂。于是每个非零素理想都含 $z^{-1}$，只能是 $\mathfrak m$。`,
-       r`The denominator argument on slide 12 works for every prime, so $R$ is a Noetherian integrally closed local domain. Slide 14 gives $\mathfrak m=z^{-1}R\ne(0)$. By slide 15 every nonzero element of $R$ is a unit times a nonnegative power of $z^{-1}$. Every nonzero prime therefore contains $z^{-1}$ and equals $\mathfrak m$.`)+
+  para(r`第 14 页的清分母论证对任意素理想都成立，故 $R$ 是诺特整闭局部整环。由第 17 页引理，$\mathfrak m=z^{-1}R\ne(0)$。由第 18 页，$R$ 的每个非零元都是单位乘以 $z^{-1}$ 的非负整数次幂。于是每个非零素理想都含 $z^{-1}$，只能是 $\mathfrak m$。`,
+       r`The denominator argument on slide 14 works for every prime, so $R$ is a Noetherian integrally closed local domain. Slide 17 gives $\mathfrak m=z^{-1}R\ne(0)$. By slide 18 every nonzero element of $R$ is a unit times a nonnegative power of $z^{-1}$. Every nonzero prime therefore contains $z^{-1}$ and equals $\mathfrak m$.`)+
   para(r`若 $(0)\subsetneq\mathfrak q\subsetneq\mathfrak p$，则 $\mathfrak qR$ 是 $R$ 中非零素理想，且 $\mathfrak qR\cap A=\mathfrak q$，矛盾。因此 $\mathfrak p$ 的高度为 $1$，结论得证。若 $A$ 是域，空交约定为 $Q(A)=A$。`,
        r`A prime strictly between $(0)$ and $\mathfrak p$ would extend to a nonzero prime of $R$ strictly below $\mathfrak m$, by extension and contraction. Thus $\mathfrak p$ has height one. If $A$ is a field, the empty intersection is $Q(A)=A$.`);
 }
@@ -7869,7 +8134,7 @@ function switchLanguage(){
 // In the projector layout use the space under a diagram for a proof card.
 // Reparent only that card. The interactive drawing and its controls stay live.
 function balanceProof(grid,stack){
- const slot=({triangle:2,unique:1,multiplier:1,rules:3})[page.dataset.id];
+ const slot=({triangle:2,unique:1,multiplier:2,rules:3})[page.dataset.id];
  if(!slot)return;
  const target=grid.querySelector('.statement[data-reveal="'+slot+'"]');
  const fig=grid.querySelector('figure');
