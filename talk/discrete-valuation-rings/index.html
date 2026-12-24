@@ -6056,9 +6056,27 @@ window.TailNorms={nodes,edges};
  const flightRadiusKm=6371,flightScale=flightRadiusKm/293;
  const solarAU=149597870.7,solarRadiusKm=695700;
  const solarAxis=[1123,820,384],solarDistanceScale=solarAU/Math.hypot(...solarAxis);
- const sunBall=Object.freeze([...solarAxis.map(x=>x*solarDistanceScale),solarRadiusKm]);
- function sunlightFrom(p){
-  const v=p.map((x,i)=>sunBall[i]-x),d=Math.hypot(...v);
+ const fixedSun=solarAxis.map(x=>x*solarDistanceScale);
+ // Express the rigid torus in its own chart. R = Rot(A,t) Rot(z,5t)
+ // maps body coordinates into the inertial frame of the Sun and stars.
+ // A is perpendicular to the Sun, so the subsolar latitude reaches
+ // both signs of the obliquity. A simple rotation about z never does.
+ const obliquity=23.44*Math.PI/180;
+ const poleAz=Math.atan2(solarAxis[1],solarAxis[0])+Math.acos(
+  -solarAxis[2]/Math.hypot(solarAxis[0],solarAxis[1])/Math.tan(obliquity));
+ const pole=[Math.sin(obliquity)*Math.cos(poleAz),Math.sin(obliquity)*Math.sin(poleAz),Math.cos(obliquity)];
+ function ringAttitude(phase){
+  const [x,y,z]=pole,c=Math.cos(phase),s=Math.sin(phase),d=1-c;
+  const a=Math.cos(5*phase),b=Math.sin(5*phase);
+  const X=[c+x*x*d,y*x*d+z*s,z*x*d-y*s],Y=[x*y*d-z*s,c+y*y*d,z*y*d+x*s];
+  const axes=[X.map((v,i)=>a*v+b*Y[i]),Y.map((v,i)=>a*v-b*X[i]),[x*z*d+y*s,y*z*d-x*s,c+z*z*d]];
+  const world=p=>axes[0].map((v,i)=>v*p[0]+axes[1][i]*p[1]+axes[2][i]*p[2]);
+  const body=p=>axes.map(e=>e[0]*p[0]+e[1]*p[1]+e[2]*p[2]);
+  const sunBall=[...body(fixedSun),solarRadiusKm];
+  return {world,body,axes,sunBall,longitude:Math.atan2(sunBall[1],sunBall[0])}
+ }
+ function sunlightFrom(p,source=fixedSun){
+  const v=p.map((x,i)=>source[i]-x),d=Math.hypot(...v);
   return v.map(x=>x/d)
  }
  function mountainLens(canvas,space,nodes){
@@ -6278,6 +6296,11 @@ window.TailNorms={nodes,edges};
  // A single finite star and a toroidal atmosphere. All distances are in
  // the same units as the survey, not normalized screen or orbit radii.
  uniform vec4 sunBall;
+ uniform float solarU;
+ uniform mat3 bodyToSky;
+ // Only one meridian half is needed. The ray through -u is a
+ // reflection of that through +u about the Sun's meridian.
+ vec2 sunUV(vec2 uv){return vec2(2.*(uv.x-solarU),uv.y);}
  // Distances in km, sea-level extinction in inverse km. The 100 km
  // integration ceiling is a numerical limit, not a luminous shell.
  const float airHeight=100.;
@@ -6390,12 +6413,12 @@ window.TailNorms={nodes,edges};
  uniform highp sampler3D solarVolume;
  vec4 sunAtChart(vec2 uv,float h){
   float n=float(textureSize(solarVolume,0).z);
-  return textureLod(solarVolume,vec3(uv,(.5+(n-1.)*sqrt(sat(h/airHeight)))/n),0.);
+  return textureLod(solarVolume,vec3(sunUV(uv),(.5+(n-1.)*sqrt(sat(h/airHeight)))/n),0.);
  }
  vec4 insolation(vec3 P,float h){return sunAtChart(coord(P),h);}
  uniform sampler2D reflectedSun;
  vec3 bounceFromRing(vec3 P){
-  return textureLod(reflectedSun,vec2(atan(P.y,P.x),atan(P.z,length(P.xy)-R))/TAU,0.).rgb;
+  return textureLod(reflectedSun,sunUV(coord(P)),0.).rgb;
  }
  // Irradiance from the surrounding sky and a small, cool indirect floor
  // for the dark-adapted camera. No direct energy on the shadowed side.
@@ -7026,7 +7049,7 @@ window.TailNorms={nodes,edges};
    vec4 sun=sunAtChart(chart,h);
    vec3 scattering=betaR*(rho.x*phase.x)+vec3(.9*betaM*rho.y*phase.y);
    vec3 source=scattering*sun.rgb*sun.a;
-   vec3 bounce=textureLod(reflectedSun,chart,0.).rgb;
+   vec3 bounce=textureLod(reflectedSun,sunUV(chart),0.).rgb;
    source+=scattering*(bounce*bounce+vec3(.003,.005,.012))*.59;
    if(hi>78.&&sun.a<1.){
     float red=smoothstep(78.,96.,hi)-smoothstep(78.,96.,lo);
@@ -7222,6 +7245,7 @@ window.TailNorms={nodes,edges};
  }
  vec3 starField(vec3 D){
   float pitch = 2.*max(.12,dot(D,global(forward)))/(lens*viewport.y);
+  D=bodyToSky*D;
   const vec3 centre = vec3(-.73483624,.19379628,.64996823);
   const vec3 axis = vec3(-.60977643,-.60836052,-.50800608);
   vec3 V = vec3(dot(D,cross(centre,axis)),dot(D,axis),dot(D,centre));
@@ -8008,13 +8032,15 @@ function bake(slot,w,h,type){
 bake(7,1024,1024,0);
 bake(8,2304,768,1);
 bake(14,1024,1024,2);
- // Sun and ring are fixed in world space. Bake sunlight once, including
- // extinction in the opposite wall's atmosphere when a ray grazes it.
- function bakeSunlight(){
-  const w=512,h=320,n=16,target=gl.TEXTURE_3D;
+ // Factor out longitude exactly. Update the slower latitude in
+ // interleaved altitude slices, with full refresh on a time jump.
+ function prepareSunlight(){
+  const mobile=matchMedia('(pointer:coarse)').matches;
+  const w=mobile?176:256,h=mobile?208:320,n=mobile?12:16,target=gl.TEXTURE_3D;
   const volume=texture(12,w,h,null,gl.LINEAR,n);
   gl.texImage3D(target,0,gl.RGBA8,w,h,n,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   gl.texParameteri(target,gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);
   const pass=program(skyVert,common+`
    uniform float layer;
    out vec4 frag;
@@ -8042,22 +8068,40 @@ bake(14,1024,1024,2);
     if(t.z>t.y)col+=gas(b,-L,t.z-t.y)+gas(b,L,limit-t.z);
     frag=vec4(exp(-opacityOf(col)),vis);
    }`);
-  const fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
-  gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.useProgram(pass.p);
-  gl.uniform2f(pass.uniforms.viewport,w,h);
-  gl.uniform4fv(pass.uniforms.sunBall,sunBall);
-  for(let i=0;i<n;i++){
-   gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,volume,0,i);
-   if(!i&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Solar light volume');
-   gl.uniform1f(pass.uniforms.layer,i/(n-1));gl.drawArrays(gl.TRIANGLES,0,3);
+  const fbo=gl.createFramebuffer();
+  const diffuse=prepareBounce();
+  let cursor=0,bouncedAt=Infinity,last=Infinity;
+  const stamps=new Float64Array(n).fill(Infinity);
+  function update(sun){
+   const z=sun[2]/solarAU;
+   if(z===last)return;
+   const light=[Math.hypot(sun[0],sun[1]),0,sun[2],sun[3]];
+   const full=Math.abs(last-z)>.002;
+   last=z;
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+   gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.useProgram(pass.p);
+   gl.uniform2f(pass.uniforms.viewport,2*w,h);
+   gl.uniform4fv(pass.uniforms.sunBall,light);
+   // Oldest sample stays within ~0.15 degrees, even on a slow GPU.
+   for(let k=0;k<n;k++){
+    const i=cursor;
+    if(!full&&k>=2&&Math.abs(stamps[i]-z)<.0025)break;
+    cursor=(i+1)%n;
+    if(!full&&Math.abs(stamps[i]-z)<.00018)continue;
+    stamps[i]=z;
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,volume,0,i);
+    if(full&&!i&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Solar light volume');
+    gl.uniform1f(pass.uniforms.layer,i/(n-1));gl.drawArrays(gl.TRIANGLES,0,3);
+   }
+   if(full||Math.abs(bouncedAt-z)>.0025){
+    diffuse.paint(light);bouncedAt=z
+   }
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null)
   }
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fbo)
+  return {update,destroy(){gl.deleteFramebuffer(fbo);diffuse.destroy()}}
  }
- bakeSunlight();
- // One diffuse bounce from the concave inner wall. Integrate irradiance
- // once on the periodic chart. Samples must face each other, be lit
- // and have an unobstructed chord. Approximate mean ocean/cloud albedo.
- function bakeBounce(){
+ // The single diffuse bounce off the inner wall changes slowly.
+ function prepareBounce(){
   const pass=program(skyVert,common+`
    out vec4 frag;
    void main(){
@@ -8087,20 +8131,24 @@ bake(14,1024,1024,2);
     }
     frag=vec4(sqrt(max(vec3(0.),power)*vec3(.18,.29,.40)),1.);
    }`);
-  const tex=texture(13,256,128,null,gl.LINEAR);
-  gl.texImage2D(flat,0,gl.RGBA8,256,128,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  const w=96,h=96,tex=texture(13,w,h,null,gl.LINEAR);
+  gl.texImage2D(flat,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(flat,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);
   const fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,flat,tex,0);
-  gl.viewport(0,0,256,128);gl.useProgram(pass.p);
-  gl.uniform2f(pass.uniforms.viewport,256,128);
-  gl.uniform4fv(pass.uniforms.sunBall,sunBall);gl.uniform1i(pass.uniforms.solarVolume,12);
-  gl.drawArrays(gl.TRIANGLES,0,3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fbo)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  return {paint(light){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);
+   gl.viewport(0,0,w,h);gl.useProgram(pass.p);
+   gl.uniform2f(pass.uniforms.viewport,2*w,h);
+   gl.uniform4fv(pass.uniforms.sunBall,light);gl.uniform1i(pass.uniforms.solarVolume,12);
+   gl.uniform1f(pass.uniforms.solarU,0);
+   gl.drawArrays(gl.TRIANGLES,0,3)
+  },destroy(){gl.deleteFramebuffer(fbo)}}
  }
- bakeBounce();
+ const sunMaps=prepareSunlight();
 
-
- // Periodic three-dimensional convection cells, built in place without
+  // Periodic three-dimensional convection cells, built in place without
  // another image download. Radii and centres vary independently per octave.
  function convection(){
   const N=96,count=N*N*N,acc=new Float32Array(count),field=new Float32Array(count);
@@ -8205,6 +8253,7 @@ bake(14,1024,1024,2);
   for(const [key,id] of item.dynamic){
    const value=values[key];
    if(typeof value==='number')gl.uniform1f(id,value);
+   else if(key==='bodyToSky')gl.uniformMatrix3fv(id,false,value);
    else gl['uniform'+value.length+'fv'](id,value)
   }
  }
@@ -8305,7 +8354,7 @@ bake(14,1024,1024,2);
   const rho=D+(r+h)*cos(v);
   return [rho*cos(u),rho*sin(u),(r+h)*sin(v)]
  }
- let lastReliefKey=null,lastReliefTime=-Infinity;
+ let lastReliefKey=null,lastReliefTime=-Infinity,lastReliefLight=null;
  function paint(pose,time,width,height){
   const {cloud,passage,out}=pose;
   const quality=pose.quality??1;
@@ -8320,14 +8369,16 @@ bake(14,1024,1024,2);
   const zenith=[a*c,b*c,s],east=[-b,a,0],north=[-a*s,-b*s,c];
   const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
   const local=p=>[dot(p,east),dot(p,zenith),-dot(p,north)];
-  const values={skyKey:key,sunBall,cloudTop:cloud,cloudScale:Math.min(1.56,.111*pose.alt+.36),passage,fieldIsland:fieldIsland.world.slice(0,3),viewport:[w,h],focus:[u,v],radius:D+r*c,origin:center,
+  const {sunBall,longitude,axes}=pose.attitude;
+  sunMaps.update(sunBall);
+  const values={skyKey:key,sunBall,solarU:longitude/(2*Math.PI),bodyToSky:axes.flat(),cloudTop:cloud,cloudScale:Math.min(1.56,.111*pose.alt+.36),passage,fieldIsland:fieldIsland.world.slice(0,3),viewport:[w,h],focus:[u,v],radius:D+r*c,origin:center,
    zenith,east,north,forward:local(camera.forward),right:local(camera.right),up:local(camera.up),
    eye:[0,clearance,0],
    lens,fog:quality,tick:time*.001,orbit,viewRange:camera.range,divisions:N,lodMorph:0,patchIndex:-1,ridgeBlend:0,rockFocus:[0,0,0,0]};
   // The land has its own framebuffer. Keep it during an inspection,
   // refreshing the slow cloud shadows separately from the moving air.
-  const reliefKey=(pose.holdDetail||clearance>=34||pose.out)?[w,h,u,v,clearance,lens,camera.range,...camera.forward,...camera.right,...key,cloud,passage,quality,orbit,values.cloudScale].join(','):null;
-  if(!reliefKey||reliefKey!==lastReliefKey||time<lastReliefTime||time-lastReliefTime>=(clearance>=165?250:135)){
+  const reliefKey=(pose.holdDetail||clearance>=34||pose.out)?[w,h,u,v,clearance,lens,camera.range,...camera.forward,...camera.right,cloud,passage,quality,orbit,values.cloudScale].join(','):null;
+  if(!reliefKey||reliefKey!==lastReliefKey||!lastReliefLight||dot(key,lastReliefLight)<.999994||time<lastReliefTime||time-lastReliefTime>=(clearance>=165?250:135)){
    const visible=[];
    for(let i=0;i<nodes.length;i++){
     const p=nodes[i].world,extent=nodes[i].span;
@@ -8363,11 +8414,11 @@ bake(14,1024,1024,2);
     gl.drawElements(gl.TRIANGLES,detail*detail*6,gl.UNSIGNED_INT,0)
    }
    gl.disable(gl.DEPTH_TEST);
-   lastReliefKey=reliefKey;lastReliefTime=time
+   lastReliefKey=reliefKey;lastReliefTime=time;lastReliefLight=key
   }
   const prev=previousAir?.camera||camera;
   const windStep=(time-(previousAir?.time??time))*.001;
-  const reuseAir=!!previousAir&&windStep>0&&windStep<=.11&&dot(prev.forward,camera.forward)>.9993&&
+  const reuseAir=!!previousAir&&windStep>0&&windStep<=.11&&dot(prev.forward,camera.forward)>.9993&&dot(prev.key,key)>.99994&&
       Math.abs(lens/prev.lens-1)<.045&&Math.hypot(...camera.position.map((v,i)=>v-prev.position[i]))<.75;
   Object.assign(values,{airSize,lastEye:prev.position,lastLens:prev.lens,
     lastRight:prev.right,lastForward:prev.forward,lastUp:prev.up,windStep,reuseAir:+reuseAir,
@@ -8429,7 +8480,7 @@ bake(14,1024,1024,2);
   return markers;
  }
  return {paint,destroy(){
-  gl.deleteFramebuffer(etchFbo);gl.deleteFramebuffer(weatherBuffer);gl.deleteFramebuffer(buffer);
+  sunMaps.destroy();gl.deleteFramebuffer(etchFbo);gl.deleteFramebuffer(weatherBuffer);gl.deleteFramebuffer(buffer);
   for(const b of buffers)gl.deleteBuffer(b);
   for(const p of programs)gl.deleteProgram(p);
   for(const s of shaders)gl.deleteShader(s);
@@ -9267,7 +9318,7 @@ window.RingAtlas=(host,origin,animate)=>{
    const head=src.heading+wrap(direction-src.heading)*ease((k-.19)/.81);
    const elev=lerp(tracking,tilt,ease((k-.35)/.64));
    const cam=fromAngles(u,v,h,head,elev);
-   const fit=.783*min(1.25,aspect)*sqrt(R*R+2*R*(r+altitude)*cos(dst)+(r+altitude)**2-outer**2)/outer;
+   const fit=.783*min(1.13,aspect)*sqrt(R*R+2*R*(r+altitude)*cos(dst)+(r+altitude)**2-outer**2)/outer;
    const lens=exp(lerp(lerp(log(src.lens),log(min(src.lens,1.94)),ease((t-.04)/.53)),log(fit),ease((t-.51)/.49)));
    return {...cam,lens,alt:src.alt,cloud:src.cloud,orbit:smooth((h-19)/188),range:lerp(src.range,d,ease(k))}
   }
@@ -9444,7 +9495,7 @@ window.RingAtlas=(host,origin,animate)=>{
    }
   }
   function nightView(){
-   const u=atan2(820,1123),v=PI,base=fromAngles(u,v,6,2.48,1.23);
+   const u=attitude.longitude,v=PI,base=fromAngles(u,v,6,2.48,1.23);
    return {...base,range:22,lens:1.15,cloud:2,alt:7,orbit:0,night:true}
   }
   function lookAround(base,control){
@@ -9617,7 +9668,7 @@ window.RingAtlas=(host,origin,animate)=>{
    }
    // Projector path. Cache solar attenuation at static survey vertices.
    // Distances are kilometres. March toward the Sun over the entire hole.
-   const sun=sunlightFrom([0,0,0]),[lx,ly,lz]=sun;
+   let lx,ly,lz,sunBall,attitude;
    function sunVisible(x,y,z,mu,h){
     if(mu<-.005-Math.sqrt(2*max(0,h)/r))return 0;
     if(mu>=0&&x*lx+y*ly>=0&&x*x+y*y>=R*R)return sat(.5+mu*108);
@@ -9626,14 +9677,15 @@ window.RingAtlas=(host,origin,animate)=>{
      const a=x+t*lx,b=y+t*ly,c=z+t*lz;
      const u=sqrt(a*a+b*b)-R,d=sqrt(u*u+c*c)-r;
      vis=min(vis,sat(.5+107*d/t));
-     if(vis===0||c>r+100)return vis;
+     if(vis===0||(Math.abs(c)>r+100&&c*lz>=0))return vis;
      t+=max(2.,d,.032*t);
     }
     return vis;
    }
    function projectorLight(mesh){
-    if(mesh.sun)return mesh.sun;
-    const {N,v}=mesh,cache=mesh.sun=new Float32Array(N*6);
+    if(mesh.light&&mesh.light[0]*lx+mesh.light[1]*ly+mesh.light[2]*lz>.99999)return mesh.sun;
+    mesh.light=[lx,ly,lz];
+    const {N,v}=mesh,cache=mesh.sun??=new Float32Array(N*6);
     for(let k=0;k<N;k++){
      const o=k*10,j=k*6,x=v[o],y=v[o+1],z=v[o+2],h=max(0,v[o+3]);
      const d=sqrt(x*x+y*y)||1,mu=((x*lx+y*ly)*(1-R/d)+z*lz)/(r+v[o+3]);
@@ -9709,6 +9761,7 @@ window.RingAtlas=(host,origin,animate)=>{
    }
    function background(cam,focal){
     const {position:[X,Y,Z],forward:F,right:A,up:B,key}=cam;
+    const [f,aSky,bSky]=[F,A,B].map(attitude.world);
     const grid=5,P=Math.ceil(W/grid)+1,Q=Math.ceil(H/grid)+1;
     if(!edgeMask||edgeMask.length!==4*P*Q)edgeMask=new Float32Array(4*P*Q);
     const g=edgeMask;
@@ -9737,11 +9790,12 @@ window.RingAtlas=(host,origin,animate)=>{
      }
      const light=sunlight/max(.001,ray),phase=.5*(1+mu*mu),warm=1-light;
      const trans=exp(-.016*ray-.00444*mie),day=sat(light*(1-trans)*12);
-     const mag=trans*(1-day),lat=-.60977643*dx-.60836052*dy-.50800608*dz;
-     const core=exp(-11*max(0,1+.73483624*dx-.19379628*dy-.64996823*dz)-26*lat*lat);
+     const ix=s*(f[0]+aSky[0]*u+bSky[0]*v),iy=s*(f[1]+aSky[1]*u+bSky[1]*v),iz=s*(f[2]+aSky[2]*u+bSky[2]*v);
+     const mag=trans*(1-day),lat=-.60977643*ix-.60836052*iy-.50800608*iz;
+     const core=exp(-11*max(0,1+.73483624*ix-.19379628*iy-.64996823*iz)-26*lat*lat);
      let band=0;
      if(abs(lat)<.49&&mag>.003){
-      const n=RingRelief.fBm(29*(dx+.44*dz),28*(dy-.7*dz));
+      const n=RingRelief.fBm(29*(ix+.44*iz),28*(iy-.7*iz));
       const lane=lat-.023+.04*n;
       band=exp(-abs(lat)*10)*(1-.81*exp(-1200*lane*lane))*max(0,1+n);
      }
@@ -9767,9 +9821,9 @@ window.RingAtlas=(host,origin,animate)=>{
      }
     }
     for(let i=0;i<stars.length;i+=5){
-     const x=stars[i],y=stars[i+1],z=stars[i+2],d=x*F[0]+y*F[1]+z*F[2];
+     const x=stars[i],y=stars[i+1],z=stars[i+2],d=x*f[0]+y*f[1]+z*f[2];
      if(d<.1)continue;
-     const a=(W-1)*.5+focal*(x*A[0]+y*A[1]+z*A[2])/d,b=(H-1)*.5-focal*(x*B[0]+y*B[1]+z*B[2])/d;
+     const a=(W-1)*.5+focal*(x*aSky[0]+y*aSky[1]+z*aSky[2])/d,b=(H-1)*.5-focal*(x*bSky[0]+y*bSky[1]+z*bSky[2])/d;
      if(a<0||a>=W-1||b<0||b>=H-1)continue;
      const t=stars[i+4],bright=284*stars[i+3]*g[4*((a/grid|0)+P*(b/grid|0))+3];
      for(let j=b|0;j<=b+1;j++)for(let l=a|0;l<=a+1;l++){
@@ -9781,6 +9835,8 @@ window.RingAtlas=(host,origin,animate)=>{
    }
    lens={paint(p,time,w,h){
     const cam=p.camera,{forward,right,up,position,orbit}=cam;
+    attitude=p.attitude;sunBall=attitude.sunBall;
+    [lx,ly,lz]=sunlightFrom([0,0,0],sunBall);
     const scale=min(1.35,sqrt(332000/(w*h)));
     const a=max(1,Math.round(w*scale)),b=max(1,Math.round(h*scale));
     if(W!==a||H!==b){
@@ -9815,8 +9871,15 @@ window.RingAtlas=(host,origin,animate)=>{
   if(w<=0||h<=0)return;
   const landing=flight?.landing||parkedView?.landing;
   const pose=poseAt(landing?(flight?.destination??parkedView.resumeTo):t);
-  displayCamera=pose.camera=activeCamera(t,w,h);
-  displayCamera.key=sunlightFrom(displayCamera.position);
+  pose.attitude=attitude;
+  const raw=activeCamera(t,w,h);
+  // A distant observer stays in inertial space as the torus turns.
+  // During descent the saved eye and the DEM share one body frame.
+  const inSpace=t>=end&&!flight&&!parkedView?.night&&parkedView?.resumeTo==null;
+  if(inSpace&&spaceAnchor===null)spaceAnchor=spinPhase;
+  if(!inSpace)spaceAnchor=null;
+  displayCamera=pose.camera=inSpace?spaceCamera(raw):{...raw};
+  displayCamera.key=sunlightFrom(displayCamera.position,attitude.sunBall);
   pose.cloud=displayCamera.cloud;pose.alt=displayCamera.alt;pose.yaw=pose.group.az+dragYaw;
   if(landing){
    pose.alpha*=flight?smooth((flight.ms/flight.duration-.885)/.115):0
@@ -9850,7 +9913,11 @@ window.RingAtlas=(host,origin,animate)=>{
   caption.style.opacity=landing?String(pose.alpha):'';
   caption.style.pointerEvents=landing&&pose.alpha<.15?'none':'';
   orbitJump.hidden=(t>=end&&!landing&&!parkedView?.night)||flight?.kind==='orbit';
-  toggle.hidden=t>=end&&!flight&&parkedView?.resumeTo==null;
+  toggle.hidden=(!!parkedView?.night&&!flight)||(inSpace&&silent.matches);
+  const orbitControls=inSpace&&!silent.matches;
+  if(orbitControls!==rotationButton){
+   rotationButton=orbitControls;refreshToggle()
+  }
   tour.style.opacity=1;
   title.style.opacity=pose.alpha;
   title.style.visibility=pose.alpha<.06?'hidden':'visible';
@@ -9861,14 +9928,21 @@ window.RingAtlas=(host,origin,animate)=>{
   showExamples(pins,w,h,pose)
   dirtyTour=false
  }
- function pause(on){
-  paused=on;wake();
-  const label=on?(en?'Resume flight':'继续巡游'):(en?'Pause flight':'暂停巡游');
+ function refreshToggle(){
+  const on=rotationButton?spinPaused:paused;
+  const label=rotationButton?(on?(en?'Resume rotation':'继续自转'):(en?'Pause rotation':'暂停自转')):
+   on?(en?'Resume flight':'继续巡游'):(en?'Pause flight':'暂停巡游');
   toggle.title=label;toggle.setAttribute('aria-label',label);
   toggle.innerHTML=icon(on?'M7 4L20 12L7 20Z':'M8 5v14M16 5v14');
+ }
+ function pause(on){
+  paused=on;wake();refreshToggle();
   if(on)direct(elapsed)
  }
  toggle.onclick=()=>{
+  if(rotationButton){
+   spinPaused=!spinPaused;refreshToggle();wake();dirtyTour=true;return
+  }
   if(parkedView)flyTo(parkedView.resumeTo??elapsed,2100,'return');
   else pause(!paused)
  };
@@ -9877,6 +9951,28 @@ window.RingAtlas=(host,origin,animate)=>{
  // release holds the new view. Play is the only way back to the guide.
  const contacts=new Map();
  let zoomLog=0,panShift=[0,0,0],parkedView=null,displayCamera=null,flight=null,orbitSource=null,airTime=0;
+ // Classroom time lapse: six daylight cycles in 360 s in orbit.
+ // Slow down over the peaks so a lecture stop can retain its lighting.
+ let spinPhase=0,attitude=ringAttitude(0),spaceAnchor=null,spinPaused=false,rotationButton=false;
+ function spaceCamera(raw){
+  if(parkedView?.surfaceLock){
+   spaceAnchor=spinPhase;
+   if(Math.hypot(...raw.position)<flightSpace.R+flightSpace.r+240)return {...raw};
+   parkedView.surfaceLock=false
+  }
+  const anchor=ringAttitude(spaceAnchor);
+  const transform=p=>attitude.body(anchor.world(p));
+  const position=transform(raw.position);
+  const c={...raw,...rig.coords(position),position,forward:transform(raw.forward),
+           right:transform(raw.right),up:transform(raw.up)};
+  // A manual zoom can cross the bounding sphere. Rebase onto the
+  // surface before rotation could carry the eye into the opposite lip.
+  if(parkedView&&Math.hypot(...position)<flightSpace.R+flightSpace.r+160){
+   spaceAnchor=spinPhase;
+   resetHand();parkedView={...c,surfaceLock:true}
+  }
+  return c
+ }
  const controls=()=>({yaw:dragYaw,pitch:dragPitch,zoom:zoomLog,pan:panShift});
  function resetHand(){
   inspectionMoved=-Infinity;
@@ -9912,7 +10008,9 @@ window.RingAtlas=(host,origin,animate)=>{
     !poseAt(elapsed).sea&&Math.abs(poseAt(elapsed).group.k-poseAt(destination).group.k)===1;
   flight={from,destination,duration,kind:auto?'adjacent':kind,stay,ms:0};
   flight.landing=kind==='descent'||(destination<clockEnd&&parkedView?.landing);
+  if(kind==='night')flight.nightTarget=destinationCamera;
   if(kind==='descent'||kind==='night')flight.path=rig.descent(from,destinationCamera);
+  spinPaused=false;spaceAnchor=null;
   resetHand();dirtyTour=true;pause(false);wake()
  }
  function activeCamera(t,w,h){
@@ -9927,7 +10025,7 @@ window.RingAtlas=(host,origin,animate)=>{
   const {from,destination,ms,duration,kind}=flight;
   const b=targetCamera(destination,w,h),k=ms/duration;
   if(kind==='night'){
-   const night=rig.nightView();
+   const night=flight.nightTarget;
    return (flight.path??=rig.descent(from,night))(k,night)
   }
   if(kind==='descent')return (flight.path??=rig.descent(from,b))(k,b);
@@ -9939,6 +10037,7 @@ window.RingAtlas=(host,origin,animate)=>{
   inspectionMoved=performance.now();
   if(!parkedView){
    parkedView=displayCamera||targetCamera(elapsed,tour.clientWidth,tour.clientHeight);
+   spaceAnchor=null;
    if(flight)parkedView={...parkedView,resumeTo:flight.destination,resumeNight:flight.kind==='night',landing:flight.landing};
    flight=null;
    if(!paused)pause(true)
@@ -9954,7 +10053,9 @@ window.RingAtlas=(host,origin,animate)=>{
  function translateBy(dx,dy){
   if(!displayCamera)return;
   const a=displayCamera,k=2*a.range/(tour.clientHeight*a.lens);
-  const next=rig.add(rig.add(panShift,a.right,-dx*k),a.up,dy*k);
+  const anchor=spaceAnchor===null?null:ringAttitude(spaceAnchor);
+  const dir=v=>anchor?anchor.body(attitude.world(v)):v;
+  const next=rig.add(rig.add(panShift,dir(a.right),-dx*k),dir(a.up),dy*k);
   if(Math.hypot(...next)<Math.max(460,a.range*.55))panShift=next
  }
  function bindCamera(canvas){
@@ -10035,6 +10136,8 @@ window.RingAtlas=(host,origin,animate)=>{
   zoomLog=resume?.zoom||0;panShift=resume?.pan||[0,0,0];
   parkedView=resume?.hand||null;orbitSource=resume?.orbitSource||null;
   flight=resume?.flight||null;airTime=resume?.airTime??elapsed;
+  spinPhase=resume?.spinPhase??0;attitude=ringAttitude(spinPhase);
+  spinPaused=resume?.spinPaused??false;spaceAnchor=resume?.spaceAnchor??null;rotationButton=false;
   tour.hidden=false;tour.style.opacity=1;toggle.hidden=false;
   host.classList.add('touring');svg.inert=true;pane.scrollLeft=0;
   listenTour(true);fitTour();
@@ -10061,14 +10164,20 @@ window.RingAtlas=(host,origin,animate)=>{
     inspectionMoved=-Infinity;dirtyTour=true
    }
    const hold=blocked||paused||pointer||(!flight&&elapsed>=end);
-   const weather=!blocked&&!silent.matches&&(!paused||!!parkedView);
+   const atOrbit=!flight&&elapsed>=end&&!parkedView?.night&&parkedView?.resumeTo==null;
+   const weather=!blocked&&!silent.matches&&(!paused||!!parkedView||atOrbit);
    if(weather)airTime+=dt;
+   if(weather&&!spinPaused&&!pointer&&dt>0){
+    const speed=atOrbit?smooth(((displayCamera?.clearance??26000)-500)/7000):0;
+    spinPhase=(spinPhase+dt*(.13+.87*speed)*Math.PI/180000)%(2*Math.PI);
+    attitude=ringAttitude(spinPhase)
+   }
    if(!hold){
     if(flight){
      flight.ms+=dt;
      if(flight.ms>=flight.duration){
       const {destination,stay}=flight;
-      if(flight.kind==='night')parkedView=rig.nightView();
+      if(flight.kind==='night')parkedView=flight.nightTarget;
       flight=null;elapsed=destination;
       if(stay)pause(true)
      }
@@ -10150,7 +10259,7 @@ window.RingAtlas=(host,origin,animate)=>{
  printing.addEventListener('change',locate);
  silent.addEventListener('change',finish);
  toggle.hidden=true;ambient=requestAnimationFrame(drift);pointCamera(full);locate();if(['orbit','night','descent'].includes(new URLSearchParams(location.search).get('view')))play(null,{elapsed:end});else if(animate)play(origin);else{lay(unit);select(0)}
- return {show(){},finish,snapshot(){return {family,angle,scroll:pane.scrollLeft,playing:!!animation,elapsed,paused,airTime,...controls(),hand:parkedView,orbitSource,flight:flight?{...flight}:null}},
+ return {show(){},finish,snapshot(){return {family,angle,scroll:pane.scrollLeft,playing:!!animation,elapsed,paused,airTime,spinPhase,spaceAnchor,spinPaused,...controls(),hand:parkedView,orbitSource,flight:flight?{...flight}:null}},
   restore(o){
    if(o.playing)play(null,o);else{finish();select(o.family)}
    if(!o.playing)lay(o.angle);pane.scrollLeft=o.scroll
