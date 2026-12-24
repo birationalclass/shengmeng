@@ -1,0 +1,98 @@
+课件中的环海与群峰  ·  Terrain in the lecture
+
+下列真实采样的山形经旋转、缩放和海岸过渡处理后，按环的关系图分布在虚构的环面海洋上。
+原始图集为每格 256 × 256。课件内嵌每格 192 × 192 的重采样高程。
+The summit meshes use resampled, rotated and scaled DEMs with a coastal falloff.
+Locations, sea level, relief scale, lighting and clouds are illustrative.
+The lecture embeds 192 × 192 samples per summit in a 4 × 3 atlas.
+
+离散赋值环 · 封尾群峰地形数据 / Summit relief atlas
+
+Terrain Tiles (Mapzen, hosted on AWS Open Data), retrieved 2026-12-24.
+https://registry.opendata.aws/terrain-tiles/
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
+Attribution and source-specific licenses
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://github.com/tilezen/joerd/blob/master/docs/data-sources.md
+
+Mapzen · U.S. Geological Survey · Copernicus
+US 3DEP, global GMTED2010 and SRTM data courtesy of the U.S. Geological Survey.
+Produced using Copernicus data and information funded by the European Union - EU-DEM layers.
+Global ETOPO1 source, where applicable: NOAA.
+The source mosaic incorporates USGS public-domain datasets and European
+Copernicus data with attribution. Retain the applicable credits above when
+redistributing this derivative. Source selection and interpolation can vary
+across tiles, and individual pixels do not carry provider identifiers.
+
+本图用于课堂地形演示。采样极值受栅格分辨率、原始测量与重采样影响，
+不代表实测山高或官方高程。图中的山峰布局和显示比例由课件另行设定。
+图集宽 1024、高 768 像素，每格 256 × 256，4 列 3 行，按左上起逐行编号 00 至 11。
+PNG 单通道 8 位灰度。每格向右为东、向上为北。无边缘渐隐，无人为山体。
+原始 XYZ 瓦片采用 Web Mercator，Terrarium 高程（米）= R×256 + G + B/256 − 32768。
+先解码成浮点米值，再拼接、截取、双线性重采样，最后逐格线性量化为 0–255。
+每格以下列灰度范围反算高度。W/S/E/N 对应西、南、东、北边界经纬度，单位为度。
+每格首行经纬度为选区内居中的高点栅格像元，瓦片编号包含寻找高点所用的周围数据。
+经纬度依据实际下载高程数据推算。黄山截取了群峰区，华山截取了南峰周边。
+每格纹理的峰顶可能有火山口、鞍部或多峰结构，显示时应独立采样以避免串格。
+
+00  珠穆朗玛峰 · Mount Everest
+    WGS84 lon, lat 86.925373, 27.989096   sampled high point 8753.0 m
+    W/S/E/N 86.8829727, 27.9516485, 86.9677734, 28.0265307
+    width ~8.34 km   gray 0–255 → 5454–8747 m   z12 x3036…3037, y1715…1716
+
+01  马特洪峰 · Matterhorn
+    WGS84 lon, lat 7.657042, 45.976625   sampled high point 4354.5 m
+    W/S/E/N 7.6272583, 45.9560429, 7.6866531, 45.9973194
+    width ~4.59 km   gray 0–255 → 2314–4354 m   z13 x4269…4271, y2914…2916
+
+02  富士山 · Mount Fuji
+    WGS84 lon, lat 138.727283, 35.360636   sampled high point 3754.0 m
+    W/S/E/N 138.6656570, 35.3103626, 138.7889099, 35.4108784
+    width ~11.19 km   gray 0–255 → 945–3749 m   z12 x3625…3627, y1616…1618
+
+03  勃朗峰 · Mont Blanc
+    WGS84 lon, lat 6.864223, 45.832746   sampled high point 4789.8 m
+    W/S/E/N 6.8146133, 45.7981695, 6.9138336, 45.8673018
+    width ~7.70 km   gray 0–255 → 1543–4790 m   z12 x2125…2126, y1459…1460
+
+04  黄山群峰 · Huangshan massif
+    WGS84 lon, lat 118.163366, 30.134810   sampled high point 1822.0 m
+    W/S/E/N 118.1363297, 30.1114244, 118.1904030, 30.1581895
+    width ~5.21 km   gray 0–255 → 785–1820 m   z13 x6784…6785, y3375…3376
+
+05  乔戈里峰 · K2
+    WGS84 lon, lat 76.513081, 35.881123   sampled high point 8569.0 m
+    W/S/E/N 76.4669037, 35.8439779, 76.5589142, 35.9185279
+    width ~8.30 km   gray 0–255 → 5013–8567 m   z12 x2917…2919, y1609…1610
+
+06  乞力马扎罗山基博峰 · Kilimanjaro, Kibo
+    WGS84 lon, lat 37.351971, -3.075895   sampled high point 5887.0 m
+    W/S/E/N 37.2862244, -3.1415445, 37.4177170, -3.0102414
+    width ~14.62 km   gray 0–255 → 2361–5879 m   z12 x2472…2473, y2082…2083
+
+07  华山南峰 · Huashan, South Peak
+    WGS84 lon, lat 110.077429, 34.480029   sampled high point 1998.0 m
+    W/S/E/N 110.0620651, 34.4675047, 110.0926208, 34.4926924
+    width ~2.80 km   gray 0–255 → 1022–1998 m   z13 x6600…6601, y3258…3259
+
+08  雷尼尔山 · Mount Rainier
+    WGS84 lon, lat -121.760616, 46.852796   sampled high point 4388.1 m
+    W/S/E/N -121.8239594, 46.8094594, -121.6972733, 46.8960969
+    width ~9.64 km   gray 0–255 → 1588–4386 m   z12 x661…663, y1442…1443
+
+09  菲茨罗伊峰 · Fitz Roy
+    WGS84 lon, lat -73.046293, -49.272901   sampled high point 2867.0 m
+    W/S/E/N -73.0801964, -49.2950163, -73.0123901, -49.2507756
+    width ~4.93 km   gray 0–255 → 968–2862 m   z13 x2432…2434, y5387…5389
+
+10  阿空加瓜山 · Aconcagua
+    WGS84 lon, lat -70.011234, -32.653395   sampled high point 6940.0 m
+    W/S/E/N -70.0577545, -32.6922656, -69.9650574, -32.6142191
+    width ~8.69 km   gray 0–255 → 3841–6939 m   z12 x1250…1252, y2440…2442
+
+11  圣海伦斯火山 · Mount St. Helens
+    WGS84 lon, lat -122.195606, 46.191358   sampled high point 2532.3 m
+    W/S/E/N -122.2520828, 46.1522485, -122.1391296, 46.2304405
+    width ~8.70 km   gray 0–255 → 898–2529 m   z12 x656…658, y1453…1454
+
+SHA-256 original atlas.png  bb2776148a20101d88974e0ec3a04e51e0144210e80d64f2ae7e09cbe79e26cc
