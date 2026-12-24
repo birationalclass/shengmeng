@@ -1088,13 +1088,13 @@ html[lang=en] .front .course{letter-spacing:.06em}
  html[data-mode=classroom] #page .board.relationship{margin-top:calc(-4.45 * var(--u))}
  html[data-mode=classroom] #page :is(.dvr-side,.board) .options{margin-bottom:.25em}
  html[data-mode=classroom] #page .board .sub{margin-top:.14em;padding-top:.2em}
- html[data-mode=classroom][lang=en] #page[data-id=unique] .heading h2{font-size:2.55vw}
+
  html[data-mode=classroom] #page[data-id=intersection] .statement.gilt .eq{padding-block:.19em}
  html[data-mode=classroom] #page[data-id=intersection] .statement.gilt .eq .katex{font-size:1.37em}
  html[data-mode=classroom] #page[data-id=triangle] .board .options{padding-right:2.45em}
 }
 
-/* Four consecutive pages form a single proof. */
+/* Consecutive stages of the localization theorem. */
 .localization-step{margin-left:auto;display:flex;align-items:center;gap:.75em;font:500 calc(1.29 * var(--u))/1.3 var(--ui);color:#526780;white-space:nowrap;padding-right:1em}
 .localization-step b{color:#865119;letter-spacing:.035em;border-left:1px solid #bfac8e;padding-left:.75em;font-weight:600;font-variant-numeric:tabular-nums}
 @media(min-width:761px) and (min-aspect-ratio:1001/1000){
@@ -1727,6 +1727,60 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.documentElement.lang = window.VAL_EN ? 'en' : 'zh-Hans';
 })();
 </script>
+<style>
+/* One text scale for each projection setup, calibrated on the Noetherian page. */
+@media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
+ html[data-mode=classroom] #page .columns .stack .statement .eq .katex-display>.katex{font-size:1.125em}
+ html[data-mode=classroom] #page .columns .stack .statement .caption{font-size:1.09em}
+ html[data-mode=classroom] #page .columns .stack .statement p{font-size:1em}
+ html[data-mode=classroom] #page .columns .stack .think{font-size:1em}
+ html[data-mode=classroom] #page .columns .stack .statement .axiom-name{font-size:1em}
+ html[data-mode=classroom] #page .columns .stack .statement .axiom-law .katex{font-size:1.125em}
+ html[data-mode=classroom] #page .columns.tight .stack .statement{padding:.27em .63em .33em}
+ html[data-mode=classroom] #page .columns.tight .stack p{line-height:1.34}
+ html[data-mode=classroom] #page .columns.tight .stack .statement .caption{margin-bottom:.04em;line-height:1.18}
+ html[data-mode=classroom] #page .columns.tight .groove{margin-bottom:.1em}
+ html[data-mode=classroom] #page .columns.tight .stack :is(.eq,p)+:is(.eq,p){margin-top:.08em}
+ html[data-mode=classroom] #page[data-id=definition] .proof .stack>.statement{grid-column:auto}
+ html[data-mode=classroom] #page[data-id=local] .proof .stack{width:100%;--join-gap:.54em}
+ html[data-mode=classroom] #page[data-id=local] .columns.tight .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));--join-gap:.65em}
+ html[data-mode=classroom] #page[data-id=local] .columns.tight .statement[data-reveal="2"]{display:block;text-align:center}
+ html[data-mode=classroom] #page[data-id=local] .columns.tight .statement[data-reveal="2"] .eq{text-align:center}
+ html[data-mode=classroom] #page[data-id=local] .columns.tight .statement[data-reveal="2"] :is(p,.caption){text-align:left}
+ html[data-mode=classroom] #page[data-id=padic] .columns{font-size:calc(var(--lecture) * var(--fit,1))}
+ html[data-mode=classroom] #page:is([data-id=extension],[data-id=seventeen],[data-id=absolute],[data-id=order],[data-id=unique],[data-id=triangle],[data-id=dvr]) .columns{grid-template-columns:minmax(0,1.43fr) minmax(0,1fr)}
+ html[data-mode=classroom] #page[data-id=order] .columns{grid-template-columns:minmax(0,1.57fr) minmax(0,1fr)}
+ html[data-mode=classroom] #page .columns .stack>[data-away]{display:none!important}
+ html[data-mode=classroom] #page .columns.continuation .stack>.statement[data-reveal]{grid-column:1/-1}
+ html[data-mode=classroom] #page .columns.continuation .stack .statement:first-child .proof-link{display:none}
+ html[data-mode=classroom] #page .columns.continuation .stack> [data-away]+.statement .proof-link{display:none}
+ html[data-mode=classroom] #page .columns.continuation .stack>.statement:only-child{grid-column:1/-1}
+}
+
+@media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
+ html[data-mode=classroom] #page[data-id=dvr] .columns.continuation .dvr-side{display:contents}
+ html[data-mode=classroom] #page[data-id=dvr] .columns.continuation .board{grid-area:1/2;height:100%}
+ html[data-mode=classroom] #page[data-id=dvr] .columns.continuation .stack{grid-area:1/1}
+ html[data-mode=classroom] #page:is([data-id=dvr],[data-id=unique],[data-id=absolute]) .columns{grid-template-columns:minmax(0,1.69fr) minmax(0,1fr)}
+ html[data-mode=classroom] #page[data-id=seventeen] .columns{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+ html[data-mode=classroom] #page .columns.continuation .stack>.statement[data-away]{display:none!important}
+ html[data-mode=classroom] #page .columns.continuation .stack>.statement:not([data-away]){max-width:100%}
+}
+
+@media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
+ html[data-mode=classroom] #page .columns.all-proof{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:.6em}
+ html[data-mode=classroom] #page .columns.all-proof .stack{min-height:min-content}
+ html[data-mode=classroom] #page .columns.all-proof .board{position:sticky;top:0;max-height:100%;align-self:start}
+ html[data-mode=classroom] #page[data-id=dvr] .columns.all-proof .dvr-side{gap:.5em}
+ html[data-mode=classroom] #page[data-id=dvr] .columns.all-proof .board{position:relative;min-height:44%;height:44%}
+}
+@media screen and (max-width:760px),screen and (max-aspect-ratio:1/1){
+ html[data-mode=classroom] #page .columns .stack .statement .eq .katex-display>.katex{font-size:1.17em}
+ html[data-mode=classroom] #page .columns .stack .statement p{font-size:1em}
+ html[data-mode=classroom] #page .columns .stack .statement{padding-inline:.58em}
+}
+
+</style>
 </head>
 <body>
 <main id="stage">
@@ -8010,19 +8064,20 @@ for(const s of [...chineseSlides,...(englishSlides||[])]){
  if(!s.frames.length)s.frames=[0];
  s.lecture=steps.timeline(s);
 }
-function card({n,type,title,style,body,prompt}){
+function card(c){return cardFor(c,slides[pos])}
+function cardFor({n,type,title,style,body,prompt},source){
  if(style==='figcaption')return '<figcaption class="statement sub" data-reveal="'+n+'"><dfn class="new-term">'+rich(title)+'</dfn><span>'+rich(body[0])+'</span><span>'+rich(body[1])+'</span></figcaption>';
- const continuation=type==='证明'&&slides[pos].cards.some(c=>c.n<n&&c.type==='证明');
+ const continuation=type==='证明'&&source.cards.some(c=>c.n<n&&c.type==='证明');
  const design=type==='证明'?'glass':style==='blue'?'midnight':style==='gold'?'midnight gilt':'glass';
  const category=continuation?(window.VAL_EN?'Proof (cont.)':'续证'):(window.VAL_EN?types[type]||type:type);
  const cue=['引理','定理','命题','推论'].includes(type);
- const id=slides[pos].id;
+ const id=source.id;
  const paragraphs=body.map((t,i)=>{
   const html=steps.row(id,{n},i,tex,rich)||
-   (Array.isArray(t)?axiomList(t):t.includes('$')?'<p>'+rich(t,cue)+'</p>':'<div class="eq">'+tex(t,true)+'</div>');
+   (Array.isArray(t)?axiomList(t):(t.includes('$')||/^(?:在这个数域中|相乘时赋值相加|Evaluate all terms|Values add in a product)/.test(t))?'<p>'+rich(t,cue)+'</p>':'<div class="eq">'+tex(t,true)+'</div>');
   return steps.decorate(id,{n},i,html);
  }).join('');
- const joint=slides[pos].id==='local'&&n>0?'<span class="proof-link" aria-hidden="true"></span>':'';
+ const joint=source.id==='local'&&n>0?'<span class="proof-link" aria-hidden="true"></span>':'';
  return '<section class="statement '+design+'" data-reveal="'+n+'">'+joint+'<div class="caption"><span class="typ">'+category+'</span><span class="subject">'+rich(title)+'</span></div><div class="groove"><i></i></div>'+paragraphs+'</section>'+
   (prompt?'<aside class="think" data-reveal="'+n+'"><strong>'+rich(prompt[0])+'</strong><span>'+rich(prompt[1])+'</span></aside>':'');
 }
@@ -8049,7 +8104,7 @@ function template(s){
   (window.VAL_EN?'Optional proof':'拓展证明 · 不要求掌握')+'<b>'+s.id.slice(6)+' / 6</b></span>':phase?'<span class="localization-step">'+(window.VAL_EN?'Localization proof':'局部化定理的证明')+'<b>'+phase+' / '+localizationSteps.length+'</b></span>':'';
  const proof=supplement||proofPages.has(s.id);
  const figure=proof?'':'<figure class="board"'+(s.id==='rules'?' data-reveal="1"':'')+' aria-label="'+escapeHTML(text.board(s.title))+'"></figure>';
- const stack=cards=>'<article class="stack">'+cards.map(card).join('')+'</article>';
+ const stack=cards=>'<article class="stack">'+cards.map(c=>cardFor(c,s)).join('')+'</article>';
  const split=s.id==='dvr'?2:0;
  const body=split?stack(s.cards.slice(0,split))+'<div class="dvr-side">'+figure+stack(s.cards.slice(split))+'</div>':stack(s.cards.filter(c=>c.style!=='figcaption'))+figure;
  return '<section class="scene"><div class="heading"><h2>'+rich(s.title)+'</h2>'+optional+shortcut+equivalenceLink(s.id)+proofCue+'<div class="ticks">'+ticks+
@@ -8134,7 +8189,7 @@ function switchLanguage(){
 // In the projector layout use the space under a diagram for a proof card.
 // Reparent only that card. The interactive drawing and its controls stay live.
 function balanceProof(grid,stack){
- const slot=({triangle:2,unique:1,multiplier:2,rules:3})[page.dataset.id];
+ const slot=({triangle:2,multiplier:2,rules:3,intersection:2,extension:2,seventeen:2})[page.dataset.id];
  if(!slot)return;
  const target=grid.querySelector('.statement[data-reveal="'+slot+'"]');
  const fig=grid.querySelector('figure');
@@ -8151,21 +8206,218 @@ function balanceProof(grid,stack){
   stack.insertBefore(target,next||null);side.replaceWith(fig);
  }
 }
+// Measure the full Noetherian page (including its last proof) once for
+// each screen, language and font load. It never replaces the visible board.
+let projectionMetric;
+function referenceScale(){
+ const key=[page.clientWidth,page.clientHeight,innerWidth,innerHeight,window.VAL_EN,document.fonts.status].join('/');
+ if(projectionMetric?.key===key)return projectionMetric.scale;
+ const sample=document.createElement('div');
+ const previous=page.dataset.id;
+ const model=slides.find(s=>s.id==='noetherian');
+ sample.setAttribute('inert','');sample.setAttribute('aria-hidden','true');
+ sample.style.cssText='position:absolute;inset:0;visibility:hidden;pointer-events:none;overflow:hidden';
+ sample.innerHTML=template(model);
+ const grid=sample.querySelector('.columns'),stack=grid.querySelector('.stack');
+ let scale=1;
+ try{
+  page.dataset.id=model.id;
+  page.append(sample);
+  const formulas=[...stack.querySelectorAll('.eq .katex-display>.katex')];
+  const fits=f=>{
+   grid.style.setProperty('--fit',f);
+   grid.style.setProperty('--air',Math.max(0,(f-.67)/.33));
+   for(const el of formulas){
+    el.style.removeProperty('font-size');
+    const available=el.closest('.eq').clientWidth,width=el.getBoundingClientRect().width;
+    if(width>available)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*available/width*.995)+'px';
+   }
+   return stack.offsetHeight<=grid.clientHeight-1
+  };
+  if(!fits(1)){
+   let lo=48,hi=100;
+   while(hi-lo>1){const m=(lo+hi)>>1;if(fits(m/100))lo=m;else hi=m}
+   scale=lo/100
+  }
+ }finally{sample.remove();page.dataset.id=previous}
+ projectionMetric={key,scale};
+ return scale
+}
+function projectorPage(grid){
+ if(!grid?.lectureGroups)return;
+ if(grid.classList.contains('all-proof')){
+  grid.classList.remove('all-proof');grid.classList.add('continuation');grid.scrollTop=0
+ }
+ const current=steps.at(slides[pos],beat).through;
+ const index=grid.lectureGroups.findIndex(group=>group.includes(current));
+ const chosen=grid.lectureGroups[Math.max(0,index)];
+ for(const el of grid.querySelectorAll('.stack>[data-reveal]')){
+  const away=!chosen.includes(+el.dataset.reveal);
+  el.toggleAttribute('data-away',away);
+  el.setAttribute('aria-hidden',String(away||el.classList.contains('future')))
+ }
+}
+function projectorFit(grid,measure){
+ const f=referenceScale(),id=page.dataset.id;
+ if(measure(f,1))return;
+ if(measure(f,0))return;
+ grid.classList.add('tight');
+ if(measure(f,0))return;
+ grid.classList.remove('tight');
+ // At a logical break, keep the figure live and display the next complete
+ // proof block at the same scale. Existing keyboard beats are unchanged.
+ const groups={
+  definition:[[0,1],[2,3]],ideal:[[0,1],[2,3]],
+  dvr:[[0],[1],[2,3]],absolute:[[0],[1]],unique:[[0,1],[2]],
+  triangle:[[0],[1,2]],extension:[[0],[1,2]],seventeen:[[0],[1,2]],
+  intersection:[[0],[1,2]],order:[[0,1],[2]]
+ }[id]||[[0,1],[0,2]];
+ grid.classList.add('continuation');
+ const markers=Array.from(grid.querySelectorAll('.stack>[data-reveal]'));
+ grid.lectureGroups=groups;
+ function tryPanels(air){
+  let fits=true;
+  for(const group of groups){
+   for(const el of markers)el.toggleAttribute('data-away',!group.includes(+el.dataset.reveal));
+   if(!measure(f,air))fits=false;
+  }
+  return fits
+ }
+ if(!tryPanels(1)&&!tryPanels(0)){
+  grid.classList.add('tight');tryPanels(0)
+ }
+ projectorPage(grid);
+}
+
+// Use a mathematical line break before falling back to optical fitting
+// for a single unbreakable expression on a narrow screen.
+const mathLayouts=new WeakMap();
+function splitTeX(t,phone){
+ const gather=rows=>'\\begin{gathered}'+rows.join('\\\\')+'\\end{gathered}';
+ if(phone&&t.startsWith('\\xRightarrow') && t.includes('n-1-i')){
+  const [arrow,body]=t.split('\\quad ');
+  if(body&&body.includes(',\\ \\text{'))return gather([arrow,...body.split(',\\ \\text{').map((p,i)=>i?'\\text{'+p:p+',')])
+ }
+ if(t.startsWith('\\begin{aligned}v(a)')){
+  const rows=t.slice('\\begin{aligned}'.length,-'\\end{aligned}'.length).split('\\\\');
+  return gather(rows.flatMap(line=>line.split('&').map(side=>side.trim().replace(/^\\ /,''))))
+ }
+ if(t.startsWith('\\begin{aligned}v_K(q)')){
+  return gather(t.slice('\\begin{aligned}'.length,-'\\end{aligned}'.length).split(/(?:\\\\)?&/))
+ }
+ if(t.startsWith('P_L\\cap'))return gather(t.split(/(?==)/));
+ if(phone&&t.includes('for every height-one prime'))return gather([t.split('\\quad')[0],'(\\text{for every }\\mathfrak p\\text{ of height one}).'])
+ const cuts=[
+  ['\\xRightarrow','\\ \\text{'],
+  ['u^{j-1})=1-','=1-'],
+  ['v(\\alpha+\\beta)=\\min','=\\tfrac13'],
+  ['\\det(zI-C)=0,','\\quad P(T)'],
+  ['(x)\\ge 0\\quad(\\text','\\quad('],
+  ['\\text{欧几里得整环}','\\Rightarrow\\text{唯一分解整环}'],
+  ['\\mathbb Z,\\ p\\nmid mn','\\quad('],
+  ['a_t)_A\\implies','\\implies'],
+  ['ab\\in I\\implies','\\implies a\\in I'],
+  ['b\\notin\\pi^{n+1}R','\\implies u\\notin'],
+  ['\\underbrace{(u+\\pi','\\implies'],
+  ['\\longmapsto b+','\\qquad b+'],
+  ['\\frac4{17}\\right\\}','=\\textcolor'],
+  ['\\in R^\\times.','\\quad u'],
+  ['v(\\pi^r','\\qquad v(0)'],
+  ['\\quad v_P(0)','\\quad v_P(0)'],
+  ['v_K(x)=','\\quad v_K(0)'],
+  ['\\quad v(0)','\\quad v(0)'],
+  ['\\quad \\gamma','\\quad \\gamma'],
+  ['\\subsetneq\\cdots','\\subsetneq(a_1,'],
+  ['\\div\\,\\pi','\\xRightarrow'],
+  ['|x_i-y_i|','\\le\\max'],
+  ['d(A,B)\\le','\\le\\max'],
+  ['\\iota^{-1}(P)','=\\textcolor'],
+  ['\\overline{\\mathbb Q}=','\\exists'],
+  ['\\lfloor','\\Longrightarrow'],
+  ['\\quad\\text{or}','\\quad\\text{or}'],
+  ['\\subseteq Q(A)','\\subseteq Q(A)'],
+  ['A_{\\mathfrak p}=R','=\\{x'],
+  ['\\mathbb Q,\\quad','\\quad']
+ ];
+ for(const [needle,split] of cuts){
+  const i=t.lastIndexOf(split);
+  if(t.includes(needle)&&i>2 && !t.includes('\\begin{')){
+   return '\\begin{gathered}'+t.slice(0,i)+'\\\\'+t.slice(i).replace(/^\\q?quad\s*|^\\ /,'')+'\\end{gathered}'
+  }
+ }
+}
+function roomForMath(el,box){
+ let layout=mathLayouts.get(el);
+ if(!layout){
+  const content=el.querySelector('annotation')?.textContent;
+  layout={wide:el.innerHTML,source:content,usingNarrow:false};mathLayouts.set(el,layout)
+ }
+ if(layout.usingNarrow){el.innerHTML=layout.wide;layout.usingNarrow=false}
+ const w=box.clientWidth;
+ if(w<1)return;
+ if(el.getBoundingClientRect().width>w && steps.active() && layout.source){
+  const phone=innerWidth<=430;
+  if(layout.narrow===undefined||layout.phone!==phone){
+   layout.phone=phone;
+   const variant=splitTeX(layout.source,phone)||compactTeX(layout.source);
+   layout.narrow='';
+   if(variant){
+    const node=document.createElement('div');
+    node.innerHTML=tex(variant,true);
+    layout.narrow=node.querySelector('.katex')?.innerHTML||''
+   }
+  }
+  if(layout.narrow){
+   el.innerHTML=layout.narrow;layout.usingNarrow=true
+  }
+ }
+ const width=el.getBoundingClientRect().width;
+ if(width>w)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*w/width*.995)+'px'
+}
+
+function compactTeX(t){
+ if(t.includes('\\begin{')||t.includes('\\left')||t.includes('\\right'))return;
+ // Split only at a top-level separator, never inside a radical or an argument.
+ const breaks=[];
+ let depth=0;
+ for(let i=0;i<t.length;i++){
+  if(t[i]==='{'&&t[i-1]!=='\\')depth++;
+  if(t[i]==='}'&&t[i-1]!=='\\')depth--;
+  if(depth!==0)continue;
+  if(/^(?:\\qquad|\\quad|\\implies|\\Longrightarrow|\\iff|\\Rightarrow)(?![a-zA-Z])/.test(t.slice(i))&&i>4&&i<t.length-7)breaks.push(i);
+ }
+ if(!breaks.length)return;
+ const cut=breaks.sort((a,b)=>Math.abs(t.length/2-a)-Math.abs(t.length/2-b))[0];
+ return '\\begin{gathered}'+t.slice(0,cut)+'\\\\'+t.slice(cut).replace(/^\\q?quad\s*/,'')+'\\end{gathered}'
+}
+function viewEntireProof(){
+ const grid=page.querySelector('.columns');
+ if(!grid?.lectureGroups)return;
+ grid.classList.remove('continuation');grid.classList.add('all-proof');
+ grid.querySelectorAll('[data-away]').forEach(e=>{e.removeAttribute('data-away');e.setAttribute('aria-hidden','false')});
+ for(const el of grid.querySelectorAll('.eq .katex-display>.katex')){
+  el.style.removeProperty('font-size');roomForMath(el,el.closest('.eq'));
+ }
+ grid.scrollTop=0
+}
+
+
 function fit(){
  const grid=$('.columns'),stack=$('.stack');if(!grid)return;
+ grid.lectureGroups=null;grid.classList.remove('tight','continuation','all-proof');grid.scrollTop=0;
+ for(const el of grid.querySelectorAll('[data-away]')){el.removeAttribute('data-away');el.setAttribute('aria-hidden',String(el.classList.contains('future')))}
  balanceProof(grid,stack);
  const eqs=$$('.eq .katex-display>.katex');
  const lines=$$('.nk-line');
  const large=document.documentElement.dataset.mode==='classroom';
  function measure(font,air){
   grid.style.setProperty('--fit',font);grid.style.setProperty('--air',air);
-  for(const t of eqs)t.style.removeProperty('font-size');
+  for(const t of eqs)if(t.offsetWidth)t.style.removeProperty('font-size');
   for(const t of eqs){
-   const box=t.closest('.eq');if(!box.clientWidth)continue;
-   const natural=t.getBoundingClientRect().width;
-   if(natural>box.clientWidth)t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*box.clientWidth/natural*.995)+'px';
+   roomForMath(t,t.closest('.eq'));
   }
   for(const el of lines){
+   if(!el.offsetWidth)continue;
    el.style.removeProperty('font-size');
    // Reserve the expanded width even after the R factors have been absorbed.
    const extra=Array.from(el.querySelectorAll('.nk-r')).reduce((dx,t)=>dx+t.firstElementChild.offsetWidth-t.offsetWidth,0);
@@ -8173,10 +8425,11 @@ function fit(){
    if(width>box&&box>0)el.style.fontSize=(box/width*.988)+'em';
   }
   const fits=stack.offsetHeight<=grid.clientHeight-1&&
-   (!$('.dvr-side')||$('.dvr-side .stack').offsetHeight<=grid.clientHeight*.61);
+   (!$('.dvr-side')||$('.dvr-side .stack').offsetHeight<=grid.clientHeight*(page.dataset.id==='dvr'&&grid.classList.contains('continuation')?1:.61));
   if(fits&&pos===treePage+1)ValFolio.size();
   return fits;
  }
+ if(large&&!mobile.matches){projectorFit(grid,measure);return}
  if(measure(1,1)||mobile.matches)return;
  // Find the largest size that fits without dozens of layout passes.
  const room=large ? .67 : .86;
@@ -8198,6 +8451,7 @@ function reveal(){
   el.classList.toggle('future',future); el.setAttribute('aria-hidden',String(future));
  }
  steps.present(page,b);
+ projectorPage(page.querySelector('.columns'));
  for(const dot of $$('.ticks button')){
   const k=+dot.dataset.k;
   dot.setAttribute('aria-pressed',String(k===step));
@@ -8304,11 +8558,11 @@ document.addEventListener('pointerup',e=>{
  if(e.target.matches('input[type=range]'))e.target.blur();
 });
 window.go=go;window.syncFit=fit;window.addEventListener('hashchange',loadLocation);
-window.addEventListener('resize',fit);document.fonts.addEventListener('loadingdone',fit);
+window.addEventListener('resize',fit);document.fonts.addEventListener('loadingdone',()=>{projectionMetric=null;fit()});
 function openMenu(){dismiss();toc.showModal();toc.querySelector('[aria-current]')?.focus()}
 $('#list').onclick=openMenu;$('#close').onclick=()=>toc.close();
 $('#prefs').onclick=()=>{settings.hidden=!settings.hidden;$('#prefs').setAttribute('aria-expanded',String(!settings.hidden))};
-$('#overview').onclick=()=>{if(page.dataset.id==='tail')board?.finish?.();go(pos,99)};
+$('#overview').onclick=()=>{if(page.dataset.id==='tail')board?.finish?.();go(pos,99);viewEntireProof()};
 function fullscreen(){
  if(document.fullscreenElement)document.exitFullscreen();
  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
