@@ -1616,17 +1616,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 
 .summit-web,.summit-web canvas{position:absolute;inset:0;pointer-events:none}
-.summit-web{z-index:2;overflow:hidden;isolation:isolate;--web-type:14px}
+.summit-web{z-index:2;overflow:hidden;isolation:isolate}
 .summit-tour .summit-web .web-label{
- position:absolute;left:0;top:0;margin:0;padding:0;border:none;background:none;
- color:var(--thread);text-shadow:0 1px 2px #010617,0 0 4px #03112b,0 0 7px #001027;
- font:500 var(--web-type)/1.55 Georgia,'PingFang SC','Microsoft YaHei','SimHei',sans-serif;
- -webkit-text-stroke:2.7px #031126dd;paint-order:stroke fill;white-space:nowrap;pointer-events:auto;
- box-shadow:none;border-radius:0;text-align:center;cursor:pointer;touch-action:manipulation
+ position:absolute;left:0;top:0;margin:0;padding:0;border:none;overflow:hidden;
+ background:none;box-shadow:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+ color:transparent;text-shadow:none;pointer-events:auto;transition:none;transform-origin:center
 }
-.summit-tour .summit-web .web-label:hover,.summit-tour .summit-web .web-label:focus-visible{
- color:#fff7d7;text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px
-}
+.summit-tour .summit-web .web-label:focus-visible{outline:1px solid #ffe5ad;outline-offset:1px}
 .atlas.touring.globe .atlas-end button.summit-relations[aria-pressed=true]{color:#ffdf97;background:#75572955}
 .atlas.touring.globe .atlas-end button.summit-relations:hover{background:#fff3}
 .summit-web[hidden],.summit-web .web-label[hidden],.summit-relations[hidden]{display:none!important}
@@ -6098,6 +6094,95 @@ window.TailNorms={nodes,edges};
   const v=p.map((x,i)=>source[i]-x),d=Math.hypot(...v);
   return v.map(x=>x/d)
  }
+ // Build the stellar streams once in the planet's own frame (km).
+ // The two transverse coordinates follow the ring surface and its normal.
+ // Stars keep their positions through every turn, zoom and redraw.
+ function stardustData(model,quality=1){
+  const {min,max,sqrt,sin,cos,hypot,round}=Math;
+  const ids=new Map(model.points.map(({n},i)=>[n.id,i]));
+  const colors=model.colors.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255));
+  const rows=model.wires.map(({l,path})=>{
+   const arc=new Float32Array(path.length);
+   for(let i=1;i<path.length;i++){
+    const p=path[i-1],q=path[i];
+    arc[i]=arc[i-1]+hypot(q.X-p.X,q.Y-p.Y,q.Z-p.Z)
+   }
+   const length=arc[arc.length-1];
+   const weight=l.group?1:1.15;
+   return {l,path,arc,length,counts:[max(3,round(length/49)),max(12,round(length*.35*quality*weight)),max(2,round(length/126))]}
+  });
+  const count=rows.reduce((n,v)=>n+v.counts[0]+v.counts[1]+v.counts[2],model.points.length*2);
+  const stride=12,vertices=new Float32Array(count*stride),starts=[];
+  let k=0,seed=1;
+  function random(){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   return seed/4294967296
+  }
+  const bell=()=>1.73*(random()+random()+random()+random()-2);
+  function emit(x,y,z,r,g,b,radius,energy,kind,source,target){
+   vertices[k++]=x;vertices[k++]=y;vertices[k++]=z;
+   vertices[k++]=r;vertices[k++]=g;vertices[k++]=b;
+   vertices[k++]=radius;vertices[k++]=energy;vertices[k++]=kind;
+   vertices[k++]=source;vertices[k++]=target;vertices[k++]=random()
+  }
+  // A broad luminous mist, dense grains and a sparse population of
+  // hot stars. The same folds and knots run through all three layers.
+  for(let kind=0;kind<3;kind++){
+   starts.push(k/stride);
+   for(const {l,path,arc,length,counts} of rows){
+    const a=ids.get(l.a),b=ids.get(l.b),N=counts[kind],color=colors[l.group];
+    const phase=(a*3.13+b*7.79)%6.2832,wide=l.group?1:1.23;
+    seed=(a*47873+b*1637+kind*42921+4665)>>>0;
+    let j=1;
+    for(let i=0;i<N;i++){
+     const t=(i+random())/N,s=length*t;
+     while(j<path.length-1&&arc[j]<s)j++;
+     const p=path[j-1],q=path[j],u=(s-arc[j-1])/max(.0001,arc[j]-arc[j-1]);
+     const tx=q.X-p.X,ty=q.Y-p.Y,tz=q.Z-p.Z;
+     const nx=p.nx+(q.nx-p.nx)*u,ny=p.ny+(q.ny-p.ny)*u,nz=p.nz+(q.nz-p.nz)*u;
+     const vx=ny*tz-nz*ty,vy=nz*tx-nx*tz,vz=nx*ty-ny*tx;
+     const taper=.27+.73*min(1,min(t,1-t)*length/380);
+     const fold=sin(.0048*s+phase)+.52*sin(.0121*s-2*phase);
+     const knot=.5+.23*sin(.0083*s-3*phase)+.18*cos(.023*s+phase)+.09*sin(.047*s);
+     const spread=wide*taper*(.98+.27*cos(.0054*s-phase)+.19*sin(.012*s+phase));
+     const tail=random(),branch=tail>.64&&tail<.85;
+     const lane=branch?1:0;
+     const offset=spread*(fold*24+lane*97*sin(.0039*s+phase)+
+                      bell()*(tail>.85?149:branch?22:kind===0?54:37));
+     const along=offset/max(.001,hypot(vx,vy,vz));
+     const lift=taper*(27+15*fold+lane*28+bell()*(tail>.85?46:19));
+     const x=p.X+tx*u+along*vx+lift*nx;
+     const y=p.Y+ty*u+along*vy+lift*ny;
+     const z=p.Z+tz*u+along*vz+lift*nz;
+     const white=kind===0?0:.06+.42*random()**3;
+     const red=color[0]+(1-color[0])*white;
+     const green=color[1]+(1-color[1])*white;
+     const blue=color[2]+(1-color[2])*white;
+     let radius,power;
+     if(kind===0){
+      radius=(112+157*random())*(.53+.47*spread);
+      power=(.06+.17*knot)*(.66+.34*random())
+     }else if(kind===1){
+      radius=9+15*random()**1.6;
+      power=(.16+.78*random()**2)*(.57+.86*knot)
+     }else{
+      radius=31+39*random()**2;
+      power=.53+.46*random()
+     }
+     emit(x,y,z,red,green,blue,radius,power*(.65+.35*taper),kind,a,b)
+    }
+   }
+  }
+  for(let kind=3;kind<=4;kind++){
+   starts.push(k/stride);
+   for(const {n,p} of model.points){
+    const id=ids.get(n.id),halo=kind===3;
+    emit(p.X,p.Y,p.Z,...colors[n.group],(halo?405:117)*(n.group?1:1.25),halo?.8:1,kind,id,id)
+   }
+  }
+  starts.push(k/stride);
+  return {vertices,ids,stride,starts}
+ }
  function mountainLens(canvas,space,nodes){
  const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:true,powerPreference:'high-performance'});
  if(!gl)return null;
@@ -7811,6 +7896,9 @@ window.TailNorms={nodes,edges};
    float foreground=max(1.-smoothstep(120.+eye.y*1.85,460.+eye.y*3.,endRay),nearbyCloud);
    clouds+=adaptation*foreground*.224*(1.-exp(-clouds*12.))*exp(-clouds*4.);
   }
+  // The survey texture alone cannot represent the analytic sea
+  // silhouette or the opposite inner wall. Share the final hit depth.
+  gl_FragDepth=hasSurface?clamp(1.-clipNear()/max(.001,endRay*dot(V,forward)),0.,1.):1.;
   frag=vec4(clouds,1.);
   #endif
  }`;
@@ -8373,6 +8461,109 @@ bake(14,1024,1024,2);
   const rho=D+(r+h)*cos(v);
   return [rho*cos(u),rho*sin(u),(r+h)*sin(v)]
  }
+ // One static catalogue, viewed with the same camera and depth buffer as
+ // the ocean, rock and far inner wall. No screen-space connecting paths.
+ function buildStreams(graph){
+  const quality=matchMedia('(pointer:coarse)').matches?.6:1;
+  const {vertices,stride,ids,starts}=stardustData(graph,quality);
+  const stream=program(common+`
+   layout(location=0) in vec3 centre;
+   layout(location=1) in vec3 tint;
+   layout(location=2) in vec3 profile;
+   layout(location=3) in vec3 link;
+   uniform float hotNode,webScale;
+   out vec3 color;
+   out float energy;
+   flat out float kind;
+   void main(){
+    vec3 t=local(centre-origin)-eye;
+    float depth=dot(t,forward);
+    gl_Position=vec4(dot(t,right)*lens*viewport.y/viewport.x,dot(t,up)*lens,depth-2.*clipNear(),depth);
+    float selected=1.-step(.4,min(abs(hotNode-link.x),abs(hotNode-link.y)));
+    kind=profile.z;
+    // The glowing photosphere extends in front of its summit, even on a sloping limb.
+    if(kind>=3.)gl_Position.z=depth*(1.-2.*clipNear()/max(clipNear(),depth-min(.06*depth,96.)));
+    float px=profile.x*lens*viewport.y*.5/max(1.,depth);
+    float radius=px;
+    energy=profile.y;
+    if(kind==1.){
+     // Give subpixel grains an antialiased footprint with bounded flux.
+     radius=min(3.4,sqrt(1.41+px*px));
+     energy*=min(1.12,(.10+px*px)*1.45/radius/radius)*${(1/quality).toFixed(3)};
+    }else if(kind==2.){
+     radius=clamp(px,1.86,7.);
+     energy*=clamp(px*.72,.35,1.);
+    }else if(kind==4.){
+     radius=clamp(1.17*px*sqrt(webScale),4.5,18.);
+    }else{
+     radius=clamp(px,2.,kind==3.?49.:36.);
+    }
+    gl_PointSize=2.*radius*(1.+selected*.16);
+    color=mix(tint,vec3(1.,.81,.49),.48*selected);
+    energy*=(1.+selected*.46)*(.94+.12*link.z);
+   }`,`#version 300 es
+   precision highp float;
+   in vec3 color;
+   in float energy;
+   flat in float kind;
+   out vec4 frag;
+   void main(){
+    vec2 uv=gl_PointCoord*2.-1.;
+    float q=dot(uv,uv);
+    if(q>=1.)discard;
+    float halo=(1.-q)*exp(-5.*q);
+    if(kind==0.){
+     // A translucent body gives the dust some contrast against white clouds.
+     frag=vec4(vec3(.016,.022,.074)+color*.225,min(.64,halo*energy*2.28));
+     return;
+    }
+    float intensity;
+    vec3 light=color;
+    if(kind==1.){
+     intensity=max(0.,exp(-3.*q)-.049787)*1.0524;
+    }else if(kind==2.){
+     float core=exp(-22.*q);
+     intensity=.46*halo+1.14*core;
+     light=mix(color,vec3(1.),.55*core);
+    }else if(kind==3.){
+     intensity=halo;
+    }else{
+     // Each junction is a star, with a white core and fine diffraction rays.
+     vec2 wing=exp(-abs(uv)*21.);
+     float core=exp(-10.*q);
+     intensity=.55*halo+1.45*core+(.94*wing.x+.72*wing.y)*(1.-sqrt(q));
+     light=mix(color,vec3(1.,.995,.96),.98*core);
+    }
+    frag=vec4(light*intensity*energy,1.);
+   }`);
+  const vao=gl.createVertexArray(),vbo=gl.createBuffer();
+  buffers.push(vbo);gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+  for(let i=0;i<4;i++){
+   gl.enableVertexAttribArray(i);
+   gl.vertexAttribPointer(i,3,gl.FLOAT,false,stride*4,i*12)
+  }
+  gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+  return {
+   draw(values,model){
+    values.hotNode=ids.get(model.selected)??-2;
+    values.webScale=model.scale;
+    bind(stream,values);gl.bindVertexArray(vao);
+    gl.depthFunc(gl.LESS);gl.depthMask(false);gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.POINTS,0,starts[1]);
+    // Screen compositing is order independent. Each particle still
+    // tests the actual world depth, including the far side of the ring.
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
+    gl.drawArrays(gl.POINTS,starts[1],starts[5]-starts[1]);
+    gl.bindVertexArray(null);gl.depthMask(true);
+    gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST)
+   },
+   destroy(){gl.deleteVertexArray(vao)}
+  }
+ }
+ let streams=null;
  let lastReliefKey=null,lastReliefTime=-Infinity,lastReliefLight=null;
  function paint(pose,time,width,height){
   const {cloud,passage,out}=pose;
@@ -8455,7 +8646,12 @@ bake(14,1024,1024,2);
   }else previousAir=null;
   bind(sky,values);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(pose.graph){gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.ALWAYS)}
   gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3);
+  if(pose.graph){
+   streams??=buildStreams(pose.graph);
+   streams.draw(values,pose.graph)
+  }
   // Choose a visible ridge on each side, then keep the same 3-D anchors
   // throughout the orbit. The leaders are projected with the terrain lens.
   const markers=[];
@@ -8499,6 +8695,7 @@ bake(14,1024,1024,2);
   return markers;
  }
  return {paint,destroy(){
+  streams?.destroy();
   sunMaps.destroy();gl.deleteFramebuffer(etchFbo);gl.deleteFramebuffer(weatherBuffer);gl.deleteFramebuffer(buffer);
   for(const b of buffers)gl.deleteBuffer(b);
   for(const p of programs)gl.deleteProgram(p);
@@ -8921,18 +9118,24 @@ window.RingAtlas=(host,origin,animate)=>{
   movingLabels=true;
   if(silent.matches||q.slice(1).every(v=>v===0))settleLabels(1,true)
  }
- function settleLabels(delta,snap=false){
-  const dt=Math.min(.045,Math.max(0,delta)),omega=23,fall=Math.exp(-omega*dt);
-  movingLabels=false;
-  for(const n of all){
-   const a=n.track;if(!a||n.waiting)continue;
+ function advanceInscription(a,dt,snap){
+  const omega=23,fall=Math.exp(-omega*dt);
+  let moving=false;
    for(const axis of ['x','y']){
     const t=a['t'+axis],d=a['d'+axis]-t,v=a['v'+axis],h=v+omega*d;
     const close=snap||Math.abs(d)<.04&&Math.abs(v)<.35;
     a['d'+axis]=close?t:t+(d+h*dt)*fall;
     a['v'+axis]=close?0:(v-omega*h*dt)*fall;
-    if(!close)movingLabels=true
+    if(!close)moving=true
    }
+  return moving
+ }
+ function settleLabels(delta,snap=false){
+  const dt=Math.min(.045,Math.max(0,delta));
+  movingLabels=false;
+  for(const n of all){
+   const a=n.track;if(!a||n.waiting)continue;
+    if(advanceInscription(a,dt,snap))movingLabels=true;
    mark(n,a.dx,a.dy,'middle')
   }
  }
@@ -9206,9 +9409,8 @@ window.RingAtlas=(host,origin,animate)=>{
    enabled=!enabled;sync();wake();dirtyTour=true;
    try{localStorage.setItem(storage,enabled?'on':'off')}catch{}
   };
-  // Warm metal for the central implications, cool glass on the branches.
-  const colors=['#ffda88','#ffac83','#8ecbff','#83edcf','#cea8ff','#8bebfb'];
-  const inks=['#ffe6ae','#ffd4bd','#c3e2ff','#bcf8e7','#e3d4ff','#c3f5ff'];
+  // Warm cores and cooler outlying streams share the original families.
+  const colors=['#ffbf60','#ff895f','#70aaff','#5ce6cd','#ba88ff','#60ccff'];
   const {R,r}=flightSpace;
   function sample(p,height){
    const x=p[0]*flightScale,y=p[1]*flightScale,z=p[2]*flightScale;
@@ -9219,16 +9421,16 @@ window.RingAtlas=(host,origin,animate)=>{
   const points=all.map(n=>{
    const label=document.createElement('button');
    label.className='web-label';label.type='button';label.textContent=n.label;
-   label.style.setProperty('--thread',inks[n.group]);
+   label.hidden=true;
    label.setAttribute('aria-haspopup','dialog');label.dataset.ring=n.id;
    label.setAttribute('aria-label',(en?'Definition · ':'定义 · ')+n.entry.title);
    label.onpointerenter=e=>{if(e.pointerType==='mouse'){selected=n.id;dirtyTour=true}};
    label.onpointerleave=label.onblur=()=>{if(selected===n.id){selected=null;dirtyTour=true}};
    label.onclick=()=>{selected=null;dialog.open('node',n.id,n.entry,en,n.color)};
    layer.append(label);
-   return {n,label,p:sample(n.world,n.altitude),slot:-1,width:0}
+   return {n,label,p:sample(n.world,n.altitude),alpha:0,active:false,track:null}
   });
-  // On a narrow display some names must yield to arrows. A tap on
+  // On a narrow display some names are omitted. A tap on
   // the visible junction still opens its definition. Ignore drags.
   let tap=null;
   tour.addEventListener('pointerdown',e=>{
@@ -9252,14 +9454,32 @@ window.RingAtlas=(host,origin,animate)=>{
    if(near)near.label.click()
   });
 
+  // Smooth in space, then lift each stream from one summit to the next.
   const wires=links.map(l=>{
-   const a=nodes[l.a],b=nodes[l.b];
-   const path=l.world.map((p,i)=>{
-    const k=i/(l.world.length-1);
-    return sample(p,lerp(a.altitude,b.altitude,k)+4*Math.sin(k*Math.PI))
+   const a=nodes[l.a],b=nodes[l.b],end=l.world.length-1;
+   let curve=l.world;
+   for(let pass=0;pass<3;pass++)curve=curve.map((p,i)=>{
+    if(!i||i===end)return p;
+    const prev=curve[i-1],next=curve[i+1];
+    return [(prev[0]+2*p[0]+next[0])/4,(prev[1]+2*p[1]+next[1])/4,(prev[2]+2*p[2]+next[2])/4]
    });
-   return {l,path,arrow:Math.round((arrowLocations[l.key]??.55)*(path.length-1))}
+   const path=curve.map((p,i)=>{
+    const k=i/end,rho=Math.hypot(p[0],p[1]),f=space.r/Math.hypot(rho-space.R,p[2]);
+    const q=(space.R+(rho-space.R)*f)/rho;
+    return sample([q*p[0],q*p[1],f*p[2]],lerp(a.altitude,b.altitude,k)+(13+7*(l.index%5))*Math.sin(k*Math.PI))
+   });
+   return {l,path}
   });
+  const model={wires,points,colors,scale:1,selected:null};
+  function prepare(show,w,h){
+   if(control.hidden===show)control.hidden=!show;
+   const on=show&&enabled;
+   if(layer.hidden===on)layer.hidden=!on;
+   if(!on){selected=null;lastTime=0;return null}
+   model.selected=selected;
+   model.scale=Math.max(.72,Math.min(2.65,840/Math.min(w,h)));
+   return model
+  }
   // Intersect the sight line from a known point of the tube to the
   // observer. Dividing out the root at t=0 leaves a cubic. The only
   // possible second obstruction is its interior local minimum.
@@ -9273,139 +9493,164 @@ window.RingAtlas=(host,origin,animate)=>{
    const t=(Math.sqrt(disc)-B)/(3*A);
    return t>0&&t<1&&((A*t+B)*t+C)*t+8*R*r*p.rho*mu<0
   }
-  // A coarse screen-space integral image measures how much of the
-  // painted network a label would cover, without reading back the GPU.
-  let density=new Int32Array(0);
-  function draw(show,cam,w,h){
-   if(control.hidden===show)control.hidden=!show;
-   const on=show&&enabled;
-   if(layer.hidden===on)layer.hidden=!on;
-   if(!on){selected=null;return}
-   const k=Math.min(w,h),font=Math.min(20,Math.max(12.5,k*.0215));
-   const dpr=Math.min(2,Math.max(1,devicePixelRatio),Math.sqrt(3800000/(w*h)));
+  // Rasterize each inscription only once, with the same fonts and
+  // round stroke as the atlas. Logical buttons are transparent hit areas.
+  const book=getComputedStyle(host).getPropertyValue('--book').trim()||'Georgia,serif';
+  let lastTime=0,stillSince=0,lastView=[];
+  function scriptTile(it){
+   const core=!it.n.group,em=en?(core?25:23):(core?28.5:26.5);
+   const font=en?'700 '+em+'px Georgia,'+book:'400 '+em+'px "Atlas Summit",Georgia,'+book;
+   const tile=document.createElement('canvas'),c=tile.getContext('2d');
+   c.font=font;
+   const width=Math.ceil(c.measureText(it.n.label).width),h=48;
+   tile.width=(width+18)*3;tile.height=h*3;
+   c.scale(3,3);c.font=font;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+   const wash=c.createLinearGradient(0,10,0,38);
+   wash.addColorStop(0,core?'#fff4ce':'#fffcf3');
+   wash.addColorStop(.6,core?'#ffe6ae':'#f3f0e7');
+   wash.addColorStop(1,core?'#e7c48b':'#c1d5ec');
+   c.strokeStyle='rgba(4,15,34,.88)';c.lineWidth=5.9;
+   c.strokeText(it.n.label,width/2+9,h/2);
+   c.fillStyle=wash;c.fillText(it.n.label,width/2+9,h/2);
+   it.width=width;it.tile=tile;
+   it.label.style.width=(width+6)+'px';it.label.style.height='34px'
+  }
+  function draw(graph,cam,w,h){
+   if(!graph)return;
+   const now=performance.now(),k=Math.min(w,h);
+   const dpr=Math.min(2.5,Math.max(1.25,devicePixelRatio),Math.sqrt(4600000/(w*h)));
    const width=Math.round(w*dpr),height=Math.round(h*dpr);
-   if(lastW!==w||lastH!==h||paper.width!==width||paper.height!==height){
+   const resized=lastW!==w||lastH!==h||paper.width!==width||paper.height!==height;
+   const snap=!lastTime||resized||silent.matches;
+   const dt=Math.min(.06,Math.max(0,(now-lastTime)*.001));
+   // Once the camera is at rest and the springs have settled, keep
+   // the same raster even while the weather and the hover light move.
+   const view=[...cam.position,...cam.forward,...cam.up,cam.lens];
+   if(snap||!points[0].tile||view.some((v,i)=>v!==lastView[i]))stillSince=now;
+   lastView=view;lastTime=now;
+   if(now-stillSince>850)return;
+   if(resized){
     paper.width=width;paper.height=height;lastW=w;lastH=h;
-    layer.style.setProperty('--web-type',font+'px');
-    for(const item of points)item.label.hidden=false;
-    for(const item of points){item.width=item.label.offsetWidth;item.slot=-1}
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
    }
    g.setTransform(width/w,0,0,height/h,0,0);g.clearRect(0,0,w,h);
-   g.lineCap='round';g.lineJoin='round';
    const {position:[ox,oy,oz],forward:F,right:A,up:B}=cam,focal=h*cam.lens*.5;
-   function project(p){
-    const x=ox-p.x,y=oy-p.y,z=oz-p.z,mu=p.nx*x+p.ny*y+p.nz*z;
-    p.visible=false;
-    if(behind(p,x,y,z,mu))return false;
+   const range=Math.hypot(ox,oy,oz),diameter=2*focal*(R+r)/Math.max(1,range);
+   const base=Math.min(1.09,Math.max(.58,k/995));
+   const top=h<470?40:Math.max(52,h*.074),bottom=h-top;
+   // Track each summit in 3D. A name is a camera-facing billboard:
+   // its anchor follows the exact perspective projection every frame.
+   const visible=[],entries=[];
+   for(const item of points){
+    if(!item.tile)scriptTile(item);
+    const p=item.p,x=ox-p.x,y=oy-p.y,z=oz-p.z;
     const X=p.X-ox,Y=p.Y-oy,Z=p.Z-oz,depth=X*F[0]+Y*F[1]+Z*F[2];
-    if(depth<=0)return false;
-    p.sx=w*.5+focal*(X*A[0]+Y*A[1]+Z*A[2])/depth;
-    p.sy=h*.5-focal*(X*B[0]+Y*B[1]+Z*B[2])/depth;
-    p.visible=true;p.cosine=mu/Math.sqrt(x*x+y*y+z*z);
-    return true
-   }
-   const scale=Math.min(1.55,Math.max(.80,k/760)),size=Math.max(.95,1.22*scale);
-   const cell=Math.max(5,font*.44),cols=Math.ceil(w/cell)+2,rows=Math.ceil(h/cell)+2;
-   if(density.length<cols*rows)density=new Int32Array(cols*rows);
-   density.fill(0,0,cols*rows);
-   const paths=Array.from({length:7},()=>new Path2D()),tips=[];
-   for(const {l,path,arrow} of wires){
-    const group=selected===l.a||selected===l.b?6:l.group;
-    const line=paths[group];
-    let pen=false;
-    for(const p of path){
-     if(!project(p)){pen=false;continue}
-     if(p.sx>0&&p.sx<w&&p.sy>0&&p.sy<h)
-      density[(1+Math.floor(p.sy/cell))*cols+1+Math.floor(p.sx/cell)]=1;
-     if(pen)line.lineTo(p.sx,p.sy);else line.moveTo(p.sx,p.sy);
-     pen=true
+    const mu=p.nx*x+p.ny*y+p.nz*z;
+    p.visible=depth>0&&!behind(p,x,y,z,mu);
+    p.cosine=mu/Math.hypot(x,y,z);
+    if(depth>0){
+     p.sx=w*.5+focal*(X*A[0]+Y*A[1]+Z*A[2])/depth;
+     p.sy=h*.5-focal*(X*B[0]+Y*B[1]+Z*B[2])/depth
     }
-    const p=path[arrow],a=path[arrow-2],b=path[arrow+2];
-    if(p.visible&&a.visible&&b.visible&&p.cosine>.075){
-     const dx=b.sx-a.sx,dy=b.sy-a.sy;
-     if(Math.hypot(dx,dy)>1.3*scale)tips.push([p.sx,p.sy,Math.atan2(dy,dx),group])
-    }
+    const margin=Math.min(p.sx,w-p.sx,p.sy,h-p.sy);
+    if(p.visible&&margin>0)visible.push(p);
+    // Separate entrance and exit thresholds at the limb. Never re-rank
+    // on hover, pointer motion, or tiny changes in the projection.
+    const eligible=p.visible&&margin>(item.active?0:8)&&p.cosine>(item.active?.018:.095);
+    item.candidate=eligible;item.depth=depth;
+    if(!eligible)item.active=false
    }
-   for(let i=0;i<paths.length;i++){
-    const active=i===6,col=active?'#fff0b3':colors[i],line=paths[i];
-    g.globalAlpha=selected&&!active?.26:1;
-    g.strokeStyle='#020d20b8';g.lineWidth=size*(active?5.1:3.1);g.stroke(line);
-    g.strokeStyle=col+'33';g.lineWidth=size*(active?7:4.5);g.stroke(line);
-    g.strokeStyle=col;g.lineWidth=size*(active?2:i===0?1.22:1);g.stroke(line)
-   }
-   for(const [x,y,a,i] of tips){
-    g.save();g.translate(x,y);g.rotate(a);g.scale(scale,scale);
-    g.globalAlpha=selected&&i!==6?.32:1;
-    g.beginPath();g.moveTo(-3.5,-3.3);g.lineTo(2.8,0);g.lineTo(-3.5,3.3);
-    g.strokeStyle='#09152d';g.lineWidth=3.4;g.stroke();
-    g.strokeStyle=i===6?'#fff':inks[i];g.lineWidth=1.7;g.stroke();g.restore()
-   }
-   g.globalAlpha=1;
-   const visible=[];
+   const budget=Math.max(9,Math.min(points.length,Math.round((diameter/(base*22))**1.58*.118)));
+   let active=0;
+   for(const it of points)if(it.active)active++;
    for(const it of points){
-    const p=it.p;
-    if(!project(p)||p.sx<0||p.sy<0||p.sx>w||p.sy>h){
-     it.label.hidden=true;it.slot=-1;continue
-    }
-    visible.push(it);
-    const r0=scale*(it.n.id===selected?5.6:it.n.group?3.2:4.1);
-    const col=colors[it.n.group];
-    g.beginPath();g.arc(p.sx,p.sy,r0+1.25,0,2*Math.PI);
-    g.fillStyle='#081428';g.fill();g.strokeStyle=col;g.lineWidth=1.1;g.stroke();
-    g.beginPath();g.arc(p.sx,p.sy,r0*.76,0,2*Math.PI);g.fillStyle=col;g.fill();
-    g.beginPath();g.arc(p.sx-r0*.17,p.sy-r0*.21,r0*.39,0,2*Math.PI);g.fillStyle='#fff';g.fill()
+    if(it.candidate&&!it.active&&(!it.n.group||active<budget)){it.active=true;active++}
    }
-   // Keep labels horizontal. Prefer the last valid placement as the
-   // globe turns, and reserve the navigation strips even when dimmed.
-   for(let y=1;y<rows;y++){
-    let total=0;
-    for(let i=y*cols+1;i<(y+1)*cols;i++){
-     total+=density[i];density[i]=total+density[i-cols]
+   // Preserve existing assignments while rotating. Only a real zoom
+   // out needs to evict a peripheral name to meet the density budget.
+   if(active>budget+1){
+    for(let i=points.length-1;i>=0&&active>budget;i--){
+     const it=points[i];if(it.active&&it.n.group){it.active=false;active--}
     }
    }
-   function overlaps(x,y,w,h){
-    const l=Math.floor((x-w)/cell),r=Math.ceil((x+w)/cell);
-    const a=Math.floor((y-h)/cell)*cols,b=Math.ceil((y+h)/cell)*cols;
-    return density[b+r]-density[b+l]-density[a+r]+density[a+l]
-   }
-   const diameter=2*focal*(R+r)/Math.max(1,Math.hypot(ox,oy,oz));
-   const budget=Math.min(40,Math.max(9,Math.round((diameter/font)**1.45*.129)));
-   const boxes=[],pad=font*.6,top=h<470?40:Math.max(50,h*.068),bottom=h-top;
-   const options=[[1,0],[-1,0],[0,-1],[0,1],[1,-1],[-1,-1],[1,1],[-1,1]];
-   const priority=it=>(it.n.id===selected?12:0)+(it.n.group?0:4)+(it.slot<0?0:1.2)+it.p.cosine;
-   visible.sort((a,b)=>priority(b)-priority(a));
-   for(const it of visible){
-    const {n,p,label}=it,x=p.sx,y=p.sy,bw=it.width/2+3,bh=font*.79;
-    if(p.cosine<.053||boxes.length>=budget){label.hidden=true;it.slot=-1;continue}
-    let chosen=-1,cx,cy,best=Infinity;
-    const sign=it.slot>=0?it.sign:(x<w*.5?-1:1);it.sign=sign;
-    for(let j=-1;j<24;j++){
-     const slot=j<0?it.slot:j;if(slot<0)continue;
-     const [dx,dy]=options[slot%8],extra=Math.floor(slot/8)*font*1.32;
-     const tx=x+dx*sign*(bw+pad+extra),ty=y+dy*(bh+pad+extra);
-     if(tx-bw<6||tx+bw>w-6||ty-bh<top||ty+bh>bottom)continue;
-     if(boxes.some(b=>Math.abs(tx-b.x)<b.w+bw+3&&Math.abs(ty-b.y)<b.h+bh+1))continue;
-     if(visible.some(a=>Math.abs(tx-a.p.sx)<bw+scale*5&&Math.abs(ty-a.p.sy)<bh+scale*5))continue;
-     const busy=overlaps(tx,ty,bw,bh);
-     const cost=busy+extra/font*1.35+(slot%8)*.17-(slot===it.slot?6:0);
-     if(cost<best){chosen=slot;cx=tx;cy=ty;best=cost}
-     if(cost<=0)break
+   const ease=snap?1:1-Math.exp(-dt/.118);
+   const attract=snap?1:1-Math.exp(-dt*2.1);
+   for(const it of points){
+    const {p,label}=it,x=p.sx,y=p.sy;
+    const target=it.active?smooth((p.cosine-.018)/.115):0;
+    it.alpha+=ease*(target-it.alpha);
+    if(it.alpha<.008&&!target||it.depth<=0){
+     label.hidden=true;it.track=null;it.alpha=0;continue
     }
-    it.slot=chosen;label.hidden=chosen<0;
-    if(chosen<0)continue;
-    boxes.push({x:cx,y:cy,w:bw,h:bh});
-    const ex=Math.max(cx-bw,Math.min(cx+bw,x)),ey=Math.max(cy-bh,Math.min(cy+bh,y));
-    const len=Math.hypot(ex-x,ey-y);
-    if(len>8*scale){
-     const t=6*scale/len;
-     g.beginPath();g.moveTo(x+(ex-x)*t,y+(ey-y)*t);g.lineTo(ex,ey);
-     g.strokeStyle='#07112eab';g.lineWidth=2.5;g.stroke();
-     g.strokeStyle=inks[n.group];g.lineWidth=.8;g.stroke()
-    }
-    label.style.transform='translate('+cx.toFixed(2)+'px,'+cy.toFixed(2)+'px) translate(-50%,-50%)';
+    const size=base*Math.min(1.37,Math.max(.76,Math.sqrt(range/it.depth)));
+    const hw=(it.width/2+3)*size,hh=17*size;
+    const room=Math.max(0,Math.min(x,w-x)-hw-6);
+    const reach=Math.min(room/(hw+15*size),1-Math.exp(-Math.abs(x-w/2)/Math.max(50,k*.16)));
+    const dx=(Math.sign(x-w/2)||1)*(hw+15*size)*reach;
+    const dy=Math.tanh((y-h/2)/18)*(1-reach)*(w<h?46:33)*size;
+    const fresh=!it.track||snap;
+    const a=it.track??={vx:0,vy:0,dx,dy,tx:dx,ty:dy};
+    const tx=fresh?dx:lerp(a.tx,dx,attract);
+    const ty=fresh?dy:lerp(a.ty,dy,attract);
+    entries.push({it,a,x,y,X:x+tx,Y:y+ty,w:hw,h:hh,size,fresh})
    }
+   // As in the flat atlas, solve only the destination offsets. Springs
+   // operate relative to the current 3-D anchor, never on its position.
+   const pad=Math.max(6,10*base);
+   // First avoid junctions. Then give the names the last word at
+   // congested edges, where the free direction is usually vertical.
+   for(let sweep=0;sweep<96;sweep++){
+    let error=0;
+    for(let i=0;i<entries.length;i++){
+     const a=entries[i];
+     if(sweep<13)for(const p of visible){
+      const dx=a.X-p.sx,dy=a.Y-p.sy;
+      const ox=a.w+pad-Math.abs(dx),oy=a.h+pad-Math.abs(dy);
+      if(ox<=0||oy<=0)continue;
+      const shift=Math.sign(dx||1)*ox;
+      if(ox<oy&&a.X+shift>=6+a.w&&a.X+shift<=w-6-a.w)a.X+=shift;
+      else a.Y+=Math.sign(dy||1)*oy*.93
+     }
+     a.X=Math.min(w-a.w-6,Math.max(6+a.w,a.X));
+     a.Y=Math.min(bottom-a.h,Math.max(top+a.h,a.Y));
+     for(let j=i+1;j<entries.length;j++){
+      const b=entries[j],dx=a.X-b.X,dy=a.Y-b.Y;
+      const ox=a.w+b.w+pad-Math.abs(dx),oy=a.h+b.h+pad*.72-Math.abs(dy);
+      if(ox<=0||oy<=0)continue;
+      error=Math.max(error,Math.min(ox,oy));
+      const sx=Math.sign(dx||1),sy=Math.sign(dy||1);
+      const ax=(sx>0?w-a.X:a.X)-a.w-6,bx=(sx>0?b.X:w-b.X)-b.w-6;
+      const ay=(sy>0?bottom-a.Y:a.Y-top)-a.h,by=(sy>0?b.Y-top:bottom-b.Y)-b.h;
+      if((ox<oy||ay+by<oy)&&ax+bx>=ox){
+       const d=Math.max(ox-bx,Math.min(ox*.5,ax));
+       a.X+=sx*d;b.X-=sx*(ox-d)
+      }else{
+       const d=Math.max(oy-by,Math.min(oy*.5,ay));
+       a.Y+=sy*d;b.Y-=sy*(oy-d)
+      }
+     }
+    }
+    if(sweep>=12&&error<.08)break
+   }
+   for(const {it,a,x,y,X,Y,size,fresh} of entries){
+    a.tx=X-x;a.ty=Y-y;
+    advanceInscription(a,dt,fresh);
+    const cx=x+a.dx,cy=y+a.dy,alpha=it.alpha;
+    const {label}=it;
+    label.hidden=false;label.style.opacity=String(alpha);
+    label.style.pointerEvents=alpha>.5?'auto':'none';label.tabIndex=alpha>.5?0:-1;
+    label.style.transform='translate('+cx+'px,'+cy+'px) translate(-50%,-50%) scale('+size+')';
+    it.cx=cx;it.cy=cy;it.size=size
+   }
+   for(const {it} of entries){
+    const {tile,cx,cy,size,alpha}=it;
+    g.globalAlpha=alpha;
+    const tw=tile.width*size/3,th=tile.height*size/3;
+    g.drawImage(tile,cx-tw*.5,cy-th*.5,tw,th)
+   }
+   g.globalAlpha=1
   }
-  return {draw,refresh(){lastW=0;dirtyTour=true}}
+  return {prepare,draw,refresh(){for(const it of points)it.tile=null;dirtyTour=true}}
  }
  const relations=orbitalRelations();
  document.fonts.ready.then(relations.refresh);
@@ -9999,6 +10244,59 @@ window.RingAtlas=(host,origin,animate)=>{
      if(mid&&screen[d+2]>0)raster(d,c,b);else clip(d,c,b)
     }
    }
+   // Transparent stellar dust is composited over the completed sky. The
+   // terrain's reciprocal depth clips every fragment, including halo edges.
+   let dustCache;
+   function rasterThreads(model,cam,focal){
+    if(!dustCache){
+     const data=stardustData(model,.35),profiles=new Float32Array(5*1024);
+     for(let i=0;i<1024;i++){
+      const q=i/1023,halo=Math.exp(-5*q),tail=1-q;
+      profiles[i]=halo*tail;
+      profiles[1024+i]=(Math.exp(-3*q)-.04978707)*1.0524;
+      profiles[2048+i]=.33*halo*tail+.91*Math.exp(-22*q);
+      profiles[3072+i]=halo*tail;
+      profiles[4096+i]=.48*halo*tail+1.35*Math.exp(-10*q)
+     }
+     dustCache={...data,profiles}
+    }
+    const {vertices:v,ids,stride,profiles}=dustCache;
+    const hot=ids.get(model.selected)??-1,{forward:F,right:A,up:B,position:O}=cam;
+    const halfX=(W-1)*.5,halfY=(H-1)*.5;
+    for(let i=0;i<v.length;i+=stride){
+     const x=v[i]-O[0],y=v[i+1]-O[1],z=v[i+2]-O[2];
+     const d=x*F[0]+y*F[1]+z*F[2];if(d<=near)continue;
+     const inv=1/d,scale=focal*inv;
+     const cx=halfX+scale*(x*A[0]+y*A[1]+z*A[2]);
+     const cy=halfY-scale*(x*B[0]+y*B[1]+z*B[2]);
+     const kind=v[i+8],selected=hot===v[i+9]||hot===v[i+10];
+     const size=v[i+6]*scale*(selected?1.15:1);
+     // A smooth subpixel footprint keeps small grains stable in motion.
+     const radius=kind===1?min(4,sqrt(1.66+size*size)):
+      kind===2?min(8,max(2.1,size)):kind===4?min(15,max(3.2,size)):
+      min(38,max(1.6,size));
+     const left=max(0,Math.ceil(cx-radius)),right=min(W-1,Math.floor(cx+radius));
+     if(left>right)continue;
+     const top=max(0,Math.ceil(cy-radius)),bottom=min(H-1,Math.floor(cy+radius));
+     if(top>bottom)continue;
+     const energy=v[i+7]*(selected?1.38:1)*(kind===1?min(1,.18+size):1);
+     const core=kind===4?.67:kind===2?.25:0;
+     const red=energy*mix(v[i+3],1,core),green=energy*mix(v[i+4],1,core),blue=energy*mix(v[i+5],1,core);
+     const norm=1023/(radius*radius),base=kind*1024;
+     for(let j=top;j<=bottom;j++){
+      const dy=(j-cy)*(j-cy);
+      for(let l=left,k=j*W+l;l<=right;l++,k++){
+       if(depth[k]>=inv)continue;
+       const dx=l-cx,q=(dx*dx+dy)*norm;
+       if(q>=1023)continue;
+       const light=profiles[base+(q|0)],p=k*4;
+       pixel[p]+=(255-pixel[p])*red*light;
+       pixel[p+1]+=(255-pixel[p+1])*green*light;
+       pixel[p+2]+=(255-pixel[p+2])*blue*light
+      }
+     }
+    }
+   }
    // Project a fixed catalogue into the current lens, then test each
    // point against the depth raster. No star ever moves with the camera.
    let randomSeed=17371,edgeMask;
@@ -10105,6 +10403,7 @@ window.RingAtlas=(host,origin,animate)=>{
      draw(grid(n,count,count),cam,focal,time*.001)
     }
     background(cam,focal);
+    if(p.graph)rasterThreads(p.graph,cam,focal);
     ctx.putImageData(frame,0,0);
     return [-1,1].map(side=>{
      const n=p.node,B=Number.isFinite(p.yaw)?p.yaw:n.u;
@@ -10173,9 +10472,10 @@ window.RingAtlas=(host,origin,animate)=>{
   title.style.visibility=pose.alpha<.06?'hidden':'visible';
   pose.holdDetail=!!closeAtRest();
   pose.quality=pose.holdDetail||(paused&&!pointer&&!parkedView) ? 1 : tourQuality;
+  pose.graph=relations.prepare(inSpace&&displayCamera.clearance>155,w,h);
   const pins=lens.paint(pose,airTime,w,h);
   if(parkedView)pose.alpha*=1-smooth(Math.max((Math.abs(zoomLog)-.12)/.27,(Math.hypot(...panShift)-.7)/1.8,(Math.abs(dragPitch)-.08)/.22));
-  relations.draw(inSpace&&displayCamera.clearance>155,displayCamera,w,h);
+  relations.draw(pose.graph,displayCamera,w,h);
   showExamples(pins,w,h,pose)
   dirtyTour=false
  }
@@ -10355,7 +10655,7 @@ window.RingAtlas=(host,origin,animate)=>{
  bindCamera(flightCanvas);
 
  function clear(){
-  relations.draw(false);
+  relations.prepare(false);
   clearTimeout(idle);listenTour(false);host.classList.remove('calm');
   cancelAnimationFrame(animation);animation=0;
   host.classList.remove('touring','panorama','globe');orbitJump.hidden=false;nightJump.hidden=true;caption.hidden=false;tour.hidden=true;svg.inert=false;
