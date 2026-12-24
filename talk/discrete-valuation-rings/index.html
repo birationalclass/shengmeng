@@ -1511,6 +1511,93 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  .atlas.touring .summit-name:not(:lang(en)){font-size:min(6vh,calc(56vh / var(--length)))}
 }
 
+/* Two typeset examples label the visible spurs, with mobile labels below. */
+.summit-annotations,.summit-pin,.summit-pin>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.summit-annotations{z-index:2}
+.summit-pin>svg{overflow:hidden}
+.summit-pin>svg>path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.summit-pin .pin-outline{stroke:#172a4248;stroke-width:2.7}
+.summit-pin .pin-link{stroke:#ffebbc;stroke-width:1.35}
+.summit-pin>svg>circle{filter:drop-shadow(0 1px 2px #34240a72)}
+.peak-example{
+ position:absolute;display:flex;align-items:center;gap:.61em;white-space:nowrap;
+ font:500 clamp(17px,min(2.04vw,3.33vh),39px)/1.14 Georgia,serif;
+ color:#10273e;background:linear-gradient(108deg,#fffdf6f0,#fffdf6cd);
+ border:1px solid #ffffff96;border-radius:.42em;
+ box-shadow:0 .18em .74em #0d223321,inset 0 1px 0 #fff6;
+ padding:.39em .72em;backdrop-filter:blur(8px)}
+.peak-example small{font:600 .57em/1.2 var(--ui);color:#835217}
+.peak-example .katex{font-size:1.11em}
+.summit-caption{position:absolute;z-index:3;inset:auto 50% max(1.9vh,env(safe-area-inset-bottom)) auto;transform:translateX(50%);display:flex;gap:.65em;align-items:center;justify-content:center;color:white;font:500 clamp(15px,min(1.35vw,2.3vh),27px)/1.3 var(--ui);text-shadow:0 1px 4px #072440b5;white-space:nowrap}
+.summit-caption-text{display:flex;align-items:center;gap:.72em;letter-spacing:.08em}
+.summit-caption i{font:normal .86em Georgia;letter-spacing:.09em;color:#fff1c7;padding-right:.68em;border-right:1px solid #fff9}
+.atlas.touring .summit-caption button{display:grid;place-items:center;color:white;width:clamp(37px,2.65em,58px);height:clamp(37px,2.65em,58px);border:0;padding:0;border-radius:50%;background:#112d4628;transition:opacity .38s ease,background .26s;pointer-events:auto}
+.atlas.touring .summit-caption button:hover{background:#112d4680}
+.atlas.touring .summit-caption svg{width:1.35em;height:1.35em;filter:drop-shadow(0 1px 2px #07244099)}
+.atlas.calm .summit-caption{color:#14304a;text-shadow:0 0 .35em #eff6ff,0 0 .2em #fff}
+.atlas.calm .summit-caption i{color:#664924;border-color:#10273e66}
+.atlas.calm .summit-caption button:not(:focus-visible){opacity:0;pointer-events:none}
+.atlas.touring .summit-list{z-index:3}
+.atlas.touring .summit-name:lang(en){max-width:35vw;font-size:clamp(18px,min(3.1vw,4.7vh),56px)}
+.atlas.touring .summit-name:not(:lang(en)){font-size:min(4.25vw,calc(61vh / var(--length)),6.45vh)}
+@media screen and (max-width:950px),screen and (max-height:510px),screen and (max-aspect-ratio:107/100){
+ .summit-caption{bottom:max(calc(2.7em + 2.8vh),calc(env(safe-area-inset-bottom) + 42px));font-size:clamp(13px,1.65vw,19px);gap:.3em}
+ .atlas.touring .summit-tour:after{height:max(140px,18vh)}
+ .peak-example{font-size:clamp(15px,min(2.16vw,3.5vh),25px);padding:.34em .52em}
+}
+@media screen and (max-aspect-ratio:107/100),screen and (max-width:600px){
+ .peak-example{gap:.32em;flex-direction:column;font-size:clamp(15px,4.35vw,26px);padding:.37em .6em}
+ .summit-caption{bottom:max(6.9vh,calc(env(safe-area-inset-bottom) + 42px))}
+ .atlas.touring .summit-name:not(:lang(en)){font-size:min(8.3vw,calc(40vh / var(--length)),5vh)}
+ .atlas.touring .summit-name:lang(en){max-width:66vw;font-size:clamp(18px,4.7vw,28px)}
+}
+@media screen and (max-height:510px) and (orientation:landscape){
+ .summit-caption{bottom:max(.5vh,env(safe-area-inset-bottom));font-size:13px}
+ .atlas.touring .summit-tour:after{height:20vh}
+ .atlas.touring .summit-name:not(:lang(en)){font-size:min(5.6vh,calc(53vh / var(--length)))}
+ .peak-example{font-size:clamp(12px,1.98vw,18px);gap:.36em;padding:.29em .44em}
+}
+
+@media screen and (max-height:665px) and (orientation:portrait){
+ .peak-example{gap:.14em;padding:.3em .52em}
+ .summit-caption{bottom:max(7.35vh,calc(env(safe-area-inset-bottom) + 42px))}
+}
+@media screen and (max-width:560px) and (orientation:landscape){
+ .peak-example{gap:.14em;flex-direction:row;font-size:12px}
+ .summit-caption{font-size:11px}
+}
+
+/* The empty middle of the toolbar lets clicks reach the peak selector. */
+.atlas.touring .atlas-end,.atlas.touring .atlas-end>div{pointer-events:none}
+.atlas.touring:not(.calm) .atlas-end :is(a,button){pointer-events:auto}
+.atlas.touring .atlas-end>div:has(.atlas-toggle){width:max-content;flex:0 0 auto}
+@media screen and (max-width:760px) and (orientation:landscape){
+ .atlas.touring .atlas-end>div{gap:1px}
+ .atlas.touring .atlas-end button{height:34px;width:34px}
+}
+@media screen and (max-width:340px) and (orientation:portrait){
+ .atlas.touring .summit-caption{bottom:max(55px,calc(env(safe-area-inset-bottom) + 51px))}
+}
+
+.atlas.touring .summit-tour.software canvas{mask-image:none}
+@media screen and (max-width:385px) and (orientation:portrait){
+ .atlas.touring .summit-name:not(:lang(en)){font-size:min(8vw,calc(32vh / var(--length)),5vh)}
+ .atlas.touring .summit-name:lang(en){max-width:82vw}
+}
+@media screen and (max-aspect-ratio:4/5){
+ .atlas.touring .summit-name:not(:lang(en)){font-size:min(8.25vw,calc(34vh / var(--length)),5vh)}
+}
+@media (max-width:550px) and (max-height:460px) and (orientation:landscape){
+ .atlas.touring .summit-caption{gap:.15em}
+ .atlas.touring .summit-caption-text{font-size:11px}
+}
+
+@media screen and (max-width:420px) and (orientation:portrait){
+ .atlas.touring .summit-name:not(:lang(en)){
+  font-size:min(8vw,calc((69vh - var(--titles-y,26vh)) / (1.23 * var(--length))),4.85vh)
+ }
+}
+
 
 @media screen and (min-width:761px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:1.46/1){
  .atlas-choices{font-size:.86em;gap:.7em}
@@ -4845,6 +4932,11 @@ window.RingRelief=(()=>{
    n.altitude*=.5;n.span*=.5;
    n.dem=order.indexOf(n.id);
    const [bearing,coast,ice,trees,rock,rough]=facies[n.dem];
+   const [reliefRatio,emphasis,tilt]=profile[n.dem];
+   // The summit keeps its half-scale height. Preserve the aspect of the source
+   // instead of inflating a narrow spire to the width of a shield volcano.
+   n.span=Math.min(n.span,n.altitude/(2*reliefRatio*emphasis));
+   n.slopeView=tilt*Math.PI/180;
    n.coast=coast;n.snow=ice;n.trees=trees;n.rock=[rock>>16,rock>>8&255,rock&255];n.rough=rough;
    n.phase=(views[n.id]?.[0]??1.57)+bearing*Math.PI/180-Math.PI;
    n.c=cos(n.phase);n.s=sin(n.phase);
@@ -5027,48 +5119,91 @@ window.RingRelief=(()=>{
   }
 ];
  const order=["atomic","field","rankone","ic","val","cdvr","ed","local","noeth","prufer","accp","complete","banach","gor","ffd","bfd","mori","pre","ultra","norm","ufd","hfd","pid","semiNormal","coherent","krull","cic","dvr","reg","ucat","cat","nlocal","schreier","semilocal","affine","gcd","cm","hensel","ded","bez"];
- const views={field:[1.58,51],banach:[2.12,54],dvr:[-1.1,55],cdvr:[1.74,71],rankone:[1.69,62],reg:[1.58,58],complete:[1.75,69],affine:[1.57,49],gor:[2.17,54],cm:[1.75,68],ucat:[1.45,56],hensel:[1.42,63],nlocal:[1.62,51],cat:[-.68,50],semilocal:[1.55,75],mori:[1.57,81],coherent:[1.49,77],noeth:[-.32,58],ic:[1.57,59],atomic:[1.57,64],semiNormal:[1.41,72],accp:[1.48,73],krull:[.17,58],prufer:[.68,57],schreier:[.25,59],ded:[.02,57],ultra:[1.79,52],ed:[1.37,50],norm:[1.83,56],pid:[2.20,59],ufd:[4.72,84],bfd:[4.47,64],pre:[4.72,63]};
+ const views={field:[1.58,51],banach:[2.12,54],dvr:[-1.1,55],cdvr:[1.74,71],rankone:[1.69,62],reg:[1.58,58],complete:[1.75,69],affine:[1.57,49],gor:[2.17,54],cm:[1.75,68],ucat:[1.45,56],hensel:[1.42,63],nlocal:[1.62,51],cat:[-.68,50],semilocal:[1.55,75],mori:[1.57,81],coherent:[1.49,77],noeth:[-.32,58],ic:[1.57,59],atomic:[1.57,64],semiNormal:[1.41,72],accp:[1.48,73],krull:[.17,58],prufer:[.68,57],schreier:[.25,59],ded:[.02,57],ultra:[1.79,52],ed:[1.37,50],norm:[1.83,56],pid:[2.20,59],ufd:[4.72,84],bfd:[4.47,64],pre:[4.72,63],val:[1.65,55],cic:[1.37,62],local:[1.64,46],gcd:[.3,60],bez:[.16,56],ffd:[4.2,60],hfd:[4.9,56]};
  const facies=[
-  [240,0.28,0.3,0.09,0x544e4e,0.98], // 0 atomic
-  [43,0.23,0.31,0.2,0x4e525b,1.15], // 1 field
-  [0,0.16,0.57,0.34,0x45516a,0.53], // 2 rankone
-  [344,0.35,0.24,0.12,0x656a70,0.75], // 3 ic
-  [199,0.36,1.6,0.89,0xb9a583,1.42], // 4 val
-  [166,0.11,0.18,0.01,0x525665,0.95], // 5 cdvr
-  [4,0.32,0.82,0.39,0x6b6b72,0.67], // 6 ed
-  [130,0.37,1.6,0.77,0xb6aa95,1.61], // 7 local
-  [174,0.25,0.35,0.18,0x5c5362,0.82], // 8 noeth
+  [228,0.28,0.3,0.09,0x544e4e,0.98], // 0 atomic
+  [42,0.23,0.31,0.2,0x4e525b,1.15], // 1 field
+  [48,0.16,0.57,0.34,0x45516a,0.53], // 2 rankone
+  [183,0.35,0.24,0.12,0x656a70,0.75], // 3 ic
+  [3,0.36,1.6,0.89,0xb9a583,1.42], // 4 val
+  [163,0.11,0.18,0.01,0x525665,0.95], // 5 cdvr
+  [26,0.32,0.82,0.39,0x6b6b72,0.67], // 6 ed
+  [139,0.37,1.6,0.77,0xb6aa95,1.61], // 7 local
+  [46,0.25,0.35,0.18,0x5c5362,0.82], // 8 noeth
   [92,0.25,0.27,0.07,0x837870,1.71], // 9 prufer
-  [174,0.27,0.42,0.1,0x716067,1.18], // 10 accp
-  [0,0.16,0.65,0.2,0x77797b,0.65], // 11 complete
-  [0,0.27,0.87,0.4,0x635e5a,1.55], // 12 banach
-  [93,0.21,1.4,0.57,0x786054,1.36], // 13 gor
-  [210,0.22,0.6,0.15,0x545760,0.65], // 14 ffd
-  [46,0.2,0.72,0.16,0x705963,0.76], // 15 bfd
+  [165,0.27,0.42,0.1,0x716067,1.18], // 10 accp
+  [6,0.16,0.65,0.2,0x77797b,0.65], // 11 complete
+  [36,0.27,0.87,0.4,0x635e5a,1.55], // 12 banach
+  [88,0.21,1.4,0.57,0x786054,1.36], // 13 gor
+  [205,0.22,0.6,0.15,0x545760,0.65], // 14 ffd
+  [38,0.2,0.72,0.16,0x705963,0.76], // 15 bfd
   [180,0.24,0.12,0.04,0x485360,0.56], // 16 mori
-  [129,0.38,0.63,0.15,0x716460,0.93], // 17 pre
-  [199,0.19,1.65,0.04,0xae663e,1.03], // 18 ultra
-  [240,0.19,0.66,0.27,0x676578,0.82], // 19 norm
-  [228,0.066,1.58,0.71,0x464851,0.78], // 20 ufd
-  [137,0.18,0.62,0.32,0x454f65,0.69], // 21 hfd
-  [348,0.103,0.954,0.53,0x70544c,0.91], // 22 pid
-  [182,0.21,0.46,0.24,0x5d626b,0.94], // 23 semiNormal
-  [226,0.18,0.5,0.28,0x776775,0.76], // 24 coherent
-  [308,0.155,0.45,0.15,0x905746,0.74], // 25 krull
-  [200,0.18,0.61,0.12,0x695955,0.87], // 26 cic
-  [0,0.3,0.46,0.04,0x544b49,1.17], // 27 dvr
-  [201,0.34,1.6,0.37,0x7b7b77,1.6], // 28 reg
-  [150,0.31,1.66,0.92,0xaaa487,1.05], // 29 ucat
-  [85,0.4,1.6,0.9,0x958f81,1.36], // 30 cat
-  [280,0.48,1.62,0.74,0x81796c,1.35], // 31 nlocal
-  [98,0.24,0.61,0.12,0x987f6d,1.6], // 32 schreier
-  [83,0.31,0.59,0.46,0x81766c,1.04], // 33 semilocal
-  [217,0.47,1.6,0.16,0xb1a598,1.34], // 34 affine
-  [355,0.3,0.5,0.28,0x89898a,1.22], // 35 gcd
-  [15,0.26,0.32,0.27,0x716b69,1.06], // 36 cm
-  [260,0.35,1.6,0.34,0xc5b7a6,1.23], // 37 hensel
-  [0,0.047,1.6,0,0xc4512e,1.32], // 38 ded
-  [191,0.076,1.58,0.24,0xbd5930,1.64], // 39 bez
+  [127,0.38,0.63,0.15,0x716460,0.93], // 17 pre
+  [55,0.19,1.65,0.04,0xae663e,1.03], // 18 ultra
+  [112,0.19,0.66,0.27,0x676578,0.82], // 19 norm
+  [229,0.066,1.58,0.71,0x464851,0.78], // 20 ufd
+  [135,0.18,0.62,0.32,0x454f65,0.69], // 21 hfd
+  [260,0.103,0.954,0.53,0x70544c,0.91], // 22 pid
+  [181,0.21,0.46,0.24,0x5d626b,0.94], // 23 semiNormal
+  [6,0.18,0.5,0.28,0x776775,0.76], // 24 coherent
+  [283,0.155,0.45,0.15,0x905746,0.74], // 25 krull
+  [213,0.18,0.61,0.12,0x695955,0.87], // 26 cic
+  [5,0.3,0.46,0.04,0x544b49,1.17], // 27 dvr
+  [36,0.34,1.6,0.37,0x7b7b77,1.6], // 28 reg
+  [155,0.31,1.66,0.92,0xaaa487,1.05], // 29 ucat
+  [178,0.4,1.6,0.9,0x958f81,1.36], // 30 cat
+  [87,0.48,1.62,0.74,0x81796c,1.35], // 31 nlocal
+  [93,0.24,0.61,0.12,0x987f6d,1.6], // 32 schreier
+  [80,0.31,0.59,0.46,0x81766c,1.04], // 33 semilocal
+  [136,0.47,1.6,0.16,0xb1a598,1.34], // 34 affine
+  [270,0.3,0.5,0.28,0x89898a,1.22], // 35 gcd
+  [12,0.26,0.32,0.27,0x716b69,1.06], // 36 cm
+  [223,0.35,1.6,0.34,0xc5b7a6,1.23], // 37 hensel
+  [22,0.047,1.6,0,0xc4512e,1.32], // 38 ded
+  [89,0.076,1.58,0.24,0xbd5930,1.64], // 39 bez
+ ];
+ // Relative relief in the source crop, visual relief factor and downward viewing angle.
+ const profile=[
+  [0.28,1.24,9],
+  [0.34,1.32,5],
+  [0.21,1.01,3],
+  [0.27,1.29,11],
+  [0.13,1.45,16],
+  [0.38,1.12,7],
+  [0.16,1.05,13],
+  [0.22,1.52,10],
+  [0.22,1.19,8],
+  [0.29,1.25,4],
+  [0.26,1.14,9],
+  [0.16,1.19,21],
+  [0.11,1.6,10],
+  [0.17,1.09,23],
+  [0.22,1.05,5],
+  [0.2,1.12,6],
+  [0.2,0.98,9],
+  [0.22,1.16,7],
+  [0.19,1.07,12],
+  [0.19,1.13,8],
+  [0.19,1.15,3],
+  [0.19,0.95,4],
+  [0.17,1.24,4],
+  [0.21,1.18,7],
+  [0.18,1.04,6],
+  [0.16,1.33,9],
+  [0.19,1.17,8],
+  [0.15,1.63,6],
+  [0.24,1.51,12],
+  [0.14,1.46,9],
+  [0.22,1.18,7],
+  [0.17,1.49,11],
+  [0.19,1.18,15],
+  [0.13,1.17,10],
+  [0.31,1.24,6],
+  [0.25,1.38,12],
+  [0.2,1.69,5],
+  [0.28,1.31,3],
+  [0.06,1.6,5],
+  [0.18,1.3,4],
  ];
  const DEMSize=256;
  let relief;
@@ -5089,9 +5224,9 @@ window.RingRelief=(()=>{
  }
  function seaFloor(n,x,y){
   const rad=sqrt(x*x+y*y);
-  if(rad>=1)return -1.65;
+  if(rad>=1.42)return -1.65;
   const u=x*n.c+y*n.s,v=x*n.s-y*n.c;
-  const base=elevation(n.dem,u,v),edge=soft((rad-.72)/.28);
+  const base=elevation(n.dem,u,v),edge=soft((Math.max(Math.abs(u),Math.abs(v))-.865)/.132);
   return mix((base-n.coast)*n.gain,-1.65,edge)
  }
  // Keep the labels, hit targets and peak vertices in the same normal frame.
@@ -5704,7 +5839,8 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  precision highp sampler3D;
  uniform vec3 fieldIsland,eye,forward,right,up,origin,east,north,zenith,sun;
  uniform vec2 focus,viewport;
- uniform float tick,lens,radius,fog;
+ uniform float tick,lens,radius,fog,cloudTop,cloudScale,passage;
+ uniform vec3 skyKey;
  uniform sampler2D atlas,relief,scene;
  uniform highp sampler2D depths;
  uniform sampler3D weather;
@@ -5728,7 +5864,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  uniform vec4 sites[40],tiles[40],climate[40],materials[40];
  uniform float patchIndex;
  flat out vec4 climateAt,materialAt;
- out float valley;
+ out float valley,shade;
  out vec3 world,mapPos;
  out float level;
 
@@ -5743,8 +5879,9 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   bool detail=patchIndex>=0.;
   if(detail){
    vec4 chart=sites[int(patchIndex)];
-   ab.y=chart.y+f.y*1.045/(chart.z*r);
-   ab.x=chart.x+f.x*1.045/(chart.z*(R+r*cos(ab.y)));
+   f*=.99+pow(abs(f),vec2(7.))*.76;
+   ab.y=chart.y+f.y/(chart.z*r);
+   ab.x=chart.x+f.x/(chart.z*(R+r*cos(ab.y)));
   }
   float u=ab.x,v=ab.y;
   vec3 N=vec3(cos(u)*cos(v),sin(u)*cos(v),sin(v));
@@ -5760,19 +5897,47 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   vec2 uv=(page+(.5+clamp(xy*.5,-.5,.5)*(1.-1./dims)))/sheet;
   float z=textureLod(relief,uv,0.).r;
   materialAt=materials[id];climateAt=climate[id];
-  float h=mix((z-climateAt.x)*site.w,-1.65,smoothstep(.72,1.,length(d)));
+  vec2 px=1./vec2(textureSize(relief,0)),ox=vec2(px.x,0.),oy=vec2(0.,px.y);
+  float edge=smoothstep(.745,1.283,max(abs(xy.x),abs(xy.y))+.118*(field(vec3(xy*6.,meta.z))-.5));
+  float h=mix((z-climateAt.x)*site.w,-1.65,edge);
   altitude=climateAt.w;
-  valley=0.;
-  if(detail){
-   vec2 o=3./vec2(textureSize(relief,0));
-   vec2 d1=vec2(o.x,0.),d2=vec2(0.,o.y);
-   float flank=.25*(textureLod(relief,uv+d1,0.).r+textureLod(relief,uv-d1,0.).r+
-    textureLod(relief,uv+d2,0.).r+textureLod(relief,uv-d2,0.).r);
-   vec2 axis=vec2(8.,0.)/vec2(textureSize(relief,0)),axis2=vec2(0.,8.)/vec2(textureSize(relief,0));
-   float shoulder=.25*(textureLod(relief,uv+axis,0.).r+textureLod(relief,uv-axis,0.).r+
-    textureLod(relief,uv+axis2,0.).r+textureLod(relief,uv-axis2,0.).r);
-   valley=clamp((flank-z)*11.+(shoulder-z)*4.2,-.62,.73)*(1.-smoothstep(.74,.94,length(d)));
-  }else if(length(origin-vec3(A*(R+r*C),B*(R+r*C),r*D))<127.)h=min(h,-.001);
+  valley=0.;shade=1.;
+  if(detail&&edge<1.){
+   // Carve the drainage network at three scales. The fine fracturing is in
+   // rock coordinates and follows the geometry as the camera circles it.
+   vec2 ridgeGrad=vec2(textureLod(relief,uv+ox*2.,0.).r-textureLod(relief,uv-ox*2.,0.).r,
+                       textureLod(relief,uv+oy*2.,0.).r-textureLod(relief,uv-oy*2.,0.).r);
+   float cuts=0.;
+   float safeEdge=1.-smoothstep(.83,.986,max(abs(xy.x),abs(xy.y)));
+   for(int k=0;k<3;k++){
+    float d=k==0?1.6:k==1?4.:9.;
+    vec2 dx=d*ox,dy=d*oy;
+    float avg=(textureLod(relief,uv+dx,0.).r+textureLod(relief,uv-dx,0.).r+
+              textureLod(relief,uv+dy,0.).r+textureLod(relief,uv-dy,0.).r)*.25;
+    cuts+=(avg-z)*(k==0?1.18:k==1?.58:.25);
+   }
+   cuts*=safeEdge;valley=clamp(cuts*8.8,-.58,.71);
+   float factor=materialAt.w;
+   vec3 seed=vec3(xy*9.7,meta.z*4.32+z*2.31);
+   float grit=(.37-abs(field(seed)-.46)*1.42)+.35*(field(seed*2.6)-.52)+.18*(field(seed*5.35)-.5);
+   float flutes=abs(field(seed*vec3(3.7,3.1,1.9)+.46*field(seed))-.54);
+   float sharpen=clamp(-cuts*.61,-.027,.027);
+   float erosion=(grit-.64*flutes+.04)*.054*factor*sat(.22+length(ridgeGrad)*12.);
+   h+=(sharpen+erosion*(1.12+3.*edge))*(1.-edge)*altitude*smoothstep(.0,.075,length(xy));
+   // Horizon occlusion along the oblique sky key, projected onto the DEM chart.
+   vec3 key=skyKey;
+   vec2 K=vec2(dot(key,vec3(-B,A,0.)),dot(key,vec3(-A*D,-B*D,C)));
+   K=mat2(meta.x,meta.y,meta.y,-meta.x)*K;
+   float occlusion=0.;
+   for(int i=0;i<9;i++){
+     float d=1.9*exp2(.7*float(i))*.0078125;
+     vec2 pos=xy+K*d;
+     if(max(abs(pos.x),abs(pos.y))>.91)break;
+     float high=textureLod(relief,uv+(pos-xy)*.5/sheet,0.).r;
+     occlusion=max(occlusion,(high-z)*site.z*site.w/d-dot(key,N));
+   }
+   shade=1.-.74*smoothstep(-.025,.19,occlusion);
+  }else if(!detail)h=-1.65;
   float distanceToEye=length(P-origin);
   float heave=.049*sin(dot(P,vec3(1.4,.83,-.7))-tick*1.2)+.026*cos(dot(P,vec3(-2.,2.3,.6))-tick*1.83);
   float sea=heave*(1.-smoothstep(10.,60.,distanceToEye));
@@ -5793,7 +5958,7 @@ function mountainLens(canvas,space,nodes,poseAt,end){
  in vec3 world,mapPos;
  in float level,altitude;
  flat in vec4 climateAt,materialAt;
- in float valley;
+ in float valley,shade;
  uniform float patchIndex;
  out vec4 frag;
  void main(){
@@ -5805,88 +5970,108 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   vec3 n=normalize(diff+N*1e-12);
   if(dot(n,N)<0.)n=-n;
   vec3 L=-normalize(P);
-  float dist=length(world-eye);
-  float cliff=1.-max(0.,dot(n,N));
-  float v=field(P*1.18);
-  vec3 warp=P*vec3(1.85,1.9,2.1)+.24*v;
-  float fold=abs(field(warp)*2.-1.)+.48*abs(field(warp*2.56)*2.-1.)+.17*field(P*11.);
-  vec3 crease=vec3(field(P*3.8),field(P*4.8),field(P*5.4))-.5;
-  float grain=field(P*14.3)-.5;
-  float micro=field(P*26.+grain)-.5;
-  float crack=abs(sin(level*5.8+1.56*fold+1.71*v+.70*grain));
-  n=normalize(n+crease*.24*materialAt.w*sat(cliff*4.+.15));
-  float grit=field(P*5.8);
-  float cut=field(P*.33+v*.4);
+  float cliff=1.-max(0.,dot(n,N)),role=materialAt.w;
   float slope=level/altitude;
-  float strata=sin(level*7.+cut*10.+v*3.);
-  // Rock reflectance, forest limit, snowline and erosion vary by massif.
-  float cap=climateAt.y, trees=climateAt.z;
-  float joints=materialAt.w;
-  float chips=.41*(v-.5)+.23*(cut-.5)+.15*(grit-.5)+.09*grain;
-  float flutes=sin(dot(P,vec3(6.4,2.32,-3.1))+4.9*fold+chips);
-  float deposition=slope-cap+.41*valley-.82*cliff*joints+.54*chips;
-  float snow=cap>1.?0.:smoothstep(-.044,.053,deposition);
-  vec3 stone=materialAt.rgb*(.93+.61*chips+.13*strata+.115*flutes*joints);
-  vec3 forest=mix(vec3(.025,.112,.106),vec3(.34,.462,.157),sat(.41+chips+.19*fold+.28*grain));
-  float vegetation=smoothstep(.0,.16,trees-slope+.20*chips)*(1.-smoothstep(.085,.35,cliff+.08*valley));
-  if(trees<.01)vegetation=0.;
-  vec3 pigment=mix(stone,forest,vegetation);
-  pigment*=1.+.33*grain+.26*micro-.17*(1.-smoothstep(.0,.27,crack))*joints;
-  pigment=mix(pigment,vec3(.934,.96,1.)*(.94+.105*grit),snow);
-  pigment*=1.-.59*valley;
-  pigment=mix(vec3(.71,.634,.50),pigment,smoothstep(.03,.23,level+cliff*.6));
-  float direct=sat(dot(L,n)+.22*(grit-.5))*exposure(P+.3*N);
-  float ambient=.78-.45*cliff+.39*dot(n,normalize(vec3(.55,-.29,.78)));
-  vec3 color=pigment*(ambient*vec3(.91,.98,1.11)+direct*vec3(.88,.74,.59));
-  frag=vec4(color+vec3(.014,.022,.035),1.);
+  // Broken bedding planes, dark runnels and snow in the lee of ridges.
+  vec3 q=P+N*.39*level;
+  float broad=field(q*.78),v=field(q*2.8),grain=field(q*13.2)-.5;
+  vec3 warp=vec3(dot(q,east),level*.79,dot(q,north));
+  vec3 rockXYZ=warp*vec3(11.6,4.4,14.4)+.83*v+.91*broad;
+  float seam=abs(field(rockXYZ)-.5);
+  float grit=field(rockXYZ*2.35)-.5;
+  float chips=.26*(v-.5)+.25*(broad-.5)+.105*grain+.067*grit;
+  float strata=sin(level*12.+broad*6.8+v*2.7+grain);
+  // Fine bedding and cleavage vary along and across the direction of dip.
+  vec3 strataUV=vec3(dot(q,north),dot(q,east),level);
+  float split=field((strataUV.xyz+vec3(level*.25,level*.14,.21*grain))*vec3(23.,11.,4.5));
+  float grit2=field(rockXYZ*5.95+.4*split)-.5;
+  float dust=abs(field(q*17.+split*.63)-.49);
+  float strataFine=sin(level*42.+broad*19.+v*8.41+grit+grain+6.8*split+dot(P,east)*2.5);
+  vec3 crease=vec3(field(rockXYZ*.72),field(rockXYZ+.7),field(rockXYZ*.84+.23))-.5;
+  n=normalize(n+crease*(.15+.29*sat(cliff*3.))*role);
+  float cap=climateAt.y,trees=climateAt.z;
+  float deposition=slope-cap+.66*valley-.93*cliff*role+.68*chips+.024*strata;
+  float snow=cap>1.?0.:smoothstep(-.096,.096,deposition+.161*grit2+.132*(split-.4));
+  vec3 stone=materialAt.rgb*(.94+.67*chips+.062*strata+.32*grit+ .061*strataFine+.49*grit2+.28*(split-.51)+.41*(dust-.24));
+  stone*=1.-.22*(1.-smoothstep(.0,.059,seam))*role;
+  vec3 grove=mix(vec3(.019,.107,.089),vec3(.484,.558,.215),sat(.34+1.32*chips+.32*grain));
+  float forest=smoothstep(.0,.13,trees-slope+.24*chips)*(1.-smoothstep(.16,.49,cliff+.12*valley));
+  vec3 pigment=mix(stone,grove,forest);
+  pigment=mix(pigment,vec3(.895,.932,1.)*(.95+.079*grit+.08*grit2),snow);
+  pigment*=1.-.69*max(valley,0.);
+  float direct=sat(dot(L,n))*exposure(P+.3*N);
+  float diffuse=sat(.12+.95*dot(n,skyKey))*shade;
+  vec3 ambient=vec3(.31,.407,.533)*(.62+.38*dot(N,n));
+  vec3 skylight=vec3(1.04,.903,.742)*diffuse;
+  vec3 sunlit=vec3(.58,.428,.23)*direct;
+  vec3 color=pigment*(ambient+skylight+sunlit);
+  color=mix(color,vec3(.78,.852,.947),.047+.28*(1.-smoothstep(.08,.48,(level-cloudTop)/max(1.,altitude-cloudTop))));
+  frag=vec4(color,1.);
  }`;
  const skyFrag=common+`
  out vec4 frag;
  float distanceAt(vec2 st){return .3/max(.0003,1.00045-textureLod(depths,st,0.).r);}
  vec3 sky(vec3 V,vec3 L,float bright){
   float glow=sat(dot(V,L));
-  float h=max(V.y,0.);
+  float h=max(V.y+.204,0.);
   vec3 rim=mix(vec3(.818,.882,.911),vec3(1.,.81,.56),bright*(.22+.78*pow(glow,5.)));
   vec3 blue=mix(vec3(.18,.39,.60),vec3(.09,.31,.54),bright);
-  return mix(rim,blue,1.-exp(-4.*h))+bright*vec3(1.,.63,.31)*(.16*pow(glow,23.)+.42*pow(glow,172.));
+  vec3 wind=global(V)*vec3(14.,14.,28.)+vec3(.056*tick,0.,.005*tick);
+  float streak=.59*field(wind)+.27*field(wind*2.95)+.12*field(wind*7.81);
+  float veil=smoothstep(.47,.85,streak)*.37;
+  vec3 clearSky=mix(rim,blue,1.-exp(-3.9*h));
+  float dawn=pow(sat(dot(V,skyKey)),5.);
+  clearSky+=vec3(.15,.091,.031)*dawn;
+  clearSky=mix(clearSky,mix(vec3(.99,.918,.818),vec3(.974,.974,1.),h),veil+.046);
+  return clearSky+bright*vec3(1.,.63,.31)*(.16*pow(glow,23.)+.42*pow(glow,172.));
+ }
+ // A contiguous inversion layer, its upper edge broken up by drifting lobes.
+ // Heights are local distances from the toroidal ocean, not screen-space masks.
+ float billow(vec3 a){
+  float s=field(a);
+  s+=.519*field(a*2.36+.31*s);
+  s+=.247*field(a*5.14+1.15*s);
+  s+=.109*field(a*11.3+.22*s);
+  return s-.91;
  }
  float density(vec3 P){
   float h=heightAboveSea(P);
-  if(h<1.4||h>43.)return 0.;
-  vec3 a=(P+vec3(-.51,.26,.13)*tick)*.055;
-  float bulb=field(a);
-  float high=1.-smoothstep(3.,12.,abs(h-30.));
-  float belt=1.-smoothstep(.5,5.,abs(h-7.));
-  float cap=(1.-smoothstep(13.,26.,length(P-fieldIsland)))*(1.-smoothstep(.65,2.9,abs(h-3.5+1.6*(bulb-.5))));
-  float coverage=bulb+.30*high+.27*belt*fog+.35*cap;
-  if(coverage<.65)return 0.;
-  float lump=field(a*3.4+tick*.012);
-  float curl=field(a*11.2+lump*.41)+.33*(field(a*25.)-.5);
-  return (high+.57*belt)*smoothstep(.79,1.19,coverage+.36*(lump-.5)+.22*(curl-.5));
+  if(h>cloudTop+3.28)return 0.;
+  if(h<cloudTop-1.9)return 1.;
+  vec3 a=(P+vec3(-.214,.085,.093)*tick)*.356;
+  float mass=billow(a);
+  float top=cloudTop+cloudScale*(mass*1.96+.65*(field(a*.41)-.44));
+  return smoothstep(-.46,.57,top-h);
  }
- // Ray integration in fixed world coordinates stops at the visible sea,
- // island or photosphere. The cloud layer wraps the tube at two altitudes.
  vec3 atmosphere(vec3 color,vec3 O,vec3 V,float dist,float bright,vec3 horizon){
   vec3 seed=fract(gl_FragCoord.xyx*.1031);
   seed+=dot(seed,seed.yzx+33.33);
   float skip=fract((seed.x+seed.y)*seed.z);
   vec3 light=vec3(0.);
-  float trans=1.,end=min(149.,dist);
-  float stepD=end/32.;
-  for(int i=0;i<32;i++){
-   float t=(float(i)+.34+.31*skip)*stepD;
-   vec3 P=O+V*t;
-   float den=density(P)*smoothstep(7.,32.,t);
-   if(den<.004)continue;
-   vec3 L=-normalize(P);
-   float d=density(P+L*3.6);
-   float glow=bright*pow(max(0.,dot(V,L)),6.);
-   float lit=sat(.70+.89*(den-d)-.42*den+.16*bright);
-   vec3 c=mix(vec3(.35,.51,.67),vec3(1.07,1.045,1.),lit)+vec3(.32,.18,.06)*glow;
-   c=mix(c,horizon,.68*smoothstep(42.,160.,t));
-   float alpha=1.-exp(-.28*stepD*den);
-   light+=trans*alpha*c;trans*=1.-alpha;
-   if(trans<.025)break;
+  float trans=1.,end=min(172.,dist);
+  float glow=pow(sat(dot(V,skyKey)),6.);
+  // Take larger steps in empty air, then resolve a thin layer of billows.
+  float t=0.;
+  for(int i=0;i<48;i++){
+    vec3 base=O+V*t;
+    float height=heightAboveSea(base)-cloudTop;
+    float stride=clamp(.43+max(0.,height-.8)*.71+.006*t,.45,8.);
+    if(height>4.)stride=max(stride,height-1.8);
+    stride=min(stride,end-t);
+    vec3 P=base+V*stride*(.27+.46*skip);
+    t+=stride;
+    float den=density(P);
+    if(den>.003){
+     float shade1=density(P+skyKey*.66);
+     float afar=density(P+skyKey*1.69);
+     float lit=sat(.53+.29*den-.44*shade1-.29*afar+.173*(heightAboveSea(P)-cloudTop));
+     vec3 c=mix(vec3(.31,.432,.681),vec3(1.064,1.016,.950),lit);
+     c+=vec3(.24,.164,.058)*(glow+.3*bright)*lit;
+     c=mix(c,horizon,smoothstep(45.,155.,t)*.68);
+     float alpha=1.-exp(-1.56*stride*den);
+     light+=trans*alpha*c;trans*=1.-alpha;
+    }
+    if(t>end-.001||trans<.013)break;
   }
   return color*trans+light;
  }
@@ -5947,9 +6132,16 @@ function mountainLens(canvas,space,nodes,poseAt,end){
    vec3 P=O+global(V)*distanceScene;
    c=pixel.a>.70?pixel.rgb:water(V,P,distanceScene,sat((pixel.a-.03)/.46),local(-normalize(P)),exposure(P+normalize(O-P)*.14));
    float haze=1.-exp(-.00103*distanceScene-.0000122*distanceScene*distanceScene);
+   if(pixel.a<.70)haze+=.69*(1.-haze)*smoothstep(38.,104.,distanceScene);
    c=mix(c,horizon,haze);
   }
-  frag=vec4(atmosphere(c,O,global(V),distanceScene,bright,horizon),1.);
+  vec3 clouds=atmosphere(c,O,global(V),distanceScene,bright,horizon);
+  // A passing bank of cloud bridges two different mountain charts.
+  if(passage>.0){
+    float wisps=billow(global(V)*3.71+tick*.31);
+    clouds=mix(clouds,mix(vec3(.73,.822,.90),vec3(1.,.997,.976),sat(.53+wisps*.68)),smoothstep(.13,.84,passage));
+  }
+  frag=vec4(clouds,1.);
  }`;
  const shaders=[],programs=[],buffers=[],textures=[];
  function program(vs,fs){
@@ -6067,10 +6259,10 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   return (altitude[i]||0)*(1-a+i)+(altitude[i+1]||0)*(a-i)
  }
  function paint(pose,time,width,height,still){
-  const {yaw,range,aim,fog,many}=pose;
-  const scale=Math.min(still?1.7:1.35,Math.max(still?1.4:1.10,devicePixelRatio||1),Math.sqrt((still?1950000:914000)/(width*height)));
+  const {yaw,range,aim,fog,cloud,passage}=pose;
+  const scale=Math.min(still?1.7:1.35,Math.max(still?1.4:1.10,devicePixelRatio||1),Math.sqrt((still?2280000:1190000)/(width*height)));
   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
-  resize(w,h);const N=still?440:w<640?248:328;tessellate(N);
+  resize(w,h);const N=still?180:w<640?112:144;tessellate(N);
   const v=pose.v-cos(yaw)*range/r;
   const u=pose.u+sin(yaw)*range/(D+r*cos(.5*(pose.v+v)));
   const center=chart(u,v),clearance=Math.max(flightFloor(time),above(u,v,pose.clearance));
@@ -6080,12 +6272,18 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   const target=chart(pose.u,pose.v,aim).map((x,i)=>x-center[i]);
   const X=dot(target,east),Z=-dot(target,north),Y=dot(target,zenith)-clearance;
   const length=Math.hypot(X,Z),x=-X/length,z=-Z/length;
-  const pitch=Math.atan2(-Y,length)+pose.pitch-.018-.12*pose.passage;
+  const pitch=Math.atan2(-Y,length)+pose.pitch-.019-.06*pose.passage;
   const co=cos(pitch),si=sin(pitch);
-  const values={fieldIsland:fieldIsland.world.slice(0,3),viewport:[w,h],focus:[.5*(pose.u+u),.5*(pose.v+v)],radius:D+r*cos(.5*(pose.v+v)),origin:center,
+  const key=globalKey(.82*(Math.cos(pose.node.dem*4.73)>.28?1:-1),.64,-.34);
+  function globalKey(side,top,front){
+   const len=Math.hypot(side,top,front);
+   return east.map((val,i)=>(val*(side*z-front*x)+zenith[i]*top+north[i]*(side*x+front*z))/len)
+  }
+  const fov=Math.min(.80*range/(pose.alt-cloud),.64*range*w/(pose.width*h),5.9);
+  const values={skyKey:key,cloudTop:cloud,cloudScale:Math.min(1.56,.111*pose.alt+.36),passage,fieldIsland:fieldIsland.world.slice(0,3),viewport:[w,h],focus:[.5*(pose.u+u),.5*(pose.v+v)],radius:D+r*cos(.5*(pose.v+v)),origin:center,
    zenith,east,north,forward:[-co*x,-si,-co*z],right:[z,0,-x],up:[-si*x,co,-si*z],
    eye:[0,clearance,0],sun:[0,-(D*c+r),-D*s],
-   lens:Math.min(2.11-.84*many,(1.50-.62*many)*w/h)/(1+Math.max(0,pose.clearance-15)*.022*(1-pose.out)),fog,tick:time*.001,divisions:N,patchIndex:-1};
+   lens:1.72+(fov-1.72)*(1.-passage)*(1.-pose.out),fog,tick:time*.001,divisions:N,patchIndex:-1};
   gl.viewport(0,0,w,h);
   gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);bind(land,values);gl.drawElements(gl.TRIANGLES,6*N*N,gl.UNSIGNED_INT,0);
@@ -6094,13 +6292,52 @@ function mountainLens(canvas,space,nodes,poseAt,end){
   for(let i=0;i<nodes.length;i++){
    const p=nodes[i].world;
    const d=Math.hypot(p[0]-center[0],p[1]-center[1],p[2]-center[2]);
-   if(d>=127.)continue;
-   const detail=still?256:d<61?208:d<95?144:96;
+   if(nodes[i]!==pose.node)continue;
+   const detail=still?560:w<700?264:400;
    tessellate(detail);gl.uniform1f(land.uniforms.divisions,detail);gl.uniform1f(land.uniforms.patchIndex,i);
    gl.drawElements(gl.TRIANGLES,detail*detail*6,gl.UNSIGNED_INT,0)
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.disable(gl.DEPTH_TEST);bind(sky,values);gl.drawArrays(gl.TRIANGLES,0,3)
+  gl.disable(gl.DEPTH_TEST);bind(sky,values);gl.drawArrays(gl.TRIANGLES,0,3);
+  // Choose a visible ridge on each side, then keep the same 3-D anchors
+  // throughout the orbit. The leaders are projected with the terrain lens.
+  const markers=[];
+  if(passage<.46&&!pose.out&&pose.alpha>.002){
+   const n=pose.node,asp=w/h;
+   const onScreen=P=>{
+    const rel=P.map((p,i)=>p-center[i]);
+    const loc=[dot(rel,east),dot(rel,zenith)-clearance,-dot(rel,north)];
+    const depth=Math.max(.1,dot(loc,values.forward)),m=values.lens/depth;
+    return [.5+.5*dot(loc,values.right)*m/asp,.5-.5*dot(loc,values.up)*m];
+   };
+   const cv=cos(n.v),sv=sin(n.v),cu=cos(n.u),su=sin(n.u);
+   const e1=[-su,cu,0],e2=[-cu*sv,-su*sv,cv];
+   if(!n.pins||Math.abs(pose.drag-n.pinYaw)>.29||Math.abs(asp-n.pinAspect)>.14){
+    const bearing=pose.group.az+pose.drag;
+    n.pins=[];n.pinYaw=pose.drag;n.pinAspect=asp;
+    for(const side of [-1,1]){
+     let best=-1e9,point=n.summit.slice(0,3);
+     for(let i=2;i<23;i++)for(let j=-9;j<=13;j++){
+      const dx=(cos(bearing)*i+side*sin(bearing)*j)*side/28;
+      const dy=(sin(bearing)*i-side*cos(bearing)*j)*side/28;
+      const t=RingRelief.seaFloor(n,dx,dy);
+      if(t<cloud+.12)continue;
+      const qv=n.v+dy*n.span/r,qu=n.u+dx*n.span/(D+r*cos(qv));
+      const P=chart(qu,qv),del=P.map((p,k)=>p-n.world[k]);
+      const exact=RingRelief.seaFloor(n,dot(del,e1)/n.span,dot(del,e2)/n.span);
+      if(exact<cloud+.09)continue;
+      const Q=chart(qu,qv,exact),xy=onScreen(Q);
+      const aimX=asp<1?.19:.134,hor=side*(xy[0]-.5);
+      if(hor<.038)continue;
+      const grade=-Math.abs(hor-aimX)*3.-xy[1]*.87+j*.0035;
+      if(grade>best){best=grade;point=Q}
+     }
+     n.pins.push(point);
+    }
+   }
+   for(const pin of n.pins)markers.push(onScreen(pin))
+  }
+  return markers;
  }
  return {paint,destroy(){
   gl.deleteFramebuffer(buffer);
@@ -6618,7 +6855,7 @@ window.RingAtlas=(host,origin,animate)=>{
   light(null);dialog.open(item.id?'node':'edge',item.id||item.key,item.entry,en,item.color||nodes[item.b].color);
  }
  // A geographic tour. Route order is independent of the mathematical arrows.
- const itinerary='field|banach|dvr val|cdvr|rankone|reg|complete|affine|gor|cm|ucat|hensel|nlocal|cat local|semilocal|mori|coherent|noeth cic|ic|atomic|semiNormal|accp|krull|prufer|schreier gcd|ded bez|ultra|ed|norm|pid|ufd ffd hfd|bfd|pre';
+ const itinerary='field|banach|dvr|val|cdvr|rankone|reg|complete|affine|gor|cm|ucat|hensel|nlocal|cat|local|semilocal|mori|coherent|noeth|cic|ic|atomic|semiNormal|accp|krull|prufer|schreier|gcd|ded|bez|ultra|ed|norm|pid|ufd|ffd|hfd|bfd|pre';
  const full=space.full;
  space.model(nodes,links);
  RingRelief.register(all,space.R,space.r);
@@ -6634,22 +6871,122 @@ window.RingAtlas=(host,origin,animate)=>{
  tour.innerHTML='<canvas aria-hidden="true"></canvas><div class="summit-list"></div>';
  host.append(tour);
  const title=tour.querySelector('.summit-list');
- const route=itinerary.split('|').map((group,k)=>{
-  const list=group.split(' ').map(id=>nodes[id]),n=list[0],m=list.length;
-  const mid=p=>n[p]+list.reduce((v,x)=>v+wrap(x[p]-n[p]),0)/m;
-  const v=mid('v'),u=mid('u');
-  const views=RingRelief.views;
-  const [az,distance]=views[n.id];
-  const range=m>1?distance:distance*.79;
-  // Align north-up DEMs to the intended camera bearing at the centre of each shot.
-  const ev=v-Math.cos(az)*range/space.r,eu=u+Math.sin(az)*range/(space.R+space.r*Math.cos(.5*(v+ev)));
-  for(const peak of list){
-   const dx=(space.R+space.r*Math.cos(ev))*Math.sin(eu-peak.u);
-   const dy=space.r*Math.sin(ev)*Math.cos(peak.v)-((space.R+space.r*Math.cos(ev))*Math.cos(eu-peak.u)-space.R)*Math.sin(peak.v);
-   peak.phase+=Math.atan2(dx,-dy)-(views[peak.id]?.[0]??1.57);
-   peak.c=Math.cos(peak.phase);peak.s=Math.sin(peak.phase);
+ const examples={
+  "field": ["\\mathbb Q", "\\mathbb F_7"],
+  "ed": ["\\mathbb Z[i]", "\\mathbb Q[x]"],
+  "pid": ["\\mathbb Z", "\\mathbb F_5[t]"],
+  "ufd": ["\\mathbb Z[x]", "\\mathbb C[x,y]"],
+  "dvr": ["\\mathbb Z_{(3)}", "\\mathbb C[t]_{(t)}"],
+  "val": ["\\mathbb Q[[t]]", "\\mathbb Z_{(5)}"],
+  "ic": ["\\mathbb Z[\\sqrt 2]", "\\mathbb C[t,t^{-1}]"],
+  "bez": ["\\mathbb Z[i]", "\\mathbb R[t]"],
+  "local": ["\\mathbb Z_{(2)}", "\\mathbb C[[x,y]]"],
+  "accp": ["\\mathbb Z", "\\mathbb Q[t^2,t^3]"],
+  "atomic": ["\\mathbb Z[\\sqrt{-5}]", "\\mathbb F_3[x]"],
+  "hfd": ["\\mathbb R+t\\mathbb C[[t]]", "\\mathbb Z[i]"],
+  "bfd": ["\\mathbb Q[t^2,t^3]", "\\mathbb Z[x]"],
+  "ffd": ["\\mathbb F_2[t^2,t^3]", "\\mathbb Z[\\sqrt{-5}]"],
+  "gcd": ["\\mathbb Q[x,y]", "\\mathbb Z[t]"],
+  "schreier": ["\\mathbb C[t]", "\\mathbb Z[x,y]"],
+  "pre": ["\\mathbb Z", "\\mathbb Q[t,t^{-1}]"],
+  "noeth": ["\\mathbb Z[x]", "\\mathbb C[t^2,t^3]"],
+  "ded": ["\\mathbb Z[\\sqrt{-5}]", "\\mathbb Q[t]"],
+  "prufer": ["\\mathbb Z[\\sqrt{-6}]", "\\mathbb C[[t]]"],
+  "krull": ["\\mathbb Z[x,y]", "\\mathbb C[u,v]"],
+  "cic": ["\\mathbb Q[[x,y]]", "\\mathbb Z[\\sqrt 3]"],
+  "coherent": ["\\mathbb F_2[x,y]", "\\mathbb Z[t]"],
+  "mori": ["\\mathbb R[t^2,t^3]", "\\mathbb Z[\\sqrt{-3}]"],
+  "semiNormal": ["\\mathbb R+t\\mathbb C[[t]]", "\\mathbb Q[x,y]"],
+  "semilocal": ["\\mathbb Z_{(2)}\\cap\\mathbb Z_{(3)}", "\\mathbb F_5[[t]]"],
+  "nlocal": ["\\mathbb Q[t]_{(t)}", "\\mathbb C[[t^2,t^3]]"],
+  "reg": ["\\mathbb C[x,y]_{(x,y)}", "\\mathbb F_2[[x,y]]"],
+  "cm": ["\\mathbb Q[[t^2,t^3]]", "\\mathbb C[[x,y]]"],
+  "gor": ["\\mathbb C[[t^2,t^3]]", "\\mathbb Z_{(7)}"],
+  "rankone": ["\\mathbb Q", "\\mathbb F_3[[t]]"],
+  "complete": ["\\mathbb Q[[x,y]]", "\\mathbb Z_5"],
+  "hensel": ["\\mathbb Q[[t]]", "\\mathbb Z_7"],
+  "cdvr": ["\\mathbb Z_3", "\\mathbb C[[t]]"],
+  "affine": ["\\mathbb C[t^2,t^3]", "\\mathbb R[x,y]"],
+  "ucat": ["\\mathbb Q[x,y,z]", "\\mathbb F_3[t^2,t^3]"],
+  "cat": ["\\mathbb C[x,y]", "\\mathbb Z"],
+  "norm": ["(\\mathbb Q,|\\cdot|)", "(\\mathbb C,|\\cdot|)"],
+  "ultra": ["(\\mathbb Z_{(2)},|\\cdot|_2)", "(\\mathbb Q_3,|\\cdot|_3)"],
+  "banach": ["(\\mathbb R,|\\cdot|)", "(\\mathbb Z_5,|\\cdot|_5)"]
+};
+ const annotation=document.createElement('div');
+ annotation.className='summit-annotations';
+ const caption=document.createElement('div');
+ caption.className='summit-caption';
+ const prev=en?'Previous summit':'上一座山',next=en?'Next summit':'下一座山';
+ caption.innerHTML='<button type="button" class="summit-prev" aria-label="'+prev+'" title="'+prev+'">'+icon('M15 5L8 12L15 19')+'</button><span class="summit-caption-text"></span><button type="button" class="summit-next" aria-label="'+next+'" title="'+next+'">'+icon('M9 5L16 12L9 19')+'</button>';
+ tour.append(annotation,caption);
+ const badges=[];
+ for(let i=0;i<2;i++){
+  const group=document.createElement('div');
+  group.className='summit-pin';
+  group.innerHTML='<svg aria-hidden="true"><path class="pin-outline"/><path class="pin-link"/><circle r="8" fill="#d9ab58" fill-opacity=".27"/><circle r="4.1" fill="#e5ad53" stroke="#fff8d7" stroke-width="1.7"/></svg><div class="peak-example"><small></small><span></span></div>';
+  const badge=group.lastElementChild;
+  badge.querySelector('small').textContent=(en?'Example ':'例 ')+(i+1);
+  annotation.append(group);
+  badges.push({group,badge,paths:group.querySelectorAll('path'),dots:group.querySelectorAll('circle')});
+ }
+ function legend(n,k){
+  const key=en?'en':'zh',line=caption.querySelector('span');
+  line.innerHTML='<i>'+String(k+1).padStart(2,'0')+'</i><span></span>';
+  line.lastChild.textContent=RingRelief.names[n.dem][key];
+  badges.forEach(({badge},i)=>katex.render(examples[n.id][i],badge.lastChild,{strict:false,output:'htmlAndMathml',throwOnError:true}));
+  annotation.dataset.peak=n.id;
+  updateBoxes=true
+ }
+ let updateBoxes=true,spots=[];
+ function showExamples(marks,w,h,pose){
+  const portrait=w/h<1.07||w<600&&w<h;
+  if(updateBoxes){
+   const edge=title.getBoundingClientRect(),titleEnd=title.offsetTop+edge.height;
+   const top=title.offsetTop;
+   updateBoxes=false;
+   spots=badges.map(({badge},i)=>{
+    const bw=badge.offsetWidth,bh=badge.offsetHeight;
+    const px=portrait?(i?.739:.261):(i?.831:.209);
+    let cy=portrait?h*(h<674?.734:.759):Math.max(top+bh*.68,h*(i?.37:.413));
+    if(!portrait&&en&&!i)cy=Math.max(cy,Math.min(h*.68,titleEnd+bh*.73));
+    const left=i?Math.min(w-bw-12,px*w-bw/2):Math.max(10,px*w-bw/2,(!portrait&&!en?edge.right+12:0));
+    const y=Math.round(cy-bh*.5);
+    badge.style.left=Math.round(left)+'px';badge.style.top=y+'px';
+    return [portrait?left+bw/2:i?left:left+bw,portrait?y:cy]
+   })
   }
-  return {list,u,v,az,range,alt:list.reduce((v,x)=>v+x.altitude,0)/m}
+  annotation.style.opacity=pose.alpha;
+  caption.querySelector('span').style.opacity=pose.alpha;
+  for(let i=0;i<2;i++){
+   const {paths,dots,group}=badges[i],p=marks?.[i]||[i?.63:.37,.535];
+   const x=+(w*p[0]).toFixed(1),y=+(h*p[1]).toFixed(1);
+   const [X,Y]=spots[i],ex=portrait?X:.56*X+.44*x,ey=portrait?.54*Y+.46*y:Y;
+   const path='M'+x+','+y+' L'+ex.toFixed(1)+','+ey.toFixed(1)+' L'+X.toFixed(1)+','+Y.toFixed(1);
+   for(const l of paths)l.setAttribute('d',path);
+   for(const l of dots){l.setAttribute('cx',x);l.setAttribute('cy',y)}
+   group.style.visibility=pose.alpha>.015&&x>0&&y>0&&x<w&&y<h?'visible':'hidden';
+  }
+ }
+ function seek(step){
+  const k=(poseAt(elapsed).group.k+step+route.length)%route.length;
+  elapsed=cycle*k+650;dragYaw=dragPitch=0;
+  if(host.classList.contains('panorama')){host.classList.remove('panorama');svg.inert=true}
+  direct(elapsed);wake()
+ }
+ caption.querySelector('.summit-prev').onclick=()=>seek(-1);
+ caption.querySelector('.summit-next').onclick=()=>seek(1);
+ const deckLevels=[0.3,0.32,0.3,0.53,0.54,0.32,0.28,0.47,0.43,0.32,0.44,0.26,0.35,0.27,0.37,0.4,0.3,0.5,0.46,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.39,0.59,0.49,0.57,0.53,0.47,0.5,0.56,0.54,0.3,0.43,0.19,0.4],profileWidths=[0.85,0.62,0.78,0.72,0.72,0.76,0.9,0.6,0.64,0.85,0.68,0.69,0.7,0.75,0.5,0.58,0.84,0.55,0.39,0.56,0.52,0.61,0.58,0.65,0.64,0.61,0.65,0.64,0.6,0.71,0.54,0.9,0.89,0.72,0.67,0.58,0.81,0.43,0.49,0.63];
+ const route=itinerary.split('|').map((id,k)=>{
+  const n=nodes[id],{u,v}=n,az=RingRelief.views[id][0];
+  const range=Math.max(19,n.span*2.08+n.altitude*.61);
+  // Orient each real crop so the middle of the orbit looks along the chosen bearing.
+  const ev=v-Math.cos(az)*range/space.r,eu=u+Math.sin(az)*range/(space.R+space.r*Math.cos(.5*(v+ev)));
+  const dx=(space.R+space.r*Math.cos(ev))*Math.sin(eu-u);
+  const dy=space.r*Math.sin(ev)*Math.cos(v)-((space.R+space.r*Math.cos(ev))*Math.cos(eu-u)-space.R)*Math.sin(v);
+  n.phase+=Math.atan2(dx,-dy)-az;
+  n.c=Math.cos(n.phase);n.s=Math.sin(n.phase);
+  return {k,list:[n],u,v,az,range,alt:n.altitude,span:n.span,tilt:n.slopeView,deck:deckLevels[n.dem],width:profileWidths[n.dem]}
  });
  let lens=null,flightCanvas=tour.querySelector('canvas'),fallback=false,stop=null;
  let elapsed=0,paused=false,previousFrame='',relabel=false,dragYaw=0,dragPitch=0;
@@ -6663,7 +7000,7 @@ window.RingAtlas=(host,origin,animate)=>{
   clearTimeout(idle);idle=setTimeout(()=>{
    if(paused||tour.hidden||dialog.el.open||host.classList.contains('panorama')||
      stage.querySelector('#prefs[aria-expanded=true],:focus-visible')||
-     document.querySelector('dialog[open]')||topBar.matches(':hover')||headingBar.matches(':hover')||$('.atlas-end').matches(':hover')){
+     document.querySelector('dialog[open]')||topBar.matches(':hover')||headingBar.matches(':hover')||$('.atlas-end').matches(':hover')||caption.matches(':hover')){
     if(!tour.hidden&&!paused)wake();
     return
    }
@@ -6673,6 +7010,7 @@ window.RingAtlas=(host,origin,animate)=>{
  function fitTour(){
   if(tour.hidden||!host.isConnected)return;
   const y=Math.max(headingBar.getBoundingClientRect().bottom,topBar.getBoundingClientRect().bottom)+Math.max(8,innerHeight*.023);
+  updateBoxes=true;
   tour.style.setProperty('--titles-y',Math.round(y)+'px');
   dirtyTour=true
  }
@@ -6682,27 +7020,31 @@ window.RingAtlas=(host,origin,animate)=>{
  function listenTour(on){
   for(const event of activities)stage[on?'addEventListener':'removeEventListener'](event,wake,true)
  }
- const focusTime=4800,firstTime=7100,moveTime=3800,cycle=focusTime+moveTime;
- const lastArrival=firstTime+moveTime+(route.length-2)*cycle,end=lastArrival+focusTime+4400;
+ const focusTime=6800,firstTime=focusTime,moveTime=2200,cycle=focusTime+moveTime;
+ const lastArrival=(route.length-1)*cycle,end=lastArrival+focusTime+4000;
  function poseAt(t,offset=dragYaw){
-  const k=t<firstTime+moveTime?0:Math.min(route.length-1,1+Math.floor((t-firstTime-moveTime)/cycle));
-  const age=k===0?t:t-(firstTime+moveTime+(k-1)*cycle);
-  const local=k?focusTime:firstTime;
-  const move=smooth((age-local)/moveTime),out=smooth((t-lastArrival-focusTime)/4000);
-  const a=route[k],b=route[Math.min(k+1,route.length-1)],group=move<.5?a:b;
-  const passage=a===b?0:Math.sin(move*Math.PI);
+  const k=Math.min(route.length-1,Math.floor(t/cycle)),age=t-k*cycle;
+  const a=route[k],b=route[Math.min(k+1,route.length-1)];
+  const move=a===b?0:smooth((age-focusTime)/moveTime);
+  const out=smooth((t-lastArrival-focusTime)/3800);
+  const group=move<.5?a:b,passage=Math.sin(move*Math.PI);
   const u=a.u+wrap(b.u-a.u)*move,v=a.v+wrap(b.v-a.v)*move;
-  const sweep=(g,h)=>g.az+(g.list.length>1?.08:g===route[0]?.41:g.list[0].id==='krull'?.14:.267)*h;
-  const da=sweep(a,smooth(age/local)*2-1);
-  const yaw=da+(a===b?0:wrap(sweep(b,-1)-da)*move)+offset;
-  const intro=1-smooth(t/firstTime),alt=lerp(a.alt,b.alt,move);
-  const range=lerp(a.range,b.range,move)+intro*4+out*92;
-  const many=lerp(a.list.length>1?1:0,b.list.length>1?1:0,move);
-  const lift=g=>({noeth:14,cat:11,dvr:14,ufd:12}[g.list[0].id]||0);
-  return {u,v,node:group.list[0],group,out,passage,many,yaw,pitch:dragPitch,
-   aim:alt*.46+.25+2.*passage+(group.list[0].id==='ded'?6*(1.-passage):0),range,clearance:3.7+intro*1.3+many*11.3+lerp(lift(a),lift(b),move)+out*45,
-   fog:.81+.21*intro+.14*Math.sin(t*.00047),
-   alpha:smooth((age-100)/730)*(1-smooth((age-local+60)/770))*(1-out)};
+  const sweep=(g,h)=>g.az+(.19+.055*Math.cos(g.k*4.6))*h;
+  const spin=smooth(age/focusTime)*2-1,da=sweep(a,spin);
+  const yaw=da+wrap(sweep(b,-1)-da)*move+offset;
+  const alt=lerp(a.alt,b.alt,move),span=lerp(a.span,b.span,move);
+  const drift=(1.-spin)*.033*(1.-move)+.066*move;
+  const range=lerp(a.range,b.range,move)*(1.+drift)+out*92;
+  const view=lerp(a.tilt,b.tilt,move);
+  const curve=(Math.cos(yaw)**2/space.r+Math.sin(yaw)**2*Math.cos(v)/(space.R+space.r*Math.cos(v)));
+  const bench=range*range*.5*curve;
+  const cloud=alt*lerp(a.deck,b.deck,move);
+  const hill=lerp(cloud,alt,.52);
+  const width=span*lerp(a.width,b.width,move);
+  const clearance=Math.max(cloud+2.35,hill+Math.tan(view)*range+bench)+2.6*passage+out*36;
+  return {u,v,node:group.list[0],group,out,passage,drag:offset,yaw,pitch:dragPitch,alt,span,cloud,width,range,clearance,
+   aim:hill+1.35*passage, fog:.91+.085*Math.sin(t*.00029),
+   alpha:(1.-smooth((age-focusTime+400)/690))*(k?smooth((age+20)/640):1.)*(1.-out)};
  }
  function prepare(){
   if(lens)return;
@@ -6712,20 +7054,85 @@ window.RingAtlas=(host,origin,animate)=>{
    // on systems that have disabled GPU contexts.
    flightCanvas.replaceWith(flightCanvas=document.createElement('canvas'));
    fallback=true;tour.classList.add('software');
-   const cpu=RingGold(flightCanvas,space.R,space.r,all);
+   // A height-field scan in camera order. Use the same survey, azimuth and
+   // cloud deck if this projector has disabled WebGL 2.
+   const ctx=flightCanvas.getContext('2d',{alpha:false});
+   let weather,layer,frame,gridW=0,gridH=0;
+   function bank(w,h){
+    const img=document.createElement('canvas');img.width=w;img.height=h;
+    const c=img.getContext('2d'),strip=c.createImageData(w,h);
+    let seed=351,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const f=Float32Array.from({length:256*128},rand);
+    function noise(x,y){
+     const i=Math.floor(x),j=Math.floor(y);
+     const a=smooth(x-i),b=smooth(y-j),t=(u,v)=>f[(v&127)*256+(u&255)];
+     return lerp(lerp(t(i,j),t(i+1,j),a),lerp(t(i,j+1),t(i+1,j+1),a),b)
+    }
+    for(let i=0;i<w*h;i++){
+     const x=i%w*12/w,y=Math.floor(i/w)*7/h;
+     let n=0;for(let k=1;k<=32;k*=2)n+=(noise(x*k,y*k)-.5)/k;
+     const light=smooth(.52+n*.82);
+     strip.data.set([145+110*light,174+80*light,207+41*light,255*smooth(y*.57-.28+n*1.74)],4*i)
+    }
+    c.putImageData(strip,0,0);return img
+   }
+   let stamp=-1;
    lens={paint(p,time,w,h,still){
-    const [x,y,z]=p.node.summit,du=Math.cos(p.u),dv=Math.sin(p.u);
-    const frame=[W/2,H/2+6,Math.max(235,163*w/h),0,0,1550,x,y,z];
-    const a=Math.cos(p.v),b=Math.sin(p.v),c=Math.cos(p.yaw),d=Math.sin(p.yaw);
-    const e=[-dv,du,0],l=[-du*b,-dv*b,a],m=[du*a,dv*a,b];
-    const dot=(v,t)=>v[0]*t[0]+v[1]*t[1]+v[2]*t[2];
-    const project=pt=>{
-     const t=[pt[0]-x,pt[1]-y,pt[2]-z],X=dot(e,t)*c-dot(l,t)*d,Z=dot(e,t)*d+dot(l,t)*c,Y=dot(t,m);
-     const depth=Y*.8-Z*.6,sz=1550/(1550-depth);
-     return [W/2+X*sz,H/2-(Z*.8+Y*.6)*sz,sz,depth,1/sz]
-    };
-    cpu.paint(frame,project,1,!still,[w,h])
-   },destroy:cpu.destroy}
+    if(stamp>=0&&time>stamp&&time-stamp<48&&!still&&!dirtyTour)return;
+    stamp=time;
+    const scale=Math.min(1.45,Math.sqrt(730000/(w*h)));
+    const W=Math.round(w*scale),H=Math.round(h*scale);
+    if(!weather)weather=bank(780,230);
+    if(W!==gridW||H!==gridH){
+     gridW=flightCanvas.width=W;gridH=flightCanvas.height=H;
+     layer=ctx.createLinearGradient(0,0,0,H);
+     layer.addColorStop(0,'#417599');layer.addColorStop(.63,'#e5edf5');layer.addColorStop(1,'#99b6d4');
+     frame=ctx.createImageData(W,H);
+    }
+    ctx.fillStyle=layer;ctx.fillRect(0,0,W,H);
+    const flow=Math.sin(time*.00018);
+    ctx.drawImage(weather,-W*(.16+.08*flow),H*.364,W*1.45,H*.69);
+    const n=p.node,A=n.altitude,dx=Math.cos(p.yaw),dy=Math.sin(p.yaw);
+    const zoom=Math.min(.403*H/(A-p.cloud),.32*W/p.width),pitch=p.pitch+n.slopeView;
+    const mid=(A+p.cloud)*.5;
+    const y0=H*(.52-p.pitch*2.35);
+    const pixels=frame.data;
+    pixels.fill(0);
+    const state=new Int32Array(W);state.fill(H);
+    const strike=n.rock,skip=Math.max(1,Math.ceil(W/(still?1000:580)));
+    const d=1./(n.span*zoom),depth=still?235:144;
+    const edge=l=>Math.min(255,Math.max(0,l));
+    for(let j=0;j<depth;j++){
+     const z=1.16-2.32*j/depth;
+     let old=0;
+     for(let x=0;x<W;x+=skip){
+      const X=(x-W/2)*d;
+      if(Math.abs(X)>1.34)continue;
+      const a=X*dx+z*dy,b=X*dy-z*dx;
+      const height=RingRelief.seaFloor(n,a,b);
+      const Y=Math.round(y0-(height-mid-z*n.span*pitch)*zoom);
+      if(height<p.cloud*.54||Y>=state[x]){old=height;continue}
+      const t=height/A,slope=Math.abs(height-old)*zoom/skip;
+      const edgeLight=(height-old)*zoom/skip;
+      const sun=Math.min(1.24,Math.max(.46,.87+.37*Math.tanh(edgeLight)-.12*Math.min(1,slope)+.07*Math.sin(x*78.+t*399.)));
+      const rock=t>n.snow+.14*slope?[243,246,250]:t<n.trees&&slope<.39?[73,102,53]:strike;
+      const fog=1.-smooth((height-p.cloud)/(A*.26)+.55);
+      const r=edge(lerp(rock[0]*sun,219,fog)),g=edge(lerp(rock[1]*sun,229,fog)),b0=edge(lerp(rock[2]*sun,244,fog));
+      for(let y=Math.max(0,Y);y<state[x];y++)for(let u=x;u<Math.min(x+skip,W);u++){
+       const i=(y*W+u)*4,relight=.94+.047*Math.cos(y*.46+x*.19)+.065*Math.sin(x*.63-y*.28)+.06*Math.sin(x*124.+y*619.);
+       pixels[i]=r*relight;pixels[i+1]=g*relight;pixels[i+2]=b0*relight;pixels[i+3]=255*(1.-smooth((y-y0-zoom*(mid-p.cloud)*.58)/(.17*H)))
+      }
+      state[x]=Math.max(0,Y);old=height;
+     }
+    }
+    if(!weather.surface){weather.surface=document.createElement('canvas')}
+    const overlay=weather.surface;
+    if(overlay.width!==W||overlay.height!==H){overlay.width=W;overlay.height=H}
+    overlay.getContext('2d').putImageData(frame,0,0);ctx.drawImage(overlay,0,0);
+    const cloudY=y0+zoom*(mid-p.cloud)-H*.169;
+    ctx.drawImage(weather,-W*(.31-.23*flow),cloudY,W*1.72,H*.64);
+    if(p.passage>0){ctx.globalAlpha=smooth(p.passage*1.23);ctx.drawImage(weather,0,-1.25*H,W,2.45*H);ctx.globalAlpha=1}
+   },destroy(){weather=frame=null}}
   }
  }
  function direct(t){
@@ -6740,6 +7147,7 @@ window.RingAtlas=(host,origin,animate)=>{
     name.setAttribute('aria-label',(en?'Definition · ':'定义 · ')+peak.entry.title);
     name.onclick=()=>read(peak);title.append(name)
    }
+   legend(n,pose.group.k);
    tour.dataset.summit=n.id;tour.dataset.peaks=pose.group.list.map(p=>p.id).join(' ')
   }
   const w=tour.clientWidth,h=tour.clientHeight;
@@ -6753,7 +7161,7 @@ window.RingAtlas=(host,origin,animate)=>{
    svg.inert=false;host.classList.add('panorama');
    renderSpace(full,1,null);paintPipes()
   }
-  if(fade>.002)lens.paint(pose,t,w,h,paused||!!dialog.el.open);
+  if(fade>.002){const pins=lens.paint(pose,t,w,h,paused||!!dialog.el.open);showExamples(pins,w,h,pose)}
   dirtyTour=false
  }
  function pause(on){
@@ -6772,7 +7180,7 @@ window.RingAtlas=(host,origin,animate)=>{
  flightCanvas.onpointermove=e=>{
   if(!pointer||!e.isPrimary)return;
   dragYaw-=(e.clientX-pointer.x)*4/Math.max(280,tour.clientWidth);
-  dragPitch=Math.min(.94,Math.max(-.68,dragPitch+(e.clientY-pointer.y)*1.6/tour.clientHeight));
+  dragPitch=Math.min(.108,Math.max(-.11,dragPitch+(e.clientY-pointer.y)*.63/tour.clientHeight));
   pointer.x=e.clientX;pointer.y=e.clientY;dirtyTour=true
  };
  flightCanvas.onlostpointercapture=()=>{pointer=null};
