@@ -1,39 +1,47 @@
 课件中的环海与群峰  ·  Terrain in the lecture
 
 下列真实采样的山形经旋转、缩放和海岸过渡处理后，按环的关系图分布在虚构的环面海洋上。
-原始图集为每格 256 × 256。课件内嵌每格 192 × 192 的重采样高程。
+原始图集和课件内嵌图集均为 8 列 5 行，每格 256 × 256。
 The summit meshes use resampled, rotated and scaled DEMs with a coastal falloff.
 Locations, sea level, relief scale, lighting and clouds are illustrative.
-The lecture embeds 192 × 192 samples per summit in a 4 × 3 atlas.
+The lecture embeds 256 × 256 samples per summit in an 8 × 5 atlas.
 
-离散赋值环 · 封尾群峰地形数据 / Summit relief atlas
+离散赋值环 · 四十座山岳的数字高程 / Forty mountain reliefs
 
-Terrain Tiles (Mapzen, hosted on AWS Open Data), retrieved 2026-12-24.
+Terrain Tiles, Mapzen on AWS Open Data. Retrieved 2026-12-24.
 https://registry.opendata.aws/terrain-tiles/
 https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
-Attribution and source-specific licenses
+
+Source-specific credits and terms
 https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 https://github.com/tilezen/joerd/blob/master/docs/data-sources.md
 
-Mapzen · U.S. Geological Survey · Copernicus
-US 3DEP, global GMTED2010 and SRTM data courtesy of the U.S. Geological Survey.
-Produced using Copernicus data and information funded by the European Union - EU-DEM layers.
-Global ETOPO1 source, where applicable: NOAA.
-The source mosaic incorporates USGS public-domain datasets and European
-Copernicus data with attribution. Retain the applicable credits above when
-redistributing this derivative. Source selection and interpolation can vary
-across tiles, and individual pixels do not carry provider identifiers.
+Mapzen Terrain Tiles combines multiple providers. Credit and licensing depend on the source. Coverage overlaps and the RGB elevation tiles do not expose individual pixel provenance. Retain the following applicable credits with this adapted relief data.
 
-本图用于课堂地形演示。采样极值受栅格分辨率、原始测量与重采样影响，
-不代表实测山高或官方高程。图中的山峰布局和显示比例由课件另行设定。
-图集宽 1024、高 768 像素，每格 256 × 256，4 列 3 行，按左上起逐行编号 00 至 11。
-PNG 单通道 8 位灰度。每格向右为东、向上为北。无边缘渐隐，无人为山体。
-原始 XYZ 瓦片采用 Web Mercator，Terrarium 高程（米）= R×256 + G + B/256 − 32768。
-先解码成浮点米值，再拼接、截取、双线性重采样，最后逐格线性量化为 0–255。
-每格以下列灰度范围反算高度。W/S/E/N 对应西、南、东、北边界经纬度，单位为度。
-每格首行经纬度为选区内居中的高点栅格像元，瓦片编号包含寻找高点所用的周围数据。
-经纬度依据实际下载高程数据推算。黄山截取了群峰区，华山截取了南峰周边。
-每格纹理的峰顶可能有火山口、鞍部或多峰结构，显示时应独立采样以避免串格。
+• USA and global layers: USGS 3DEP, GMTED2010 and NASA/NGA SRTM, courtesy of the U.S. Geological Survey. Public-domain datasets in the United States. Any global ETOPO1 contribution is from NOAA/NESDIS/NCEI, U.S. Department of Commerce.
+• Europe: Produced using Copernicus data and information funded by the European Union - EU-DEM layers.
+• Alpine border area: © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. CC BY 3.0 AT. https://creativecommons.org/licenses/by/3.0/at/
+• Mexico: INEGI, Continental relief, 2016. INEGI free-use information terms. https://www.inegi.org.mx/inegi/terminos.html
+• New Zealand: 2011 Crown copyright © Land Information New Zealand and the New Zealand Government. All rights reserved. Adaptation under CC BY 3.0 NZ. https://creativecommons.org/licenses/by/3.0/nz/
+• Canada: Contains information licensed under the Open Government Licence – Canada. https://open.canada.ca/en/open-government-licence-canada
+• Australia, where available: © Commonwealth of Australia (Geoscience Australia) 2017. CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+
+The 234 source tiles were decoded in metres, joined, cropped, bilinearly resampled and independently rescaled to 8 bits. This classroom derivative has no artificial edge gradient or inserted peaks. Providers do not endorse this visualization. It is not suitable for navigation or surveying.
+
+图集说明
+PNG 2048 × 1280，每格 256 × 256 像素，8 列 × 5 行。左上为 00，自左向右逐行编号至 39，名称按相同顺序保存在 names.json。北向上，东向右。00–11 沿用首批 12 幅高程栅格，逐像素一致。
+XYZ Web Mercator 高程（米）= 红通道 × 256 + 绿通道 + 蓝通道 / 256 − 32768。各格单独线性归一化，灰度 0 对应所列海拔下限，255 对应上限。各地的测绘分辨率、采样和取整方式不同，所列高度是 DEM 栅格数值，不能当作官方山高。课件另行设定绘制比例、植被、积雪及光照。
+下表首行经纬度为取景中心所用 DEM 像元中心，采用 WGS84 十进制度，先经度后纬度。W/S/E/N 是裁剪范围的西、南、东、北边界。width 为中心纬度上的近似取景宽度。x、y 的瓦片范围含局部寻找峰脊时读取的边缘数据。
+
+取景说明
+04 黄山选取群峰区的较高栅格，07 华山选取南峰周边。13 为坦桑尼亚梅鲁山，16 为厄尔布鲁士山西峰一带。22 位于新西兰北岛，亦称 Taranaki Maunga。30 峨眉山以万佛顶附近取景。31 玉山取主峰区域。
+34 希腊奥林匹斯山取米蒂卡斯峰一带的峰脊。DEM 对陡峭峰尖有平滑，局部高点位于参考峰位以北约 180 米。37 取美国优胜美地半穹顶。38 乌鲁鲁顶部较宽，采样最大值与重采样后最亮像素位置略有不同。39 亚利桑那州塞多纳大教堂岩取北段地标石塔，南侧约 210 米处的岩峰在 DEM 中高约 7 米，保留该自然高差。
+火山口、陡崖和多峰地貌均保留其原始高程起伏。峰脊和石塔的栅格位置仅用于取景。
+
+Reference positions used to check specific crops
+Mount Emei · https://www.peakbagger.com/peak.aspx?pid=92015
+Mount Olympus · https://www.peakbagger.com/peak.aspx?pid=10335
+Cathedral Rock · https://www.peakbagger.com/peak.aspx?pid=15149
 
 00  珠穆朗玛峰 · Mount Everest
     WGS84 lon, lat 86.925373, 27.989096   sampled high point 8753.0 m
@@ -95,4 +103,270 @@ PNG 单通道 8 位灰度。每格向右为东、向上为北。无边缘渐隐�
     W/S/E/N -122.2520828, 46.1522485, -122.1391296, 46.2304405
     width ~8.70 km   gray 0–255 → 898–2529 m   z12 x656…658, y1453…1454
 
-SHA-256 original atlas.png  bb2776148a20101d88974e0ec3a04e51e0144210e80d64f2ae7e09cbe79e26cc
+12  肯尼亚山 · Mount Kenya
+    WGS84 lon, lat 37.308712, -0.152607   sampled high point 5053.0 m
+    W/S/E/N 37.2714615, -0.1898571, 37.3459625, -0.1153564
+    width ~8.29 km   gray 0–255 → 3858–5052 m   z12 x2472…2472, y2049…2050
+
+13  梅鲁山 · Mount Meru
+    WGS84 lon, lat 36.749439, -3.243182   sampled high point 4534.0 m
+    W/S/E/N 36.6919327, -3.3002518, 36.8066025, -3.1857657
+    width ~12.74 km   gray 0–255 → 1748–4529 m   z12 x2465…2466, y2084…2085
+
+14  达马万德峰 · Mount Damavand
+    WGS84 lon, lat 52.109699, 35.955082   sampled high point 5599.0 m
+    W/S/E/N 52.0429230, 35.9012875, 52.1761322, 36.0091172
+    width ~12.00 km   gray 0–255 → 2264–5597 m   z12 x2640…2641, y1608…1609
+
+15  阿勒山 · Mount Ararat
+    WGS84 lon, lat 44.298763, 39.701772   sampled high point 5109.9 m
+    W/S/E/N 44.2240906, 39.6442963, 44.3734360, 39.7591996
+    width ~12.79 km   gray 0–255 → 1987–5108 m   z12 x2551…2552, y1554…1556
+
+16  厄尔布鲁士山 · Mount Elbrus
+    WGS84 lon, lat 42.437267, 43.352520   sampled high point 5625.0 m
+    W/S/E/N 42.3691177, 43.3031950, 42.5050735, 43.4020543
+    width ~11.00 km   gray 0–255 → 2669–5625 m   z12 x2530…2531, y1498…1500
+
+17  卡兹别克山 · Mount Kazbek
+    WGS84 lon, lat 44.518147, 42.696946   sampled high point 5022.0 m
+    W/S/E/N 44.4692230, 42.6609790, 44.5670700, 42.7328917
+    width ~8.01 km   gray 0–255 → 2237–5020 m   z12 x2553…2555, y1509…1510
+
+18  泰德峰 · Teide
+    WGS84 lon, lat -16.642399, 28.272486   sampled high point 3679.8 m
+    W/S/E/N -16.6933823, 28.2275750, -16.5914154, 28.3173777
+    width ~10.00 km   gray 0–255 → 1376–3679 m   z12 x1857…1859, y1711…1713
+
+19  奥里萨巴峰 · Pico de Orizaba
+    WGS84 lon, lat -97.270374, 19.030152   sampled high point 5594.0 m
+    W/S/E/N -97.3199844, 18.9835711, -97.2211075, 19.0770441
+    width ~10.41 km   gray 0–255 → 3181–5592 m   z12 x940…941, y1826…1828
+
+20  马荣火山 · Mayon Volcano
+    WGS84 lon, lat 123.685970, 13.255819   sampled high point 2455.0 m
+    W/S/E/N 123.6332703, 13.2048523, 123.7383270, 13.3071098
+    width ~11.38 km   gray 0–255 → 76–2449 m   z12 x3454…3455, y1895…1896
+
+21  奥索尔诺火山 · Osorno Volcano
+    WGS84 lon, lat -72.495861, -41.104320   sampled high point 2664.0 m
+    W/S/E/N -72.5574875, -41.1504817, -72.4345779, -41.0578675
+    width ~10.31 km   gray 0–255 → 220–2663 m   z12 x1222…1223, y2561…2562
+
+22  塔拉纳基山 · Mount Taranaki
+    WGS84 lon, lat 174.063778, -39.296447   sampled high point 2501.3 m
+    W/S/E/N 174.0048981, -39.3419979, 174.1226578, -39.2508660
+    width ~10.14 km   gray 0–255 → 521–2498 m   z12 x4027…4029, y2534…2535
+
+23  胡德山 · Mount Hood
+    WGS84 lon, lat -121.695728, 45.373252   sampled high point 3418.9 m
+    W/S/E/N -121.7508316, 45.3347712, -121.6409683, 45.4119484
+    width ~8.59 km   gray 0–255 → 1162–3415 m   z12 x662…664, y1466…1468
+
+24  沙斯塔山 · Mount Shasta
+    WGS84 lon, lat -122.194920, 41.409905   sampled high point 4307.2 m
+    W/S/E/N -122.2658157, 41.3569686, -122.1243668, 41.4630547
+    width ~11.81 km   gray 0–255 → 1691–4302 m   z12 x656…658, y1528…1530
+
+25  科托帕希火山 · Cotopaxi
+    WGS84 lon, lat -78.438091, -0.680621   sampled high point 5882.0 m
+    W/S/E/N -78.4907913, -0.7329741, -78.3857346, -0.6279247
+    width ~11.69 km   gray 0–255 → 3630–5878 m   z12 x1154…1156, y2055…2056
+
+26  钦博拉索山 · Chimborazo
+    WGS84 lon, lat -78.817806, -1.468746   sampled high point 6262.0 m
+    W/S/E/N -78.8632965, -1.5138772, -78.7726593, -1.4232697
+    width ~10.09 km   gray 0–255 → 3906–6262 m   z12 x1150…1151, y2064…2065
+
+27  冈仁波齐峰 · Mount Kailash
+    WGS84 lon, lat 81.311359, 31.066316   sampled high point 6455.0 m
+    W/S/E/N 81.2703323, 31.0314607, 81.3520432, 31.1014517
+    width ~7.79 km   gray 0–255 → 4738–6455 m   z12 x2972…2973, y1675…1676
+
+28  京那巴鲁山 · Mount Kinabalu
+    WGS84 lon, lat 116.558247, 6.074840   sampled high point 4051.0 m
+    W/S/E/N 116.5196228, 6.0367734, 116.5965271, 6.1132458
+    width ~8.51 km   gray 0–255 → 908–4051 m   z12 x3373…3374, y1978…1979
+
+29  泰山 · Mount Tai
+    WGS84 lon, lat 117.102842, 36.257078   sampled high point 1526.0 m
+    W/S/E/N 117.0727158, 36.2329198, 117.1327972, 36.2813678
+    width ~5.39 km   gray 0–255 → 425–1526 m   z13 x6759…6761, y3208…3210
+
+30  峨眉山 · Mount Emei
+    WGS84 lon, lat 103.332338, 29.510359   sampled high point 3102.0 m
+    W/S/E/N 103.3018684, 29.4838386, 103.3628082, 29.5368724
+    width ~5.90 km   gray 0–255 → 917–3094 m   z13 x6446…6448, y3391…3393
+
+31  玉山 · Yushan
+    WGS84 lon, lat 120.957670, 23.469624   sampled high point 3932.0 m
+    W/S/E/N 120.9311485, 23.4454513, 120.9840202, 23.4939490
+    width ~5.40 km   gray 0–255 → 2115–3931 m   z13 x6847…6849, y3545…3547
+
+32  惠特尼山 · Mount Whitney
+    WGS84 lon, lat -118.292112, 36.578661   sampled high point 4414.6 m
+    W/S/E/N -118.3157158, 36.5598424, -118.2686806, 36.5976135
+    width ~4.20 km   gray 0–255 → 3391–4414 m   z13 x1403…1404, y3199…3201
+
+33  派克峰 · Pikes Peak
+    WGS84 lon, lat -105.044575, 38.840644   sampled high point 4303.3 m
+    W/S/E/N -105.0948715, 38.8017245, -104.9946213, 38.8798086
+    width ~8.69 km   gray 0–255 → 2718–4303 m   z12 x852…853, y1567…1568
+
+34  奥林匹斯山 · Mount Olympus
+    WGS84 lon, lat 22.358680, 40.087298   sampled high point 2838.4 m
+    W/S/E/N 22.3534012, 40.0833252, 22.3638725, 40.0913365
+    width ~0.89 km   gray 0–255 → 2326–2839 m   z14 x9209…9209, y6197…6197
+
+35  楚格峰 · Zugspitze
+    WGS84 lon, lat 10.986242, 47.421293   sampled high point 2954.1 m
+    W/S/E/N 10.9566307, 47.4013702, 11.0156822, 47.4413246
+    width ~4.45 km   gray 0–255 → 1338–2951 m   z13 x4345…4346, y2866…2868
+
+36  阿西尼博因山 · Mount Assiniboine
+    WGS84 lon, lat -115.651875, 50.869353   sampled high point 3556.0 m
+    W/S/E/N -115.6990814, 50.8395518, -115.6046677, 50.8991355
+    width ~6.63 km   gray 0–255 → 1777–3552 m   z12 x731…732, y1372…1374
+
+37  半穹顶 · Half Dome
+    WGS84 lon, lat -119.533052, 37.746082   sampled high point 2698.2 m
+    W/S/E/N -119.5527077, 37.7306745, -119.5135689, 37.7616228
+    width ~3.45 km   gray 0–255 → 1222–2697 m   z13 x1375…1376, y3166…3167
+
+38  乌鲁鲁 · Uluru
+    WGS84 lon, lat 131.034708, -25.346586   sampled high point 861.0 m
+    W/S/E/N 131.0073280, -25.3711724, 131.0619164, -25.3218390
+    width ~5.49 km   gray 0–255 → 504–860 m   z13 x7076…7078, y4691…4693
+
+39  大教堂岩 · Cathedral Rock
+    WGS84 lon, lat -111.793056, 34.819828   sampled high point 1513.3 m
+    W/S/E/N -111.8018532, 34.8126758, -111.7843437, 34.8270502
+    width ~1.60 km   gray 0–255 → 1206–1520 m   z14 x3103…3104, y6499…6500
+
+SHA-256 original atlas.png  c93fb28b42df3c80464e1247049dbe9c7802c1946c926a384fa67e99af1f6a5a
+
+
+山形与实景参照  ·  Mountains and photographic references
+
+编号对应高程图集的格号，peak 为巡游镜位参数。照片用于参考山脊、岩色、积雪和取景，课件未嵌入照片。雪线和植被按画面设定，不代表观测数据。
+The page uses elevation data for geometry. Viewpoints, rock colors and snow cover are artistic interpretations of reference views. No reference photos are bundled.
+
+00  珠穆朗玛峰  ·  Mount Everest   (peak=atomic)
+    https://commons.wikimedia.org/wiki/File:Close_Up_View_of_Mount_Everest_from_Kala_Patthar_(5644_m)_in_2023-IMG-3485.jpg
+
+01  马特洪峰  ·  Matterhorn   (peak=field)
+    https://app.bergsteigen.com/touren/klettern/matterhorn-hoernligrat/
+
+02  富士山  ·  Mount Fuji   (peak=rankone)
+    https://www.fujiview.jp/recommend/index.html
+
+03  勃朗峰  ·  Mont Blanc   (peak=ic)
+    https://blackbirdguides.com/products/mont-blanc-summit-climb
+
+04  黄山群峰  ·  Huangshan massif   (peak=val)
+    https://www.chinadiscovery.com/huangshan-tours/huangshan-photo-gallery/front-huangshan-mountain-pictures.html
+
+05  乔戈里峰  ·  K2   (peak=cdvr)
+    https://commons.wikimedia.org/wiki/File:K2_Abruzzi_Spur_1939_camps.jpg
+
+06  乞力马扎罗山基博峰  ·  Kilimanjaro, Kibo   (peak=ed)
+    https://commons.wikimedia.org/wiki/File:Mt_Kilimanjaro_View_From_Kenya_(147902227).jpeg
+
+07  华山南峰  ·  Huashan, South Peak   (peak=local)
+    https://www.chinadiscovery.com/shaanxi-tours/mount-hua-tours/photo-gallery.html
+
+08  雷尼尔山  ·  Mount Rainier   (peak=noeth)
+    https://www.nps.gov/im/nccn/mora.htm
+
+09  菲茨罗伊峰  ·  Fitz Roy   (peak=prufer)
+    https://commons.wikimedia.org/wiki/File:Fitz_Roy_(east_face)_01.JPG
+
+10  阿空加瓜山  ·  Aconcagua   (peak=accp)
+    https://www.markhorrell.com/blog/2016/the-first-ascent-of-the-south-face-of-aconcagua/
+
+11  圣海伦斯火山  ·  Mount St. Helens   (peak=complete)
+    https://www.usgs.gov/media/images/mount-st-helens-crater-and-dome-seen-johnston-ridge-oct-2005
+
+12  肯尼亚山  ·  Mount Kenya   (peak=banach)
+    https://www.dgcphoto.com/mount-kenya-from-the-north/
+
+13  梅鲁山  ·  Mount Meru   (peak=gor)
+    https://www.kandooadventures.com/blog/why-mount-meru-deserves-a-spot-on-your-tanzania-trekking-itinerary-1209.html
+
+14  达马万德峰  ·  Mount Damavand   (peak=ffd)
+    https://backiee.com/wallpaper/mount-damavand/70766
+
+15  阿勒山  ·  Mount Ararat   (peak=bfd)
+    https://www.emea.marriott.com/ru/travel-tips/a-guide-to-armenia-what-to-do-and-where-to-stay
+
+16  厄尔布鲁士山  ·  Mount Elbrus   (peak=mori)
+    https://climbingbrothers.org/voshozhdenie-na-elbrus-sovety-rekomendacii-i-osobennosti-marshruta/
+
+17  卡兹别克山  ·  Mount Kazbek   (peak=pre)
+    https://www.veltra.com/jp/europe/azerbaijan/a/179311
+
+18  泰德峰  ·  Teide   (peak=ultra)
+    https://www.huffingtonpost.es/life/viajes/7-parques-espectaculares-espana-pasear-placer-primavera-f202605.html
+
+19  奥里萨巴峰  ·  Pico de Orizaba   (peak=norm)
+    https://www.gob.mx/semarnat/es/articulos/parque-nacional-pico-de-orizaba-protege-ambientes-de-alta-montana?idiom=es
+
+20  马荣火山  ·  Mayon Volcano   (peak=ufd)
+    https://commons.wikimedia.org/wiki/File:Majestic_Beauty_of_Mayon_Volcano.jpg
+
+21  奥索尔诺火山  ·  Osorno Volcano   (peak=hfd)
+    https://www.turismoarriberg.cl/products/tour-volcan-osorno-saltos-del-rio-petrohue
+
+22  塔拉纳基山  ·  Mount Taranaki   (peak=pid)
+    https://www.wildernessmag.co.nz/the-contender/
+
+23  胡德山  ·  Mount Hood   (peak=semiNormal)
+    https://commons.wikimedia.org/wiki/File:Oregon_Mount_Hood_from_Trillium_Lake_2024.jpg
+
+24  沙斯塔山  ·  Mount Shasta   (peak=coherent)
+    https://www.visitcalifornia.com/places-to-visit/mount-shasta
+
+25  科托帕希火山  ·  Cotopaxi   (peak=krull)
+    https://www.timbuktutravel.com/experience/visit-the-vast-limpiopungo-lagoon-in-cotopaxi
+
+26  钦博拉索山  ·  Chimborazo   (peak=cic)
+    https://www.atalante.fr/destination-equateur/voyage-de-quito-a-lamazonie-vertige-des-andes-et-biodiversite/UEQUIND
+
+27  冈仁波齐峰  ·  Mount Kailash   (peak=dvr)
+    https://commons.wikimedia.org/wiki/File%3AKailash_north.JPG
+
+28  京那巴鲁山  ·  Mount Kinabalu   (peak=reg)
+    https://www.audleytravel.com/borneo/places-to-go/kinabalu-national-park
+
+29  泰山  ·  Mount Tai   (peak=ucat)
+    https://www.travelchina.org.cn/en/article/1vbhMS1q2TCN
+
+30  峨眉山  ·  Mount Emei   (peak=cat)
+    https://sichuan.scol.com.cn/ggxw/202509/83113347.html
+
+31  玉山  ·  Yushan   (peak=nlocal)
+    https://www.merit-times.com.tw/NewsPage.aspx?unid=512321
+
+32  惠特尼山  ·  Mount Whitney   (peak=schreier)
+    https://www.athansphotography.com/Alabama-HillsMount-Whitney-California
+
+33  派克峰  ·  Pikes Peak   (peak=semilocal)
+    https://www.visitcos.com/things-to-do/pikes-peak/
+
+34  奥林匹斯山  ·  Mount Olympus   (peak=affine)
+    https://commons.wikimedia.org/wiki/File%3AMytikas_from_Skala.jpg
+
+35  楚格峰  ·  Zugspitze   (peak=gcd)
+    https://ferienhaus-hubertus.de/umgebung.html
+
+36  阿西尼博因山  ·  Mount Assiniboine   (peak=cm)
+    https://store.wildernesscommittee.org/products/mount-assiniboine-provincial-park-michael-wheatley
+
+37  半穹顶  ·  Half Dome   (peak=hensel)
+    https://www.lonelyplanet.com/articles/yosemite-vs-yellowstone
+
+38  乌鲁鲁  ·  Uluru   (peak=ded)
+    https://iugs-geoheritage.org/geoheritage_sites/uluru-inselberg/
+
+39  大教堂岩  ·  Cathedral Rock   (peak=bez)
+    https://www.audleytravel.com/usa/places-to-go/arizona/sedona
