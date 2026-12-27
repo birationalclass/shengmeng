@@ -1855,11 +1855,26 @@ dialog.region-picker{
 </style>
 </head>
 <body>
-<style>#dvr-load{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:9998;pointer-events:none;user-select:none;white-space:pre;letter-spacing:0;font:500 clamp(9px,.65vw,11px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#314251;text-shadow:0 0 3px #fff;opacity:.8}#dvr-load[data-ink="night"]{color:#e5ecf1;text-shadow:0 1px 3px #000,0 0 4px #071421}#dvr-load[hidden]{display:none}@media screen{.atlas.touring .atlas-end{padding-bottom:calc(13px + env(safe-area-inset-bottom,0px))}body:not(:has(.atlas.touring)) #dvr-load[data-ready]{display:none}}@media print{#dvr-load{display:none!important}}</style><span id="dvr-load" lang="zh" aria-live="off"></span><script>(function installMeter(){
+<style>#dvr-load{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));z-index:9998;pointer-events:none;user-select:none;white-space:pre;max-width:calc(100vw - 16px);letter-spacing:0;font:500 clamp(9px,.65vw,11px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#314251;text-shadow:0 0 3px #fff;opacity:.8}#dvr-load[data-ink="night"]{color:#e5ecf1;text-shadow:0 1px 3px #000,0 0 4px #071421}#dvr-load[hidden]{display:none}@media screen{.atlas.touring .atlas-end{padding-bottom:calc(13px + env(safe-area-inset-bottom,0px))}body:not(:has(.atlas.touring)) #dvr-load[data-ready]{display:none}}@media(max-width:364px){#dvr-load{font-size:8px;right:5px;letter-spacing:-.1px}}@media print{#dvr-load{display:none!important}}</style><span id="dvr-load" lang="zh" aria-live="off"></span><script>(function installMeter(){
  const el=document.getElementById('dvr-load');
  const disk=location.protocol==='file:';
- let ready=false,prepared=false,loaded=0,at=0,frames=0,total=0,cpu=null,graphics=null;
- let activeAt=-Infinity,visibleAt=0,drawing=false;
+ let ready=false,prepared=false,loaded=0,frames=0,total=0,cpu=null,graphics=null;
+ let visibleAt=0,drawing=false,painted=false;
+ let fps=null,began=null,lastDraw=-Infinity,idleTimer=0;
+ // A single camera update may issue both an orbital and a valley pass.
+ // Count it once, ignoring warmup, skipped redraws and plain animation ticks.
+ function submit(value){if(drawing)painted=true;return value}
+ function reset(){
+   fps=cpu=graphics=began=null;frames=total=0;lastDraw=-Infinity;
+   clearTimeout(idleTimer);idleTimer=0
+ }
+ function idle(){
+   idleTimer=0;
+   if(document.hidden||!document.querySelector('.atlas.touring'))return;
+   const age=clock()-lastDraw;
+   if(age<1850){idleTimer=setTimeout(idle,1900-age);return}
+   reset();fps=0;caption()
+ }
  const clock=()=>performance.now(),ms=n=>n==null?'—':(n<100?n.toFixed(1):Math.round(n))+'ms';
  const en=()=>document.documentElement.lang.startsWith('en')||new URLSearchParams(location.search).get('lang')==='en';
  const caption=()=>{
@@ -1868,15 +1883,16 @@ dialog.region-picker{
    const marker=text+' '+loaded+'%';
    if(!ready){el.textContent=marker;return}
    const heap=performance.memory?.usedJSHeapSize;
-   const ram=(english?'JS heap ':'JS堆 ')+(Number.isFinite(heap)?Math.round(heap/1048576)+'MiB':'—');
+   const ram=(english?'JS heap ':'JS 内存 ')+(Number.isFinite(heap)?Math.round(heap/1048576)+'MiB':'—');
    const viewing=document.querySelector('.atlas.touring');
    el.hidden=!viewing;
    if(!viewing)return;
    const wait=!prepared||viewing.querySelector('[data-survey-pending]');
-   const tail=wait?marker+' · '+(english?'Preparing':'准备场景'):marker;
-   el.textContent='CPU '+ms(cpu)+'  ·  GPU '+ms(graphics)+'  ·  '+ram+'  ·  '+tail;
+   const rate=fps==null?'—':fps>0&&fps<10?fps.toFixed(1):String(Math.round(fps));
+   const fields=[rate+' FPS','CPU '+ms(cpu),'GPU '+ms(graphics),ram,marker];
+   el.textContent=wait?marker+' · '+(english?'Preparing scene':'准备场景'):fields.join(innerWidth<480?' · ':'  ·  ');
    el.dataset.ink='night';
-   el.setAttribute('aria-label',english?'3D render time per frame, JavaScript heap estimate and file progress. '+el.textContent:'每帧绘制用时、JS 堆估算与文件读取进度。'+el.textContent);
+   el.setAttribute('aria-label',english?'Scene frames per second, render time per frame, JavaScript heap estimate and file progress. '+el.textContent:'场景帧率、每帧绘制用时、JS 堆估算与文件读取进度。'+el.textContent);
  };
  function endLoad(){
    loaded=100;ready=true;el.dataset.ready='';caption()
@@ -1888,16 +1904,24 @@ dialog.region-picker{
  function frame(fn){
    return function(t){
      const start=clock();
-     if(start-activeAt>2500){frames=0;total=0;cpu=null;graphics=null;at=start}
-     activeAt=start;drawing=true;
+     painted=false;drawing=true;
      try{return fn(t)}
      finally{
        const now=clock();
-       drawing=false;total+=now-start;frames++;
-       if(now-at>=950){
-         cpu=total/frames;frames=0;total=0;at=now
+       drawing=false;
+       if(painted&&!document.hidden){
+         lastDraw=now;
+         if(began==null){began=now;fps=null}
+         else{
+           total+=now-start;frames++;
+           if(now-began>=980){
+             fps=frames*1000/(now-began);cpu=total/frames;
+             frames=0;total=0;began=now
+           }
+         }
+         if(!idleTimer)idleTimer=setTimeout(idle,1900)
        }
-       if(now-visibleAt>850||!prepared){
+       if(now-visibleAt>=980||!prepared){
          prepared=true;visibleAt=now;caption()
        }
      }
@@ -1945,10 +1969,10 @@ dialog.region-picker{
  // All entry points, including local files and bookmarks, share the same
  // asset order. The parser reaches the byte marks as each block arrives.
  const packs=[];
- window.__dvrMeter={frame,watch,packs,progress};
- addEventListener('hashchange',()=>{if(ready){prepared=false;caption()}});
+ window.__dvrMeter={frame,watch,packs,progress,submit};
+ addEventListener('hashchange',()=>{if(ready){reset();prepared=false;caption()}});
  addEventListener('DOMContentLoaded',endLoad,{once:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden){activeAt=-Infinity;graphics=cpu=null}});
+ document.addEventListener('visibilitychange',()=>{reset();visibleAt=0});
  el.dataset.ink=location.hash==='#tail'?'night':'day';
  caption()
 })()</script>
@@ -10764,7 +10788,7 @@ function paintSurvey(pose,w,h){
   lastUnderlay={w,h,c,p,t:airTime,phase:spinPhase,shadow:pose.shadowFloor,light:pose.innerLight};
   pose.quality=0
  }else lastUnderlay=null;
- return lens.paint(pose,airTime,w,h)
+ return window.__dvrMeter.submit(lens.paint(pose,airTime,w,h))
 }
 function detailCamera(c,w,h,time){
  const base=rig.frame(c.u,c.v);
@@ -10810,7 +10834,7 @@ let reportedWidth=0,reportedHeight=0;
    }
  }
  try{
-  vista.paint(shot);
+  window.__dvrMeter.submit(vista.paint(shot));
   // Exposure is already integrated in the survey's sky and materials.
   // A global night filter would darken the local light a second time.
   // A first-person river entrance has no panoramic still to fade from.
