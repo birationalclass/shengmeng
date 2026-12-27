@@ -5063,34 +5063,32 @@ window.RingRelief=(()=>{
   const t=h/Math.hypot(b,p[2]),s=1+t*b/u;
   return [p[0]*s,p[1]*s,p[2]*(1+t),1]
  }
+ // DEM datum in metres: lower edge, upper edge, sample pitch, pixels per side.
+ const surveyMeters=[[5454,8753,33.75,247],[2286.77,4477.24,4.48,1024],[943,3754,31.17,359],[1542.48,4789.81,26.63,289],[783,1822,16.53,315],[5013,8569,30.97,268],[2359,5887,38.16,383],[1022,1998,15.75,178],[1584.46,4391.64,18.85,512],[959,2867,12.47,395],[3839,6940,32.18,270],[898.43,2534.98,16.99,512],[3857,5053,38.22,217],[1745,4534,38.16,334],[2260,5599,30.94,388],[1980.98,5109.94,29.4,435],[2666,5628,27.79,396],[2235,5022,28.09,285],[1375.7,3679.84,33.66,297],[3180,5594,36.13,288],[74,2455,37.2,306],[219,2664,28.8,358],[520.85,2501.26,29.58,343],[1153.09,3424.97,16.8,512],[1692.83,4304.88,23.05,512],[3628,5882,38.22,306],[3906,6262,38.21,264],[4738,6455,32.74,238],[908,4051,38,224],[425,1526,15.41,350],[914,3102,16.63,355],[2114,3932,17.53,308],[3387.97,4417.62,8.2,512],[2692.11,4301.84,16.99,512],[2326.83,2838.37,7.31,122],[1337.7,2954.15,12.93,344],[1777,3556,24.12,275],[1220.88,2693.9,6.74,512],[496,861,17.27,318],[1209.22,1526.52,3.12,512]];
  function register(all,R,r){
   const groups=Object.values(forms);
   for(const n of all){
    const [x,y,z]=n.world,d=Math.hypot(x,y),u=Math.atan2(y,x),v=Math.atan2(z,d-R);
    const i=groups.findIndex(ids=>ids.includes(n.id));
-   const seed=[...n.id].reduce((a,c)=>Math.imul(31,a)+c.charCodeAt(0)|0,83);
-   const rng=random(seed);
+
    n.kind=i<0?4:i;
-   n.altitude=[17,10,14,9,11][n.kind]+rng()*5.5;
-   n.u=u;n.v=v;n.phase=rng()*tau;
-   let nearest=160;
-   for(const q of all)if(q!==n)nearest=min(nearest,Math.hypot(x-q.world[0],y-q.world[1],z-q.world[2]));
-   n.span=min(55,max(23,nearest*.485));
-   // Each node owns one survey, an orientation, a shoreline, snow and tree lines,
-   // a rock albedo and a surface roughness. Both renderers share these parameters.
-   n.altitude*=.5;n.span*=.5;
-   n.dem=order.indexOf(n.id);
-   const [bearing,coast,ice,trees,rock,rough]=facies[n.dem];
-   const [reliefRatio,emphasis,tilt]=profile[n.dem];
-   // The summit keeps its half-scale height. Preserve the aspect of the source
-   // instead of inflating a narrow spire to the width of a shield volcano.
-   n.span=Math.min(n.span,n.altitude/(2*reliefRatio*emphasis));
-   n.slopeView=tilt*Math.PI/180;
-   n.coast=coast;n.snow=ice;n.trees=trees;n.rock=[rock>>16,rock>>8&255,rock&255];n.rough=rough;
+   n.dem=order.indexOf(n.id);n.u=u;n.v=v;
+   const [low,high,pitch,count]=surveyMeters[n.dem];
+   // kilometres along the torus normal and local tangent. Retain the
+   // actual signed datum instead of putting the crop minimum at sea level.
+   n.altitude=high*.001;
+   n.baseKm=low*.001;
+   n.gain=(high-low)*.001;
+   n.coast=-low/(high-low);
+   n.span=(count-1)*pitch*.0005;
+   n.skirt=2.55*n.baseKm/n.span;
+   n.bound=1.85*n.span+2.9*n.baseKm;
+   const [bearing,,ice,trees,rock,rough]=facies[n.dem];
+   n.slopeView=profile[n.dem][2]*Math.PI/180;
+   n.snow=ice>1?ice:(low+(.32+.63*ice)*(high-low))/high;
+   n.trees=trees===0?0:Math.min(.97,(.87*low+trees*(high-low))/high);n.rock=[rock>>16,rock>>8&255,rock&255];n.rough=rough;
    n.phase=(views[n.id]?.[0]??1.57)+bearing*Math.PI/180-Math.PI;
    n.c=cos(n.phase);n.s=sin(n.phase);
-   n.gain=n.altitude/(elevation(n.dem,0,0)-coast);
-
    const normal=[x*(d-R)/(d*r),y*(d-R)/(d*r),z/r];
    n.summit=[x+n.altitude*normal[0],y+n.altitude*normal[1],z+n.altitude*normal[2],1];
   }
@@ -5388,69 +5386,8 @@ window.RingRelief=(()=>{
    for(const n of list)n.heightMap=flightRelief;
    return
   }
-  const raw=tile(),surface=raw.slice();
-  const mountains=[0,3,5,9,12,17,23,28,31,32,34,35,36];
-  for(const n of list){
-   const seed=random(Math.imul(5837,n.dem+57)),[sx,sy,size]=grids[n.dem];
-   const span=size-1,coast=n.coast,amp=n.altitude/n.gain;
-   // Project east/north onto the local transverse and downrange axes.
-   const a=cos(n.bearing),b=sin(n.bearing);
-   const tx=n.c*a+n.s*b,ty=n.s*a-n.c*b;
-   const kind=(n.dem*7+1)%6,sign=seed()>.5?1:-1;
-   const bend=.14*(2*seed()-1);
-   function addSpur(x,y,height,spread,depth,angle){
-    const donor=mountains[floor(seed()*mountains.length)];
-    const source=list.find(p=>p.dem===donor);
-    const ca=cos(angle),sa=sin(angle),turn=seed()*tau;
-    const ac=cos(turn),as=sin(turn);
-    const shift=seed()-.5;
-    const cx=x*tx+y*ty,cy=x*ty-y*tx;
-    const rho=max(spread,depth)*1.25;
-    const left=max(0,floor((cx-rho+1)*span*.5)),right=min(span,Math.ceil((cx+rho+1)*span*.5));
-    const top=max(0,floor((cy-rho+1)*span*.5)),bottom=min(span,Math.ceil((cy+rho+1)*span*.5));
-    const norm=source.gain/source.altitude;
-    for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
-     const u=2*i/span-1,v=2*j/span-1,rad2=u*u+v*v;
-     if(rad2<.012||rad2>.645)continue;
-     const across=u*tx+v*ty-x,along=u*ty-v*tx-y;
-     const l=(across*ca+along*sa)/spread;
-     const d=(along*ca-across*sa)/depth+.13*l*l+shift*.13*sin(l*8);
-     const rr=l*l+d*d;
-     if(rr>1.)continue;
-     const ex=(l*ac+d*as)*.56,ey=(l*as-d*ac)*.56;
-     const sample=(elevation(donor,ex,ey)-source.coast)*norm;
-     const crest=max(.08,min(1.06,sample));
-     const veil=soft((1-rr)/.79);
-     const raised=height*(.73*crest+.27*(1-sqrt(rr)*.7))*veil;
-     const index=sx+i+(sy+j)*gridWidth;
-     const h=(surface[index]/8191-coast)/amp;
-     if(raised<h-.053)continue;
-     const fade=soft((rad2-.012)/.039)*soft((.568-rad2)/.357);
-     const union=max(h,raised)+.014*soft(1-abs(h-raised)/.053);
-     surface[index]=min(8191,Math.round(8191*(coast+amp*mix(h,union,fade*soft(raised/.16)))));
-    }
-   }
-   // Offset the saddles in depth. Long chains, cirques, asymmetric
-   // shoulders and paired summits have different profiles in silhouette.
-   const highDeck=n.deckAltitude/n.altitude;
-   for(const side of [-1,1]){
-    const strong=side===sign;
-    const count=kind===0&&strong?3:kind===2&&!strong?1:2;
-    const base=kind===1?.28:kind===3?.39:.32;
-    const skew=(strong?1:-1)*(.09+.18*seed());
-    for(let j=0;j<count;j++){
-     const x=side*(base+(strong?-.045:.022)+.10*(seed()-.5)+j*(count===3?.13:.154));
-     const y=.124+skew*.73+bend*x+.074*sin(j*2.7+n.dem);
-     const height=max(highDeck+.073,.61+.178*seed()+(strong?.088:-.017)-.107*j);
-     const weathering=kind===1&&!strong?.73:kind===3&&strong?.90:1;
-     addSpur(x,y,min(.916,height*weathering),.43+.148*seed(),.208+.124*seed(),side*(.68*seed()-.34)+bend)
-    }
-   }
-   if(kind!==2)addSpur(.34*sign,-.23,.38+.17*seed(),.43,.23,sign*.34);
-   if(kind===1||kind===4)addSpur(-.13*sign,.42,.73+.14*seed(),.45,.236,bend-.09);
-   n.heightMap=surface;
-  }
-  flightRelief=surface
+  flightRelief=tile();
+  for(const n of list)n.heightMap=flightRelief;
  }
  function uploadRelief(){
   const a=flightRelief||tile(),data=new Uint8Array(a.length*2);
@@ -5463,6 +5400,16 @@ window.RingRelief=(()=>{
 
  function seaFloor(n,x,y){
   const rad=sqrt(x*x+y*y);
+  if(n.skirt>0){
+   const stretch=Math.max(0,rad-.76);
+   const t=Math.min(rad,.76)+2*stretch/(1+Math.sqrt(1+4*n.skirt*stretch));
+   if(t>=1.68)return -1.65;
+   const uv=t<=.80?t:.80+.19*(1-Math.exp(-5.263158*(t-.80)));
+   const k=uv/Math.max(rad,.000001),u=(x*n.c+y*n.s)*k,v=(x*n.s-y*n.c)*k;
+   const base=elevation(n.dem,u,v,n.heightMap);
+   const bay=.045*sin(6*u+3*v+n.dem)+.042*cos(8*v-4*u-.63*n.dem)+.023*sin(14*u-11*v+2*n.dem);
+   return mix((base-n.coast)*n.gain,-.18,soft((t-.80+.68*bay*soft((t-.80)/.32))/.74));
+  }
   if(rad>=1.42)return -1.65;
   const u=x*n.c+y*n.s,v=x*n.s-y*n.c;
   const base=elevation(n.dem,u,v,n.heightMap);
@@ -6022,6 +5969,22 @@ window.TailNorms={nodes,edges};
  float landscape(vec2 xy){
   return dot(strataAt(xy).rg,vec2(256./257.,1./257.));
  }
+ // Inverse of the vertex apron, shared by the mesh, air and shadow rays.
+ float apronRadius(float r0,float k){
+   float d=max(0.,r0-.76);
+   return min(r0,.76)+2.*d/(1.+sqrt(1.+4.*k*d));
+ }
+ vec2 sampleSurvey(vec2 q,float t){
+   if(t<=.76)return q;
+   float u=t<=.80?t:.80+.19*(1.-exp(-5.263158*(t-.80)));
+   return q*(u/length(q));
+ }
+ float drainage(vec2 p,float id){
+   return .045*sin(6.*p.x+3.*p.y+id)+.042*cos(8.*p.y-4.*p.x-.63*id)+.023*sin(14.*p.x-11.*p.y+2.*id);
+ }
+ float apronShore(float t,float bay){
+   return clamp((t-.80+.68*bay*smoothstep(.80,1.12,t))/.74,0.,1.);
+ }
  float ridgeZone(vec2 xy){
   return ridgeBlend*(1.-smoothstep(.54,.692,length(xy)));
  }
@@ -6039,7 +6002,7 @@ window.TailNorms={nodes,edges};
  float sat(float a){return clamp(a,0.,1.);}
  // Infinite far plane. Gain depth precision in orbit while retaining
  // sub-kilometre inspection on the ground; the peaks fit below 12 km.
- float clipNear(){return max(.3,.25*(eye.y-12.));}
+ float clipNear(){return max(.018,.25*(eye.y-12.));}
  vec3 local(vec3 p){return vec3(dot(p,east),dot(p,zenith),-dot(p,north));}
  vec3 global(vec3 p){return p.x*east+p.y*zenith-p.z*north;}
  vec3 dir(vec2 ndc){return normalize(forward*lens+right*ndc.x*(viewport.x/viewport.y)+up*ndc.y);}
@@ -6063,7 +6026,7 @@ window.TailNorms={nodes,edges};
  }
  // Transport the weather along each tube section. Rigid world-space
  // translation gives a vertical updraft on one flank and a sink on the other.
- const vec2 cloudWind=vec2(-.096,.027);
+ const vec2 cloudWind=vec2(-.016,.006);
  vec3 backtrace(vec3 P,float seconds){
   float u=cloudWind.x*seconds/R,v=cloudWind.y*seconds/r;
   vec2 e=normalize(P.xy),q=vec2(length(P.xy)-R,P.z);
@@ -6075,116 +6038,85 @@ window.TailNorms={nodes,edges};
   vec2 a=vec2(atan(P.y,P.x),atan(P.z,length(P.xy)-R))/TAU;
   return textureLod(mountainBanks,a+.5/vec2(textureSize(mountainBanks,0)),0.).rg;
  }
+
  float bankLevel(vec2 b){
-  // mountainBanks.g is the local cloud-top altitude in units of 8 km.
-  return mix(1.34,max(1.34,8.*b.y),smoothstep(.03,.91,b.x));
+  return mix(2.14,max(1.45,8.*b.y),smoothstep(.02,.77,b.x));
  }
- // A column is stored as (orographic lift, condensation level,
- // horizontal cloud fraction, cloud top). Both the ray marcher and
- // the orbital deck sample the same advected, doubly periodic chart.
- vec4 marineColumn(vec2 island,vec4 regional,vec4 large,vec4 med){
-  float hill=smoothstep(.012,.44,island.x);
-  float moist=regional.r+.45*(large.r-.5)+.26*(med.r-.5)+.052*(med.g-.5);
-  float edge=smoothstep(.430,.636,moist+.118*hill);
-  float spread=mix(edge,1.,hill);
-  float heat=smoothstep(.32,.82,regional.g+.44*(large.g-.5));
-  float cell=smoothstep(.36,.77,.53*med.r+.47*large.r+.13*(med.g-.50));
-  float tower=heat*cell*smoothstep(.35,.81,edge);
-  float drift=.5*(med.g-.5)+.31*(large.g-.5);
-  float ribbon=smoothstep(.55,.73,regional.a+drift);
-  float bottom=.89+.46*(regional.a-.5)+.19*(large.r-.5);
-  float top=bottom+.19+.49*edge+.52*(large.r-.5)+.22*(med.r-.5)+2.64*tower+.62*ribbon*edge;
-  return vec4(hill,mix(bottom,.39,hill),spread,mix(top,bankLevel(island),hill));
+ vec4 marineColumn(vec4 island,vec4 regional,vec4 large,vec4 med){
+  float uplift=smoothstep(.014,.61,island.x);
+  float q=regional.r+.54*(large.r-.5)+.36*(med.r-.5)+.19*(med.g-.5);
+  float front=smoothstep(.315,.689,q+.066*uplift);
+  float deltaT=clamp(10.8+3.2*(regional.a-.5)+2.5*(large.r-.5)-2.1*front,7.3,13.7);
+  float lift=bankLevel(island.xy);
+  float mountainBase=max(1.01,8.*island.a)+.17*(med.g-.5);
+  float base=mix(.125*deltaT,mountainBase,uplift);
+  float convection=smoothstep(.49,.82,regional.g+.42*(large.g-.5)+.20*(med.g-.5));
+  float coverage=mix(front,clamp(.06+.59*island.b+.48*(large.r-.5)+.36*(med.g-.5)+.12*front,.04,.94),uplift);
+  float upper=base+.28+.83*front+(.44+2.12*convection)*front*med.r;
+  upper=mix(upper,max(base+.38,lift+.49*(large.r-.5)+.32*(med.g-.5)),uplift);
+  return vec4(uplift,base,coverage,upper);
  }
  vec4 columnAt(vec3 p,float px){
   vec2 uv=coord(p);
-  vec2 hill=textureLod(mountainBanks,uv+.5/vec2(textureSize(mountainBanks,0)),0.).rg;
-  if(hill.x>=.44)return vec4(1.,.39,1.,bankLevel(hill));
+  vec4 hill=textureLod(mountainBanks,uv+.5/vec2(textureSize(mountainBanks,0)),0.).rgba;
   vec2 drift=uv+cloudWind*tick/metric;
-  vec4 regional=fronts(uv+(.78*cloudWind)*tick/metric,px);
+  vec4 reg=fronts(uv+(.78*cloudWind)*tick/metric,px);
   vec4 large=cells(drift*vec2(9.,3.)*cloudRepeats,px*.41);
   vec4 med=cells(drift*vec2(24.,7.)*cloudRepeats+(large.ba-.5)*.008,px);
-  return marineColumn(hill,regional,large,med);
+  return marineColumn(hill,reg,large,med);
  }
  float vaporDensity(vec3 p,float h,vec4 info,float px,bool lightRay,out float textureLight){
   textureLight=0.;
   float cap=info.w;
-  if(info.z<.006||h>cap+2.18||h<info.y-.15)return 0.;
-  // A slow roll in the valley, shear above it and rapidly fraying tips.
-  vec3 q=backtrace(p,tick);
-  float cell=field(q*.27+vec3(11.,2.,8.))-.50;
-  vec3 warp=textureLod(puffs,q*.008,0.).gba-.5;
-  vec3 tangent=normalize(vec3(-q.y,q.x,0.));
-  // Follow the circular wind without a seam. Compress the azimuthal
-  // coordinate for long parallel rolls, retaining the vertical scale.
-  vec3 radial=vec3(tangent.y,-tangent.x,0.);
-  vec3 a=q+.56*warp+tangent*(.14*(h-cap)+.22*cell);
-  vec3 flow=a-.23*R*radial;
-  float plume=field(flow*.145+.39*warp)-.5;
-  float head=foam3(a*.039,.039*px)-.48;
-  float roll=foam3(flow*.122+warp*.012,.122*px)-.48;
-  float updraft=field(a*.49+.47*roll)-.5;
-  float ocean=1.-info.x;
-  // Valley inversions break up into broad banks. Subsiding air opens
-  // channels between banks instead of setting one height for every crest.
-  float moisture=.78*plume+.53*cell+.36*head+.17*roll;
-  float gap=info.x*smoothstep(.07,.40,-moisture+.05*updraft);
-  float body=cap-.17+(.77*cell+.96*head+.58*roll+.40*updraft)*mix(1.,.58,info.x);
-  body+=info.x*(.34*plume-.27*gap+.06*roll);
-  float crest=smoothstep(-.11,.39,.86*head+.42*roll+.35*cell+.37*updraft);
-  body+=ocean*(.54*plume+.18*warp.z-.18-.22*head);
-  float turret=ocean*smoothstep(1.7,3.9,cap);
-  body+=crest*(.43-.22*info.x+.28*turret);
-  float wall=info.z+.18*head+.19*roll+.15*cell+.21*plume
-             -.078*max(0.,h-info.y)-.38;
-  float sheet=(smoothstep(-.16,.18,wall)*ocean+info.x)*(1.-.73*gap);
-  if(sheet<.003)return 0.;
-  if(h>body+.91)return 0.;
-  // Small 3D cavities cut into the sides as well as the upper surface.
-  // Erode the boundary more strongly than the interior. Small eddies
-  // ride on the same flow as the billows and disappear below pixel size.
-  float tuft=foam3(flow*.357+warp*.023,.357*px)-.49;
-  float hollow=.335*tuft;
-  if(!lightRay&&abs(h-body)<.59&&px<.14){
-   vec3 shear=vec3(.11*roll,-.08*tuft,.07*head);
-   float lace=foam3((a+shear)*.87+vec3(0.,.0014*tick,0.),.87*px)-.49;
-   float visible=1.-smoothstep(.036,.14,px);
-   hollow+=.143*lace*visible;
-   // Light and density use the same wind-carried detail in each parcel.
-   // Projecting this detail onto mean depth stretches it between banks.
-   textureLight=(.17*lace+.08*tuft)*visible*(1.-smoothstep(.19,.58,abs(h-body)));
+
+  if(info.z<.025||h>cap+.83||h<info.y-.082)return 0.;
+  float depth=max(.33,cap-info.y),z=(h-info.y)/depth;
+  vec3 parcel=backtrace(p,tick);
+  vec3 eastWind=normalize(vec3(-parcel.y,parcel.x,0.));
+  vec3 curl=textureLod(puffs,parcel*.010,0.).gba-.5;
+  vec3 q=parcel+.29*curl+eastWind*(.20*z+.042*curl.y);
+  // A moving cluster of low towers, undercut at the base, snow-white
+  // lobes on the windward face, separated by clear descending air.
+  float band=field(q*.293+vec3(4.,11.,7.))-.50;
+  float tower=foam3(q*.058,.058*px)-.50;
+  float fold=foam3((q+.26*curl)*.145,.145*px)-.50;
+  float head=foam3((q-.055*eastWind)*.316,.316*px)-.5;
+  float live=info.z+.41*band+.59*tower+.33*fold+.12*head;
+  float updraft=smoothstep(.36,.90,live);
+  float capShape=cap+(.71*tower+.46*fold+.22*head+.38*band)*min(1.18,depth)+.34*updraft-.25;
+  float top=capShape-h;
+  float base=h-info.y+.066*fold+.038*band;
+  float shoulder=live-.37-.24*smoothstep(.35,1.26,z);
+  float sdf=min(min(top,1.34*base),shoulder*.94);
+  float aa=.069+min(.203,.84*px);
+  if(sdf<-.19-aa)return 0.;
+  float whorl=foam3((q+.056*curl)*.76+vec3(.008,-.017,.0008*tick),.76*px)-.49;
+  float tiny=0.;
+  if(!lightRay&&px<.101&&sdf<.34){
+    tiny=(foam3((q+.04*head)*1.76+vec3(0.,.0013*tick,.3),1.76*px)-.50)*(1.-smoothstep(.031,.101,px));
   }
-  float depth=body-h+hollow+ocean*.13*tuft;
-  float edge=mix(.22,.138,info.x)+.55*min(.18,px);
-  float base=smoothstep(-edge,edge,depth)*(.91+.39*roll+.52*tuft)*mix(.69,1.,info.x);
-  float low=1.18*smoothstep(-.22,.35,.92+.27*cell+.22*head-h);
-  float wisp=.039*smoothstep(.07,.43,tuft+.49*roll+.36*updraft+.51*cell)
-                  *smoothstep(-.59,-.16,depth)*smoothstep(.05,.41,info.x);
-  float floorFade=smoothstep(-.15,.12,h-info.y+.064*cell+.04*roll);
-  // Camera and sunlight see the same soft inversion at the top of a bank.
-  float lid=1.-info.x*smoothstep(.025,.77,h-cap);
-  return max(low*info.x,base+wisp)*sheet*floorFade*lid;
+  float erosion=(.143*whorl+.067*tiny+.084*head)*(1.-smoothstep(.055,.34,sdf));
+  float boundary=smoothstep(-aa,aa,sdf+erosion);
+  float mass=boundary*(.28+.58*updraft+.21*fold+.30*head+.19*whorl);
+  textureLight=(.15*whorl+.16*tiny+.09*head)*(1.-smoothstep(.04,.27,sdf));
+  float mist=.046*smoothstep(-.175,.01,sdf+erosion)*smoothstep(.04,.36,head+.37*fold+.42*whorl);
+  return max(0.,mass+mist)*smoothstep(-.063,.094,base)*(1.-smoothstep(.51,.81,h-cap));
  }
  float vaporDensity(vec3 p,float h,vec4 info,float px,bool lightRay){
   float unused;
   return vaporDensity(p,h,info,px,lightRay,unused);
  }
- // The existing terrain shadow taps also see the marine layers.
- float vaporDensity(vec3 p,float h,vec2 info,float px,bool lightRay){
-  vec4 column;
-  if(info.x>=.44)column=vec4(1.,.39,1.,bankLevel(info));
-  else column=columnAt(p,px);
-  return vaporDensity(p,h,column,px,lightRay);
- }
  float cloudShadow(vec3 P,vec3 L){
   float h=heightAboveSea(P);
-  if(h>8.5)return 1.;
-  vec2 b=bank(P);
-  if(h>bankLevel(b)+1.93)return 1.;
-  vec3 a=P+L*.45,c=P+L*1.38;
-  float tau=.70*vaporDensity(a,heightAboveSea(a),b,.065,true)+
-             .96*vaporDensity(c,heightAboveSea(c),b,.14,true);
-  return .39+.61*exp(-1.86*tau);
+  if(h>7.1)return 1.;
+  vec4 b=columnAt(P,.14);
+  float cosine=max(.13,dot(L,normalize(vec3((length(P.xy)-R)*normalize(P.xy),P.z))));
+  float stepL=clamp((b.w-b.y+.38)/cosine,.4,4.8);
+  float start=max(0.,(b.y-h)/cosine);
+  vec3 a=P+L*(start+.19*stepL),c=P+L*(start+.59*stepL);
+  float tau=.47*stepL*(vaporDensity(a,heightAboveSea(a),columnAt(a,.105),.105,true)+
+                       vaporDensity(c,heightAboveSea(c),columnAt(c,.18),.18,true));
+  return .26+.74*exp(-2.9*tau);
  }
 
  // Stone is sampled in site coordinates, including the vertical direction.
@@ -6428,6 +6360,11 @@ window.TailNorms={nodes,edges};
   if(detail){
    vec4 chart=site;
    f*=.53+.89*pow(abs(f),vec2(3.))+.33*pow(abs(f),vec2(10.));
+   if(!adjacent){
+    float extra=max(0.,length(f)-.76);
+    float pad=-2.55*climate[id].x*chart.w*chart.z;
+    f*=1.+pad*extra*extra/max(.001,length(f));
+   }
    ab.y=chart.y+f.y/(chart.z*r);
    ab.x=chart.x+f.x/(chart.z*(R+r*cos(ab.y)));
   }
@@ -6437,7 +6374,7 @@ window.TailNorms={nodes,edges};
   if(!detail){
    float heave=0.;
    if(eye.y<34.){
-    heave=.049*sin(dot(P,vec3(1.4,.83,-.7))-tick*1.2)+.026*cos(dot(P,vec3(-2.,2.3,.6))-tick*1.83);
+    heave=.0013*sin(dot(P,vec3(1.4,.83,-.7))-tick*1.2)+.00064*cos(dot(P,vec3(-2.,2.3,.6))-tick*1.83);
     heave*=(1.-smoothstep(10.,60.,length(P-origin)))*(1.-smoothstep(12.,34.,eye.y));
    }
    mapPos=P+heave*N;level=-1.65;world=local(mapPos-origin);
@@ -6453,6 +6390,9 @@ window.TailNorms={nodes,edges};
   modelXY=d/site.z;
   reliefNormal=N;
   vec2 xy=mat2(meta.x,meta.y,meta.y,-meta.x)*d;
+  float skirt=adjacent?0.:-2.55*climate[id].x*site.z*site.w;
+  float radial=apronRadius(length(xy),skirt);
+  if(!adjacent)xy=sampleSurvey(xy,radial);
   vec4 grid=surveys[int(meta.z)];
   geom=vec4(A,B,C,D);
   strata=vec4(grid.w,meta.z,site.z,site.z*site.w);
@@ -6461,9 +6401,9 @@ window.TailNorms={nodes,edges};
   if(coverage>0.)z=mix(z,landscape(d),coverage);
   materialAt=materials[id];climateAt=batch?farClimate:(adjacent?auxClimate:climate[id]);
   float bay=.045*sin(6.*xy.x+3.*xy.y+meta.z)+.042*cos(8.*xy.y-4.*xy.x-.63*meta.z)+.023*sin(14.*xy.x-11.*xy.y+2.*meta.z);
-  float shore=sat((length(xy)+(.42+.79*z)*bay-.62)/.32);
+  float shore=adjacent?sat((length(xy)+(.42+.79*z)*bay-.62)/.32):apronShore(radial,bay);
   float edge=shore*shore*(3.-2.*shore);
-  float h=mix((z-climateAt.x)*site.w,-1.65,edge);
+  float h=mix((z-climateAt.x)*site.w,adjacent?-1.65:-.18,edge);
   altitude=climateAt.w;
   valley=0.;shade=1.;
   if(detail&&edge<1.){
@@ -6480,7 +6420,14 @@ window.TailNorms={nodes,edges};
     vec2 reliefGrad=vec2(landscape(d+strideX)-landscape(d-strideX),landscape(d+strideY)-landscape(d-strideY));
     grad=mix(grad,reliefGrad*(site.w*site.z/(2.*strideX.x)),.12*coverage);
    }
-   grad=grad*(1.-edge)-d/max(length(d),.001)*((z-climateAt.x)*site.w+1.65)*site.z*6.*shore*(1.-shore)/.32;
+   if(adjacent)grad=grad*(1.-edge)-d/max(length(d),.001)*((z-climateAt.x)*site.w+1.65)*site.z*6.*shore*(1.-shore)/.32;
+   else if(radial>.76){
+    vec2 unitD=d/length(d);
+    float jac=1./(1.+2.*skirt*(radial-.76));
+    vec2 normalPart=unitD*dot(grad,unitD);
+    grad=(1.-edge)*(normalPart*jac*exp(-5.263158*max(0.,radial-.80))+(grad-normalPart)*length(xy)/length(d))
+          -unitD*((z-climateAt.x)*site.w+.18)*site.z*jac*6.*shore*(1.-shore)/.74;
+   }
    vec3 slope=normalize(vec3(-grad,1.));
    reliefNormal=normalize(N-grad.x*E-grad.y*T);
    float broad=(dot(shoulder,vec4(.25))-topography(grid,xy))/stepXY;
@@ -6646,7 +6593,7 @@ window.TailNorms={nodes,edges};
   float ledge=field(vec3(v*9.,z*vertical*97.+v.x*3.5+bend.x*.34))-.5;
   float small=(cuts*gullies+shards*granite+.0061*ledge*bench)*strength;
   float deltaZ=(incision+small/vertical)*flank*smoothstep(.002,.012,rad);
-  float h=z+min(0.,deltaZ)+max(0.,deltaZ)*smoothstep(0.,.044,summit-z);
+  float h=z+clamp(deltaZ,-.003,.002)*smoothstep(.005,.065,summit-z);
   // Store a bit-exact height code in RG. Linear filtering also interpolates
   // the low byte. BA retain the catchment and ledge masks for snowfall.
   float H=floor(sat(h)*65535.+.5);
@@ -7297,31 +7244,48 @@ window.TailNorms={nodes,edges};
  }
  vec3 water(vec3 V,vec3 P,float dist,float shoal,vec3 L,float bright){
   vec3 N=normalize(P-vec3(normalize(P.xy)*R,0.));
-  vec3 w=P+vec3(-.64,.23,.34)*tick;
-  vec3 w2=vec3(dot(P,vec3(.766,.643,0.)),dot(P,vec3(-.643,.766,0.)),P.z)+vec3(.15,.31,-.4)*tick;
-  float rough=field(w*.73);
-  vec3 a=vec3(field(2.8*w),field(3.3*w2),field(w*1.66))-.5;
-  a+=.55*(vec3(field(w2*11.),field(w*8.),field(w*10.))-.5);
-  a+=.22*sin(vec3(dot(w,vec3(.4,2.5,1.2)),dot(w2,vec3(3.,2.1,.7)),dot(w,vec3(2.,-1.,.2))));
-  vec3 n=local(normalize(N+a*(.184-.134*smoothstep(12.,100.,dist))));
+
+  vec3 E=normalize(vec3(-P.y,P.x,0.)),T=cross(N,E);
+  vec3 w=P+(.010*E-.004*T)*tick;
+  vec3 w2=P+(.004*E+.003*T)*tick;
+  float rough=field(P*.73);
+  float sampling=2.*dist/(lens*viewport.y*max(.09,abs(dot(N,global(V)))));
+  vec2 swell=vec2(field(9.6*w),field(12.4*w2))-.5;
+  vec2 chop=vec2(field(w*41.),field(w2*58.))-.5;
+  vec2 ripples=vec2(field(w2*171.),field(w*223.))-.5;
+  vec2 grad=.075*swell+.118*chop*(1.-smoothstep(.008,.073,sampling))
+           +.091*ripples*(1.-smoothstep(.001,.015,sampling));
+  vec3 n=local(normalize(N+E*grad.x+T*grad.y));
   float grazing=1.-sat(dot(n,-V));
   vec3 refl=reflect(V,n);
   vec3 mirror=seaReflection(P,global(refl));
-  // Resolve coastline reflections against the depth of this same frame.
-  for(int i=1;i<=13;i++){
-   float t=float(i);
-   float jump=.41*t+.28*t*t;
-   vec3 Q=V*dist+refl*jump;
+
+  // Trace the macro reflection and integrate sky over the unresolved
+  // wave slopes instead of giving every tiny facet an on/off rock hit.
+  vec3 macro=reflect(V,local(normalize(N+.031*(E*swell.x+T*swell.y))));
+  float t0=0.;
+  for(int i=1;i<=14;i++){
+   float t=float(i),t1=.071*t+.017*t*t*t;
+   vec3 Q=V*dist+macro*t1;
    float z=dot(Q,forward);
-   vec2 uv=.5+.5*lens*vec2(dot(Q,right)*viewport.y/viewport.x,dot(Q,up))/max(.1,z);
-   if(uv.y>.998||uv.y<.002||uv.x>.998||uv.x<.002||z<.1)break;
-   float h=z-distanceAt(uv);
-   if(h>0.&&h<2.+.53*t){
-    vec4 sampleColor=textureLod(scene,uv,0.);
-    if(sampleColor.a>.90){mirror=mix(mirror,sampleColor.rgb,.87-.031*t);break;}
+   vec2 uv=.5+.5*lens*vec2(dot(Q,right)*viewport.y/viewport.x,dot(Q,up))/max(.05,z);
+   if(any(greaterThan(abs(uv-.5),vec2(.499)))||z<.05)break;
+   vec4 sampleColor=textureLod(scene,uv,0.);
+   if(sampleColor.a>.90&&z>distanceAt(uv)){
+    for(int j=0;j<5;j++){
+     float mid=.5*(t0+t1);
+     vec3 X=V*dist+macro*mid;
+     float Z=dot(X,forward);
+     vec2 U=.5+.5*lens*vec2(dot(X,right)*viewport.y/viewport.x,dot(X,up))/max(.05,Z);
+     if(Z>distanceAt(U)&&textureLod(scene,U,0.).a>.90){t1=mid;uv=U;}else t0=mid;
+    }
+    float pathFade=exp(-.049*t1);
+    float weight=.68*pathFade*(1.-smoothstep(.012,.063,sampling));
+    mirror=mix(mirror,textureLod(scene,uv,0.).rgb,weight);break;
    }
+   t0=t1;
   }
-  float fresnel=.068+.89*pow(grazing,4.);
+  float fresnel=.0204+.963*pow(grazing,5.);
   vec3 deep=mix(vec3(.006,.145,.23),vec3(.02,.35,.45),sat(.79*rough+.07*bright));
   vec3 sea=mix(deep,vec3(.064,.70,.65),shoal*.85);
   vec3 color=sea;
@@ -7337,7 +7301,7 @@ window.TailNorms={nodes,edges};
   color=mix(sea*litWater,mirror,fresnel);
   float spec=sat(dot(refl,L));
   color+=penumbra*beam*(.38*pow(spec,170.)+1.8*pow(spec,1030.));
-  float foam=smoothstep(.83,1.,shoal+.09*rough+.078*sin(27.*shoal+tick*1.4+rough*5.));
+  float foam=smoothstep(.90,1.08,shoal+.09*rough+.078*sin(27.*shoal+tick*1.4+rough*5.));
   float ripple=field(w*17.3)*field(w2*8.7);
   color+=litWater*(ripple-.25)*vec3(.042,.085,.104);
   return mix(color,litWater*vec3(.87,.96,.955),foam*(.26+.74*field(w2*3.3)));
@@ -7372,16 +7336,16 @@ window.TailNorms={nodes,edges};
    vec4 med=cloudOctave(stream*vec2(24.,7.),warp,px,wide);
    vec4 local=cloudOctave(stream*vec2(91.,27.),warp+(med.ba-.5)*.012,px*3.86,wide);
    vec4 fine=cloudOctave(stream*vec2(361.,107.),.011*local.ba,px*15.2,wide);
-   vec2 info=textureLod(mountainBanks,uv+.5/vec2(textureSize(mountainBanks,0)),0.).rg;
+   vec4 info=textureLod(mountainBanks,uv+.5/vec2(textureSize(mountainBanks,0)),0.).rgba;
    float slope=.42*large.r+.29*med.r+.19*local.r+.1*fine.r-.5;
    float r=.31*med.r+.47*local.r+.17*fine.r+.035*local.g+.015*fine.g-.5;
    vec4 column=marineColumn(info,regional,large,med);
    float filaments=.66*r+.22*slope+.12*(fine.g-.5);
-   float top=max(.60,column.w+1.5*filaments);
+   float top=max(column.y+.085,column.w+1.28*filaments);
    float body=column.z+.42*filaments;
    float broken=.26*filaments+.30*(med.r-.5)+.17*(local.g-.5);
    float distant=smoothstep(.045,.925,body+broken+.11*filaments);
-   float density=mix(.93*mix(smoothstep(.19,.70,body),distant,wide),.985,column.x);
+   float density=.94*mix(smoothstep(.31,.86,body+broken*.4),distant,wide);
    return vec3(top,density,regional.g+.27*(med.g-.5)+.12*(fine.g-.5));
  }
  float ice(vec2 uv,float px){
@@ -7405,7 +7369,7 @@ window.TailNorms={nodes,edges};
   float a=cos(s.x),b=sin(s.x),c=cos(s.y),d=sin(s.y);
   vec3 east=vec3(-b,a,0.),north=vec3(-a*d,-b*d,c),n=vec3(c*a,c*b,d);
   vec3 q=p-vec3(a*(R+r*c),b*(R+r*c),r*d);
-  if(length(q)>2.1/s.z)return 0.;
+  if(length(q)>2.1/s.z-2.9*climate[id].x*s.w)return 0.;
   mat2 orient=mat2(tile.x,tile.y,tile.y,-tile.x);
   vec2 x=orient*vec2(dot(q,east),dot(q,north))*s.z;
   vec2 dir=orient*vec2(dot(L,east),dot(L,north))*s.z;
@@ -7415,15 +7379,17 @@ window.TailNorms={nodes,edges};
   for(int j=0;j<11;j++){
    float u=float(j)*.1,t=.18+u*(3.9+u*4.6);
    vec2 xy=x+t*dir;
-   if(dot(xy,xy)>.86)continue;
+   float rr=apronRadius(length(xy),-2.55*climate[id].x*s.w*s.z);
+   if(rr>1.68)continue;
+   xy=sampleSurvey(xy,rr);
    vec2 samplePos=grid.xy+.5+clamp(xy*.5+.5,0.,1.)*(grid.z-1.);
    vec2 z=textureLod(relief,samplePos/vec2(textureSize(relief,0)),0.).rg;
    float reliefZ=(dot(z,vec2(256./257.,1./257.))-climate[id].x)*s.w;
-   reliefZ=mix(reliefZ,-1.65,smoothstep(.57,.92,length(xy)));
+   reliefZ=mix(reliefZ,-.18,smoothstep(0.,1.,apronShore(rr,drainage(xy,tile.z))));
    float width=.3+.136*t;
    shade=max(shade,smoothstep(-width,width,reliefZ-h-lit*t));
   }
-  return shade*smoothstep(.08,.38,lit)*(1.-smoothstep(1.01,1.96,length(q)*s.z));
+  return shade*smoothstep(.08,.38,lit)*(1.-smoothstep(1.73,2.14,apronRadius(length(q)*s.z,-2.55*climate[id].x*s.w*s.z)));
  }
 
  // The wind field is advected. Rock exclusion is evaluated at the actual
@@ -7434,13 +7400,14 @@ window.TailNorms={nodes,edges};
   vec4 s=sites[id],t=tiles[id],chart=surveys[int(t.z)];
   float a=cos(s.x),b=sin(s.x),c=cos(s.y),d=sin(s.y);
   vec3 delta=(foot(p)-vec3(a*(R+r*c),b*(R+r*c),r*d))*s.z;
-  if(dot(delta,delta)>1.07)return 1.;
+  float rr=apronRadius(length(delta),-2.55*climate[id].x*s.z*s.w);if(rr>1.68)return 1.;
   vec2 q=mat2(t.x,t.y,t.y,-t.x)*vec2(dot(delta,vec3(-b,a,0.)),dot(delta,vec3(-a*d,-b*d,c)));
+  q=sampleSurvey(q,rr);
   vec2 at=chart.xy+.5+clamp(q*.5+.5,0.,1.)*(chart.z-1.);
   vec2 code=textureLod(relief,at/vec2(textureSize(relief,0)),0.).rg;
   float z=dot(code,vec2(256./257.,1./257.));
   float bay=.045*sin(6.*q.x+3.*q.y+t.z)+.042*cos(8.*q.y-4.*q.x-.63*t.z)+.023*sin(14.*q.x-11.*q.y+2.*t.z);
-  float ground=mix((z-climate[id].x)*s.w,-1.65,smoothstep(.62,.94,length(q)+(.42+.79*z)*bay));
+  float ground=mix((z-climate[id].x)*s.w,-.18,smoothstep(0.,1.,apronShore(rr,bay)));
   float diff=h-ground;
   return smoothstep(.025,.59,diff);
  }
@@ -7486,35 +7453,42 @@ window.TailNorms={nodes,edges};
   for(int i=0;i<116;i++){
    if(t>=reach-.0001||trans<.008)break;
    vec3 pos=O+ray*t;
+
    float top=heightAboveSea(pos);
-   if(top>9.7){if(rising)break;t+=max(.48,top-9.4);continue;}
+   float dh=dot(ringNormal(pos),ray);
+   if(top>7.4){
+    if(rising)break;
+    t+=max(.24,(top-7.27)/max(.085,abs(dh)+.052));
+    continue;
+   }
    if(t>=nextColumn){
-    info=columnAt(pos,max(.02,px*t));
-    nextColumn=t+min(.54,.147+.004*t);
+    info=columnAt(pos+ray*.055,max(.012,px*t));
+    nextColumn=t+min(.56,.15+.005*t);
    }
    float level=info.w;
-   // Skip empty marine columns but re-sample before the next cell.
-   if(info.z<.006){t+=.65;continue;}
-   float gap=top-level;
-   float stride=.085+t*.0055+.010*max(0.,t-26.);
-   if(gap>.96)stride+=(gap-.96)*.47;
-   stride+=.030*(1.-info.x)+.090*(1.-smoothstep(.04,.47,info.z));
-   if(gap>2.9)stride=max(stride,gap-1.65);
+   float bias=top-level;
+   float outside=max(top-level-.67,info.y-.105-top);
+   if(outside>.12||info.z<.025){
+    t+=info.z<.025?.68:min(2.1,max(.065,outside*.75/max(.28,abs(dh)+.13)));
+    continue;
+   }
+   float stride=min(.054+.0052*t+.007*max(t-13.,0.),(.044+.0032*t)/max(.25,abs(dh)));
+   float grazing=1.-smoothstep(.09,.50,abs(dh));
+   stride*=1.+3.15*smoothstep(42.,109.,float(i))*grazing;
    stride=min(reach-t,stride);
-   float sampleT=t+.5*stride;
+   // Stratify grazing samples to suppress visible bands without frame jitter.
+   float offset=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
+   float sampleT=t+(.5+.46*(offset-.5))*stride;
    vec3 P=O+ray*sampleT;
    float h=heightAboveSea(P);
    t+=stride;
-   // The orographic cap is transparent here. Avoid an entire density
-   // and terrain evaluation before the ray reaches its first bank.
-   if(info.x>=1.&&h>=level+.77)continue;
-   float footprint=max(.36*stride,px*sampleT);
+   float footprint=max(.28*stride,px*sampleT);
    float textureLight;
    float den=vaporDensity(P,h,info,footprint,false,textureLight);
    if(den>.002&&info.x>.002)den*=airClearance(P,h);
    den*=1.-smoothstep(100.,116.,float(i));
    if(den<.002)continue;
-   if(sampleT-lightDepth>2.){
+   if(sampleT-lightDepth>1.25){
     lightDepth=sampleT;
     vec4 sun=insolation(P,h);
     slope=sat(dot(ringNormal(P),L));
@@ -7524,32 +7498,36 @@ window.TailNorms={nodes,edges};
    }
    // Trace both sun samples from this parcel. Reusing a distant tap
    // across a group of steps made the entire shadow jump at cloud edges.
-   float inner=den,middle=den;
+
+   float inner=den,middle=den,outer=den;
    if(beam.r>.002){
-    vec3 a=P+L*.21,b=P+L*.86;
-    inner=vaporDensity(a,heightAboveSea(a),info,footprint+.035,true);
-    middle=vaporDensity(b,heightAboveSea(b),info,footprint+.16,true);
+    vec3 a=P+L*.126,b=P+L*.438,c=P+L*1.18;
+    inner=vaporDensity(a,heightAboveSea(a),info,footprint+.018,true);
+    middle=vaporDensity(b,heightAboveSea(b),info,footprint+.064,true);
+    outer=vaporDensity(c,heightAboveSea(c),columnAt(c,footprint+.14),footprint+.14,true);
    }
-   float tau=.71*inner+1.16*middle+.039*den;
-   float silver=exp(-2.6*tau);
-   float broad=exp(-.83*tau);
-   float ambient=smoothstep(-.92,.53,h-level);
-   float billow=clamp(.55+.40*(den-inner)+.17*(den-middle),0.,1.);
-   float hot=.39*silver+.29*broad+.14*ambient+.18*sat(den-inner+.28);
-   vec3 diffuse=mix(vec3(.238,.315,.418),vec3(.529,.604,.675),.62*ambient+.38*broad);
-   vec3 light=diffuse*ambientTint+beam*hot*(.76+.33*slope);
-   light+=ambientTint*vec3(.065,.069,.104)*(.45*ambient+.55*billow)*(1.-slope);
-   light*=.80+.22*billow+.118*ambient;
-   light+=rimLight*silver*(.41+.59*ambient)+beam*textureLight;
-   // Forward and multiple scattering warm the sunlit water droplets.
-   // The secondary bounce is strongest within the bank, away from its rim.
-   light+=beam*vec3(.14,.103,.055)*(.85-.50*silver)*(.52+.48*ambient);
+   float tau=.09*den+.22*inner+.527*middle+.89*outer;
+   float mu=clamp(dot(ray,L),-1.,1.);
+   // Dual Henyey-Greenstein lobes. The broader orders have shorter
+   // effective optical depths and progressively lose directionality.
+   float forwardPhase=.5775/pow(1.4225-1.3*mu,1.5);
+   float backPhase=.9516/pow(1.0484+.44*mu,1.5);
+   float phase=.78*forwardPhase+.22*backPhase;
+   float single=exp(-3.80*tau),multiple=exp(-1.44*tau),diffusion=exp(-.43*tau);
+   float sky=smoothstep(-.76,.36,h-level+.27-.19*den);
+   float pore=clamp(.57+.37*(den-inner)+.28*(den-middle),0.,1.);
+   float hot=(.23+.16*min(phase,3.7))*single+.31*multiple+.125*diffusion;
+   vec3 ambient=mix(vec3(.255,.327,.441),vec3(.584,.657,.731),.62*sky+.38*diffusion);
+   vec3 light=ambient*ambientTint*(.72+.32*pore+.10*sky);
+   light+=beam*(hot*(.79+.31*slope)+textureLight+.086*pore+.064*sky);
+   light+=rimLight*single*(.5+.42*sky);
+   light+=beam*vec3(.094,.077,.058)*diffusion*(1.-single);
    // Extinction and in-scatter separate the distant cloud ridges.
-   float haze=1.-exp(-.013*max(0.,sampleT-6.));
+   float haze=1.-exp(-.022*max(0.,sampleT-5.));
    light=mix(light,.67*ambientTint*vec3(.61,.76,.97)+.18*beam,haze*.76);
    vec3 over=max(light-.907,vec3(0.));
    light=min(light,vec3(.907))+.09*(1.-exp(-over/.09));
-   float alpha=1.-exp(-3.52*den*stride);
+   float alpha=1.-exp(-3.80*den*stride);
    float weight=trans*alpha;
    glow+=weight*light;
    hit+=weight*sampleT;
@@ -7779,7 +7757,7 @@ window.TailNorms={nodes,edges};
    if(localDeck<1.)farColor=planet(P,ray,pixel,direct);
    vec3 ground=pixel.rgb;
    if(!rock&&localDeck>0.){
-    if(endRay<44.)ground=water(V,P,endRay,sat((pixel.a-.03)/.46),local(toSun(P)),direct);
+    if(endRay<44.)ground=mix(water(V,P,endRay,sat((pixel.a-.03)/.46),local(toSun(P)),direct),vec3(.032,.192,.321)*(.47*ambientLight(P)+.65*insolation(P,0.).rgb*direct),smoothstep(22.,44.,endRay));
     else ground=vec3(.032,.192,.321)*(.47*ambientLight(P)+.65*insolation(P,0.).rgb*direct);
    }
    c=mix(farColor,ground,localDeck);
@@ -7914,8 +7892,8 @@ window.TailNorms={nodes,edges};
  // between them are real gaps through which we see the water surface.
  // Bound texture memory independently of radius. The atlas wraps at
  // integer texel boundaries even for a non-integral world scale.
- const BW=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)),BH=Math.round(BW*3/8);
- const cloudMap=new Uint8Array(BW*BH*2);
+ const BW=Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE)),BH=Math.round(BW*3/8);
+ const cloudMap=new Uint8Array(BW*BH*4);
  for(const n of nodes){
   const R0=D+r*Math.cos(n.v);
   const rx=Math.max(5*Math.PI/BW,(n.span*1.07+16)/R0),ry=Math.max(5*Math.PI/BH,(n.span*.82+14)/r);
@@ -7925,7 +7903,7 @@ window.TailNorms={nodes,edges};
   const skew=.26*Math.sin(n.u*3+n.v*1.9)+.13*Math.sin(n.u*6-n.v*3);
   for(let y=Math.floor((n.v-ry*2.2)*sy);y<=(n.v+ry*2.2)*sy;y++){
    for(let x=Math.floor((n.u-rx*3.4)*sx);x<=(n.u+rx*3.4)*sx;x++){
-    const i=2*((x+BW)%BW+BW*((y+BH)%BH));
+    const i=4*((x+BW)%BW+BW*((y+BH)%BH));
     const along=(x/sx-n.u)/rx,across=(y/sy-n.v)/ry;
     const e=along*.95+across*skew;
     const v=across-along*skew+.10*Math.sin(3.7*along+n.dem)-.06*Math.cos(7*along+n.v);
@@ -7937,7 +7915,13 @@ window.TailNorms={nodes,edges};
     const wet=Math.max(.0,Math.min(1,t0*t0*(3-2*t0)+t1*t1*(3-2*t1)*front));
     if(wet<.01)continue;
     const q=Math.round(255*wet);
-    if(q>cloudMap[i]){cloudMap[i]=q;cloudMap[i+1]=Math.round(255*n.deckAltitude/8)}
+    if(q>cloudMap[i]){cloudMap[i]=q;cloudMap[i+1]=Math.round(255*n.deckAltitude/8);
+      const arid=n.dem===38||n.dem===39;
+      const lift=Math.min(1,Math.max(0,(n.gain-.53)/1.42));
+      const humidity=arid?.12:.31+.63*lift;
+      cloudMap[i+2]=Math.round(255*humidity);
+      const lcl=arid?2.39:Math.max(1.01,n.deckAltitude-.52-.175*n.deckAltitude);
+      cloudMap[i+3]=Math.round(255*lcl/8)}
    }
   }
  }
@@ -8237,7 +8221,7 @@ bake(14,1024,1024,2);
 
 
  const banks=texture(5,BW,BH,null,gl.LINEAR);
- gl.texImage2D(flat,0,gl.RG8,BW,BH,0,gl.RG,gl.UNSIGNED_BYTE,cloudMap);
+ gl.texImage2D(flat,0,gl.RGBA8,BW,BH,0,gl.RGBA,gl.UNSIGNED_BYTE,cloudMap);
  // Cloud radiance and transmittance at adaptive resolution; rock and lettering
  // keep full native resolution. Allocate once and reuse during a drag.
  const weatherBuffer=gl.createFramebuffer();
@@ -8562,7 +8546,7 @@ bake(14,1024,1024,2);
   const budget=quality===1?2250000:quality===.5?1260000:640000;
   const scale=Math.min(quality===1?1.6:1.25,Math.max(quality===1?1.12:1,devicePixelRatio||1),Math.sqrt(budget/(width*height)));
   const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
-  airScale=quality===1?.74:quality===.5?.55:.445;
+  airScale=quality===1?.84:quality===.5?.65:.46;
   // Terrain has its own reference viewport. Raster quality can change
   // without moving a vertex, changing a mountain tile or culling a peak.
   const terrainScale=Math.min(1.25,Math.max(1,devicePixelRatio||1),
@@ -8590,7 +8574,7 @@ bake(14,1024,1024,2);
    for(let i=0;i<nodes.length;i++){
     const p=nodes[i].world,extent=nodes[i].span;
     const rel=p.slice(0,3).map((x,j)=>x-camera.position[j]);
-    const depth=dot(rel,camera.forward),bound=extent*1.68+nodes[i].altitude;
+    const depth=dot(rel,camera.forward),bound=nodes[i].bound+nodes[i].altitude;
     if(depth+bound<0||Math.abs(dot(rel,camera.right))>bound+(depth+bound)*aspect/lens||
       Math.abs(dot(rel,camera.up))>bound+(depth+bound)/lens)continue;
     // Screen-space error includes focal length, viewport and true range.
@@ -8718,11 +8702,11 @@ bake(14,1024,1024,2);
       const dx=(cos(bearing)*i+side*sin(bearing)*j)*side/28;
       const dy=(sin(bearing)*i-side*cos(bearing)*j)*side/28;
       const t=RingRelief.seaFloor(n,dx,dy);
-      if(t<cloud+.31)continue;
+      if(t<cloud+.05)continue;
       const qv=n.v+dy*n.span/r,qu=n.u+dx*n.span/(D+r*cos(qv));
       const P=chart(qu,qv),del=P.map((p,k)=>p-n.world[k]);
       const exact=RingRelief.seaFloor(n,dot(del,e1)/n.span,dot(del,e2)/n.span);
-      if(exact<cloud+.25)continue;
+      if(exact<cloud+.045)continue;
       const Q=chart(qu,qv,exact),xy=onScreen(Q);
       const aimX=asp<1?.19:.134,hor=side*(xy[0]-.5);
       if(hor<.038||xy[1]<.08||xy[1]>.91)continue;
@@ -8961,7 +8945,7 @@ window.RingAtlas=host=>{
  }
  caption.querySelector('.summit-prev').onclick=()=>seek(-1);
  caption.querySelector('.summit-next').onclick=()=>seek(1);
- const deckLevels=[0.3,0.32,0.3,0.53,0.54,0.32,0.28,0.47,0.43,0.32,0.44,0.26,0.35,0.27,0.37,0.4,0.3,0.5,0.46,0.4,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.39,0.59,0.49,0.57,0.53,0.47,0.5,0.56,0.54,0.3,0.43,0.19,0.4],profileWidths=[0.85,0.62,0.78,0.72,0.72,0.76,0.9,0.6,0.64,0.85,0.68,0.69,0.7,0.75,0.5,0.58,0.84,0.55,0.39,0.56,0.52,0.61,0.58,0.65,0.64,0.61,0.65,0.64,0.6,0.71,0.54,0.9,0.89,0.72,0.67,0.58,0.81,0.43,0.49,0.63];
+ const profileWidths=[0.85,0.62,0.78,0.72,0.72,0.76,0.9,0.6,0.64,0.85,0.68,0.69,0.7,0.75,0.5,0.58,0.84,0.55,0.39,0.56,0.52,0.61,0.58,0.65,0.64,0.61,0.65,0.64,0.6,0.71,0.54,0.9,0.89,0.72,0.67,0.58,0.81,0.43,0.49,0.63];
  const flightSpace={R:space.R*flightScale,r:space.r*flightScale};
  const flightNodes=all.map(n=>{
   const world=n.world.map((x,i)=>i<3?x*flightScale:x);
@@ -8974,8 +8958,10 @@ window.RingAtlas=host=>{
   // camera banks around the headland over several visits, never in one cut.
   const az=[90,63,42,9,-42,-58,-66,-90,-131,-150,-136,-97,-65,-47,-28,-61,-97,-112,-95,-69,-54,-41,-61,-95,-84,-91,-111,-85,-49,-43,-54,-72,-76,-91,-130,-194,-234,-257,-265,-270][k]*Math.PI/180;
   n.bearing=az;
-  n.deckAltitude=n.altitude*deckLevels[n.dem];
-  const range=Math.max(19,n.span*2.08+n.altitude*.61);
+  n.deckAltitude=n.dem>=38?3.06:Math.min(6.12,.68+.84*n.baseKm+.272*n.gain+.107*Math.sin(2*n.u+n.v));
+  const shoulder=n.altitude-Math.min(1.52,.54*n.gain+.077);
+  const framing=Math.max(.12,Math.min(shoulder,n.altitude-.28));
+  const range=Math.max(3.65,1.92*n.span,3.24*n.gain,1.58*n.altitude);
   // Orient each real crop so the middle of the orbit looks along the chosen bearing.
   const ev=v-Math.cos(az)*range/flightSpace.r,eu=u+Math.sin(az)*range/(flightSpace.R+flightSpace.r*Math.cos(.5*(v+ev)));
   const dx=(flightSpace.R+flightSpace.r*Math.cos(ev))*Math.sin(eu-u);
@@ -8983,7 +8969,7 @@ window.RingAtlas=host=>{
   const survey=Math.PI/2+Math.max(-.27,Math.min(.27,.42*wrap(RingRelief.views[id][0]-Math.PI/2)));
   n.phase+=Math.atan2(dx,-dy)-survey;
   n.c=Math.cos(n.phase);n.s=Math.sin(n.phase);
-  return {k,list:[n],u,v,az,range,alt:n.altitude,span:n.span,tilt:n.slopeView,deck:deckLevels[n.dem],width:profileWidths[n.dem]}
+  return {k,list:[n],u,v,az,range,alt:n.altitude,span:n.span,tilt:n.slopeView,deck:Math.min(.87,framing/n.altitude),width:profileWidths[n.dem]}
  });
  let lens=null,flightCanvas=tour.querySelector('canvas'),fallback=false,stop=null;
  let tourQuality=matchMedia('(pointer:coarse)').matches?0:.5;
@@ -9379,21 +9365,21 @@ window.RingAtlas=host=>{
   }
   // A broad envelope for automatic flight, a close DEM test for inspection.
   function floorAt(f,manual=false){
-   let h=manual?.75:2.2;
+   let h=manual?.055:1.15;
    // Reject entire ranges before sampling the underlying relief.
    for(const region of flightRegions){
     const {world:p,radius2}=region;
     if((p[0]-f.point[0])**2+(p[1]-f.point[1])**2+(p[2]-f.point[2])**2>radius2)continue;
     for(const n of region.peaks){
      const dx=f.point[0]-n.world[0],dy=f.point[1]-n.world[1],dz=f.point[2]-n.world[2];
-     if(dx*dx+dy*dy+dz*dz>5.29*n.span*n.span)continue;
+     if(dx*dx+dy*dy+dz*dz>(n.bound||2.3*n.span)**2)continue;
      const d=hypot(dx,dy,dz)/n.span;
      const x=(dy*cos(n.u)-dx*sin(n.u))/n.span;
      const y=(dz*cos(n.v)-(dx*cos(n.u)+dy*sin(n.u))*sin(n.v))/n.span;
      const actual=RingRelief.seaFloor(n,x,y);
-     if(n.parent!==undefined){h=max(h,actual+(manual?.95:2.4));continue}
-     if(manual)h=max(h,actual+.95,(n.deckAltitude+1.2)*smooth((1.93-d)/.96));
-     else h=max(h,(n.altitude+3.4)*exp(-.84*d*d),actual+2.4)
+     if(n.parent!==undefined){h=max(h,actual+(manual?.085:.64));continue}
+     if(manual)h=max(h,actual+.105);
+     else h=max(h,(n.altitude+1.1)*exp(-.84*d*d),actual+.75)
     }
    }
    return h
@@ -9410,13 +9396,13 @@ window.RingAtlas=host=>{
    const az=g.az+.118*(smooth(t)-.5),range=g.range*(1.014-.028*smooth(t));
    const v=g.v-cos(az)*range/r,u=g.u+sin(az)*range/(R+r*cos((v+g.v)*.5));
    const f=frame(u,v),peak=frame(g.u,g.v),cloud=g.deck*g.alt;
-   const clearance=max(floorAt(f),cloud+min(4.45,max(2.15,(g.alt-cloud)*.56+g.tilt*4.6))+Math.abs(cos(az))**3*range*range/(7*r)+(g.k===3?2.2:0));
-   const target=add(peak.point,peak.normal,lerp(cloud,g.alt,.53));
+   const clearance=max(floorAt(f),g.alt+.10*g.range+g.tilt*.20);
+   const target=add(peak.point,peak.normal,g.alt-.24*g.list[0].gain-.036*g.range);
    const delta=diff(target,add(f.point,f.normal,clearance));
    const x=dot(delta,f.east),y=dot(delta,f.north),z=dot(delta,f.normal);
    const cam=fromAngles(u,v,clearance,atan2(x,y),atan2(z,hypot(x,y))+.017);
    return {...cam,range:hypot(...delta),cloud,alt:g.alt,orbit:0,
-    lens:min(.80*g.range/(g.alt-cloud),.64*g.range*aspect/(g.width*g.span),5.9)}
+    lens:min(.92*g.range/(g.list[0].gain+.15),.61*g.range*aspect/(g.width*g.span),3.6)}
   }
   // Plan the overflight once per leg. Broad ridges anticipate the DEM;
   // a separate cruise arc raises the lens on long crossings.
@@ -9501,7 +9487,7 @@ window.RingAtlas=host=>{
    let geo=coords(position);
    // Route the underside of a close orbit around the summit. Simply
    // raising the eye leaves the lens looking into the sky or the fog.
-   const deck=min(base.clearance,max(3.6,base.cloud+1.95));
+   const deck=min(base.clearance,.065);
    if(geo.clearance<deck&&range<155){
     const p=coords(pivot),normal=frame(p.u,p.v).normal,lift=deck-geo.clearance;
     const side=norm(add(right,normal,-dot(right,normal)));
@@ -9712,13 +9698,14 @@ window.RingAtlas=host=>{
     const east=(x*A-y*B)*n.span,north=(x*B+y*A)*n.span;
     const v=n.v+north/space.r,u=n.u+east/(space.R+space.r*cos(v));
     const scale=space.R+space.r*cos(v),world=[scale*cos(u),scale*sin(u),space.r*sin(v),1];
-    const altitude=n.altitude*ratio,span=max(n.span*size,1.25*altitude);
-    const gain=src.gain*altitude/src.altitude,phase=rand()*Math.PI*2;
+    const heightRatio=min(.89,ratio);
+    const altitude=n.altitude*heightRatio,span=min(.93*Math.hypot(east,north),max(n.span*size,1.12*altitude));
+    const gain=altitude,phase=rand()*Math.PI*2;
     // Use the parent climate and rock family, even when the ridge uses
     // the eroded silhouette of a different survey.
     list.push({id:n.id+'-ridge-'+list.length,parent:index,
      world,u,v,altitude,span,gain,dem:src.dem,c:cos(phase),s:sin(phase),
-     heightMap:src.heightMap,coast:src.coast,deckAltitude:n.deckAltitude,
+     heightMap:src.heightMap,coast:0,deckAltitude:n.deckAltitude,
      snow:n.snow/ratio,trees:n.trees/ratio,rock:n.rock,rough:n.rough})
    }
    for(const side of [-1,1]){
@@ -9802,12 +9789,12 @@ window.RingAtlas=host=>{
      const v=v0+(x*B+y*A)/r,u=u0+(x*A-y*B)/(R+r*cos(v));
      const span=width*(.69+.53*rand()),a=rand()*2*PI;
      const src=donors[Math.floor(rand()*donors.length)];
-     const altitude=(3.3+3.7*rand())*(.72+.28*sin(PI*j/last));
+     const altitude=src.altitude*(.68+.32*sin(PI*j/last)); rand(); // Preserve the arc layout.
      if(!clear(u,v,span))continue;
      const rho=R+r*cos(v),world=[rho*cos(u),rho*sin(u),r*sin(v),1];
      peaks.push({id:'arc-'+offshore.length+'-'+j,world,u,v,altitude,span,
       parent:flightNodes.indexOf(src),offshore:true,dem:src.dem,c:cos(a),s:sin(a),
-      gain:src.gain*altitude/src.altitude,heightMap:src.heightMap,coast:src.coast,
+      gain:altitude,heightMap:src.heightMap,coast:0,
       deckAltitude:1.65,snow:Math.max(.76,4.7/altitude),trees:Math.min(.74,2.6/altitude),
       rock:src.rock,rough:src.rough})
     }
@@ -9820,7 +9807,7 @@ window.RingAtlas=host=>{
  const flightRegions=flightNodes.map((main,i)=>[main,...satellitePeaks.filter(n=>n.parent===i)])
   .concat(offshore).map(peaks=>{
   const world=(peaks[0].offshore?peaks[peaks.length>>1]:peaks[0]).world;
-  const radius=Math.max(...peaks.map(n=>2.3*n.span+
+  const radius=Math.max(...peaks.map(n=>(n.bound||2.3*n.span)+
    Math.hypot(n.world[0]-world[0],n.world[1]-world[1],n.world[2]-world[2])));
   return {world,radius2:radius*radius,peaks}
  });
@@ -9873,6 +9860,10 @@ window.RingAtlas=host=>{
     return [d*cos(u),d*sin(u),(r+h)*sin(v)]
    }
    function sample(n,i,j){
+    if(n.skirt){
+     const rad=Math.hypot(i,j),k=1+n.skirt*Math.max(0,rad-.76)**2/Math.max(.001,rad);
+     i*=k;j*=k;
+    }
     // Local DEM axes in the tangent plane of the surveyed island.
     const v=n.v+j*n.span/r,u=n.u+i*n.span/(R+r*cos(v));
     const [a,b,c]=at(u,v,0);
@@ -9903,7 +9894,7 @@ window.RingAtlas=host=>{
       const scale=1/(sqrt(x*x+y*y+z*z)||1);x*=scale;y*=scale;z*=scale;
       const q=v[o+3]/n.altitude,steep=1-absDot(x,y,z,n);
       const ice=sat(15*(q-n.snow-.23*steep)),tree=sat(12*(n.trees-q)-steep);
-      const haze=sat((1.22-v[o+3]/n.deckAltitude)*1.55)*.83;
+      const haze=.15*sat(1-Math.abs(v[o+3]-n.deckAltitude)/.68);
       red=mix(mix(mix(n.rock[0],42,tree),244,ice),204,haze);
       green=mix(mix(mix(n.rock[1],94,tree),247,ice),217,haze);
       blue=mix(mix(mix(n.rock[2],57,tree),251,ice),224,haze)
@@ -10039,7 +10030,7 @@ window.RingAtlas=host=>{
      const light=max(0,v[o+4]*lx+v[o+5]*ly+v[o+6]*lz);
      const range=sqrt(x*x+y*y+z*z+.00001);
      const incidence=sat(-(x*v[o+4]+y*v[o+5]+z*v[o+6])/range);
-     const dry=weather[k*2+1],blanket=weather[k*2]*(1-.96*opening*dry);
+     const dry=weather[k*2+1],blanket=weather[k*2]*(1-.96*opening*dry)*sat((range-43)/125);
      const flow=blanket>0?10*sin(.28*v[o]+.47*v[o+1]-.32*v[o+2]-.43*seconds)
                          +6*sin(.75*v[o]-.24*v[o+1]+.56*v[o+2]-.68*seconds):0;
      const white=192-26*dry+flow;
@@ -10294,6 +10285,10 @@ window.RingAtlas=host=>{
   if(!inSpace)spaceAnchor=null;
   displayCamera=pose.camera=inSpace?spaceCamera(raw):{...raw};
   displayCamera.key=sunlightFrom(displayCamera.position,attitude.sunBall);
+  if(Number.isFinite(pose.node?.baseKm)){
+   const meters=Math.round(displayCamera.clearance*1000);
+   caption.title=window.VAL_EN?'DEM high '+Math.round(pose.node.altitude*1000)+' m · Camera '+meters+' m ASL':'采样峰高 '+Math.round(pose.node.altitude*1000)+' 米 · 镜头海拔 '+meters+' 米';
+  }else caption.removeAttribute('title');
   pose.cloud=displayCamera.cloud;pose.alt=displayCamera.alt;pose.yaw=pose.group.az+dragYaw;
   if(landing){
    pose.alpha*=flight?smooth((flight.ms/flight.duration-.885)/.115):0

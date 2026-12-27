@@ -1,8 +1,15 @@
 离散赋值环 · 环海与群峰  /  Discrete Valuation Rings · Terrain sources
 
-40 个取景地各有独立的高程网格。三维网格沿环面法向起伏，浏览器按观察距离调整三角面密度。为展示环与环之间的关系，我们调整了取景方向、地形比例、海拔基准和海岸过渡。岩壁、光照、植被、雪线和云层为模拟效果。镜位与环的对应仅为教学设计。
+40 处主峰的核心区域按各自数字高程网格的采样间距和高程区间还原。海拔以环面海平面为零，沿当地法线量取。每格原始数据量化为 13 位，格点之间插值。取景方向、测区外的山麓与海岸、邻峰的分布、岩壁微表面、植被、积雪和天气均为教学模拟。下列高度是取样范围，不代表官方峰高。
 
-Each location has an independent, north-up elevation grid. Heights in each crop are normalized to 13 bits and stored as lossless differences. Mesh density varies with viewing distance. Terrain orientation, relief scale, sea level and the coastline transition are adapted for the lecture. Snow, lighting, vegetation and clouds are simulated. The sample pitch describes the embedded grid and may differ from the source resolution. Heights below are sampled elevations, not official summit heights. The providers do not endorse this visualization. Unsuitable for navigation or surveying.
+Each of the 40 central surveys uses its own sample spacing and elevation datum. Heights are quantized to 13 bits, stored as lossless differences and reconstructed in metres along the local normal. The sample pitch may differ from the source resolution. The edges blend into simulated foothills and coasts. Orientation, nearby satellite ridges, textures, vegetation, snow and weather are illustrative. The providers do not endorse this visualization. Unsuitable for navigation or surveying.
+
+云层与光照 / Clouds and lighting
+海上低云的凝结高度由模拟的温度与露点之差估算。山地云层随地势抬升，云隙、风场、消光和多次散射为实时近似计算。各取景地共用同一太阳，天气不代表当地实况。
+Cloud levels · WMO International Cloud Atlas
+https://cloudatlas.wmo.int/en/some-useful-concepts-levels.html
+Volumetric cloud rendering reference · Guerrilla, Nubis
+https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine
 
 马特洪峰  /  Matterhorn
 © swisstopo · swissALTI3D 2024 · 2 m grid
