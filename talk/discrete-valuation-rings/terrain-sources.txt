@@ -1,3 +1,64 @@
+格陵兰冰川 · 三维分镜研究 / Greenland ice study
+
+视觉参考为 Stefan Forster 拍摄的 GREENLAND – LAND OF ICE
+https://www.youtube.com/watch?v=f7hbWvHKns0
+原片摄影和原声归原权利人。公开课件不提供原片及其配乐。扬声器按钮可选择本机原片或时长匹配的原声音频，浏览器只在本地读取。
+本课件使用三维网格与估算机位。红船按约 10 米长定标，水下轮廓、未见侧面与部分机位为推测。请勿用于测量或导航。
+Reference cinematography by Stefan Forster. No footage or soundtrack is distributed here. Camera motion, lighting, hidden surfaces and absolute dimensions are estimated.
+
+冰的光学与冰崩机制参考 / Optical and dynamic references
+Cooper et al. (2021), The Cryosphere. https://tc.copernicus.org/articles/15/1931/2021/
+SPHERIC test 15. https://www.spheric-sph.org/tests/test-15
+Horton et al. (2017), Frontiers in Marine Science. https://doi.org/10.3389/fmars.2017.00424
+
+地形数据来源 / Additional terrain credits
+
+低矮浮冰 · 格陵兰塞尔米利克峡湾（2017 年冰山 B 第二次调查）
+Kristin Schild, David Sutherland, Pedro Elosegui & Daniel Duncan (2021).
+Sermilik, Greenland 3D iceberg data, summer 2017–2019. Arctic Data Center.
+https://arcticdata.io/catalog/view/urn%3Auuid%3Accc3b6e5-8079-4077-bfac-c0ef3415f25e
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+从无人机摄影测量点云抽样，重建外轮廓与表面高度，插值补缺，按场景缩放。水下部分按浮力估算。其余冰塔、冰壁为程序生成。
+Surface and outline reconstructed from subsampled UAV data, interpolated and rescaled. The submerged geometry is estimated.
+
+第 86 版本地演示补充说明 / Additional terrain credits for 86
+
+玄武岩河谷 · 远山
+ÍslandsDEM v1.0 © Natural Science Institute of Iceland, CC BY 4.0.
+https://gatt.natt.is/geonetwork/srv/api/records/e6712430-a63c-4ae5-9158-c89d16da6361?language=eng
+https://creativecommons.org/licenses/by/4.0/
+内区保留 10 米采样，外圈按 40 米采样延伸至 24 × 24 公里。两者出自同一高程测量，换算为河床相对高度后与手工布景渐变。河道、瀑布、运镜和植被来自本场景的设计。
+https://ftp.natt.is/gisdata/raster/IslandsDEMv1.0_10x10m_isn2016_zmasl.tif
+Modified: quantized, re-datumed, resampled and blended with the authored terrain and river.
+山雾与大气透射参考 / Valley mist and aerial perspective
+https://cloudatlas.wmo.int/en/hill-fog.html
+https://ebruneton.github.io/precomputed_atmospheric_scattering/atmosphere/functions.glsl.html
+
+南极冰川群 · 昂韦尔岛局部
+海上冰架设计图见 shelf87.html。原与现有布局在同一 36 m 投影网格上分区，按陆冰基底高度 ≤ 1 m、冰面高度 > 1 m 统计 5.3175 km² → 73.3186 km²。此为环面场景几何面积，未计独立漂浮冰山，并非真实冰川的面积变化。
+Howat, I. et al. (2022). The Reference Elevation Model of Antarctica – Mosaics, Version 2. Harvard Dataverse. Polar Geospatial Center, University of Minnesota.
+https://doi.org/10.7910/DVN/EBW8UC
+https://www.pgc.umn.edu/data/rema/
+REMA 32 m, tiles 43_05 and 43_06 (EPSG:3031). The ice and exposed bedrock are sampled from the measured surface. A 16 m local sea-level offset is subtracted before resampling at 36 m on the torus.
+中央高地采用实测高度，近海冰舌、冰崖、雪岩分布、漂浮冰体与外缘海岸按课堂场景重建。这里没有对实地冰川运动或冰山漂移作数值预报。
+冰缘细化与海岸修复 · edge88.html
+基于同一片 36 米冰架网格，沿相邻海水的边缘提取临海断面。单独构建冰崖、水线凹槽与积雪悬沿，几何细节在原投影网格外有米级变化。场景以冰架范围内的势场引导流线与裂隙位置，并非实测流速。渲染时近处采用详细网格，远景切换较低精度网格。
+形态与水线侵蚀参考 / References
+https://science.nasa.gov/earth/earth-observatory/signs-of-flow-atop-antarctic-ice-91578/
+https://svs.gsfc.nasa.gov/10950
+https://science.nasa.gov/earth/earth-observatory/southern-antarctic-peninsula-91480/
+https://www.canada.ca/en/environment-climate-change/services/ice-forecasts-observations/latest-conditions/educational-resources/icebergs/shapes-sizes-colours.html
+https://www.canada.ca/en/environment-climate-change/services/ice-forecasts-observations/publications/iceberg-melt/chapter-4.html
+早期冰架高低对照存档的原始数据来自 Terrain Tiles on AWS, Mapzen / USGS and source agencies.
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+
+海洋 · 实时波浪与远景光照 / Rendering references
+https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-1-effective-water-simulation-physical-models
+https://doi.org/10.1111/j.1467-8659.2009.01618.x
+https://airsea.ucsd.edu/wp-content/uploads/sites/10/2019/10/Jonswap-Hasselmann1973.pdf
+https://www.noaa.gov/jetstream/ocean/waves
+https://www.noaa.gov/jetstream/ocean/sea-breeze
+环面海域为模拟世界，风场、水色、海底地形与波谱均为参数化近似。
 离散赋值环 · 环海与群峰  /  Discrete Valuation Rings · Terrain sources
 
 40 处主峰的核心区域按各自数字高程网格的采样间距和高程区间还原。海拔以环面海平面为零，沿当地法线量取。每格原始数据量化为 13 位，格点之间插值。取景方向、测区外的山麓与海岸、邻峰的分布、岩壁微表面、植被、积雪和天气均为教学模拟。下列高度是取样范围，不代表官方峰高。
