@@ -9808,9 +9808,9 @@ vec3 skinN100=farTile.xyz;
        vec3 p124=vec3(modelXY-vec2(.077,4.715),level)*1000.;
        float folds124=basinNoise86(p124*vec3(.87,.91,.39),.57,pitch124)-.5;
        float spindrift124=basinNoise86(p124.yzx,2.1,pitch124)-.5;
-       float wet124=sat((shade-2.)*.84+.91*folds124+.59*spindrift124);
-       vec3 body124=mix(vec3(.228,.255,.247),vec3(.683,.683,.637),wet124);
-       body124*=.61+.25*up124+.146*sat(dot(n124,toSun(mapPos)));
+       float wet124=sat(.08+(shade-2.)*.86+1.36*folds124+.93*spindrift124);
+       vec3 body124=mix(vec3(.294,.31,.309),vec3(.755,.742,.681),wet124);
+       body124*=.69+.156*up124+.15*sat(dot(n124,toSun(mapPos)));
        frag=vec4(body124,.82);return;
      }
      frag=vec4(vec3(.805,.895,.934)*(.5+.48*smoothstep(-.14,.11,dot(toSun(mapPos),ringNormal(mapPos)))),eye.y<0.?.50+.048*log2(1.+64./gl_FragCoord.w):.82);return;
@@ -13111,7 +13111,8 @@ float s=length(d);
       float wave123=basinNoise86(vec3(rip123,14.),1.,3.65*cell)-.5;
       glints124=smoothstep(-.175,.208,wave123+.42*jitter.x-.23*jitter.y);
       float breeze123=1.-smoothstep(.06,.203,dist);
-      vec2 gradient123=(.032+.081*breeze123)*jitter+vec2(.039,.126)*wave123*breeze123;
+      slope*=.62;
+      vec2 gradient123=(.017+.036*breeze123)*jitter+vec2(.026,.079)*wave123*breeze123;
       slope+=global(vec3(.8*gradient123.x+.6*gradient123.y,0.,.6*gradient123.x-.8*gradient123.y));
     }else slope+=surf*(X*jitter.x+Y*jitter.y);
     facet=normalize(N-slope);
@@ -13367,7 +13368,7 @@ float s=length(d);
      vec2 uv124=.5+proj90*vec2(dot(p124,right),dot(p124,up))/max(.001,dot(p124,forward));
      vec4 lobe124=textureLod(scene,uv124,1.);
      float hit124=pass90*smoothstep(.61,.664,lobe124.a)*smoothstep(.47,.862,lobe124.r);
-     float area124=reach124*hit124*(.049+.766*glints124*glints124);
+     float area124=reach124*hit124*(.143+.571*glints124*glints124);
      vec3 sea124=mirror*mix(vec3(.984,.985,.988),vec3(.795,.807,.83),smoothstep(.077,.165,nv));
      vec3 core124=mix(sea124*sea124,reflected123,a90);
      mirror=sqrt(mix(core124,lobe124.rgb*lobe124.rgb*vec3(1.31,1.18,.928),area124));
@@ -16685,9 +16686,13 @@ float s=length(d);
         sunlit113=mix(sunlit113,.554+.16*eddy113,veil113*(.353+.52*late113));
         sunlit113-=.21*close113*smoothstep(-16.,21.,p113.x);
         sunlit113=mix(sunlit113,.541+.107*eddy113,(1.-cell113.b)*late113*(1.-close113)*.46);
-        if(exposure99.x==59.)sunlit113=clamp(.47+.41*sunlit113+.187*eddy113+.13*cell113.b-.15*cell113.g,.37,.98);
+        float seaSpray125=0.;
+        if(exposure99.x==59.){
+          seaSpray125=smoothstep(12.,66.,p113.x)*(1.-cell113.b);
+          sunlit113=clamp(.5+.4*sunlit113+.24*eddy113+.13*cell113.b-.21*cell113.g+seaSpray125*(.108+.084*cell113.a),.39,.999);
+        }
         vec3 col113=mix(shade113,sun113,sat(sunlit113));
-        if(exposure99.x==59.)col113=mix(col113,vec3(.63,.656,.705),.186);
+        if(exposure99.x==59.)col113=mix(col113,mix(vec3(.63,.656,.705),vec3(.947,.869,.731),seaSpray125),.16);
         col113=mix(col113,vec3(.769,.801,.784),.17*cell113.b);
         col113+=blue113*cell113.b*vec3(.041,.088,.124);
         col113=mix(col113,vec3(.702,.823,.826)+.116*eddy113,.38*frost120);
@@ -17051,26 +17056,48 @@ function deposit113(){
     emit(-134,78,11,125,45,28,.027*floor*S(9.11,11.6,t),.12,.95);
  }
  function separate(t){
-   // Shot 59 faces a completed impact east of the cavity. Its second
-   // release, tracked from the crack right of the cave, has its own clock.
-   const a=max(0,t-5.4),f=exp(-.155*max(0,t-10.5)),h=42*exp(-.039*max(0,t-10.6));
-   const x=219-4.75*a,y=91+4.53*a;
-   emit(x,y,.44*h,84+1.21*a,36+2.21*a,.89*h,.055*f,0,.61,-.52,.34);
-   for(let i=0;i<9;i++){
-    let k=i/8;
-    emit(x+69*cos(i*2.2),y+47*sin(i*2.2),(.41+.38*k)*h,41+1.54*a,26+1.38*a,h*(.45+.14*cos(i*2.9)),.044*f,0,.61);
-   }
-   const cloud124=1-exp(-.21*max(0,t-2.3)),limit124=.039*max(0,t-1.8);
-    const u=max(0,.5*(cloud124+limit124-sqrt((cloud124-limit124)**2+.001)));
-   for(let i=0;i<12;i++){
-     let a=i*1.35/11,dt=max(0,t-7.2);
-     let x=222-208*u*cos(a)-1.38*dt,y=69+196*u*sin(a)+1.36*dt;
-     let h=31+8*sin(i*2.43)-.82*dt;
-     emit(x,y,.37*h,48+.98*dt,38+.88*dt,h,.053*exp(-.188*dt),0,.7,.64,.21);
-   }
-   emit(x+21,y+1.3,.88*h,22+1.38*a,14+.82*a,.36*h,.096*f,0,.31);
-   }
- function step(id,t){
+  // Individual impacts lift the spray. A short ballistic jet loses mass
+  // to a slower, wind-sheared cloud. Keep the western event independent.
+  for(const p of source120.sources){
+    const u=t-p.time;
+    if(p.second||u<=0)continue;
+    const v=p.v,s=p.x*.276+p.y*.355;
+    const flow=6.6*(1-exp(-u/6.6));
+    const x=p.x-.136*v*flow-1.5*u+5*sin(s);
+    const y=p.y+(.31+.165*cos(s))*v*flow+3.1*u;
+    const q=.016*sqrt(p.volume/1200)*(v*v/1156)*S(0,.88,u)*exp(-.144*max(0,u-4));
+    const h=4+.036*v*v*S(0,2.2,u)*exp(-.061*max(0,u-4.3));
+    emit(x,y,.46*h,13+1.31*u,12+1.21*u,8+.48*h,q,0,.68,.31,-.29);
+    const rise=max(0,u-.55),jet=max(0,rise*(.71*v-4.905*rise));
+    const top=.73*h+.45*jet;
+    emit(x+.23*h,y-.23*h,top,10+.72*u,11+.54*u,6+.28*h,1.04*q,0,.66,.34,-.36);
+  }
+  // Seaward spray fan. Faster droplets spread further downwind. A
+  // velocity distribution stretches the leading edge without moving
+  // either water-wave phase. Drag limits the reach of the airborne spray.
+  const [[x,y,start,weight]]=source120.wave(t);
+  const age=max(0,t-start);
+  const reach=28.4*12.1*(1-exp(-age/12.1));
+  // Part of the plume is trapped at the ice foot, lofted in the
+  // turbulent wake, then advected much more slowly than the spray sheet.
+  const air=weight*S(0,3.6,age)*exp(-.092*max(0,age-7));
+  for(let i=0;i<10;i++){
+    const s=i*2.29,tongue=i/9;
+    const h=(31+12*sin(s+.17*age))*S(0,3.5,age)*exp(-.039*max(0,age-5.5));
+    const px=x-3.72*age+17*cos(s);
+    const py=y-4+(.12+.29*tongue)*reach+9*sin(.57*s);
+    emit(px,py,.47*h,21+age,15+.45*age,4+.62*h,.026*air,0,.67,.33,-.52,.18);
+  }
+  const intensity=.047*weight*S(.35,3.8,age)*exp(-.097*max(0,age-9));
+  for(let i=0;i<15;i++){
+    const u=i/14,s=i*2.43;
+    const px=x-(4.3+1.8*u)*age+11*sin(s+.16*age);
+    const py=y+reach*(.31+.69*u)+4.3*sin(i*1.42+.29*age);
+    const h=(14.3+3.77*sin(s+.34*age))*S(.2,3.2,age)*exp(-.042*max(0,age-9));
+    emit(px,py,h,22+age*.83,14+.038*reach,6+.99*h,intensity*(.93+.27*cos(s)),0,.93,.51,-.48,.21);
+  }
+}
+  function step(id,t){
    const alt=id===59;
    lo=alt?[-183,-31,-9]:[-319,-36,-9];
    span=alt?[559,330,170]:[484,334,183];
@@ -17116,7 +17143,7 @@ function deposit113(){
  const spray113=texture(23,1,1,new Uint8Array(1),gl.LINEAR,1);
  for(const side of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])
    gl.texParameteri(gl.TEXTURE_3D,side,gl.CLAMP_TO_EDGE);
- let bake113,cache113,age113=-1,shot113=-1;
+ let foam125,bake113,cache113,age113=-1,shot113=-1;
  {
    const data=atob(window.__dvrMeter.packs[7]),x=new Uint8Array(data.length);
    for(let j=0;j<data.length;j++)x[j]=data.charCodeAt(j);
@@ -20116,10 +20143,24 @@ function events120(sources){
  return t=>[east(t),west(t)]
 }
 function boreMist120(t,source,emit){
+ function spray125(x,y,age,weight,emit){
+  // Low ejected water on the same dispersion curve as the leading lip.
+  // Tangentially uneven shedding avoids a continuous wall of mist.
+  const {sin,cos}=Math;
+  for(let j=0;j<30;j++){
+    const a=1.47+j*.056,b=j*2.37;
+    const nx=cos(a),ny=sin(a),p=-3*nx+18*ny;
+    const r=(16.4*age+1.64*sin(b+age*.9))/(1+.016*(sin(p)+.38*sin(2.63*p)));
+    const q=.029*weight*(.66+.34*cos(b+age*.8));
+    emit(x+nx*r,y+ny*r,3.97,9.6,9.2,6.2+2.2*sin(b+.57*age),q,0,.82,-.25*nx,-.25*ny);
+  }
+}
  const {sin,cos,min,max,exp,sqrt}=Math;
  const clamp=x=>min(1,max(0,x)),S=x=>{x=clamp(x);return x*x*(3-2*x)};
- const [[x,y,start]]=source.wave(t);
+ const [[x,y,start,weight125]]=source.wave(t);
  const age=max(0,t-start),r=11.47*age;
+ const spill125=S((age-3.38)/5.8)*(1.-S((age-12.57)/5.1));
+ if(spill125>0)spray125(x,y,age,spill125*weight125,emit);
  const fade=exp(-.077*max(0,t-13.1));
  // White, low breaking tongues at the back of the long dispersive bore.
  // Follow the arc in world coordinates, not a projected screen curve.
@@ -20267,7 +20308,7 @@ function plunge124(b){
 }
 function lip124(verts,indices,sources){
  const {cos,sin,exp,min,max,sqrt}=Math;
- const start=verts.length/3;
+ const start=indices?verts.length/3:verts;
  const rise=u=>{u=max(0,min(1,u));return u*u*(3-2*u)};
  const from=events120(sources);
  const n=204,m=6;
@@ -20277,15 +20318,15 @@ function lip124(verts,indices,sources){
  const ex=new Float32Array(n+1),ey=new Float32Array(n+1);
  const scale=new Float32Array(n+1);
  for(let i=0;i<=n;i++){
-   const a=1.17+1.995*i/n;
+   const a=1.15+2.208*i/n;
    const x=ex[i]=cos(a),y=ey[i]=sin(a),p=-3*x+18*y;
    scale[i]=1/(1+.016*(sin(p)+.38*sin(2.63*p)));
  }
- for(let train=0;train<2;train++)for(let i=0;i<=n;i++){
+ if(indices)for(let train=0;train<2;train++)for(let i=0;i<=n;i++){
    const k=verts.length/3;
    for(let j=0;j<m;j++){
      verts.push(i,j,0);
-     if(i<n&&j<m-1)indices.push(k,k+1,k+m,k+m,k+1,k+1+m)
+     if(i<n&&j<m-1){const b=k+j;indices.push(b,b+1,b+m,b+m,b+1,b+1+m)}
    }
  }
  // Height evaluated at the spilling crest. Gradients come from the
@@ -20303,8 +20344,10 @@ function lip124(verts,indices,sources){
     const r=(train?16.4:11.47)*age;
     // The trailing, shorter wave carries the larger roller. It sheds
     // energy over distance. Leading and trailing crests separate gradually.
-    const h0=(train?1.73*rise((age-2)/3.6):5.12)*g/(1+.0034*r);
-    const span=train?2.72:4.18;
+    const spill125=rise((age-3.38)/5.8)*(1.-rise((age-12.57)/5.1));
+    const spent125=rise((age-12.5)/6.2);
+    const h0=(train?1.52*rise((age-2)/3.6)+4.64*spill125:4.47-3.11*spent125)*g/(1+.00158*r);
+    const span=train?3.68:4.52;
     for(let i=0;i<=n;i++){
       const nx=ex[i],ny=ey[i],s=scale[i];
       const a=i*.211+train*2.3;
@@ -20313,8 +20356,8 @@ function lip124(verts,indices,sources){
       const curve=1.4*current+.48*white+1.1*cos(.47*a-.61*age);
       const r0=r+curve;
       const level=weight*(packet(r0-16.4*age,18.3,age,r0,2.78)+packet(r0-11.47*age,12.2,age,r0,3.76));
-      const asym=.81+.22*current+.19*white+.16*sin(.32*a-.61*age);
-      const gate=rise(i/12)*rise((n-i)/11)*rise((age-.7)/1.59);
+      const asym=.95+.123*current+.102*white+.093*sin(.32*a-.61*age);
+      const gate=rise(i/12)*rise((n-i)/11)*rise((age-.7)/1.59)*(train?1.-.58*spent125*rise(.49+.34*current+.42*white):1-.85*spent125*rise((.92-ny)/.84));
       const h=h0*max(.06,asym)*gate;
       const w=span*(.7+.27*current+.13*white);
       for(let j=0;j<m;j++){
@@ -20327,7 +20370,7 @@ function lip124(verts,indices,sources){
         v[k++]=.001*(4715+origin[1]+ny*d);
         v[k++]=.001*z;v[k++]=1.61;
         v[k++]=-nx*toe;v[k++]=-ny*toe;v[k++]=1;
-        v[k++]=2+air[j]*(.78+.15*current+.12*white);
+        v[k++]=2+air[j]*(.78+.15*current+.12*white)*(1.-.56*spent125);
       }
     }
    }
@@ -20477,7 +20520,7 @@ function rupture120(grid,far){
   for(let r=0;r<4;r++)idx.push(k+r,k+(r+1)%4,k+5,k+r,k+4,k+(r+1)%4)
  }
  chips122(grid,far,at,sources,rnd,parts,verts,idx);
- const lip=far?lip124(verts,idx,sources):null;return {parts,idx,pos:new Float32Array(verts),hz,sources,lip}
+ const offset125=verts.length/3,lip=far?lip124(verts,idx,sources):null;return {offset125,parts,idx,pos:new Float32Array(verts),hz,sources,lip}
 }
 function fracture98(gl,buffers,farInputs){
  const vb=gl.createBuffer(),eb=gl.createBuffer();buffers.push(vb,eb);
@@ -20487,7 +20530,7 @@ function fracture98(gl,buffers,farInputs){
   const key=+far;
   if(!cache[key]){
    const a=far?(source120||rupture120(curtain120,true)):front123();
-   a.norm=bergNormals86(a.pos,a.idx);a.idx=new Uint32Array(a.idx);
+   if(!a.norm){a.norm=bergNormals86(a.pos,a.idx);a.idx=new Uint32Array(a.idx)}
    a.v=new Float32Array(a.pos.length/3*8);cache[key]=a
   }
   const {parts,idx,pos,norm,v,hz}=cache[key];
@@ -21799,22 +21842,22 @@ function sailBerg110(gl,buffers,inputs,normal,id){
   [-27,-24,-20,-15,-9,5.8,8],[-24.5,-29,-21,-14,-9,8.3,11],
   [-21.7,-32,-20,-14,-6,11.4,13],[-21.54,-32.2,-19,-12,-4,19.9,14],
   [-21.22,-32.6,-18,-10,-3,25.9,15],[-20.2,-34,-17,-9,-4,28.8,16],
-  [-17.7,-38,-18,-9,-5,29.6,19],[-14,-45,-19,-11,-4,30.9,20],
-  [-11,-50,-21,-11,-5,31.1,20],[-8.9,-55,-22,-13,-6,31.2,19],
-  [-7.1,-57,-25,-14,-5,32.7,19],[-5.1,-59,-27,-14,-3,37.1,18],
+  [-17.7,-38,-18,-9,-5,30.01,19],[-14,-45,-19,-11,-4,31.17,20],
+  [-11,-50,-21,-11,-5,30.73,20],[-8.9,-55,-22,-13,-6,31.09,19],
+  [-7.1,-57,-25,-14,-5,33.37,19],[-5.1,-59,-27,-14,-3,37.1,18],
   [-4.1,-60,-27,-14,-3,37.8,17],[-3.1,-61,-29,-15,-3,37.2,17],
-  [-2.4,-62,-30,-16,-3,35.6,17],[-1.85,-62,-31,-17,-3,37.9,17],
-  [-.88,-63,-32,-18,-2,42.16,17],[.06,-63,-33,-19,-2,41.8,17],
+  [-2.4,-62,-30,-16,-3,36.1,17],[-1.85,-62,-31,-17,-3,37.9,17],
+  [-.88,-63,-32,-18,-2,41.86,17],[.06,-63,-33,-19,-2,41.64,17],
   [1.97,-64,-34,-20,-2,39.6,16],[4.3,-65,-35,-21,-1,39.1,16],
   [7.1,-66,-33,-18,-.4,39.5,16],[9.32,-66,-31,-16,-.2,39.9,16],
   [11.65,-65,-30,-15,0,39.36,16],[14.14,-65,-28,-14,.1,38.6,16],
   [15.09,-65,-27,-13,.5,37.1,15],[15.56,-65,-26,-12,.4,32.6,15],
-  [16.7,-65,-25,-12,.4,28.95,15],[18.25,-64,-25,-12,0,25.92,15],
-  [20.65,-63,-25,-14,-2,23.22,15],[21.48,-62,-26,-16,-3,20.97,15],
-  [24.3,-61,-30,-19,-7,19.44,13],[26.7,-60,-32,-23,-14,16.4,12],
+  [16.7,-65,-25,-12,.4,28.95,15],[18.25,-64,-25,-12,0,26.68,15],
+  [20.65,-63,-25,-14,-2,22.67,15],[21.48,-62,-26,-16,-3,20.97,15],
+  [24.3,-61,-30,-19,-7,19.12,13],[26.7,-60,-32,-23,-14,15.21,12],
   [28,-59,-34,-25,-17,14.93,11],[30.35,-58,-39,-29,-18,13.81,10],
   [32.27,-57,-40,-30,-20,12.74,10],[33.13,-57,-42,-33,-21,11.67,10],
-  [33.94,-57,-44,-36,-23,6.88,10],[36.8,-56,-45,-37,-27,5.6,10],
+  [33.94,-57,-44,-36,-23,6.57,10],[36.8,-56,-45,-37,-27,4.18,10],
   [39.4,-56,-46,-37,-30,4.2,9],[46,-54,-45,-36,-30,4,9],
   [57,-52,-43,-35,-29,4.1,6],[65,-48,-41,-35,-29,4.42,3],
   [69,-43,-40,-35,-27,4.02,1],[73,-35,-32,-28,-26,2.3,-4],
@@ -21834,7 +21877,7 @@ function sailBerg110(gl,buffers,inputs,normal,id){
    t-=.93*ease(36,47,x)*ease(76,71,x)+.235*apron123;
    // The outwash tongue has a low oblique crest. A sudden change of
    // depth here creates a false dark face at its join with the spire.
-   const rollOff=ease(11,23,x)*ease(57,40,x);
+   const rollOff=ease(11,23,x)*ease(52,31.7,x);
    r=mix(r,-1.7-.43*(x-20),rollOff);
    if(j===0){y=a;z=-9}
    else if(j<72){
@@ -21861,6 +21904,14 @@ function sailBerg110(gl,buffers,inputs,normal,id){
      const abrasion=fb(.188*x+.087*y,.21*z+.041*y);
      const nick=g((z-2.72-.097*(x+14)+.32*abrasion)/.53)*ease(19,6,x);
      const weather=ease(2,9,z)*ease(.987,.83,f);
+     // A tilted pair of old ablation surfaces crosses the exposed face.
+     // Fade both at the crest and tide line. Keep the entire foot fixed.
+     const arc125=z-14.52-.446*(x-3)+.0138*(x-3)*(x-3)+.171*abrasion;
+     const low125=z-6.98-.151*x+.0051*x*x+.129*abrasion;
+     const broad125=ease(-13,4,x)*ease(29,19,x)*ease(0,1.54,z)*ease(.995,.806,f);
+     y+=broad125*(1.81*g((arc125-1.66)/1.05)-1.55*g((arc125-.08)/1.61)+
+       .94*g((arc125+1.92)/1.13)+1.33*g((low125+.22)/.87)-1.21*g((low125-1.65)/1.17));
+     y+=broad125*2.79*g((z-13.87)/3.2)*g((x+.1)/7.2);
      y+=fade*(.4*trough+.57*nick+.36*weather*abrasion+.54*fb(.071*x,.127*z)*ease(.97,.27,f));
      z+=fade*(.13*fb(.59*x,.46*y)+.25*fb(.294*x,.33*y))*ease(0,2,z);
      oc=1-.52*trough-.155*nick+.024*abrasion-.19*lee123*g(trough123/.76)
@@ -21873,6 +21924,20 @@ function sailBerg110(gl,buffers,inputs,normal,id){
    const fluting=ease(5,27,z)*g((x-3.8)/6.4)*mix(.22+.78*ease(.81,.979,v),1,ease(5,14,x));
    const nick=g((z-8.6)/1.95)*g((x-33.7)/2.55);
    x+=fade*((.122*flake+.268*erosion)*(.36+.64*ease(-5,6,x))+.58*fluting*erosion-1.39*nick);
+   // Intermittent relief on the lee edge, a clipped tooth and the
+   // overhanging shoulder. All are cross sections of the same solid.
+   x+=ease(.0,4.,z)*(
+     g((x+21.34)/2.17)*(.863*g((z-13.2)/5.1)-.27*g((z-21.81)/2.1)+.564*g((z-26.64)/1.86))
+     +.89*g((x-18.67)/1.17)*g((z-25.36)/1.09)
+     +4.29*g((x-4.21)/12.09)*g((z-13.83)/2.24)
+     -.98*g((x-2.82)/10.42)*g((z-8.46)/1.94)
+     -1.21*g((x-34.51)/3.52)*g((z-6.96)/2.2));
+   // Nine views constrain the west shoulder to be nearer than the
+   // summit. Bring the column forward from its old position at the
+   // crest, letting it taper into the measured waterline.
+   const spur125=18.*ease(8.,24.,z)*ease(23,7,x);
+   x-=(x+5.21)*.00394*spur125;y-=spur125;z-=(z-17)*spur125*.00394;
+   y-=2.42*g((x+4.71)/1.43)*ease(32.1,35.82,z);
    point(x,y,z,ICE,oc+.02*flake)
  });
  // Each side section terminates below the tide plane.
@@ -21995,18 +22060,22 @@ function sailBerg110(gl,buffers,inputs,normal,id){
  ];
  const [bx,by]=row(boundary,u,.46);
  const dx=bx+1.14,dy=by-.23;
- const x=-1.14+s*dx,y=.23+s*dy;
+ // Abrasion is greatest at the tidal plane. Constrict only the two
+ // rings bounding the contact line, not the exposed and sunken lobes.
+ const waist125=.045*g((j-depth)/.837)*(.72+.28*g((bx-1.)/3.97));
+ const x=-1.14+s*dx*(1-waist125),y=.23+s*dy*(1-waist125);
  if(j<=depth)return [x,y,(j-depth)/depth];
  // A broken platy face leans downstream. Corrugations follow the cut,
  // not the radial parameterization. The broad leeward facet is smoother.
- const vein=x+.47*y;
- const left=ease(-.61,-1.69,vein);
- const cap=1.841-.166*max(.0,vein+.84)-.19*max(.0,-.94-vein);
+ const vein=x-.68*y+.78;
+ const left=ease(-.68,-1.68,vein);
+ const cap=1.824-.164*max(.0,x+1.39)-.182*max(.0,-1.17-x);
  const ridge=fb(.87*x-.44*y,.78*y+.32*x);
  const rim=fb(2.37*x+1.32*y,3.78*y-.47*x);
- const fracture=g((vein+.25+.1*ridge)/.42)+.83*g((vein-2.31+.06*y)/.35);
- const wear=(.27*ridge+.148*rim-.61*fracture)*(1-.95*left);
- const taper=pow(max(.0,1-pow(s,10.2+13.3*left)),.49);
+  const flute125=x+.75*y-.19*ridge;
+ const fracture=g((flute125+.22)/.49)+.74*g((flute125-2.68)/.39);
+ const wear=(.305*ridge+.066*rim-.59*fracture)*(1-.985*left)-.172*g((vein-.32)/.41);
+ const taper=pow(max(.0,1-pow(s,8.5+12.6*left)),.54);
  return [x,y,max(.085,cap+wear)*taper*h/2.26]
 }
    function vertex(u,j){
@@ -23724,6 +23793,27 @@ function plateData123(){return window.__dvrMeter.packs[51]}
 function surveyData123(){return window.__dvrMeter.packs[52]}
 function wallData123(){return window.__dvrMeter.packs[53]}
 function shelfData123(){return window.__dvrMeter.packs[54]}
+function fractureJob125(id,value){
+ const grid=typeof value.wall==='string'?
+   new Int16Array(Uint8Array.from(atob(value.wall),c=>c.charCodeAt(0)).buffer):value.wall;
+ if(grid.length!==1211*155*4)throw Error('Ice profile size');
+ const m=rupture120(grid,!!id);
+ // Closures cannot cross the worker boundary. The crest stays live and is
+ // reattached on the receiving side using the original offset and sources.
+ delete m.lip;
+ m.idx=new Uint32Array(m.idx);
+ m.norm=bergNormals86(m.pos,m.idx);
+ const transfer=[m.pos.buffer,m.idx.buffer,m.norm.buffer];
+ if(value.foam){m.foam=lace113();transfer.push(m.foam.buffer)}
+ for(const p of m.parts){
+  if(p.poses)transfer.push(p.poses.buffer);
+  if(p.ice122&&p.size>3){
+    p.plunge124=plunge124(p);
+    transfer.push(p.plunge124.path.buffer)
+  }
+ }
+ self.postMessage({m},transfer)
+}
 function surveyJob123(){
  let polarBytes86='',curtain120=null;
  self.onmessage=({data:[key,id,value]})=>{
@@ -23731,6 +23821,7 @@ function surveyJob123(){
     let m;
     switch(key){
      case 'field':polarBytes86=value[0];m=makeBergs86(value[1]);polarBytes86='';break;
+     case 'burst':return fractureJob125(id,value);
      case 'wall':m=wallDraw107(null,null,null,bergNormals86,value);curtain120=null;break;
      case 'survey':m=upload97(value);break;
      case 'shelf':m=cryo108(null,null,null,bergNormals86,value,null,34);break;
@@ -23757,7 +23848,8 @@ function surveyQueue123(){
  }
  function create(){
   const code=[bergNormals86,station110,tidefront110,nightBerg111,sailBerg110,eveningMesh110,
-   coastMesh98,upload97,makeBergs86,polarAt86,cornice120,wallDraw107,cryo108].join('\n');
+   coastMesh98,upload97,makeBergs86,polarAt86,cornice120,wallDraw107,cryo108,
+   events120,lip124,plunge124,chips122,rupture120,lace113,fractureJob125].join('\n');
   const scope=surveyJob123.toString();
   const url=URL.createObjectURL(new Blob([code,'\n',scope.slice(scope.indexOf('{')+1,scope.lastIndexOf('}'))],{type:'text/javascript'}));
   try{worker=new Worker(url,{name:'Greenland surveys'})}finally{URL.revokeObjectURL(url)}
@@ -23797,6 +23889,7 @@ function surveyQueue123(){
     if(!j)continue;
     if([2,11,12,23,24,29,31].includes(j)&&!iceBatch86)add('field',0,[polarBytes86,assets123()]);
     if([4,59,60,61].includes(j)&&!wallCache107)add('wall',0,wallData123());
+    if(j===59?!source120:([4,60,61].includes(j)&&!falling123))add('burst',+(j===59),{wall:curtain120||wallData123(),foam:!bake113});
     if(j===2&&!survey97)add('survey',0,surveyData123());
     if(j===35&&!tabular108[0])add('shelf',0,shelfData123());
     const shores={2:[4,5,6,21,22,23,24,25],11:[0,11,12,13,14],12:[8,9,10,15],29:[7,16,17,18,19,20],31:[2,3]}[j]||[];
@@ -23807,6 +23900,8 @@ function surveyQueue123(){
     if(nightScene111(j)&&!nightCache111[j])add('night',j);
     if(inSunset110(j)&&!eveningCache110[j])add('dusk',j)
   }
+  if(!next.length&&id===59&&!falling123)add('burst',0,{wall:curtain120||wallData123(),foam:false});
+  if(!next.length&&(id===60||id===61)&&!source120)add('burst',1,{wall:curtain120||wallData123(),foam:false});
   for(const k of ready.keys())if(!pending.has(k))ready.delete(k);
   run()
  }
@@ -23816,6 +23911,7 @@ function surveyQueue123(){
   const mesh=ready.get(key);
   if(!mesh)return;
   ready.delete(key);
+  if(kind==="burst")return mesh;
   const {packed,faces,grid,columns=2,count=faces.length,...extra}=mesh;
   if(grid)curtain120??=grid;
   const vb=gl.createBuffer(),eb=gl.createBuffer();
@@ -23869,6 +23965,25 @@ function sunrise124(s){
  '}\n'+s.slice(b,c)+s.slice(d))
  .replace("vec3 planet(","uniform float fjordProbes124;\n vec3 planet(")
  .replace("return smoothstep(160.,2200.,eye.y);","return 0.;")
+}
+function lowSun125(s){
+ const m=s.lastIndexOf('void main()');
+ const a=s.indexOf('if(glint.r>.0005&&dry<.995){',m);
+ const b=s.indexOf('ground=mix(wet,groundMaterial(',a);
+ const check=['if(visible<=.0001||nl<=0.||nv<=0.)return vec3(0.);',
+   'if(nh<.77)return vec3(0.);','smoothstep(94.,185.,endRay)',
+   'if(disc109>=0.&&slope109>1.e-7&&meet109<4.)hit=meet109;',
+   'if(!rock&&localDeck>0.)','cloudShadow(P,L)*wetMask'];
+ if(m<0||a<m||b<=a||b-a>640||!check.every(x=>s.includes(x)))return s;
+ // For the guarded low Sun, the local microfacet lobe is identically
+ // zero. At d<4 km the normal turns <0.005, so N.L<0. At d>=4 km the
+ // analytic near crossing rules out V.y<-.01 (height <=8 metres).
+ // Thus zenith.(L-ray)<0. Up to 185 km |N-zenith|<0.24, since the
+ // tube radius is 1902 km and the rotation of the central circle adds
+ // <= 185*6372/(5020-185) km to the change of the tube radius vector.
+ // N.normalize(L-ray) therefore cannot reach seaGlint's 0.77 cutoff.
+ // Only remove the local receiver: the opposite ring still needs glint.
+ return s.slice(0,a)+s.slice(b);
 }
 function buildPasses120(){
  const seaSrc=splitSky110?phases110(skyFrag,true):null;
@@ -23937,7 +24052,7 @@ function buildPasses120(){
    item.used=++serial;
    return item
  }
- function request(id){
+ function request(id,dawn=false){
    const w=hasWallOnly(id);
    const bare=directSky.includes(id),ocean=simpleSea.includes(id)?simpleSea:family(id);
    const tasks=[
@@ -23950,7 +24065,7 @@ function buildPasses120(){
        return [skyVert,source(s,id)]
      })
    ];
-   if(seaSrc&&!bare)tasks.push(get('sea'+ocean[0],'sea',()=>[skyVert,(id===2||ocean[0]===59)?sunrise124(source(seaSrc,id,ocean)):source(ocean[0]===25?sunsetWater122(seaSrc):seaSrc,id,ocean)]));
+   if(seaSrc&&!bare)tasks.push(get(dawn?'sea2-dawn':'sea'+ocean[0],'sea',()=>[skyVert,dawn?lowSun125(sunrise124(source(seaSrc,id,ocean))):(id===2||ocean[0]===59)?sunrise124(source(seaSrc,id,ocean)):source(ocean[0]===25?sunsetWater122(seaSrc):seaSrc,id,ocean)]));
    return tasks
  }
  function finish(list){
@@ -24004,10 +24119,11 @@ function buildPasses120(){
    warming=request(id);
    gl.flush()
  }
- function select(id,next){
+ let liveDawn125=false;
+ function select(id,next,dawn){
    surveys123.plan(id,next);
-   if(liveId===id){plan(id,next);return true;}
-   const list=request(id);
+   if(liveId===id&&liveDawn125===dawn){plan(id,next);return true;}
+   const list=request(id,dawn);
    const left=finish(list);
    if(left.length){
      gl.flush();
@@ -24022,7 +24138,7 @@ function buildPasses120(){
    farInputs=[0,1,2];bergInputs110=[0,1,2];blockInput=3;
    alive.clear();for(const it of list)alive.add(it);
    trim(warming||[]);
-   frames=0;liveId=id;lastReliefKey=null;previousAir=null;
+   frames=0;liveId=id;liveDawn125=dawn;lastReliefKey=null;previousAir=null;
    planned=-2;plan(id,next);
    window.__dvrMeter.phase('model',list.length,list.length);
    return true;
@@ -24030,7 +24146,7 @@ function buildPasses120(){
  return {select,warm}
 }
  const passes120=buildPasses120();
- function compiled(id=0,next=[]){return passes120.select(id,next)}
+ function compiled(id=0,next=[],dawn=false){return passes120.select(id,next,dawn)}
  let streams=null,pending=null;
  function ready(){
   if(!pending)return true;
@@ -24108,6 +24224,22 @@ function buildPasses120(){
   values.crack98=[faceBreak98(camera.second97),-800*off98+600*y98-77,-600*off98-800*y98-4715,1000*clearance];
   {
     const phase=values.crack98[0],id=values.exposure99[0];
+     if(phase>=0&&(id===59?!source120:!falling123)){
+       const bundle=surveys123.take('burst',+(id===59));
+       if(bundle){
+         curtain120??=surveys123.grid();
+         if(!bake113&&bundle.foam)foam125=bundle.foam;
+         delete bundle.foam;
+         if(id===59){
+           bundle.lip=lip124(bundle.offset125,null,bundle.sources);
+           bundle.wave=events120(bundle.sources);
+           source120=bundle
+         }else if(curtain120){
+           grid123=curtain120;falling123=bundle;
+           bundle.tracers=bundle.parts.filter(p=>p.ice122).filter((p,i)=>i%23===0)
+         }
+       }
+     }
     if(phase>.03&&id===59){
        if(!source120){
         curtain120??=surveys123.grid()||new Int16Array(Uint8Array.from(atob(wallData123()),c=>c.charCodeAt(0)).buffer);
@@ -24122,7 +24254,7 @@ function buildPasses120(){
       if(!bake113){
         bake113=deposit113();
         gl.activeTexture(gl.TEXTURE0+25);gl.bindTexture(flat,froth113);
-        gl.texImage2D(flat,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,lace113());
+        gl.texImage2D(flat,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,foam125||lace113());foam125=null;
         gl.generateMipmap(flat);gl.texParameteri(flat,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
       }
       const v=bake113(id,phase);
@@ -28461,10 +28593,17 @@ function airIllumination(view,space){
   const raw=activeCamera(t,w,h);
   waitingAtlas=false;
   try{
+   function opening125(c){
+ if(!(c?.iceFilm97 && c.clearance>0 && c.clearance<.008 &&
+      Math.abs(c.v+134*rads)<.012 && Math.abs(flightSpace.r-1902)<1 &&
+      Math.abs(flightSpace.R-6371)<1))return false;
+ const n=rig.frame(c.u,c.v).normal;
+ return rig.dot(n,sunlightFrom(c.position,light98(c).sunBall))<-.015;
+}
    const playing120=raw.iceFilm97&&!flight&&!parkedView;
    const id120=playing120?shots98[raw.index98].id118:0;
    const next120=playing120&&!paused?shots98.slice(raw.index98+1).map(v=>v.id118).concat(0):[];
-   if(lens.compiled?.(id120,next120)===false){
+   if(lens.compiled?.(id120,next120,id120===2&&opening125(raw))===false){
     const [x,h,z]=valleyXYZ(raw.u,raw.v,raw.clearance);
     if(vistaFailed||h>=285||Math.hypot(x,z)>=1620||(!vista&&!raw.localPass)){
      waitingAtlas=true;dirtyTour=true;tour.setAttribute('aria-busy','true');window.__dvrMeter.blocked();return
