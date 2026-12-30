@@ -1,108 +1,166 @@
-/* Each scene has a short spoken idea and a separate derivation. */
-window.makeTalk = (en) => {
- const L=(zh,eng)=>en?eng:zh;
- const chapters=L(['完备化','中值定理','导数','微积分','Stokes 公式'],['Completion','Mean values','Derivatives','Calculus','Stokes']);
+/* K has characteristic zero until the extension to real coefficients. */
+window.makeTalk = en => {
+ const L=(a,b)=>en?b:a;
+ const chapters=L(['微分模','积分配对','多项式 Stokes 公式','延拓与剖分'],['Differentials','Integration','Polynomial Stokes','Extension & meshes']);
  const pages=[{id:'start',ch:0,title:L('代数学视角下的数学分析','Mathematical Analysis through Algebra')}];
- function page(id,ch,title,lead,eq,end,more,options=[],opt=0){
-   pages.push({id,ch,title,lead,eq,end,more,options,opt});
+ const kinds={def:['定义','Definition'],prop:['命题','Proposition'],thm:['定理','Theorem'],lemma:['引理','Lemma'],ex:['例','Example']};
+ function page(id,ch,kind,zh,eng,eq,options=[],opt=0){
+   const [title,lead,end,more]=L(zh,eng);
+   const num=ch+'.'+(1+pages.filter(o=>o.ch===ch).length);
+   pages.push({id,ch,kind:L(...kinds[kind]),num,title,lead,eq,end,more,options,opt});
  }
- page('root',1,L('有理数缺了什么？','A gap in the rationals'),
- L('每次多留一位小数，取这个精度下平方不超过 $2$ 的最大非负数。每一步都只用有理数。','Take the largest nonnegative multiple of $10^{-n}$ whose square is at most $2$. Every step uses rational numbers.'),
- '1.4,~1.41,~1.414,~1.4142,~…|m>n~~⇒~~0≤a_m-a_n<10^{-n}',
- L('尾部各项任意接近，这叫<b>柯西列</b>。它在 $ℚ$ 里没有极限。我们能让整列来代表这个缺失的数吗？','The terms eventually get arbitrarily close. This <b>Cauchy sequence</b> has no rational limit. Can the sequence itself stand for the missing number?'),
- L('准确地说，$a_n=k_n/10^n$，其中 $k_n$ 是满足 $k_n^2≤2\\cdot 10^{2n}$ 的最大非负整数。区间 $[a_n,a_n+10^{-n}]$ 逐层嵌套，构造时无需预设实数存在。|若有理数 $q$ 是极限，夹逼得 $q^2=2$。写成既约分数 $q=r/s$，则 $r^2=2s^2$ 迫使 $r$ 为偶数，代回得到 $s$ 也为偶数，矛盾。|任给 $ε>0$，只要存在 $N$，使所有 $m,n≥N$ 都满足 $|a_m-a_n|<ε$，就称该列为柯西列。图中放大的是每一层的十等分。','Write $a_n=k_n/10^n$, with $k_n$ the greatest nonnegative integer satisfying $k_n^2≤2\\cdot 10^{2n}$. The intervals $[a_n,a_n+10^{-n}]$ are nested. No real square root is needed for this construction.|A rational limit $q$ would satisfy $q^2=2$ by squeezing. In lowest terms $q=r/s$, the equation $r^2=2s^2$ forces $r$ to be even and then $s$ to be even, a contradiction.|Being Cauchy means that for every $ε>0$ some $N$ gives $|a_m-a_n|<ε$ whenever $m,n≥N$. The drawing magnifies each interval in ten parts.'));
- page('quotient',1,L('哪些数列算同一个数？','When are two sequences equal?'),
- L('用通常绝对值，在 $V=∏_{n≥1}ℚ$ 中取柯西列子空间 $C$ 和趋零数列子空间 $N$。取商就是 $ℚ$ 的<b>完备化</b>。','In $V=∏_{n≥1}ℚ$, take Cauchy sequences $C$ and null sequences $N$ for the usual absolute value. Their quotient completes $ℚ$.'),
- 'a∼b~~⇔~~a-b∈N|ℝ=C/N,~~~[a]=a+N',
- L('沿着 $N$ 平移，代表的数保持不变。每个实数对应一整个<em>仿射子空间</em>，只有零对应的那层经过原点。','Move along $N$ and the number stays fixed. Each real number is an <em>affine subspace</em>. Only the zero class contains the origin.'),
- L('此处取通常绝对值。逐项相加、相乘使 $C$ 成为环，因为柯西列有界。$N$ 是理想。若 $a∉N$，由柯西条件可知尾项的绝对值有正下界，于是尾项可逐项取逆，开头有限项任填，仍给出柯西列。因此 $C/N$ 是域。|用常值列嵌入 $ℚ$。规定 $[a]>0$ 当且仅当存在有理数 $δ>0$，使得最终 $a_n>δ$。对非零类，柯西条件保证尾项同号且远离零，所以这是与域运算相容的全序。$|[a]|=[(|a_n|)]$。由柯西条件，常值列代表的有理点 $a_n$ 趋于 $[a]$，故 $ℚ$ 稠密。|若 $(x_j)$ 在商中为柯西列，选 $q_j∈ℚ$ 使 $|q_j-x_j|<2^{-j}$。三角不等式说明 $(q_j)$ 为柯西列，且 $x_j→[(q_j)]$。这就给出完备性。图中的平行线仅示意陪集关系。','Use the usual absolute value. Cauchy sequences are bounded, so coordinatewise operations make $C$ a ring and $N$ an ideal. For $a∉N$ the Cauchy condition bounds its tail away from zero. Inverting that tail and filling in finitely many terms yields a Cauchy sequence. Thus the quotient is a field.|Embed rationals as constant sequences. Declare $[a]>0$ if the terms eventually exceed a positive rational bound. A nonzero class has a tail of constant sign bounded away from zero, giving a field order. Then $|[a]|=[(|a_n|)]$. The Cauchy condition gives $a_n→[a]$, so rational points are dense.|For a Cauchy sequence $(x_j)$ in the quotient choose $q_j∈ℚ$ with $|q_j-x_j|<2^{-j}$. Then $(q_j)$ is Cauchy and $x_j→[(q_j)]$. This proves completeness. Parallel lines illustrate cosets schematically.'),
- ['0','1','√2'],2);
- page('lift',1,L('把一个数变成线性子空间','A number as a linear subspace'),
- L('给定实数 $[a]$，把数列的第一项留给比例 $λ$，余下记作 $b$，在 $ℚ⊕C⊂V$ 中取','For $[a]$ reserve the first coordinate for a scale $λ$ and call the tail $b$. In $ℚ⊕C⊂V$ take'),
- 'H_a=\\{(λ,b)∈ℚ⊕C:b-λa∈N\\}|π_1(H_a)=ℚ,~~H_a∩(0⊕C)=0⊕N',
- L('这是过原点的<b>线性子空间</b>。取 $λ=1$ 的截面就找回 $a+N$，取 $λ=0$ 则永远得到 $N$。','This <b>linear subspace</b> passes through the origin. The slice $λ=1$ recovers $a+N$, and $λ=0$ always gives $N$.'),
- L('将 $(λ,b_1,b_2,…) $ 写作一列。恰好对应实数的，是 $ℚ⊕C$ 中满足以下两条的 $ℚ$-线性子空间 $H$。|$$π_1(H)=ℚ,~~~H∩(0⊕C)=0⊕N.$$|由满射性选 $(1,a)∈H$。任意 $(λ,b)∈H$ 减去 $λ(1,a)$，得到 $(0,b-λa)∈0⊕N$。反过来这两部分都属于 $H$，故 $H=H_a$。换一个 $a$ 恰好相差一个零列。|这给出了所求的一一对应。图示用实平面代替无限维空间来画截面，实际比例 $λ$ 取有理数。','Write $(λ,b_1,b_2,…)$ as one sequence. The required rational subspaces $H$ of $ℚ⊕C$ are precisely those satisfying|$$π_1(H)=ℚ,~~~H∩(0⊕C)=0⊕N.$$|Choose $(1,a)∈H$ by surjectivity. Subtract $λ(1,a)$ from any $(λ,b)∈H$ to get $(0,b-λa)∈0⊕N$. Conversely both summands lie in $H$, so $H=H_a$. A different choice of $a$ changes it by exactly a null sequence.|This gives a bijection. The plane illustrates slices of an infinite-dimensional space. The actual scale $λ$ is rational.'),['−1','1','√2'],2);
- page('powers',1,L('同一列，两个方向','Two ways to measure size'),
- L('素数 $p$ 在非零有理数 $x$ 的分子里每多出现一次，就让 $x$ 的大小缩小到原来的 $1/p$。','For each extra factor of a prime $p$ in the numerator of a nonzero rational, shrink its size by a factor of $p$.'),
- '|x|_p=p^{-v_p(x)},~~~|p^n|_p=p^{-n}|ℚ_p=C_p/N_p',
- L('用这把尺子重做完备化，得到 $ℚ_p$。通常越走越远的 $p^n$，现在越来越靠近零。','Complete the rationals again with this distance to get $ℚ_p$. The powers $p^n$ grow in the usual metric and approach zero here.'),
- L('写成 $x=p^k u/v$，其中整数 $u,v$ 均不被 $p$ 整除。指数 $k$ 唯一，记为 $v_p(x)$。另定 $|0|_p=0$。乘法对应指数相加。加法提出较小的幂次，得到强三角不等式|$$|x+y|_p≤\\max(|x|_p,|y|_p).$$|把前面 $C,N$ 的柯西条件和零列条件中的绝对值都换成这一种，便得到 $C_p,N_p$。图中纵轴用对数刻度，向上一个单位表示大小乘以 $p$。','Write $x=p^k u/v$ with integers $u,v$ prime to $p$. Then $v_p(x)=k$ and we put $|0|_p=0$. Products add exponents. Factoring out the smaller power in a sum gives the ultrametric inequality|$$|x+y|_p≤\\max(|x|_p,|y|_p).$$|Replace the absolute value in both the Cauchy and null conditions to obtain $C_p,N_p$. The two scales compare powers of the same prime.'),['p = 2','p = 3','p = 5'],1);
- page('discs',1,L('越加越接近负数','Adding up to a negative number'),
- L('在 $ℤ_3=\\{x∈ℚ_3:|x|_3≤1\\}$ 中，每多确定一位，就走进一个更小的球。沿着数字 $1$ 一直走。','In $ℤ_3=\\{x∈ℚ_3:|x|_3≤1\\}$, each new digit selects a smaller ball. Follow the digit $1$ at every level.'),
- 's_n=1+3+⋯+3^{n-1}=\\frac{3^n-1}{2}|\\left|s_n+\\tfrac12\\right|_3=3^{-n}',
- L('部分和 $1,4,13,40,…$ 逼近 $-1/2$。圆的嵌套表示同余，读距离时看共同经过了几层。','The sums $1,4,13,40,…$ converge to $-1/2$. Nested discs stand for congruence. Count shared digits to read distances.'),
- L('半径 $3^{-n}$ 的闭球 $a+3^nℤ_3$ 由模 $3^n$ 的一个剩余类给出。它恰好分为三个下一层的球。每个球也都是开集，因为球内任何一点都可以充当球心。|若两串数字从低位起恰好有 $r$ 位相同，差被 $3^r$ 整除而不被 $3^{r+1}$ 整除，距离便是 $3^{-r}$。圆心之间的欧氏距离没有算术含义。|对正整数 $n$，有 $2s_n+1=3^n$。由于 $|2|_3=1$，右边趋零就给出了图中的结论。','A closed ball $a+3^nℤ_3$ of radius $3^{-n}$ is one residue class modulo $3^n$. It splits into three balls at the next level. Any point in a ball can be its center, so each ball is open as well.|If the first $r$ digits agree, starting at the units digit, and the next differs, the distance is $3^{-r}$. Euclidean distances between the drawn centers have no arithmetic meaning.|For $n≥1$ we have $2s_n+1=3^n$. Since $|2|_3=1$, the limit follows.'));
- page('ivt',2,L('能跳过一个高度吗？','Can a height be skipped?'),
- L('回到实数。连续函数从目标高度的下方走到上方。在区间中点试一次，留下仍然跨过目标的那一半。','Back on the real line, a continuous function starts below a target and ends above it. Test the midpoint and keep a half that still brackets the target.'),
- 'f(a)<y<f(b)~~⇒~~∃c∈(a,b),~~f(c)=y',
- L('反复二分，实数的完备性给出公共点，连续性保证它恰好命中。这是<b>介值定理</b>。','Bisect repeatedly. Completeness gives a common point and continuity puts it on target. This is the <b>intermediate value theorem</b>.'),
- L('设 $f$ 在 $[a,b]$ 上连续。若某次中点命中目标即可停止。否则取嵌套区间 $[a_n,b_n]$，保持 $f(a_n)<y<f(b_n)$，且长度为 $(b-a)/2^n$。|两端点列都是柯西列，且差趋零，故收敛到同一点 $c$。由连续性 $f(c)≤y≤f(c)$。这里既用到了完备性，也用到了实区间的次序结构。|例如在有理数上 $x^2$ 从 $1$ 增加到 $4$，却永远取不到 $2$。','Suppose $f$ is continuous on $[a,b]$. If a midpoint hits the target we are done. Otherwise take nested intervals $[a_n,b_n]$ with $f(a_n)<y<f(b_n)$ and length $(b-a)/2^n$.|Both endpoint sequences are Cauchy and their difference tends to zero. They converge to the same $c$. Continuity gives $f(c)≤y≤f(c)$. This uses the order structure of the interval alongside completeness.|On rational inputs, $x^2$ goes from $1$ to $4$ without ever taking the value $2$.'),['y = 2','y = 3']);
- page('clopen',2,L('连续，却只取两个值','Continuous, with just two values'),
- L('把 $ℤ_3$ 分成三个余数球。落在 $3ℤ_3$ 上就输出 $1$，其余两球都输出 $0$。','Split $ℤ_3$ into three residue balls. Send $3ℤ_3$ to $1$ and both other balls to $0$.'),
- 'f=\\mathbf 1_{3ℤ_3},~~~f(ℤ_3)=\\{0,1\\}|f(x+h)=f(x)~~(h∈3ℤ_3)',
- L('每个球既开又闭。函数在每点附近都恒定，当然连续，却取不到 $1/2$。<em>完备性本身不保证连通。</em>','Every ball is open and closed. This continuous map misses $1/2$. <em>Completeness does not imply connectedness.</em>'),
- L('$ℚ_3$ 没有与域运算相容的全序。这里问的是能否取到两个函数值的算术平均，避免假定存在实数式的“介于其间”。|对任意非零 $h∈3ℤ_3$，差商恒等于零，所以 $f′(x)=0$ 处处成立。但从 $0$ 到 $1$ 的割线斜率是 $-1$。即使允许在整个 $ℤ_3$ 上寻找相同斜率的切线，也找不到。','There is no ordering of $ℚ_3$ compatible with its field operations. Asking whether the arithmetic midpoint is attained avoids assuming an ordered interval.|For every nonzero $h∈3ℤ_3$ the difference quotient vanishes. Thus $f′(x)=0$ everywhere. But the secant from $0$ to $1$ has slope $-1$. No point in all of $ℤ_3$ has that derivative.'),['0 + 3ℤ₃','1 + 3ℤ₃','2 + 3ℤ₃']);
-
- page('secant',3,L('让第二个点靠过来','Bring the second point closer'),
- L('在抛物线 $y=x^2$ 上固定一点 $a$，让另一点离它的横向距离 $h$ 趋于零。割线会指向哪里？','Fix a point at $a$ on $y=x^2$. Give a second point horizontal displacement $h$ and send $h$ to zero. Where does the secant turn?'),
- '\\frac{(a+h)^2-a^2}{h}=2a+h|f′(a)=\\lim_{h→0}\\frac{f(a+h)-f(a)}h',
- L('极限给出切线斜率 $2a$。同一次展开在 $ℚ_p$ 中也成立，只是此时 $h→0$ 意味着 $v_p(h)→+∞$。','The limiting slope is $2a$. The same expansion works over $ℚ_p$, where $h→0$ means $v_p(h)→+∞$.'),
- L('极限中的 $h$ 始终非零。若极限是 $L$，就有 $f(a+h)=f(a)+Lh+r(h)$，其中 $|r(h)|/|h|→0$。这说明切线给出一阶近似。图中金色直线与蓝绿色切线的纵向误差在第二个点恰好是 $h^2$。|对任一多项式，二项式定理给出 $f(a+h)=f(a)+f^{\\prime}_{\\rm alg}(a)h+h^2G(a,h)$。多项式 $G(a,h)$ 在零附近有界，所以无论取哪种绝对值，差商都趋向形式导数。','The limit uses nonzero $h$. A limit $L$ means $f(a+h)=f(a)+Lh+r(h)$ with $|r(h)|/|h|→0$. The tangent is the first-order approximation. The gold secant and teal tangent differ by $h^2$ vertically at the second point.|For a polynomial the binomial theorem gives $f(a+h)=f(a)+f^{\\prime}_{\\rm alg}(a)h+h^2G(a,h)$. The polynomial $G(a,h)$ stays bounded near zero. With either absolute value the limit equals the formal derivative.'),['a = 0.5','a = 1'],1);
- page('mean',3,L('总有一条平行的切线','A tangent parallel to the chord'),
- L('在 $[a,b]$ 上连续、在 $(a,b)$ 内可导的实函数，某一点的瞬时斜率等于全程平均斜率。','For a real function continuous on $[a,b]$ and differentiable on $(a,b)$, some instantaneous slope equals the average slope.'),
- 'f′(c)=\\frac{f(b)-f(a)}{b-a},~~~a<c<b',
- L('减去割线，两个端点就一样高了。曲线在内部极值处变平。再加回割线，就得到<b>拉格朗日中值定理</b>。','Subtract the secant line to level the endpoints. The difference flattens at an interior extremum. Add the line back to get the <b>mean value theorem</b>.'),
- L('记割线为 $ℓ(x)=f(a)+m(x-a)$。令 $g=f-ℓ$，则 $g(a)=g(b)=0$。若 $g$ 恒为零，每一点都可取。否则由闭区间上的最值定理，正的最大值或负的最小值在内部某点 $c$ 取得。|在这个极值点，两侧差商的符号相反或为零，导数存在就必须等于零。故 $f′(c)=m$。这也证明，若实区间上导数处处为零，任意两点的函数值相同。|图中取 $[0,1]$。对 $x^2$ 有 $c=1/2$，对 $x^3$ 有 $c=1/\\sqrt3$。','Let $ℓ(x)=f(a)+m(x-a)$ be the secant and $g=f-ℓ$. Then $g(a)=g(b)=0$. If $g$ is identically zero, every interior point works. Otherwise its positive maximum or negative minimum occurs in the interior by compactness.|At that extremum the one-sided difference quotients have opposite weak signs. Their common limit must be zero. Thus $f′(c)=m$. In particular a real function with zero derivative on an interval is constant.|On $[0,1]$ the example $x^2$ gives $c=1/2$ and $x^3$ gives $c=1/\\sqrt3$.'),['x²','x³']);
- page('digits',3,L('导数为零的单射','An injection with zero derivative'),
- L('把 $ℤ_p$ 中的数字从个位起排开，在每两位之间插一个零。删去这些零，就能复原输入。','Insert a zero between successive digits of $x∈ℤ_p$. Deleting them recovers $x$.'),
- 'F\\!\\left(∑_{j≥0} a_j p^j\\right)=∑_{j≥0} a_j p^{2j}|\\left|\\frac{F(x+h)-F(x)}h\\right|_p=|h|_p',
- L('第一次不同从第 $r$ 位推迟到第 $2r$ 位。距离被平方，所以 <em>$F′=0$ 处处成立</em>，但没有两个输入被合并。','The first difference moves from $r$ to $2r$. Distances are squared, so <em>$F′=0$ everywhere</em>.'),
- L('每个 $x∈ℤ_p$ 都有唯一展开 $x=∑_{j≥0}a_jp^j$，其中 $0≤a_j<p$。逐次模 $p$ 取余再除以 $p$ 即得各位。图中低位在左，竖线标出第一次不同。|若 $x≠y$ 首次不同在第 $r$ 位，则 $|x-y|_p=p^{-r}$。插零后首次不同在第 $2r$ 位，于是|$$|F(x)-F(y)|_p=p^{-2r}=|x-y|_p^2>0.$$|取 $y=x+h$，对所有充分小的非零 $h$ 除以 $|h|_p$，得差商的绝对值趋零。特别地 $F(0)=0,F(1)=1$，割线斜率是 $1$，任何一点的导数都无法等于它。','The expansion $x=∑_{j≥0}a_jp^j$ with $0≤a_j<p$ is unique. Successively take a remainder modulo $p$, subtract it and divide by $p$. The least significant digit appears on the left.|If $x≠y$ first differ at digit $r$, then $|x-y|_p=p^{-r}$. Inserting zeros moves the first difference to $2r$, so|$$|F(x)-F(y)|_p=p^{-2r}=|x-y|_p^2>0.$$|Put $y=x+h$ and divide by $|h|_p$ for any small nonzero $h$. The norm of the difference quotient tends to zero. The secant between $0$ and $1$ has slope $1$, unattained by any derivative.'),['p = 2','p = 3','p = 5'],1);
- page('dual',3,L('只保留一次变化','Keep only the first order'),
- L('长方形的两边同时增长。新增面积里，两条窄带各含一个增量，角落的小块含有两个。','Let both sides of a rectangle grow. Each narrow strip contains one increment. The tiny corner contains two.'),
- 'Δ(xy)=yΔx+xΔy+ΔxΔy|d(xy)=y\\,dx+x\\,dy',
- L('把所有二阶项归零，就得到<b>乘积法则</b>。在代数里，可以直接规定 $ε^2=0$，再读取 $ε$ 的系数。','Discard products of increments to obtain the <b>product rule</b>. Algebra lets us impose $ε^2=0$ and read off the coefficient of $ε$.'),
- L('在对偶数环 $K[ε]/(ε^2)$ 中，对任意多项式都精确地有 $f(a+vε)=f(a)+f′(a)vε$。展开乘积，$ε$ 的系数满足 Leibniz 法则。|按《代数微积分》的写法，取 $U⊂ℝ^n$ 为开集，$I$ 为 $C^∞(U×U)$ 中在对角线上为零的函数理想。令|$$df=[f(q)-f(p)]∈I/I^2.$$|增量的乘积落在 $I^2$ 中。局部用一阶 Taylor 展开，得到 $df=∑_i ∂_i f\\,dx_i$。这给出光滑微分形式的局部模型。','For every polynomial, $f(a+vε)=f(a)+f′(a)vε$ exactly in the dual numbers $K[ε]/(ε^2)$. Comparing coefficients in a product gives the Leibniz rule.|For an open $U⊂ℝ^n$, let $I$ be the ideal of smooth functions on $U×U$ vanishing on the diagonal. Set|$$df=[f(q)-f(p)]∈I/I^2.$$|Products of increments belong to $I^2$. First-order Taylor expansion locally yields $df=∑_i ∂_i f\\,dx_i$. This is the local model for smooth differentials.'));
- page('sum',4,L('用小矩形读出面积','Read area from rectangles'),
- L('回到实区间，把 $[0,1]$ 等分成 $n$ 段。曲线 $y=x^2$ 在每段上递增，左右端点给出一低一高两组矩形。','Divide $[0,1]$ into $n$ equal parts. Since $x^2$ increases here, the left and right endpoints give lower and upper rectangles.'),
- 'L_n≤\\int_0^1 x^2\\,dx≤R_n|R_n-L_n=\\frac1n',
- L('缝隙的总面积趋于零。两组和趋向同一个数，这就是定积分。','The total gap shrinks to zero. Both sums approach one value, the definite integral.'),
- L('每个矩形宽 $1/n$，故 $R_n-L_n$ 等于所有高度差之和乘 $1/n$。相邻项抵消，只剩 $[f(1)-f(0)]/n$。这证明了此例的黎曼可积性。|用平方和公式，|$$R_n=\\frac{n(n+1)(2n+1)}{6n^3}→\\frac13.$$|一般地，连续函数在紧区间上一致连续。因此当分割足够细时，每个小区间的振幅都任意小，上下和的差也就趋向零。','Each rectangle has width $1/n$. The height differences telescope, leaving $[f(1)-f(0)]/n$ as the difference of sums. This proves Riemann integrability here.|The sum of squares gives|$$R_n=\\frac{n(n+1)(2n+1)}{6n^3}→\\frac13.$$|In general a continuous function on a compact interval is uniformly continuous. For a fine enough partition the oscillation on every small interval is tiny, so the upper and lower sums approach each other.'),L(['左端','右端','叠合'],['Left','Right','Both']),2);
- page('area',4,L('面积长得有多快？','How fast does area grow?'),
- L('把右端点从 $x$ 推到 $x+h$。新添的一条窄带，面积除以宽度，正是这段曲线的平均高度。','Push the right endpoint from $x$ to $x+h$. Divide the added area by its width to get the average height on that strip.'),
- 'A(x)=\\int_0^x f(u)\\,du|\\frac{A(x+h)-A(x)}h→f(x)',
- L('让宽度趋于零。只要 $f$ 连续，平均高度就趋于点的高度。于是 <b>$A′=f$</b>。','Shrink the width. Continuity forces the average height toward the height at the point. Thus <b>$A′=f$</b>.'),
- L('对充分小的 $h≠0$，记 $I_h$ 为 $x$ 与 $x+h$ 之间的闭区间。无论 $h$ 正负，均有|$$\\left|\\frac{A(x+h)-A(x)}h-f(x)\\right|≤\\max_{u∈I_h}|f(u)-f(x)|.$$|右端由连续性趋于零。图中 $f(u)=u^2$，平均高度等于 $x^2+xh+h^2/3$。|若另有 $F′=f$，则 $(F-A)′=0$。现在用实数上的中值定理，$F-A$ 必为常数。这一步解释了为什么前面的单射反例如此关键。','Let $I_h$ be the closed interval between $x$ and $x+h$. For small nonzero $h$ of either sign we have|$$\\left|\\frac{A(x+h)-A(x)}h-f(x)\\right|≤\\max_{u∈I_h}|f(u)-f(x)|.$$|The right side tends to zero by continuity. For $f(u)=u^2$ the average is $x^2+xh+h^2/3$.|If $F′=f$ too, then $(F-A)′=0$. The real mean value theorem makes $F-A$ constant. This is exactly where the earlier injective counterexample matters.'),['x = 0.6','x = 1'],1);
- page('boundary',4,L('中间的端点去了哪里？','Where did the endpoints go?'),
- L('沿正方向走过每一小段，到达时加一次函数值，出发时减一次。每个内部分点都被算了两次。','On each segment add the arrival value and subtract the departure value. Each interior partition point occurs twice.'),
- '∫_a^b F′(x)\\,dx=F(b)-F(a)|∂[a,b]=[b]-[a]',
- L('方向相反，内部分点恰好抵消。微积分基本定理把整段上的微分变成了<b>边界上的取值</b>。','The signs cancel. Integrating a differential leaves only <b>boundary values</b>.'),
- L('设 $F$ 在 $[a,b]$ 上为 $C^1$。把上一页的结论用于连续函数 $f=F′$，原函数只差常数，立刻得到端点差公式。|对分点 $a=x_0<⋯<x_n=b$，各段上应用同一个公式，再相加。|$$∑_{i=1}^n(F(x_i)-F(x_{i-1}))=F(b)-F(a).$$|零维积分就是带符号求值。把 $F$ 看成零形式，$dF=F′dx$，上式就写成 $∫_{[a,b]}dF=∫_{∂[a,b]}F$。二维中，扮演内部端点角色的是公共边。','For $F∈C^1[a,b]$, apply the preceding result to $f=F′$. Two primitives differ by a constant, which gives the endpoint formula.|Apply it on each subinterval of a partition $a=x_0<⋯<x_n=b$ and add.|$$∑_{i=1}^n(F(x_i)-F(x_{i-1}))=F(b)-F(a).$$|Integration in dimension zero is signed evaluation. View $F$ as a zero-form with $dF=F′dx$. Then $∫_{[a,b]}dF=∫_{∂[a,b]}F$. In two dimensions shared edges take the role of internal endpoints.'),['2','4','6'],1);
-
- page('wedge',5,L('面积也有方向','Area has a sign'),
- L('一条边上可以积 $1$-形式 $ω=P\\,dx+Q\\,dy$。要把它与面联系起来，先让两支向量张出一块带方向的面积。','Along an edge we integrate a one-form $ω=P\\,dx+Q\\,dy$. To connect it with a surface, let two vectors span a signed area.'),
- '(dx∧dy)(u,v)=\\det(u,v)|dω=(∂_x Q-∂_y P)\\,dx∧dy',
- L('交换两支向量，面积反号。于是 $dy∧dx=-dx∧dy$，外微分里的减号就来自这里。','Exchange the vectors and the sign flips. Thus $dy∧dx=-dx∧dy$, which explains the minus sign in the exterior derivative.'),
- L('曲线 $γ(t)=(x(t),y(t))$ 上，拉回 $ω$ 得到 $[P(γ)x′+Q(γ)y′]dt$。反向走时积分变号。|由外积的交替性，$dx∧dx=dy∧dy=0$。又 $d(dx)=d(dy)=0$，于是|$$dω=dP∧dx+dQ∧dy$$|$$=P_y\\,dy∧dx+Q_x\\,dx∧dy.$$|特别地，取 $ω=x\\,dy$，便有 $dω=dx∧dy$。这将是最后曲面实验里的形式。','For $γ(t)=(x(t),y(t))$ the pullback of $ω$ is $[P(γ)x′+Q(γ)y′]dt$. Reversing the path changes the integral’s sign.|Alternation gives $dx∧dx=dy∧dy=0$. Since $d(dx)=d(dy)=0$,|$$dω=dP∧dx+dQ∧dy$$|$$=P_y\\,dy∧dx+Q_x\\,dx∧dy.$$|In particular $ω=x\\,dy$ gives $dω=dx∧dy$. We will use this form in the final surface experiment.'),L(['顺序','交换'],['Order','Swap']));
- page('moments',5,L('先给单项式积分','Integrate monomials first'),
- L('在标准三角形 $Δ=\\{x,y≥0:x+y≤1\\}$ 上，把单项式的积分写成阶乘，再按线性相加。','On the standard triangle $Δ=\\{x,y≥0:x+y≤1\\}$, assign factorial ratios to monomials and extend by linearity.'),
- 'J_2(x^a y^b)=\\frac{a!\\,b!}{(a+b+2)!}',
- L('常数 $1$ 给出面积 $1/2$。换成 $x$ 就得到 $1/6$，所以横坐标的平均值是 $1/3$。','The constant $1$ gives area $1/2$. For $x$ the integral is $1/6$, so its average over the triangle is $1/3$.'),
- L('取非负整数 $a,b$，沿竖线逐次积分，先得 $\\frac1{b+1}∫_0^1 x^a(1-x)^{b+1}dx$。分部积分反复把 $x$ 的次数降到零，即得图中公式。|一般地，在 $Δ^k=\\{t_i≥0,∑t_i≤1\\}$ 上，令 $|α|=∑α_i$。相同计算或归纳给出|$$J_k(t^α)=\\frac{α_1!⋯α_k!}{(k+|α|)!}.$$|它在多项式上与通常积分相同，故 $|J_k(P)|≤\\|P\\|_∞/k!$。由多项式一致逼近，它唯一连续延拓到所有连续函数。最初用柯西列补全有理数，现在用同样的思想延拓积分。','For nonnegative integers $a,b$, integrate vertically first to get $\\frac1{b+1}∫_0^1 x^a(1-x)^{b+1}dx$. Repeated integration by parts reduces the power of $x$ to zero and yields the factorial formula.|On $Δ^k=\\{t_i≥0,∑t_i≤1\\}$ write $|α|=∑α_i$. Iteration gives|$$J_k(t^α)=\\frac{α_1!⋯α_k!}{(k+|α|)!}.$$|It agrees with ordinary integration for polynomials, hence $|J_k(P)|≤\\|P\\|_∞/k!$. Uniform polynomial approximation gives a unique continuous extension to continuous functions. The same Cauchy idea that filled the rationals now extends the integral.'),['1','x','xy'],1);
- page('simplex',5,L('把三角形切成线段','Slice a triangle into segments'),
- L('令 $(t_1,t_2)=(x,y)$。固定 $x=s$，沿竖线从下端走到斜边。对 $P$ 用一次一维基本定理。','Set $(t_1,t_2)=(x,y)$. Fix $x=s$ and go up to the sloping edge. Use the one-dimensional theorem on $P$.'),
- '∫_0^{1-s}\\!-P_y(s,y)\\,dy=P(s,0)-P(s,1-s)',
- L('底边向右，斜边向左，恰好给出这两个符号。再横切处理 $Q_x$，相加就得到 $∫_Δ dω=∫_{∂Δ}ω$。','The base runs right and the sloping edge runs left, giving these signs. Slice horizontally for $Q_x$ and add to get $∫_Δ dω=∫_{∂Δ}ω$.'),
- L('三角形取逆时针边界。把上式对 $s∈[0,1]$ 积分，竖直边上 $dx=0$，所得正是 $∫_{∂Δ}P\\,dx$。横切时 $y=s$，得到|$$∫_0^{1-s} Q_x(x,s)\\,dx=Q(1-s,s)-Q(0,s).$$|再对 $s$ 积分，就得到 $∫_{∂Δ}Q\\,dy$。两式相加得到三角形上的 Green 公式。|在 $n$ 维，只需逐项处理|$$η_i=(-1)^{i-1}a_i\\,dt_1∧⋯∧\\widehat{dt_i}∧⋯∧dt_n.$$|外微分仅留下 $∂_i a_i$ 乘标准体积形式。固定其余坐标，沿 $t_i$ 积分，得上端减下端。其余面上有一个 $dt_j$ 限制为零。上、下两面按外法向优先取向，参数化的符号为 $(-1)^{i-1}$ 和 $(-1)^i$，再乘前面的因子就得到正、负号。','Orient the boundary counterclockwise. Integrate the displayed equation over $s∈[0,1]$. The vertical edge has $dx=0$, so this is exactly $∫_{∂Δ}P\\,dx$. With $y=s$ fixed,|$$∫_0^{1-s} Q_x(x,s)\\,dx=Q(1-s,s)-Q(0,s).$$|Integrating in $s$ gives $∫_{∂Δ}Q\\,dy$. The sum proves Green’s formula on the triangle.|In dimension $n$ handle each term|$$η_i=(-1)^{i-1}a_i\\,dt_1∧⋯∧\\widehat{dt_i}∧⋯∧dt_n.$$|Its exterior derivative is $∂_i a_i$ times the standard volume form. Integrate along $t_i$ to obtain the upper minus lower value. Every other face kills a $dt_j$. Outward-first orientation gives signs $(-1)^{i-1}$ and $(-1)^i$ on the upper and lower parameterizations. The prefactor yields plus and minus.'),L(['竖切','横切'],['Vertical','Horizontal']));
- page('mesh',5,L('每条内边都走了两遍','Every interior edge is walked twice'),
- L('把正方形切成三角形，每一片都逆时针绕行。分开看同一条公共边，两支箭头正好相反。','Triangulate the square. Walk around every triangle counterclockwise. Separate the pieces and inspect the two arrows along a shared edge.'),
- '∫_{AC}ω+∫_{CA}ω=0|∑_T∫_T dω=∫_{∂M}ω',
- L('拼回去，所有内部贡献逐对抵消。无论剖成多少片，留下的都是<em>外边界</em>。','Glue them back. Each pair cancels. Only the <em>outer boundary</em> survives.'),
- L('先看两片。沿 $A→B→C→A$ 和 $A→C→D→A$ 走，公共对角线分别为 $CA$ 与 $AC$，反向参数化令积分变号。剩余四边依次是 $AB,BC,CD,DA$。|一般地，对定向光滑带边流形，取与边界相容的局部有限光滑三角剖分（Whitehead 定理）。每个顶维单形按流形定向参数化为 $σ:Δ^n→M$。拉回与外微分可交换，由链式法则及 $d^2=0$ 可逐项检查。因此|$$∫_{Δ^n}σ^*(dω)=∫_{Δ^n}d(σ^*ω)=∫_{∂Δ^n}σ^*ω.$$|紧支撑保证只需有限项。每个内部余维一面邻接两个顶维单形，二者诱导相反定向。边界面只出现一次，方向与外法向优先的约定一致。相加就证明了一般 Stokes 公式。','For two pieces follow $A→B→C→A$ and $A→C→D→A$. The shared diagonal occurs as $CA$ and $AC$. Reversing its parameter negates its integral. The four remaining edges are $AB,BC,CD,DA$.|For an oriented smooth manifold with boundary, choose a locally finite smooth triangulation compatible with the boundary by Whitehead’s theorem. Orient each top simplex by $M$ and parametrize it by $σ:Δ^n→M$. The chain rule and $d^2=0$ give commutation of pullback and exterior derivative, so|$$∫_{Δ^n}σ^*(dω)=∫_{Δ^n}d(σ^*ω)=∫_{∂Δ^n}σ^*ω.$$|Compact support leaves only finitely many contributions. Every internal codimension-one face belongs to two simplices with opposite induced orientations. Boundary faces occur once with outward-first orientation. Summing proves Stokes’ theorem.'),['2','8','32']);
- page('surface',5,L('弯起曲面，边界不动','Bend the surface, fix the rim'),
- L('在定向光滑带边 $n$ 维流形 $M$ 上，取紧支撑的 $C^1$ 级 $(n-1)$-形式 $ω$。边界按外法向优先定向，$j$ 为包含映射。','Take a compactly supported $C^1$ form $ω$ of degree $n-1$ on an oriented smooth $n$-manifold $M$ with boundary. Use outward-first orientation and let $j$ be the boundary inclusion.'),
- '\\int_M dω=\\int_{∂M} j^*ω',
- L('取 $ω=x\\,dy$，把单位正方形向上拱起。只有右边那条边贡献 $1$。曲面怎样弯，两侧积分都等于 <em>$1$</em>。','Set $ω=x\\,dy$ and lift the unit square. Only the right edge contributes, giving $1$. Both integrals stay at <em>$1$</em> as the surface bends.'),
- L('图中是带角的分片光滑例子，可直接用上一页的单形证明。取参数化|$$σ_a(u,v)=(u,v,a\\sin(πu)\\sin(πv)),~~~0≤u,v≤1.$$|按 $du∧dv$ 定向。由于 $σ_a^*(dx∧dy)=du∧dv$，面积形式的这个投影积分等于 $1$。实际的曲面面积随高度改变。边界上，上下边 $dy=0$，左边 $x=0$，右边 $x=1$ 且 $y$ 从 $0$ 到 $1$。|取 $n=1$，Stokes 就是端点差公式。取 $n=2$ 且 $ω=P\\,dx+Q\\,dy$，得到 Green 公式。把链和形式配对，整场报告的最后一步可以写成|$$\\langle M,dω\\rangle=\\langle ∂M,ω\\rangle.$$','The square has corners, so use the preceding simplex argument piecewise. The parametrization is|$$σ_a(u,v)=(u,v,a\\sin(πu)\\sin(πv)),~~~0≤u,v≤1.$$|Use the orientation $du∧dv$. Since $σ_a^*(dx∧dy)=du∧dv$, the integral of projected area is $1$. Actual surface area changes with height. The horizontal edges have $dy=0$, the left has $x=0$, and the right has $x=1$ with $y$ running from $0$ to $1$.|In dimension one we recover the endpoint formula. In dimension two, $ω=P\\,dx+Q\\,dy$ gives Green’s theorem. Pairing a chain with a form expresses both as|$$\\langle M,dω\\rangle=\\langle ∂M,ω\\rangle.$$'),L(['斜视','侧视','俯视'],['Oblique','Side','Top']));
+ page('module',1,'def',[
+  '多项式环的微分模',
+  '设 $K$ 为特征零的域，$R=K[x,y]$。令 $\\Omega^1_{R/K}$ 为以 $dx,dy$ 为基的自由 $R$-模。',
+  '$d$ 是 $K$-线性导子，满足 $d(fg)=f\\,dg+g\\,df$。选一个多项式，分别读出两个基向量的系数。',
+  '给定 $R$-模 $N$ 和 $K$-导子 $D:R\\to N$。由 Leibniz 法则，对每个单项式有$$D(x^ay^b)=a x^{a-1}y^bD(x)+b x^ay^{b-1}D(y).$$指数为零时略去相应项。线性延拓给出 $D(f)=f_xD(x)+f_yD(y)$。|令 $\\varphi(dx)=D(x)$，$\\varphi(dy)=D(y)$。自由性给出唯一的 $R$-线性映射 $\\varphi:\\Omega^1_{R/K}\\to N$，使 $D=\\varphi\\circ d$。这就是 Kähler 微分模的泛性质。'
+ ],[
+  'Differentials of a polynomial ring',
+  'Let $K$ be a field of characteristic zero and $R=K[x,y]$. The module $\\Omega^1_{R/K}$ is free over $R$ on $dx,dy$.',
+  'The $K$-linear derivation $d$ satisfies $d(fg)=f\\,dg+g\\,df$. Select a polynomial to see both coefficients.',
+  'For an $R$-module $N$ and a $K$-derivation $D:R\\to N$, the product rule gives$$D(x^ay^b)=a x^{a-1}y^bD(x)+b x^ay^{b-1}D(y).$$Omit terms with zero coefficient. By linearity $D(f)=f_xD(x)+f_yD(y)$.|Sending $dx,dy$ to $D(x),D(y)$ determines a unique $R$-linear map $\\varphi:\\Omega^1_{R/K}\\to N$ with $D=\\varphi\\circ d$. This is the universal property of Kähler differentials.'
+ ],['\\Omega^1_{R/K}=R\\,dx\\oplus R\\,dy,','df=f_x\\,dx+f_y\\,dy.'],['$x^2y$','$xy^2$','$x+y$']);
+ page('wedge',1,'def',[
+  '外幂与外微分',
+  '记 $\\Omega^0=R$，$\\Omega^1=\\Omega^1_{R/K}$，取 $\\Omega^2=\\bigwedge_R^2\\Omega^1$。对 $\\omega=P\\,dx+Q\\,dy$，规定',
+  '由 $dy\\wedge dx=-dx\\wedge dy$ 得到负号。交换图中两向量，行列式从 $5$ 变为 $-5$。',
+  '外积是交替的，故 $dx\\wedge dx=dy\\wedge dy=0$。于是$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$多项式的形式偏导可交换，所以 $d(df)=(f_{yx}-f_{xy})dx\\wedge dy=0$。|由此得到 $K$-向量空间的复形$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$外微分一般不是 $R$-线性的，例如 $d(x\\,dy)=dx\\wedge dy$，而 $x\\,d(dy)=0$。'
+ ],[
+  'Exterior powers and orientation',
+  'Write $\\Omega^0=R$, $\\Omega^1=\\Omega^1_{R/K}$ and $\\Omega^2=\\bigwedge_R^2\\Omega^1$. For $\\omega=P\\,dx+Q\\,dy$, set',
+  'The minus sign comes from $dy\\wedge dx=-dx\\wedge dy$. Exchanging the vectors changes the determinant from $5$ to $-5$.',
+  'Alternation gives $dx\\wedge dx=dy\\wedge dy=0$. Thus$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$Formal partial derivatives commute, so $d(df)=0$. This is a complex of $K$-vector spaces$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$The exterior derivative need not be $R$-linear. Indeed $d(x\\,dy)=dx\\wedge dy$ but $x\\,d(dy)=0$.'
+ ],['\\Omega^2=R\\,(dx\\wedge dy),','d\\omega=(Q_x-P_y)\\,dx\\wedge dy.'],['$(u,v)$','$(v,u)$']);
+ page('boundary',1,'def',[
+  '定向三角形与链模',
+  '记顶点为 $A=(0,0)$、$B=(1,0)$、$C=(0,1)$。各边固定一个方向。以顶点、边和面为基分别生成自由 $K$-模 $C_0,C_1,C_2$。',
+  '反向边满足 $[BA]=-[AB]$。三个端点差相加等于零，故 $\\partial^2=0$。',
+  '这里只取标准单形及其各面的形式符号。对任意特征零域 $K$，无须在 $K$ 上规定大小关系。|取 $\\Delta=[ABC]$，并固定三个边的方向。$$C_2=K\\Delta,\\quad C_1=K[AB]\\oplus K[BC]\\oplus K[CA],$$$$C_0=K[A]\\oplus K[B]\\oplus K[C].$$这里 $K[AB]$ 表示基向量 $[AB]$ 张成的直线。边界算子按 $K$-线性延拓。$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$'
+ ],[
+  'Oriented simplices and chains',
+  'Label the vertices $A=(0,0)$, $B=(1,0)$, $C=(0,1)$. Vertices, oriented edges and the face freely generate $C_0,C_1,C_2$ over $K$.',
+  'Reversing an edge changes its sign. The three endpoint differences add to zero, so $\\partial^2=0$.',
+  'Here $A$ labels a vertex. The simplex and its faces are formal generators. No ordering on $K$ is needed. For $\\Delta=[ABC]$ choose the cyclic edge orientations.$$C_2=K\\Delta,\\quad C_1=K[AB]\\oplus K[BC]\\oplus K[CA],$$$$C_0=K[A]\\oplus K[B]\\oplus K[C].$$Each summand is the line spanned by the indicated face. Extend the boundary operator by $K$-linearity.$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$'
+ ],['\\partial[AB]=[B]-[A],','\\partial\\Delta=[AB]+[BC]+[CA].'],L(['边界','端点'],['Edges','Endpoints']));
+ page('moments',2,'def',[
+  '单项式基上的积分',
+  '在标准线段和标准三角形上，分别规定 $K$-线性泛函 $J_1$ 和 $J_2$ 在单项式基上的值。取 $a,b\\ge0$。',
+  '按 $K$-线性延拓到所有多项式。特征为零，分母在 $K$ 中可逆。点击表格可检验每个基元素的值。',
+  '标准点上令 $J_0(c)=c$。线段上的泛函为 $J_1:K[t]\\to K$，面上的泛函为 $J_2:K[x,y]\\to K$。这是自由 $K$-模的基上赋值，因而存在且唯一。|例如$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$这里的线性只对 $K$ 中的标量成立。到这一步只用了域运算和有限和。'
+ ],[
+  'Integration on a monomial basis',
+  'Define the $K$-linear functionals $J_1$ on the unit edge and $J_2$ on the standard triangle by their values on monomials, for $a,b\\ge0$.',
+  'Extend by $K$-linearity. All denominators are invertible in characteristic zero. Choose an entry in the table.',
+  'On a point set $J_0(c)=c$. The monomials form bases of $K[t]$ and $K[x,y]$ as $K$-modules. Prescribing their images determines unique linear maps $J_1$ and $J_2$ into $K$.|For instance,$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$This definition uses only finite sums and field operations.'
+ ],['J_1(t^a)=\\frac1{a+1},','J_2(x^a y^b)=\\frac{a!\\,b!}{(a+b+2)!}.'],[],5);
+ page('pairing',2,'def',[
+  '链与多项式微分形式的配对',
+  '令 $\\sigma$ 为一个定向 $k$ 维面。用顶点顺序给出的仿射参数化拉回 $k$-形式 $\\eta$，记',
+  '对链作 $K$-线性延拓。于是每个 $\\eta$ 给出一个线性泛函 $I_k(\\eta)\\in C_k^\\vee$。',
+  '边 $[UV]$ 的参数化为 $\\sigma(t)=(1-t)U+tV$。将 $x,y$ 换成坐标多项式，将 $dx,dy$ 换成它们的形式微分。|反向时令 $t\\mapsto1-t$，则 $dt\\mapsto-dt$。为验证 $J_1(f(1-t))=J_1(f(t))$，取形式原函数 $F$，使 $F^\\prime=f$。逐个单项式可验 $J_1(F^\\prime)=F(1)-F(0)$。对 $-F(1-t)$ 也用此式即可。|对 $c=\\sum c_i\\sigma_i$ 规定 $\\langle c,\\eta\\rangle=\\sum c_i\\langle\\sigma_i,\\eta\\rangle$。点上是求值，标准三角形上使用恒等参数化。'
+ ],[
+  'Pairing chains with polynomial forms',
+  'For an oriented $k$-face $\\sigma$, use its affine parametrization to pull back a $k$-form $\\eta$. Write',
+  'Extend over chains by $K$-linearity. Each $\\eta$ defines a functional $I_k(\\eta)\\in C_k^\\vee$.',
+  'Parametrize $[UV]$ by $\\sigma(t)=(1-t)U+tV$. Substitute the coordinate polynomials and their formal differentials.|Reversal replaces $t$ by $1-t$ and $dt$ by $-dt$. To see that $J_1(f(1-t))=J_1(f(t))$, choose a polynomial $F$ with $F^\\prime=f$. Monomials give $J_1(F^\\prime)=F(1)-F(0)$. Apply the same identity to $-F(1-t)$.|Set $\\langle\\sum c_i\\sigma_i,\\eta\\rangle=\\sum c_i\\langle\\sigma_i,\\eta\\rangle$. At a point use evaluation. On the standard triangle use the identity map.'
+ ],['\\sigma^*\\eta=f\\,dt_1\\wedge\\cdots\\wedge dt_k,','\\langle\\sigma,\\eta\\rangle:=J_k(f).'],['$AB$','$BC$','$CA$','$\\Delta$'],1);
+ page('dual',2,'prop',[
+  '边界算子的对偶',
+  '记 $C_k^\\vee=\\operatorname{Hom}_K(C_k,K)$，令 $(\\partial^\\vee\\varphi)(c)=\\varphi(\\partial c)$。积分给出 $K$-线性映射 $I_k:\\Omega^k\\to C_k^\\vee$。',
+  '左方块是多项式的端点差公式。右方块正是下一节要证明的三角形上的多项式 Stokes 公式。',
+  '对链 $c$，上方再向下的路径给出 $I_{k+1}(d\\eta)(c)=\\langle c,d\\eta\\rangle$。先向下再沿底边走，得到 $(\\partial^\\vee I_k\\eta)(c)=\\langle\\partial c,\\eta\\rangle$。|当 $k=0$ 时只需对边验证。若 $g$ 是 $f$ 在边上的拉回，则逐个单项式有 $J_1(g^\\prime)=g(1)-g(0)$。当 $k=1$ 时只需对基向量 $\\Delta$ 验证。'
+ ],[
+  'The dual of the boundary map',
+  'Let $C_k^\\vee=\\operatorname{Hom}_K(C_k,K)$ and $(\\partial^\\vee\\varphi)(c)=\\varphi(\\partial c)$. Integration gives $K$-linear maps $I_k:\\Omega^k\\to C_k^\\vee$.',
+  'The first square is the polynomial endpoint identity. The next section proves the second square for polynomial forms on a triangle.',
+  'Following the top and then the right gives $I_{k+1}(d\\eta)(c)=\\langle c,d\\eta\\rangle$. Going down first gives $(\\partial^\\vee I_k\\eta)(c)=\\langle\\partial c,\\eta\\rangle$.|For $k=0$ check one edge at a time. The pullback $g$ of a polynomial to the edge satisfies $J_1(g^\\prime)=g(1)-g(0)$ by linearity on monomials. For $k=1$ it suffices to check the generator $\\Delta$.'
+ ],['I_{k+1}\\circ d=\\partial^\\vee\\circ I_k,\\quad k=0,1.'],L(['端点差','三角形'],['Endpoints','Triangle']),1);
+ page('beta',3,'lemma',[
+  '斜边上的阶乘恒等式',
+  '用 $(1-t,t)$ 参数化斜边。记 $B_{a,b}=J_1((1-t)^a t^b)$。',
+  '由 $B_{0,b}=1/(b+1)$ 出发，展开一个 $1-t$，对 $a$ 归纳。全程只用多项式运算与线性性。',
+  '设公式对某个 $a$ 及一切 $b\\ge0$ 成立。由 $K$-线性，$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$初值由 $J_1$ 的定义给出。证明只用归纳法。'
+ ],[
+  'A factorial identity on the hypotenuse',
+  'Parametrize $BC$ by $(1-t,t)$. Set $B_{a,b}=J_1((1-t)^a t^b)$. Then',
+  'Start with $B_{0,b}=1/(b+1)$. Expand one factor $1-t$ and induct on $a$, using only linearity and polynomial arithmetic.',
+  'Assume the formula for some $a$ and every $b\\ge0$. By $K$-linearity,$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$The initial row follows from the definition of $J_1$.'
+ ],['B_{a+1,b}=B_{a,b}-B_{a,b+1},','B_{a,b}=\\frac{a!\\,b!}{(a+b+1)!}.'],[],5);
+ page('simplex',3,'thm',[
+  '三角形上的多项式 Stokes 公式',
+  '设 $K$ 为特征零的域，$\\Delta=[ABC]$ 为标准定向三角形。对每个多项式 $1$-形式 $\\omega$，有',
+  '',
+  '两边都是 $\\Omega^1$ 上的 $K$-线性泛函。作为 $K$-向量空间，$\\Omega^1$ 有基 $x^ay^b\\,dy$ 与 $x^ay^b\\,dx$，其中 $a,b\\ge0$。|一、取 $\\omega=x^ay^b\\,dy$。若 $a>0$，底边上 $dy=0$，左边上 $x=0$，仅斜边有贡献。$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $a=0$，则 $d\\omega=0$，斜边与左边的贡献为 $1/(b+1)$ 与 $-1/(b+1)$。|二、取 $\\omega=x^ay^b\\,dx$。若 $b>0$，底边上 $y=0$，左边上 $dx=0$，斜边上 $dx=-dt$。$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $b=0$，则 $d\\omega=0$，底边与斜边贡献相消。|由线性性即得结论。任意有序三角形均可用仿射拉回化为标准情形，形式链式法则给出 $d\\sigma^*=\\sigma^*d$。'
+ ],[
+  'Polynomial Stokes on a triangle',
+  'Let $K$ have characteristic zero. For the oriented standard triangle $\\Delta=[ABC]$ and every $\\omega\\in\\Omega^1_{K[x,y]/K}$,',
+  '',
+  'Both sides are $K$-linear. A $K$-basis consists of $x^ay^b\\,dy$ and $x^ay^b\\,dx$ for $a,b\\ge0$.|First take $\\omega=x^ay^b\\,dy$. For $a>0$, the bottom edge has $dy=0$ and the left edge has $x=0$. Only $BC$ contributes.$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $a=0$, then $d\\omega=0$ and the contributions of $BC$ and $CA$ are $1/(b+1)$ and $-1/(b+1)$.|Next take $\\omega=x^ay^b\\,dx$. For $b>0$, the bottom edge has $y=0$, the left edge has $dx=0$ and on $BC$ we have $dx=-dt$.$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $b=0$, the bottom and sloping edges cancel and $d\\omega=0$.|Linearity finishes the proof. Pullback along an affine parametrization gives the ordered triangle case, since the formal chain rule gives $d\\sigma^*=\\sigma^*d$.'
+ ],['\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle.'],['$x^2y\\,dy$','$xy^2\\,dx$','$y\\,dy$','$x\\,dx$']);
+ page('extension',4,'thm',[
+  '积分泛函的连续延拓',
+  '从这里起取 $K=\\mathbb R$。对标准单形 $\\Delta^k$ 上的实多项式 $p$，$k=1,2$，有',
+  '多项式在一致范数下稠密，故 $J_k$ 唯一连续延拓到 $C(\\Delta^k)$。图中用有限几何级数逼近 $1/(1+t)$。',
+  '先证正性。若 $p\\ge0$，取多项式 $F$ 使 $F^\\prime=p$，则由中值定理，$J_1(p)=F(1)-F(0)\\ge0$。|若 $p(x,y)\\ge0$，逐项取多项式 $Q$ 使 $Q_x=p$。对 $Q\\,dy$ 用多项式 Stokes 公式，得$$J_2(p)=J_1(Q(1-t,t)-Q(0,t))\\ge0.$$最后一步用到 $Q$ 在每条水平线段上单调不减。|将正性用于 $\\|p\\|_\\infty\\pm p$，再用 $J_k(1)=1/k!$ 即得估计。由 Stone–Weierstrass 定理及 $\\mathbb R$ 的完备性，任取 $p_m\\to f$ 一致收敛，$J_k(f)=\\lim_m J_k(p_m)$ 存在且与逼近列无关。|图中的多项式为 $p_n(t)=\\sum_{j=0}^n(1-t)^j/2^{j+1}$，误差的最大值为 $2^{-n-1}$。'
+ ],[
+  'Extending the integral by continuity',
+  'Now take $K=\\mathbb R$. For a real polynomial $p$ on the standard simplex $\\Delta^k$, $k=1,2$, we have',
+  'Uniform density gives a unique continuous extension of $J_k$ to $C(\\Delta^k)$. The plot approximates $1/(1+t)$ by geometric sums.',
+  'First prove positivity. If $p\\ge0$, choose a polynomial $F$ with $F^\\prime=p$. By the mean value theorem, $J_1(p)=F(1)-F(0)\\ge0$.|For $p(x,y)\\ge0$ choose a polynomial $Q$ with $Q_x=p$. Polynomial Stokes for $Q\\,dy$ gives$$J_2(p)=J_1(Q(1-t,t)-Q(0,t))\\ge0,$$since $Q$ is nondecreasing on each horizontal segment.|Apply positivity to $\\|p\\|_\\infty\\pm p$ and use $J_k(1)=1/k!$. By Stone–Weierstrass and completeness, any uniformly convergent sequence of polynomials $p_m\\to f$ gives the same value $J_k(f)=\\lim_m J_k(p_m)$.|The plot uses $p_n(t)=\\sum_{j=0}^n(1-t)^j/2^{j+1}$ with uniform error $2^{-n-1}$.'
+ ],['\\lvert J_k(p)\\rvert\\le\\frac1{k!}\\|p\\|_\\infty,','J_k(f)=\\lim_{m\\to\\infty}J_k(p_m),\\quad p_m\\xrightarrow{\\|\\cdot\\|_\\infty}f.'],L(['逼近','误差'],['Approximation','Error']));
+ page('smooth',4,'thm',[
+  '三角形上 C¹ 微分形式的 Stokes 公式',
+  '设 $P,Q$ 在实标准三角形的邻域上为 $C^1$ 函数，$\\omega=P\\,dx+Q\\,dy$。则',
+  '先一致逼近偏导数。用中值定理控制同一线段上的端点差，再对多项式恒等式取极限。',
+  '写 $\\delta_xQ(t)=Q(1-t,t)-Q(0,t)$，$\\delta_yP(t)=P(t,1-t)-P(t,0)$。|取多项式 $q_m\\to Q_x$ 一致收敛，逐项取多项式 $F_m$ 使 $(F_m)_x=q_m$。对水平线段上的 $F_m-Q$ 用中值定理，得$$\\|\\delta_x F_m-\\delta_x Q\\|_\\infty\\le\\|q_m-Q_x\\|_\\infty.$$故 $J_2(q_m)=J_1(\\delta_x F_m)$ 取极限给出 $J_2(Q_x)=J_1(\\delta_x Q)$。竖直方向同理。相减得$$J_2(Q_x-P_y)=J_1(\\delta_xQ)-J_1(\\delta_yP).$$右边正是沿逆时针边界的积分。|通常积分在单项式上给出相同的阶乘值，也满足同一范数估计，故由延拓的唯一性，两种积分在连续函数上一致。'
+ ],[
+  'Stokes for C¹ forms on a triangle',
+  'Let $\\omega=P\\,dx+Q\\,dy$ have $C^1$ coefficients on a neighborhood of the real standard triangle. Then',
+  'Approximate the partial derivatives uniformly. The mean value theorem controls endpoint differences and lets us pass to the limit.',
+  'Write $\\delta_xQ(t)=Q(1-t,t)-Q(0,t)$ and $\\delta_yP(t)=P(t,1-t)-P(t,0)$.|Choose polynomials $q_m\\to Q_x$ uniformly and take polynomial primitives $(F_m)_x=q_m$. Apply the mean value theorem to $F_m-Q$ on horizontal segments.$$\\|\\delta_x F_m-\\delta_x Q\\|_\\infty\\le\\|q_m-Q_x\\|_\\infty.$$Pass to the limit in $J_2(q_m)=J_1(\\delta_x F_m)$ to get $J_2(Q_x)=J_1(\\delta_x Q)$. Subtract the corresponding vertical identity.$$J_2(Q_x-P_y)=J_1(\\delta_xQ)-J_1(\\delta_yP).$$The right side is exactly the counterclockwise boundary integral.|Ordinary integration gives the same factorial values on monomials and satisfies the same norm bounds. Uniqueness identifies the two integrals on continuous functions.'
+ ],['\\int_\\Delta d\\omega=\\int_{\\partial\\Delta}\\omega.'],L(['水平线段','竖直线段'],['Horizontal','Vertical']));
+ page('mesh',4,'thm',[
+  '三角剖分与曲面上的 Stokes 公式',
+  '设 $M$ 是有相容有限光滑三角剖分的紧定向曲面，边界取诱导定向。对 $C^1$ 微分 $1$-形式 $\\omega$，有',
+  '每条内边的两个诱导方向相反，贡献逐对抵消。外边界上的每条边恰好出现一次。',
+  '每片取保定向的光滑参数化 $\\sigma_T:\\Delta\\to M$。拉回与外微分可交换，故$$\\int_T d\\omega=\\int_\\Delta d(\\sigma_T^*\\omega)=\\int_{\\partial T}\\omega.$$把所有三角形的等式相加。以两片为例，$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$其中 $[CA]+[AC]=0$。一般地，公共边在相邻两片中方向相反，若参数不同则先作一维换元。故 $\\sum_T\\partial T=\\partial M$，由线性性即得结论。'
+ ],[
+  'Stokes on a triangulated surface',
+  'Let $M$ be a compact oriented surface with a compatible finite smooth triangulation. Use the induced boundary orientation. For a $C^1$ one-form $\\omega$,',
+  'Each interior edge receives opposite orientations from its two incident triangles. Every boundary edge appears just once.',
+  'Use an oriented smooth parametrization $\\sigma_T:\\Delta\\to M$ on each triangle. Pullback commutes with the exterior derivative, so$$\\int_T d\\omega=\\int_\\Delta d(\\sigma_T^*\\omega)=\\int_{\\partial T}\\omega.$$Sum over all triangles. For two pieces,$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$The terms $[CA]+[AC]$ cancel. In general use one-dimensional substitution if the edge parameters differ. The induced orientations are opposite, so $\\sum_T\\partial T=\\partial M$. Linearity finishes the proof.'
+ ],['\\int_M d\\omega=\\sum_T\\int_{\\partial T}\\omega','=\\int_{\\partial M}\\omega.'],['2','8','32']);
+ page('surface',4,'ex',[
+  '固定边界的曲面',
+  '把单位正方形向上拱起，取向上的定向。取 $\\omega=x\\,dy$，则 $d\\omega=dx\\wedge dy$。',
+  '边界上只有右边贡献 $1$。曲面的实际面积会改变，$dx\\wedge dy$ 测得的有向投影面积始终为 $1$。',
+  '曲面带角，可沿参数域的对角线分成两片。设$$\\sigma_a(u,v)=(u,v,a\\sin(\\pi u)\\sin(\\pi v)).$$取 $0\\le u,v\\le1$。由于 $\\sigma_a^*(dx\\wedge dy)=du\\wedge dv$，两个标准三角形各贡献 $1/2$。|在边界上，上下边 $dy=0$，左边 $x=0$。右边 $x=1$，且 $y$ 从 $0$ 增至 $1$，故积分为 $1$。'
+ ],[
+  'A surface with fixed boundary',
+  'Lift the unit square and orient it upwards. Take $\\omega=x\\,dy$, so $d\\omega=dx\\wedge dy$.',
+  'Only the right edge contributes. The area of the surface changes, while its signed projected area remains $1$.',
+  'Split the parameter square into two triangles. With $0\\le u,v\\le1$ set$$\\sigma_a(u,v)=(u,v,a\\sin(\\pi u)\\sin(\\pi v)).$$Since $\\sigma_a^*(dx\\wedge dy)=du\\wedge dv$, each triangle contributes $1/2$.|On the boundary the horizontal edges have $dy=0$ and the left edge has $x=0$. The right edge has $x=1$ and $y$ increases from $0$ to $1$, giving the integral $1$.'
+ ],['\\int_{M_a}dx\\wedge dy=\\int_{\\partial M_a}x\\,dy=1.'],L(['斜视','侧视','俯视'],['Oblique','Side','Top']));
  return {chapters,pages};
+};
+
+/* Each arrow describes a construction or an inference, never an unlabelled implication. */
+window.proofMap = en => {
+ const l=(a,b)=>en?b:a;
+ const nodes=[
+ ['module',l('多项式环','Polynomial ring'),l('取特征零的域 $K$。','Fix a field $K$ of characteristic zero.'),'R=K[x,y]',l('变量 $x,y$ 代数独立。形式偏导在单项式上定义，再按 $K$-线性延拓。','The variables are algebraically independent. Define formal derivatives on monomials and extend by $K$-linearity.')],
+ ['wedge',l('微分模与外代数','Differentials and exterior powers'),l('用 $dx,dy$ 生成自由 $R$-模。','Take the free $R$-module on $dx,dy$.'),'\\Omega^k=\\bigwedge_R^k\\Omega^1_{R/K}',l('对 $1$-形式取外微分，得到 $2$-形式。外积的交替性决定符号。','Exterior differentiation takes one-forms to two-forms. Alternation determines the sign.')],
+ ['moments',l('多项式积分的代数定义','Integrating polynomial forms'),l('在单项式基上指定线性泛函。','Assign values on the monomial basis.'),'J_2(x^a y^b)=\\frac{a!\\,b!}{(a+b+2)!}',l('将形式仿射拉回到标准单形，按基赋值，再对形式与链分别作 $K$-线性延拓。','Pull forms back to the standard simplex. Assign values to basis elements and extend linearly in both the form and the chain.')],
+ ['simplex',l('多项式 Stokes 公式','Polynomial Stokes formula'),l('设 $\\omega$ 是标准三角形 $\\Delta$ 上的多项式微分 $1$-形式。','Polynomial one-forms on the oriented triangle $\\Delta$.'),'\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle',l('只需验证 $x^ay^b\\,dx$ 和 $x^ay^b\\,dy$。斜边的拉回产生阶乘恒等式，等式在任意特征零域上成立。','Check $x^ay^b\\,dx$ and $x^ay^b\\,dy$. The factorial identity for the sloping edge works over every field of characteristic zero.')],
+ ['smooth',l('C¹ 形式的 Stokes 公式','Stokes for C¹ forms on a triangle'),l('取 $K=\\mathbb R$，设 $\\omega$ 为三角形 $\\Delta$ 上的 $C^1$ 微分 $1$-形式。','Take $K=\\mathbb R$ and $C^1$ coefficients.'),'\\int_\\Delta d\\omega=\\int_{\\partial\\Delta}\\omega',l('先把积分连续延拓到连续系数。再一致逼近所需偏导数，控制端点差，得到 $C^1$ 形式的等式。','Extend integration to continuous coefficients, then approximate the partial derivatives uniformly and control the endpoint differences.')],
+ ['mesh',l('曲面上的 Stokes 公式','Stokes on a surface'),l('取带有限光滑三角剖分的紧定向曲面 $M$。','Take a compact oriented surface with a finite smooth triangulation.'),'\\int_M d\\omega=\\int_{\\partial M}\\omega',l('把 $C^1$ 微分 $1$-形式逐片拉回。边界取诱导定向，每条内边以相反符号出现两次。','Pull back the $C^1$ one-form to each triangle. Each interior edge occurs twice with opposite induced orientations.')]
+ ];
+ const edges=[
+ ['module',l('Kähler 微分','Kähler differentials'),l('取外幂','Exterior powers'),l('在 $R=K[x,y]$ 上取 Kähler 微分模，$df=f_x\\,dx+f_y\\,dy$。再取外幂，得到微分形式的分次代数。','Use Kähler differentials on $R=K[x,y]$ with $df=f_x\\,dx+f_y\\,dy$. Exterior powers form the graded algebra of differential forms.')],
+ ['pairing',l('仿射拉回','Affine pullback'),l('基上赋值','Basis values'),l('先将微分形式拉回到标准单形。在单项式基上规定 $J_k$ 的值，按 $K$-线性延拓。积分配对是额外定义的数据。','Pull back to a standard simplex and prescribe $J_k$ on its monomial basis. The resulting $K$-linear functional is additional data.')],
+ ['beta',l('单项式检验','Check monomials'),l('阶乘递推','Factorial recurrence'),l('用 $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ 算出斜边贡献。逐个比较单项式微分形式的边界积分与其外微分的面积分。','The recurrence $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ computes the sloping edge. Compare the face and boundary on each basis element.')],
+ ['extension',l('积分连续延拓','Extend the integral'),l('一致逼近偏导数','Approximate derivatives'),l('由正性给出范数估计，利用多项式稠密性与实数完备性延拓 $J_k$。对偏导数作一致逼近，再用中值定理控制端点差。','Positivity bounds the norm. Density and completeness extend $J_k$. Approximate the partial derivatives and bound endpoint differences by the mean value theorem.')],
+ ['mesh',l('三角剖分','Triangulation'),l('内边抵消','Edge cancellation'),l('由 $d\\sigma^*=\\sigma^*d$ 把等式拉回每个标准三角形。对所有面求和，内边因定向相反而相消。','Use $d\\sigma^*=\\sigma^*d$ on each parametrized triangle. Sum the identities, cancelling oppositely oriented interior edges.')]
+ ];
+ return {nodes,edges};
 };

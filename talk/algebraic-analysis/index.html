@@ -3,31 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08111e">
-<meta name="description" content="孟晟的交互报告。从有理数的两种完备化出发，看中值定理为何失效，再从导数与积分走到三角剖分下的 Stokes 公式。">
+<meta name="theme-color" content="#f5f4ef">
+<meta name="description" content="孟晟的交互报告。从多项式微分模出发，代数地定义积分，证明三角形上的 Stokes 公式，再经连续延拓与三角剖分推广到曲面。">
 <title>代数学视角下的数学分析 · 孟晟</title>
-<link rel="icon" href="mark.svg">
+<link rel="icon" href="mark.svg?v=1231-stokes-map">
 <link rel="stylesheet" href="../../study/spectral/vendor/katex.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1231-stokes-map">
 <script defer src="../../study/spectral/vendor/katex.min.js"></script>
-<script defer src="content.js"></script>
-<script defer src="graphics.js"></script>
-<script defer src="padic.js"></script>
-<script defer src="stokes.js"></script>
-<script defer src="player.js"></script>
+<script defer src="content.js?v=1231-stokes-map"></script>
+<script defer src="graphics.js?v=1231-stokes-map"></script>
+<script defer src="diagrams.js?v=1231-stokes-map"></script>
+<script defer src="stokes.js?v=1231-stokes-map"></script>
+<script defer src="player.js?v=1231-stokes-map"></script>
 </head>
 <body>
-<div id="sky" aria-hidden="true"></div>
 <div id="stage">
 <header>
- <a id="home" href="https://birationalclass.github.io/shengmeng/talk/?lang=zh"><img src="mark.svg" width="38" height="38" alt=""><span id="brand"></span></a>
+ <a id="home" href="https://birationalclass.github.io/shengmeng/talk/?lang=zh"><img src="mark.svg?v=1231-stokes-map" width="38" height="38" alt=""><span id="brand"></span></a>
  <nav id="chapters"></nav>
  <div class="tools"><button id="menu"></button><button id="lang"></button><button id="full"></button></div>
 </header>
 <main>
+ <section id="map"></section>
  <article id="text" aria-live="polite"></article>
  <figure>
-  <div id="art"><canvas width="1600" height="1040" id="drawing" role="img"></canvas><div id="inscription"></div></div>
+  <div id="art"><canvas width="1600" height="1040" id="drawing" role="img"></canvas></div>
+  <div id="diagram"></div>
   <figcaption>
    <div id="options"></div>
    <div id="transport"><button id="play"></button><input type="range" min="0" max="1000" value="0" id="scrub"><output id="value" for="scrub"></output></div>

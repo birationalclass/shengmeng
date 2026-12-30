@@ -1,8 +1,8 @@
 // Draw in an 800 × 520 coordinate system. Only the presentation clock is external.
 (() => {
   'use strict';
-  const teal = '#59e0cc', gold = '#ffc978', rose = '#ff8396', blue = '#76acff',
-        white = '#edf5ff', muted = '#a4bdd7', ink = '#08111e', pi = Math.PI;
+  const green='#356149', rose='#994b34', blue='#436473', gold='#966020',
+        ink='#242d28', paper='#f5f4ee', muted='#647366', rule='#c2cbbf', pi=Math.PI;
   const clamp = x => Math.min(1, Math.max(0, x));
   const ease = (x, a, b) => { const f = clamp((x-a)/(b-a)); return f*f*(3-2*f); };
   const lerp = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
@@ -29,9 +29,10 @@
     c.beginPath(); c.arc(...p,r,0,2*pi);
     c.fillStyle=color; c.fill();
   }
-  function text(c,s,p,color=white,size=25,align='center',math=true) {
-    c.font=(math ? 'italic '+size+'px "Cambria Math", Georgia, serif'
-      : '500 '+size+'px "Segoe UI", "Microsoft YaHei", sans-serif');
+  function text(c,s,p,color=ink,size=25,align='center',math=true) {
+    c.font=(math ? 'italic '+size+'px "Cambria Math", "STIX Two Math", "Times New Roman", serif'
+      : '500 '+size+'px Cambria, "Times New Roman", "Noto Serif SC", SimSun, serif');
+
     c.textAlign=align; c.textBaseline='middle'; c.fillStyle=color;
     c.fillText(s,...p);
   }
@@ -40,7 +41,7 @@
     const opacity=c.globalAlpha;
     c.globalAlpha*=Math.sin(pi*f);
     path(c,[lerp(a,b,Math.max(0,f-.11)),lerp(a,b,f)], color, 3.5);
-    dot(c,lerp(a,b,f),2.5,white,10);
+    dot(c,lerp(a,b,f),3.2,paper,7);
     c.globalAlpha=opacity;
   }
   function grid(c,O,X,Y,N) {
@@ -51,61 +52,81 @@
     }
   }
 
-  function simplex(c,s,h,time) {
-    const L=374, O=[150,428], A=offset(O,L,0), B=offset(O,0,-L);
-    // h=0 fixes t₁=s. h=1 fixes t₂=s. The triangle itself never changes orientation.
-    const F=h?B:A, V=h?A:B, low=lerp(O,F,s), high=lerp(V,F,s);
-    grid(c,O,A,B,10);
-    const g=c.createLinearGradient(...O,...F);
-    g.addColorStop(0,blue+'4a'); g.addColorStop(1,teal+'38');
-    path(c,[O,A,B],null,0,teal+'0e',true);
-    path(c,[O,V,high,low],null,0,g,true);
-    for (let k=1;k<28*s;k++) {
-      path(c,[lerp(O,F,k/28),lerp(V,F,k/28)],teal+'46',1.2);
+  // AB(t)=(t,0), BC(t)=(1-t,t), CA(t)=(0,1-t). Each row uses a common
+  // denominator for the three edge evaluations and the independent face value.
+  const examples = [
+    {form:'x²y dy', coefficient:'2xy', pull:['0','t(1 − t)² dt','0'], edges:[0,1,0], face:1, den:12},
+    {form:'xy² dx', coefficient:'−2xy', pull:['0','−t²(1 − t) dt','0'], edges:[0,-1,0], face:-1, den:12},
+    {form:'y dy', coefficient:'0', pull:['0','t dt','−(1 − t) dt'], edges:[0,1,-1], face:0, den:2},
+    {form:'x dx', coefficient:'0', pull:['t dt','−(1 − t) dt','0'], edges:[1,-1,0], face:0, den:2}
+  ];
+  const signedColor=d=>d>0?green:d<0?rose:muted;
+  function fraction(c,n,den,x,y,size=27) {
+    if(!n){ text(c,'0',[x,y],ink,size+4,'center',false); return; }
+    const col=signedColor(n), denominator=String(den);
+    const w=(denominator.length===1 ? .42 : .68)*size;
+    text(c,n>0?'+':'−',[x-w-5,y],col,size+6,'center',false);
+    const mid=x+size*.48;
+    path(c,[[mid-w,y],[mid+w,y]],col,1.8);
+    text(c,String(Math.abs(n)),[mid,y-.59*size],col,size,'center',false);
+    text(c,denominator,[mid,y+.65*size],col,size,'center',false);
+  }
+  function simplex(c,t,opt,en) {
+    const {form,coefficient,pull,edges,face,den}=examples[opt];
+    const boundary=edges[0]+edges[1]+edges[2];
+    const A=[106,419],B=[449,419],C=[106,76];
+    // The playhead only traverses the boundary. All evaluations are algebraic.
+    const progress=3*ease(t,0,.91);
+    const shade=c.createLinearGradient(...A,...lerp(B,C,.5));
+    shade.addColorStop(0,'#cbdcc9'); shade.addColorStop(1,'#e9eee2');
+    path(c,[A,B,C],null,0,shade,true);
+    for(let k=1;k<25;k++){
+      path(c,[lerp(A,B,k/25),lerp(A,C,k/25)],green+'14');
     }
-    for (const [a,b,label,p] of [
-      [offset(O,-32,0),offset(A,67,0),'t₁',offset(A,91,0)],
-      [offset(O,0,31),offset(B,0,-34),'t₂',offset(B,-26,-28)]
-    ]) {
-      path(c,[a,b],muted,1.5); head(c,a,b,1,muted,9); text(c,label,p,white,28);
-    }
-    const edges=[[O,A],[A,B],[B,O]];
-    edges.forEach(([a,b],i)=>{
-      const col=(i===(h?0:2))?blue:teal;
-      path(c,[a,b],col,2.6);
-      if(i===(h?0:2)) {
-        c.globalAlpha=ease(s,.02,.07);
-        head(c,a,b,.6,col,13);
-      } else {
-        const f=i===1 ? (h?s:1-s) : i===0 ? s:1-s;
-        const alpha=ease(f,.4,.6);
-        c.globalAlpha=1-alpha; head(c,a,b,.72,col,13);
-        c.globalAlpha=alpha; head(c,a,b,.28,col,13);
+    text(c,'ω = '+form,[625,56],ink,36);
+    text(c,face?'dω = '+coefficient+' dx ∧ dy':'dω = 0',[625,110],green,29);
+    path(c,[[465,144],[784,144]],'#a0b09e',1.4);
+    text(c,en?'Edge':'有向边',[519,173],muted,23,'center',false);
+    text(c,en?'Pullback':'拉回',[682,173],muted,23,'center',false);
+    path(c,[[465,198],[784,198]],rule,1.3);
+    const segments=[[A,B],[B,C],[C,A]];
+    segments.forEach(([a,b],i)=>{
+      const y=227+58*i;
+      const col=signedColor(edges[i]);
+      const travel=clamp(progress-i);
+      const active=ease(travel,0,.09)*(1-ease(travel,.91,1));
+      if(active){
+        c.fillStyle=col+'19'; c.fillRect(465,y-28,319,56);
+        c.fillStyle=col; c.fillRect(465,y-28,3,56);
+        path(c,[a,b],col+'1a',15*active);
       }
-      c.globalAlpha=1;
+      path(c,[a,b],col,edges[i]?4:2.4);
+      head(c,a,b,.5,col,14);
+      if(active){
+        const q=lerp(a,b,travel);
+        dot(c,q,10*active,paper);
+        dot(c,q,6*active,col);
+      }
+      const [x,z]=[[278,470],[316,208],[54,247]][i];
+      fraction(c,edges[i],den,x,z);
+      text(c,['A → B','B → C','C → A'][i],[519,y],col,26);
+      text(c,pull[i],[682,y],col,28);
+      path(c,[[465,y+29],[784,y+29]],i===2?'#a0b09e':rule,1.25);
     });
-    text(c,'0',offset(O,-22,23),muted,21);
-    text(c,'1',offset(B,-19,0),muted,21);
-    text(c,'1',offset(A,0,23),muted,21);
-    const i=h?'₁':'₂', j=h?'₂':'₁';
-    text(c,'t'+j+' = s', [629,70],muted,26);
-    text(c,s.toFixed(2),[629,111],white,34,'center',false);
-    path(c,[[535,146],[723,146]],blue+'54');
-    text(c,'0 ≤ t'+i+' ≤ 1 − s',[629,182],gold,26);
-    text(c,'1 − s = '+(1-s).toFixed(2),[629,223],white,25);
-    const b=lerp(low,high,.5);
-    path(c,[low,high],gold+'32',12);
-    path(c,[low,high],gold,3.4);
-    if ((1-s)*L>28) {
-      head(c,low,high,.53,gold,12);
-      flow(c,low,high,time,white,1.95);
+    text(c,'A (0, 0)',[86,464],ink,26);
+    text(c,'B (1, 0)',[431,464],ink,26);
+    text(c,'C (0, 1)',[107,36],ink,26);
+    for(const v of [A,B,C]){dot(c,v,6.5,paper); dot(c,v,4.6,ink)}
+    text(c,'J₂('+coefficient+')',[205,289],ink,31);
+    fraction(c,face,den,205,350,30);
+    const footer=454;
+    if(t>.91){
+      c.globalAlpha=ease(t,.91,1);
+      path(c,[[495,412],[755,412],[755,492],[495,492]],null,0,green+'0f',true);
+      c.globalAlpha=1;
     }
-    dot(c,low,7,rose,23);
-    dot(c,high,7,teal,23);
-    if (s>.985) dot(c,b,3,rose);
-    const p=h?offset(low,-45,0):offset(low,0,52);
-    text(c,'L'+i+'(s)',p,rose,25,h?'right':'center');
-    text(c,'U'+i+'(s)',offset(high,15,-19),teal,25,'left');
+    text(c,'⟨∂Δ, ω⟩ =',[649,footer],ink,32,'right',false);
+    fraction(c,boundary,den,699,footer,29);
   }
 
   function mesh(c,t,opt,time,en) {
@@ -115,9 +136,9 @@
     const uv=(u,v)=>offset(O,cell*u,-cell*v);
     const corners=[O,uv(n,0),uv(n,n),uv(0,n)];
     const base=c.createLinearGradient(...corners[0],...corners[2]);
-    base.addColorStop(0,blue+'28'); base.addColorStop(1,teal+'32');
+    base.addColorStop(0,blue+'0f'); base.addColorStop(1,green+'20');
     c.globalAlpha=1-split;
-    path(c,corners,teal+'38',1,base,true);
+    path(c,corners,green+'38',1,base,true);
     c.globalAlpha=1;
     // Associate both copies of every interior edge with the same key.
     const edges=new Map(), tiles=[];
@@ -138,7 +159,7 @@
     c.globalAlpha=1-settle;
     for (const {pts,k} of tiles) {
       const grad=c.createLinearGradient(...pts[0],...pts[2]);
-      grad.addColorStop(0,(k?teal:blue)+'40'); grad.addColorStop(1,(k?blue:teal)+'12');
+      grad.addColorStop(0,(k?green:blue)+'34'); grad.addColorStop(1,(k?blue:green)+'12');
       path(c,pts,null,0,grad,true);
     }
     c.globalAlpha=1;
@@ -153,7 +174,7 @@
         const r=(1-split)*(1-f)*(n===4?6:8)/l, x=(b[1]-a[1])*r, y=-(b[0]-a[0])*r;
         const d=r*1.85+.47*f;
         const p=offset(lerp(a,b,d),x,y), q=offset(lerp(b,a,d),x,y);
-        const col=k?gold:rose;
+        const col=k?blue:rose;
         c.globalAlpha=1-f;
         path(c,[p,q],col, n===4?1.9:2.6);
         head(c,p,q,.53,col,(n===4?9:13)*(1-f));
@@ -161,24 +182,24 @@
       }
       if(f>0 && f<1) {
         c.globalAlpha=Math.sin(pi*f);
-        dot(c,lerp(pair[0].a,pair[0].b,.5),3.8,white,26);
+        dot(c,lerp(pair[0].a,pair[0].b,.5),4,paper,14);
       }
       c.globalAlpha=1;
     }
     for (const pair of edges.values()) {
       if(pair.length!==1) continue;
       const {a,b}=pair[0];
-      path(c,[a,b],teal+'24',10); path(c,[a,b],teal,3.4);
-      head(c,a,b,.52,teal,n===4?10:14);
+      path(c,[a,b],green+'24',10); path(c,[a,b],green,3.4);
+      head(c,a,b,.52,green,n===4?10:14);
     }
     for(let j=0;j<4;j++) {
       const p=corners[j], q=corners[(j+1)%4];
       const x=j===0||j===3?-1:1, y=j<2?1:-1;
-      text(c,'ABCD'[j],offset(p,x*(22+split*20),y*(22+split*20)),white,25);
+      text(c,'ABCD'[j],offset(p,x*(22+split*20),y*(22+split*20)),ink,25);
       if (settle) {
         c.globalAlpha=settle;
-        dot(c,p,4,teal,16);
-        if(Math.floor((time%5.2)/1.3)===j) flow(c,p,q,time,white,1.3);
+        dot(c,p,5.5,paper); dot(c,p,3.7,green);
+        if(Math.floor((time%5.2)/1.3)===j) flow(c,p,q,time,ink,1.3);
       }
     }
     c.globalAlpha=1;
@@ -186,15 +207,15 @@
       [en?'Triangles':'三角形',N,blue],
       [en?'Interior edges':'公共边',count,gold],
       [en?'Pairs cancelled':'已抵消的边对',done,rose],
-      [en?'Boundary edges':'外边界上的边',4*n,teal]
+      [en?'Boundary edges':'外边界上的边',4*n,green]
     ];
     rows.forEach(([s,val,col],j)=>{
       const y=104+j*76;
-      text(c,s,[518,y],muted,21,'left',false);
-      text(c,''+val,[753,y-2],col,35,'right',false);
+      text(c,s,[518,y],muted,24,'left',false);
+      text(c,''+val,[753,y-2],col,37,'right',false);
       path(c,[[518,y+32],[753,y+32]],blue+'32');
     });
-    text(c,'3 × '+N+' − 2 × '+count+' = '+4*n,[634,407],white,22,'center',false);
+    text(c,'3 × '+N+' − 2 × '+count+' = '+4*n,[634,411],ink,24,'center',false);
   }
 
   // Smooth graph over a square. Orthographic projection preserves the orientation
@@ -216,7 +237,7 @@
       const A=data[i][j],B=data[i+1][j],C=data[i+1][j+1],D=data[i][j+1];
       const k=i%samples, m=j%samples, shade=k>m?.95:1;
       const f=(A.b+B.b+C.b+D.b)*.25*shade, rim=(A.r+B.r+C.r+D.r)*.25;
-      const col='rgb('+Math.round(17+29*f+89*rim)+','+Math.round(34+123*f+106*rim)+','+Math.round(81+97*f+94*rim)+')';
+      const col='rgb('+Math.round(47+124*f+75*rim)+','+Math.round(75+129*f+44*rim)+','+Math.round(62+108*f+50*rim)+')';
       path(c,[A.p,B.p,C.p,D.p],col,1,col,true);
     }
     // Trace smooth mesh curves in a separate pass. Sample the ray towards the
@@ -236,7 +257,7 @@
     function curve(x,y,dx,dy,span,diagonal=false) {
       let pts=[];
       function flush() {
-        if(pts.length>1) path(c,pts,diagonal?'#b1e7ffbb':'#b9fffbc7',diagonal?1.18:1.43);
+        if(pts.length>1) path(c,pts,diagonal?'#f2eedf98':'#feffefca',diagonal?1.18:1.43);
         pts=[];
       }
       const steps=span*12;
@@ -264,7 +285,7 @@
     for(const [p,q,name] of [[X,proj(1.18,0),'x'],[Y,proj(0,opt===2?1.13:1.18),'y']]) {
       path(c,[p,q],muted,1.6); head(c,p,q,1,muted,9);
       const l=Math.hypot(q[0]-p[0],q[1]-p[1]);
-      text(c,name,opt===2&&name==='y'?offset(q,-22,-7):lerp(p,q,1+25/l),white,26);
+      text(c,name,opt===2&&name==='y'?offset(q,-22,-7):lerp(p,q,1+25/l),ink,26);
     }
     text(c,'0',offset(O,-12,24),muted,22);
     // Reuse an idle frame when the lecturer stops at a fixed height.
@@ -284,20 +305,20 @@
     lastGraph=key;
     // A transparent overlay keeps the complete boundary legible behind the dome.
     for(let k=0;k<4;k++){
-      const p=corners[k], q=corners[(k+1)%4], col=k===1?gold:teal;
-      path(c,[p,q],ink+'87',6.5);
+      const p=corners[k], q=corners[(k+1)%4], col=k===1?gold:green;
+      path(c,[p,q],paper+'d6',6.5);
       path(c,[p,q],col,3.2); head(c,p,q,.54,col,13);
       if(Math.floor((time%6)/1.5)===k) flow(c,p,q,time,col,1.5);
     }
-    for(let k=0;k<4;k++) dot(c,corners[k],4.2,white,15);
+    for(let k=0;k<4;k++){dot(c,corners[k],5.8,paper); dot(c,corners[k],4.1,ink)}
     const apex=proj(.5,.5,a);
     if(opt!==2&&a>.08){
       const base=proj(.5,.5);
-      c.setLineDash([3,6]); path(c,[apex,base],white+'bf',1.6); c.setLineDash([]);
-      dot(c,base,3,white);
+      c.setLineDash([3,6]); path(c,[apex,base],paper+'ea',1.6); c.setLineDash([]);
+      dot(c,base,3,paper);
     }
-    dot(c,apex,5,white,19);
-    text(c,'a = '+a.toFixed(2),[54,56],white,31,'left');
+    dot(c,apex,6,paper,14); dot(c,apex,3.8,ink);
+    text(c,'a = '+a.toFixed(2),[54,56],ink,31,'left');
     text(c,'x = 1',[715,120],gold,27);
     const m=lerp(X,Z,.29);
     c.setLineDash([4,5]); path(c,[m,[674,m[1]],[710,145]],gold+'9e',1.5); c.setLineDash([]);
@@ -306,7 +327,7 @@
   window.drawStokes = function(ctx,scene,t,opt,time,en) {
     ctx.save();
     ctx.lineJoin='round'; ctx.lineCap='round';
-    if(scene==='simplex') simplex(ctx,t,opt,time);
+    if(scene==='simplex') simplex(ctx,t,opt,en);
     else if(scene==='mesh') mesh(ctx,t,opt,time,en);
     else if(scene==='surface') surface(ctx,t,opt,time);
     ctx.restore();
