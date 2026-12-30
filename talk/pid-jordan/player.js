@@ -77,6 +77,7 @@ for(const group of [picker,switcher]){
 }
 // Keep the same mathematical breaks in the Chinese and English proofs.
 const breaks={
+  'localization/1':[['取 $e','Choose $e']],
   'torsion/2':[['对互素','Repeat to get']],
   'primary/1':[['否则','Otherwise write'],['若 $\\sum','If $\\sum']],
   'primary/2':[['在 $K$','In the $R/(p)$-space']],
@@ -93,7 +94,7 @@ function rows(p,j){
   chunks.push(text.slice(start).trim());
   const lines=chunks.map(v=>({text:v}));
   if(eq)lines.splice(id==='torsion/2'?1:lines.length,0,{eq});
-  const together=type==='lemma'||type==='theorem'||type==='definition';
+  const together=['lemma','theorem','corollary','definition'].includes(type);
   return lines.map((line,i)=>({...line,part:together?0:i}));
 }
 function endPart(i,j){
@@ -118,7 +119,7 @@ const sections=[
   [pages.findIndex(p=>p[0]==='abelian'),'有限阿贝尔群','Finite abelian groups','M12 3l9 9-9 9-9-9zM3 12h18M12 3v18'],
   [pages.length-2,'封尾','Epilogue','M3 4h18v16H3zM8 12h8m-3-3 3 3-3 3']
 ];
-const kind={strategy:['思路','Plan'],question:['问题','Question'],definition:['定义','Definition'],calculation:['计算','Calculation'],example:['例','Example'],theorem:['定理','Theorem'],lemma:['引理','Lemma'],proof:['证明','Proof'],remark:['注','Remark']};
+const kind={strategy:['思路','Plan'],question:['问题','Question'],definition:['定义','Definition'],calculation:['计算','Calculation'],example:['例','Example'],theorem:['定理','Theorem'],corollary:['推论','Corollary'],lemma:['引理','Lemma'],proof:['证明','Proof'],remark:['注','Remark']};
 let stop=null;
 function controls(){
   modeLabels();
