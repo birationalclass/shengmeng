@@ -948,3 +948,167 @@ html[lang=en] .front .course{letter-spacing:.06em}
 
 @media screen and (max-aspect-ratio:1/1){.archive .cinnabar{width:.55em;overflow:hidden;text-align:left}}
 @media screen and (max-aspect-ratio:1/1){.archive:not(.english) .leaf.left .art-chapter p{line-height:1.19}.archive .leaf.left .cinnabar{left:72%;top:51%}}
+
+/* Viewing modes and classroom proof steps. */
+#mode-picker{
+ margin:auto;padding:1.48em 1.65em 1.72em;width:min(32em,92vw);
+ font:400 clamp(17px,min(1.48vw,2.8vh),30px)/1.4 var(--ui);color:#17324b;
+ max-height:94dvh;border:1px solid #fffcf0;border-radius:1.35em;
+ background:linear-gradient(124deg,#fffffffa,#fbf8f1f5 54%,#fffefaf7);
+ box-shadow:inset 0 0 0 1px #a8884f54,0 1.35em 4.3em #10264136,0 .16em .65em #10264119;
+ -webkit-backdrop-filter:blur(23px);backdrop-filter:blur(23px)
+}
+#mode-picker::backdrop{background:#142b4436;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#mode-title{
+ display:flex;align-items:center;justify-content:center;gap:.9em;
+ font:600 1.28em/1.4 var(--book);text-align:center;margin:0 0 1.02em;letter-spacing:.045em
+}
+#mode-title::before,#mode-title::after{
+ content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ae8032)
+}
+#mode-title::after{transform:scaleX(-1)}
+.mode-choices{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+#mode-picker button{
+ --mode-ink:#9c651e;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:1.3em .25em;border-radius:.9em;min-width:0;gap:.38em;
+ background:radial-gradient(ellipse 77% 180% at 113% -71%,#fff 87%,transparent 89%),
+   linear-gradient(136deg,#fffdf8,#f6ebd8 76%,#fffaf1);
+ border:1px solid #c4aa7a;color:#183b58;
+ box-shadow:inset 0 1px 2px #fffd,0 .13em .35em #24344014;
+ transition:transform .24s var(--ease),box-shadow .24s var(--ease)
+}
+#mode-picker [data-mode-choice=classroom]{
+ --mode-ink:#ffda91;color:#fffdf8;border-color:#345575;
+ background:radial-gradient(ellipse 77% 180% at 113% -71%,#739bb22b 81%,#93b5c745 87%,transparent 90%),
+   linear-gradient(127deg,#395974 2%,#1f3c59 46%,#15314b 79%,#2b4b68);
+ box-shadow:inset 0 1px 2px #ffffff52,0 .16em .4em #162c402b
+}
+#mode-picker button:focus-visible{outline:2px solid #ae7625;outline-offset:4px}
+#mode-picker button:hover{transform:translateY(-.12em);box-shadow:0 .33em .9em #1a32462d}
+#mode-picker button svg{width:3.75em;height:3em;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.32em}
+#mode-picker .mode-ink{stroke:var(--mode-ink)}
+#mode-picker b{font:600 1.3em/1.36 var(--book);letter-spacing:.05em}
+#mode-picker span{font:400 .91em/1.5 var(--ui);opacity:.9}
+html[lang=en] #mode-picker :is(h2,b){letter-spacing:normal}
+html[lang=en] #mode-picker b{font-size:1.16em}
+#settings #mode-switch{
+ display:flex;padding:.18em;gap:.16em;margin:0 0 1em;
+ border:1px solid #cbbfa6;border-radius:.62em;background:#f4efe5
+}
+#settings #mode-switch button{
+ margin:0;padding:.53em .16em;justify-content:center;flex:1;
+ font-size:.92em;font-weight:500;line-height:1.26;border:none;border-radius:.46em;
+ min-height:2.45em;color:#233d55
+}
+#settings #mode-switch button[aria-pressed=true]{
+ background:linear-gradient(125deg,#385977,#183349);color:#ffe7ae;box-shadow:0 1px 3px #10284226
+}
+@media screen{#stage.cover .tools #prefs{display:inline-flex}}
+@media (max-width:570px){
+ #mode-picker{font-size:clamp(15px,4.25vw,18px);padding:1.1em 1em 1.23em}
+ .mode-choices{gap:.68em}
+ #mode-picker b{font-size:1.17em}
+ #mode-picker button svg{width:3.18em;height:2.5em}
+ #mode-picker span{font-size:.87em}
+ html:not([lang=en]) #mode-picker span{font-size:min(.84em,3.04vw);white-space:nowrap}
+ html[lang=en] .mode-choices{grid-template-columns:1fr}
+ html[lang=en] #mode-picker button{
+  display:grid;grid-template-columns:4.3em auto;justify-content:start;column-gap:.58em;row-gap:.05em;
+  padding:.89em .54em;text-align:left
+ }
+ html[lang=en] #mode-picker button svg{grid-row:1/3;justify-self:center;margin:0}
+}
+@media(max-height:410px){#mode-picker{font-size:14px}#mode-picker button{padding:.85em .28em}}
+@media(prefers-reduced-motion:no-preference){#mode-picker[open]{animation:open-mode .34s var(--ease)}}
+@media print{#mode-picker,#mode-picker::backdrop{display:none!important}}
+@keyframes open-mode{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
+#mode-picker svg{fill:none;stroke:currentColor}
+#settings #mode-switch button{min-width:0;white-space:normal}
+#settings{max-width:calc(100vw - 2em)}
+#settings #overview{white-space:normal}
+@media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
+ html[data-mode=classroom]{--lecture:min(2.16vw,3.87vh)}
+ html[data-mode=classroom] #stage:not(.cover):not(.tail){padding-inline:2.55vw;grid-template-rows:6.7% 86.7% 6.6%}
+ html[data-mode=classroom] #stage .top{font-size:calc(1.31 * var(--u))}
+ html[data-mode=classroom] .heading{min-height:calc(4.95 * var(--u));margin:.3vh 0 .52vh}
+ html[data-mode=classroom] .heading h2{font-size:calc(3.08 * var(--u));font-weight:550}
+ html[data-mode=classroom] .heading .equivalence-link{font-size:calc(1.33 * var(--u))}
+ html[data-mode=classroom] .columns{gap:2.1%;font-size:calc(var(--lecture) * var(--fit,1))}
+ html[data-mode=classroom] .columns:not(.proof){grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+ html[data-mode=classroom] #page .proof .stack{column-gap:1.75%}
+ html[data-mode=classroom] #page .stack{gap:calc(.43em + .26em * var(--air,1))}
+ html[data-mode=classroom] #page .stack .statement{padding:calc(.33em + .16em * var(--air,1)) .78em calc(.41em + .15em * var(--air,1));border-radius:.78em}
+ html[data-mode=classroom] #page .statement .caption{font-size:1.09em;line-height:1.23;gap:.34em;margin:0 0 .12em;letter-spacing:0}
+ html[data-mode=classroom] #page .statement .groove{height:.32em;margin-bottom:.18em}
+ html[data-mode=classroom] #page .statement p{line-height:1.45;letter-spacing:0;font-weight:500}
+ html[data-mode=classroom] #page .statement.glass p{color:#102d48;-webkit-text-stroke:.012em}
+ html[data-mode=classroom] #page .stack :is(.eq,p)+:is(.eq,p){margin-top:calc(.10em + var(--air,1) * .12em)}
+ html[data-mode=classroom] #page .stack .eq{padding:.015em 0;line-height:1.25}
+ html[data-mode=classroom] #page .stack .eq .katex{font-size:1.125em}
+ html[data-mode=classroom] .statement .katex{-webkit-text-stroke:.009em}
+
+ html[data-mode=classroom] #page .proof.chain .stack{width:96%;--join-gap:calc(.43em + .26em * var(--air,1))}
+ html[data-mode=classroom] #page .board{font-size:calc(1.83 * var(--u))}
+ html[data-mode=classroom] #page .proof-link{animation:none}
+}
+@media screen and (max-width:760px),screen and (max-aspect-ratio:1/1){
+ html[data-mode=classroom] #page .columns{font-size:clamp(19px,3vw,26px)}
+ #page.guided .statement [data-part]{scroll-margin-block:16vh}
+ html[lang=en] #page.guided .caption .subject{flex:1 1 8.8em;overflow-wrap:anywhere}
+}
+@media screen{
+/* Proof rows never change position when the next implication is revealed. */
+#page.guided .stack .statement.future{
+ visibility:visible!important;opacity:.30!important;
+}
+@media(max-aspect-ratio:1/1),(max-width:760px){#page.guided .stack .statement.future{display:block}}
+#page.guided .dvr-side>.stack:has(>.future){display:flex}
+/* Crossfade the panel and its pending rows together. Their opacities
+   multiply, so the rows fade down faster as the panel brightens. */
+#page.guided .statement[data-reveal]{transition:opacity .84s linear}
+#page.guided .statement.future [data-part]{transition:opacity .84s cubic-bezier(.57,.16,.83,.39)}
+#page.guided .statement [data-part]{position:relative;transition:opacity .8s var(--ease)}
+#page.guided .statement [data-part].waiting{opacity:.28;user-select:none;pointer-events:none;transition:opacity .84s cubic-bezier(.17,.61,.43,.84)}
+#page.guided .statement [data-part]::before{
+ content:'';pointer-events:none;position:absolute;inset:6% auto 6% -.47em;width:.085em;min-width:1.5px;
+ border-radius:1em;background:linear-gradient(#e0b05e80,#aa630a 54%,#d49c45a6);
+ opacity:0;transform-origin:50% 0;transform:scaleY(.4);
+ transition:opacity .43s ease,transform .62s var(--ease);
+}
+#page.guided .statement .present-line::before{opacity:.94;transform:scaleY(1)}
+#page.guided .statement .present-line+.present-line::before{top:-.32em}
+#page.guided .statement.in-proof>.groove i{background:#b37621;box-shadow:0 0 0 2px #e4bc7938}
+#page.guided .statement .cue-eq .katex [style*="color"]{transition:color .85s var(--ease)}
+#page.guided .statement .waiting .katex [style*="color"],
+#page.guided .statement.future .katex [style*="color"]{color:inherit!important}
+
+ #page.guided .statement.future .waiting{opacity:1}
+ #page.guided .statement.future .proof-link{animation:none}
+ #page.guided .stack .statement .present-line:before{opacity:.96;transform:scaleY(1)}
+ #page.guided .statement .caption{align-items:baseline}
+ #page.guided .statement .subject{line-height:1.23}
+ #page.guided .statement .caption .typ{flex-shrink:0}
+ #page.guided .statement .eq{overflow:visible}
+ #page.guided .statement.future .katex{pointer-events:none}
+ #page.guided .statement.future{user-select:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #page.guided .statement, #page.guided .statement [data-part], #page.guided .statement [data-part]:before{transition:none!important;animation:none!important}
+}
+@media print{
+ #page .statement.future,#page .waiting{visibility:visible!important;opacity:1!important;display:block!important}
+}
+#page.guided .correspondence{
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(2.1em,7%) minmax(0,1fr);gap:.52em;
+}
+.correspondence>div{min-width:0}
+.correspondence>i{height:1.5px;position:relative;background:linear-gradient(90deg,currentColor,#c89137,currentColor);opacity:.82;color:#a36513}
+.midnight .correspondence>i{color:#ffdf99}
+.correspondence>i::before,.correspondence>i::after{
+ content:"";position:absolute;top:50%;left:0;width:.26em;height:.26em;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)
+}
+.correspondence>i::after{left:100%}
+@media screen and (max-width:760px),screen and (max-aspect-ratio:1/1){
+ #page.guided .correspondence{grid-template-columns:minmax(0,1fr);gap:.22em}
+ .correspondence>i{width:1.1em;justify-self:center;transform:rotate(90deg);margin:.46em 0}
+}
