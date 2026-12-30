@@ -11,102 +11,102 @@ window.makeTalk = en => {
  page('boundary',1,[
   "定义",
   "定向三角形的链复形",
-  "设 $K$ 为特征零域。取 $A=(0,0)$、$B=(1,0)$、$C=(0,1)$，记定向三角形为 $\\Delta=[ABC]$。以面、有向边、顶点为基，分别定义",
-  "规定 $[VU]=-[UV]$。定义 $K$-线性边界算子$$\\partial_2\\Delta=[AB]+[BC]+[CA],\\qquad \\partial_1[UV]=[V]-[U].$$以下把两个边界算子都记为 $\\partial$。三个端点差相加为零，故 $\\partial_1\\partial_2=0$。于是得到链复形$$0\\longrightarrow C_2\\xrightarrow{\\partial_2} C_1\\xrightarrow{\\partial_1} C_0\\longrightarrow0.$$",
-  "这里只取标准单形及其各面的形式符号。对任意特征零域 $K$，无须在 $K$ 上规定大小关系。|取 $\\Delta=[ABC]$，并固定三个边的方向。$$C_2=K\\Delta,\\quad C_1=K[AB]\\oplus K[BC]\\oplus K[CA],$$$$C_0=K[A]\\oplus K[B]\\oplus K[C].$$这里 $K[AB]$ 表示基向量 $[AB]$ 张成的直线。边界算子按 $K$-线性延拓。$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
+  "全篇以实数域 $\\mathbb R$ 为基域。取 $A=(0,0)$、$B=(1,0)$、$C=(0,1)$，记定向三角形为 $\\Delta=[ABC]$。以面、有向边、顶点为基，分别定义",
+  "规定 $[VU]=-[UV]$。定义实线性边界算子$$\\partial_2\\Delta=[AB]+[BC]+[CA],\\qquad \\partial_1[UV]=[V]-[U].$$以下把两个边界算子都记为 $\\partial$。三个端点差相加为零，故 $\\partial_1\\partial_2=0$。于是得到链复形$$0\\longrightarrow C_2\\xrightarrow{\\partial_2} C_1\\xrightarrow{\\partial_1} C_0\\longrightarrow0.$$",
+  "这里只取标准单形及其各面的形式符号。链是这些符号的实线性组合。|取 $\\Delta=[ABC]$，并固定三个边的方向。$$C_2=\\mathbb R\\Delta,\\quad C_1=\\mathbb R[AB]\\oplus \\mathbb R[BC]\\oplus \\mathbb R[CA],$$$$C_0=\\mathbb R[A]\\oplus \\mathbb R[B]\\oplus \\mathbb R[C].$$这里 $\\mathbb R[AB]$ 表示基向量 $[AB]$ 张成的直线。边界算子按实线性延拓。$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
  ],[
   "Definition",
   "The chain complex of an oriented triangle",
-  "Let $K$ have characteristic zero. Take $A=(0,0)$, $B=(1,0)$ and $C=(0,1)$, with $\\Delta=[ABC]$ oriented in that order. The face, directed edges and vertices freely generate",
-  "Set $[VU]=-[UV]$. Define the boundary maps by $K$-linearity from$$\\partial_2\\Delta=[AB]+[BC]+[CA],\\qquad \\partial_1[UV]=[V]-[U].$$Write $\\partial$ for both maps. The endpoint differences cancel, so $\\partial_1\\partial_2=0$. This gives a chain complex$$0\\longrightarrow C_2\\xrightarrow{\\partial_2} C_1\\xrightarrow{\\partial_1} C_0\\longrightarrow0.$$",
-  "The simplex and its faces are formal generators. No ordering on $K$ is needed. For $\\Delta=[ABC]$ choose the cyclic edge orientations.$$C_2=K\\Delta,\\quad C_1=K[AB]\\oplus K[BC]\\oplus K[CA],$$$$C_0=K[A]\\oplus K[B]\\oplus K[C].$$Each summand is the line spanned by the indicated face. Extend the boundary operator by $K$-linearity.$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
- ],["C_2=K\\Delta,\\qquad C_1=K[AB]\\oplus K[BC]\\oplus K[CA],","C_0=K[A]\\oplus K[B]\\oplus K[C]."]);
+  "Work over $\\mathbb R$ throughout. Take $A=(0,0)$, $B=(1,0)$ and $C=(0,1)$, with $\\Delta=[ABC]$ oriented in that order. The face, directed edges and vertices freely generate",
+  "Set $[VU]=-[UV]$. Define the boundary maps by $\\mathbb R$-linearity from$$\\partial_2\\Delta=[AB]+[BC]+[CA],\\qquad \\partial_1[UV]=[V]-[U].$$Write $\\partial$ for both maps. The endpoint differences cancel, so $\\partial_1\\partial_2=0$. This gives a chain complex$$0\\longrightarrow C_2\\xrightarrow{\\partial_2} C_1\\xrightarrow{\\partial_1} C_0\\longrightarrow0.$$",
+  "The simplex and its faces are formal generators. Chains are real linear combinations of these generators. For $\\Delta=[ABC]$ choose the cyclic edge orientations.$$C_2=\\mathbb R\\Delta,\\quad C_1=\\mathbb R[AB]\\oplus \\mathbb R[BC]\\oplus \\mathbb R[CA],$$$$C_0=\\mathbb R[A]\\oplus \\mathbb R[B]\\oplus \\mathbb R[C].$$Each summand is the line spanned by the indicated face. Extend the boundary operator by $\\mathbb R$-linearity.$$\\partial^2\\Delta=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
+ ],["C_2=\\mathbb R\\Delta,\\qquad C_1=\\mathbb R[AB]\\oplus \\mathbb R[BC]\\oplus \\mathbb R[CA],","C_0=\\mathbb R[A]\\oplus \\mathbb R[B]\\oplus \\mathbb R[C]."]);
  page('module',1,[
   "定义",
   "微分模的泛性质",
-  "设 $R$ 为交换 $K$-代数。对 $R$-模 $M$，称 $K$-线性映射 $D:R\\to M$ 为 $K$-导子，若 $D(fg)=fD(g)+gD(f)$。|Kähler 微分模 $\\Omega^1_{R/K}$ 是配有泛导子 $d:R\\to\\Omega^1_{R/K}$ 的 $R$-模。所谓泛导子，是指 $d$ 为 $K$-导子，且对任意 $R$-模 $M$ 和任意 $K$-导子 $D:R\\to M$，存在唯一的 $R$-线性映射",
-  "等价地，对 $M$ 有自然同构$$\\operatorname{Hom}_R(\\Omega^1_{R/K},M)\\xrightarrow{\\ \\sim\\ }\\operatorname{Der}_K(R,M),\\quad\\varphi\\mapsto\\varphi\\circ d.$$",
-  "取以符号 $[f]$（$f\\in R$）为基的自由 $R$-模，商去由以下元素生成的子模，其中 $a\\in K$。$$[f+g]-[f]-[g],\\qquad [af]-a[f],$$$$[fg]-f[g]-g[f].$$令 $df$ 为 $[f]$ 的像。上述关系恰好使 $d$ 成为 $K$-导子。|对任意 $D:R\\to M$，令 $[f]\\mapsto D(f)$。这个 $R$-线性映射消去所有关系，故诱导 $\\varphi(df)=D(f)$。因全体 $df$ 生成商模，$\\varphi$ 唯一。|若另有一对 $(\\Omega^\\prime,d^\\prime)$ 满足泛性质，分别分解 $d$ 与 $d^\\prime$ 得到两个方向的映射。由唯一性，两个复合都是恒等映射。"
+  "设 $R$ 为交换 $\\mathbb R$-代数。对 $R$-模 $M$，称实线性映射 $D:R\\to M$ 为 $\\mathbb R$-导子，若 $D(fg)=fD(g)+gD(f)$。|Kähler 微分模 $\\Omega^1_{R/\\mathbb R}$ 是配有泛导子 $d:R\\to\\Omega^1_{R/\\mathbb R}$ 的 $R$-模。所谓泛导子，是指 $d$ 为 $\\mathbb R$-导子，且对任意 $R$-模 $M$ 和任意 $\\mathbb R$-导子 $D:R\\to M$，存在唯一的 $R$-线性映射",
+  "等价地，对 $M$ 有自然同构$$\\operatorname{Hom}_R(\\Omega^1_{R/\\mathbb R},M)\\xrightarrow{\\ \\sim\\ }\\operatorname{Der}_{\\mathbb R}(R,M),\\quad\\varphi\\mapsto\\varphi\\circ d.$$",
+  "取以符号 $[f]$（$f\\in R$）为基的自由 $R$-模，商去由以下元素生成的子模，其中 $a\\in \\mathbb R$。$$[f+g]-[f]-[g],\\qquad [af]-a[f],$$$$[fg]-f[g]-g[f].$$令 $df$ 为 $[f]$ 的像。上述关系恰好使 $d$ 成为 $\\mathbb R$-导子。|对任意 $\\mathbb R$-导子 $D:R\\to M$，令 $[f]\\mapsto D(f)$。这个 $R$-线性映射消去所有关系，故诱导 $\\varphi(df)=D(f)$。因全体 $df$ 生成商模，$\\varphi$ 唯一。|若另有一对 $(\\Omega^\\prime,d^\\prime)$ 满足泛性质，分别分解 $d$ 与 $d^\\prime$ 得到两个方向的映射。由唯一性，两个复合都是恒等映射。"
  ],[
   "Definition",
   "The universal property of differentials",
-  "Let $R$ be a commutative algebra over a field $K$. A $K$-derivation into an $R$-module $M$ is a $K$-linear map $D:R\\to M$ satisfying $D(fg)=fD(g)+gD(f)$.|The module of Kähler differentials is an $R$-module $\\Omega^1_{R/K}$ with a $K$-derivation $d:R\\to\\Omega^1_{R/K}$ such that for every $M$ and every $K$-derivation $D:R\\to M$ there is a unique $R$-linear map",
-  "Equivalently, the following isomorphism is natural in $M$.$$\\operatorname{Hom}_R(\\Omega^1_{R/K},M)\\xrightarrow{\\ \\sim\\ }\\operatorname{Der}_K(R,M),\\quad\\varphi\\mapsto\\varphi\\circ d.$$",
-  "Start with the free $R$-module on symbols $[f]$ for $f\\in R$. Take its quotient by the submodule generated by the following relations for $a\\in K$.$$[f+g]-[f]-[g],\\qquad [af]-a[f],$$$$[fg]-f[g]-g[f].$$Write $df$ for the image of $[f]$. The relations make $d$ a $K$-derivation.|For every derivation $D:R\\to M$, the $R$-linear extension of $[f]\\mapsto D(f)$ kills all the relations. It therefore induces $\\varphi(df)=D(f)$. The elements $df$ generate the quotient, proving uniqueness.|If another pair has the same property, factor each universal derivation through the other. Uniqueness makes both composites identities."
- ],["\\varphi:\\Omega^1_{R/K}\\longrightarrow M,\\qquad D=\\varphi\\circ d."]);
+  "Let $R$ be a commutative $\\mathbb R$-algebra. An $\\mathbb R$-derivation into an $R$-module $M$ is an $\\mathbb R$-linear map $D:R\\to M$ satisfying $D(fg)=fD(g)+gD(f)$.|The module of Kähler differentials is an $R$-module $\\Omega^1_{R/\\mathbb R}$ with an $\\mathbb R$-derivation $d:R\\to\\Omega^1_{R/\\mathbb R}$ such that for every $M$ and every $\\mathbb R$-derivation $D:R\\to M$ there is a unique $R$-linear map",
+  "Equivalently, the following isomorphism is natural in $M$.$$\\operatorname{Hom}_R(\\Omega^1_{R/\\mathbb R},M)\\xrightarrow{\\ \\sim\\ }\\operatorname{Der}_{\\mathbb R}(R,M),\\quad\\varphi\\mapsto\\varphi\\circ d.$$",
+  "Start with the free $R$-module on symbols $[f]$ for $f\\in R$. Take its quotient by the submodule generated by the following relations for $a\\in \\mathbb R$.$$[f+g]-[f]-[g],\\qquad [af]-a[f],$$$$[fg]-f[g]-g[f].$$Write $df$ for the image of $[f]$. The relations make $d$ an $\\mathbb R$-derivation.|For every $\\mathbb R$-derivation $D:R\\to M$, the $R$-linear extension of $[f]\\mapsto D(f)$ kills all the relations. It therefore induces $\\varphi(df)=D(f)$. The elements $df$ generate the quotient, proving uniqueness.|If another pair has the same property, factor each universal derivation through the other. Uniqueness makes both composites identities."
+ ],["\\varphi:\\Omega^1_{R/\\mathbb R}\\longrightarrow M,\\qquad D=\\varphi\\circ d."]);
  page('forms',1,[
   "定义","三角形上的多项式微分形式",
-  "对 $\\Delta=[ABC]$，取重心坐标 $t_A,t_B,t_C$。定义多项式函数环及多项式 $k$-形式模为",
-  "由 $t_A+t_B+t_C=1$ 得 $dt_A+dt_B+dt_C=0$。置 $x=t_B$，$y=t_C$，则 $t_A=1-x-y$，故 $R_\\Delta\\simeq K[x,y]$。|当 $K=\\mathbb R$ 时，$t_A,t_B,t_C\\ge0$ 刻画实三角形。多项式形式由整个仿射平面上的多项式形式限制而来。",
-  "记 $R=R_\\Delta$。对每个 $R$-模 $M$，一个 $K$-导子 $D:R\\to M$ 由 $D(t_A),D(t_B),D(t_C)$ 唯一确定。这三个值之和为零。反之，和为零的三个值先在多项式环上给出导子，再因消去关系而下降到商环。|由泛性质，$$\\Omega^1_{R/K}\\simeq\\frac{R\\,dt_A\\oplus R\\,dt_B\\oplus R\\,dt_C}{R(dt_A+dt_B+dt_C)}.$$实三角形有非空内部，故多项式在其上恒为零就必为零多项式。于是限制到实三角形不会增加新的多项式关系。"
+  "点 $P\\in\\Delta$ 的重心坐标 $t_A,t_B,t_C$ 满足 $P=t_A A+t_B B+t_C C$，其中 $t_A+t_B+t_C=1$ 且 $t_A,t_B,t_C\\ge0$。定义多项式函数环及多项式 $k$-形式模为",
+  "由 $t_A+t_B+t_C=1$ 得 $dt_A+dt_B+dt_C=0$。置 $x=t_B$，$y=t_C$，则 $t_A=1-x-y$，故 $R_\\Delta\\simeq \\mathbb R[x,y]$。|三角形上的多项式形式由平面上的多项式形式限制而来。",
+  "记 $R=R_\\Delta$。对每个 $R$-模 $M$，一个 $\\mathbb R$-导子 $D:R\\to M$ 由 $D(t_A),D(t_B),D(t_C)$ 唯一确定。这三个值之和为零。反之，和为零的三个值先在多项式环上给出导子，再因消去关系而下降到商环。|由泛性质，$$\\Omega^1_{R/\\mathbb R}\\simeq\\frac{R\\,dt_A\\oplus R\\,dt_B\\oplus R\\,dt_C}{R(dt_A+dt_B+dt_C)}.$$实三角形有非空内部，故多项式在其上恒为零就必为零多项式。于是限制到实三角形不会增加新的多项式关系。"
  ],[
   "Definition","Polynomial forms on a triangle",
-  "Take barycentric coordinates $t_A,t_B,t_C$ on $\\Delta=[ABC]$. Define its ring of polynomial functions and its module of polynomial $k$-forms by",
-  "Differentiating $t_A+t_B+t_C=1$ gives $dt_A+dt_B+dt_C=0$. Set $x=t_B$ and $y=t_C$. Then $t_A=1-x-y$, so $R_\\Delta\\simeq K[x,y]$.|Over $\\mathbb R$, the inequalities $t_A,t_B,t_C\\ge0$ select the real triangle. Its polynomial forms are restrictions of polynomial forms on the affine plane.",
-  "Write $R=R_\\Delta$. For each $R$-module $M$, a $K$-derivation $D:R\\to M$ is determined by its three values on the barycentric coordinates. They sum to zero. Conversely, any such triple determines a derivation on the polynomial ring that kills the relation and thus descends to the quotient.|By the universal property,$$\\Omega^1_{R/K}\\simeq\\frac{R\\,dt_A\\oplus R\\,dt_B\\oplus R\\,dt_C}{R(dt_A+dt_B+dt_C)}.$$A polynomial vanishing on the real triangle vanishes identically since its interior is nonempty. Restriction introduces no new polynomial relations."
- ],["R_\\Delta=K[t_A,t_B,t_C]/(t_A+t_B+t_C-1),","\\Omega^k_{\\mathrm{poly}}(\\Delta):=\\bigwedge_{R_\\Delta}^{k}\\Omega^1_{R_\\Delta/K},\\qquad k\\ge0."]);
+  "Write $P\\in\\Delta$ in barycentric coordinates as $P=t_A A+t_B B+t_C C$, where $t_A+t_B+t_C=1$ and $t_A,t_B,t_C\\ge0$. Define the ring of polynomial functions and the module of polynomial $k$-forms by",
+  "Differentiating $t_A+t_B+t_C=1$ gives $dt_A+dt_B+dt_C=0$. Set $x=t_B$ and $y=t_C$. Then $t_A=1-x-y$, so $R_\\Delta\\simeq \\mathbb R[x,y]$.|Polynomial forms on the triangle are restrictions of polynomial forms on the plane.",
+  "Write $R=R_\\Delta$. For each $R$-module $M$, an $\\mathbb R$-derivation $D:R\\to M$ is determined by its three values on the barycentric coordinates. They sum to zero. Conversely, any such triple determines a derivation on the polynomial ring that kills the relation and thus descends to the quotient.|By the universal property,$$\\Omega^1_{R/\\mathbb R}\\simeq\\frac{R\\,dt_A\\oplus R\\,dt_B\\oplus R\\,dt_C}{R(dt_A+dt_B+dt_C)}.$$A polynomial vanishing on the real triangle vanishes identically since its interior is nonempty. Restriction introduces no new polynomial relations."
+ ],["R_\\Delta=\\mathbb R[t_A,t_B,t_C]/(t_A+t_B+t_C-1),","\\Omega^k_{\\mathrm{poly}}(\\Delta):=\\bigwedge_{R_\\Delta}^{k}\\Omega^1_{R_\\Delta/\\mathbb R},\\qquad k\\ge0."]);
  page('polynomial',1,[
   "命题",
   "多项式环的微分模",
-  "记 $R=R_\\Delta=K[x,y]$，$\\Omega^k=\\Omega^k_{\\mathrm{poly}}(\\Delta)$。则",
-  "取 $F=Re_x\\oplus Re_y$，令 $\\delta f=f_xe_x+f_ye_y$。形式偏导满足乘积法则，故 $\\delta$ 是 $K$-导子。|对任意 $K$-导子 $D:R\\to M$，由 Leibniz 法则，$$D(f)=f_xD(x)+f_yD(y).$$故令 $e_x\\mapsto D(x)$、$e_y\\mapsto D(y)$，即得唯一的 $R$-线性映射 $\\varphi:F\\to M$ 使 $D=\\varphi\\circ\\delta$。故 $(F,\\delta)$ 满足泛性质。",
-  "对任一 $R$-模 $M$，若 $D:R\\to M$ 为 $K$-导子，则 $D(1)=2D(1)$，所以 $D$ 在 $K$ 上为零。归纳得 $D(x^a)=a x^{a-1}D(x)$，同理可算 $D(y^b)$。于是$$D(x^ay^b)=a x^{a-1}y^bD(x)+b x^ay^{b-1}D(y).$$指数为零时略去相应项。线性延拓即得 $D(f)=f_xD(x)+f_yD(y)$。|自由模 $F$ 的基向量恰为 $\\delta x,\\delta y$。因此 $D=\\varphi\\circ\\delta$ 唯一确定 $\\varphi$，反过来按这两个值定义的 $\\varphi$ 也满足等式。故 $(F,\\delta)$ 满足泛性质，唯一同构把 $e_x,e_y$ 送到 $dx,dy$。"
+  "记 $R=R_\\Delta=\\mathbb R[x,y]$，$\\Omega^k=\\Omega^k_{\\mathrm{poly}}(\\Delta)$。则",
+  "取 $F=Re_x\\oplus Re_y$，令 $\\delta f=f_xe_x+f_ye_y$。形式偏导满足乘积法则，故 $\\delta$ 是 $\\mathbb R$-导子。|对任意 $\\mathbb R$-导子 $D:R\\to M$，由 Leibniz 法则，$$D(f)=f_xD(x)+f_yD(y).$$故令 $e_x\\mapsto D(x)$、$e_y\\mapsto D(y)$，即得唯一的 $R$-线性映射 $\\varphi:F\\to M$ 使 $D=\\varphi\\circ\\delta$。故 $(F,\\delta)$ 满足泛性质。",
+  "对任一 $R$-模 $M$，若 $D:R\\to M$ 为 $\\mathbb R$-导子，则 $D(1)=2D(1)$，所以 $D$ 在 $\\mathbb R$ 上为零。归纳得 $D(x^a)=a x^{a-1}D(x)$，同理可算 $D(y^b)$。于是$$D(x^ay^b)=a x^{a-1}y^bD(x)+b x^ay^{b-1}D(y).$$指数为零时略去相应项。线性延拓即得 $D(f)=f_xD(x)+f_yD(y)$。|自由模 $F$ 的基向量恰为 $\\delta x,\\delta y$。因此 $D=\\varphi\\circ\\delta$ 唯一确定 $\\varphi$，反过来按这两个值定义的 $\\varphi$ 也满足等式。故 $(F,\\delta)$ 满足泛性质，唯一同构把 $e_x,e_y$ 送到 $dx,dy$。"
  ],[
   "Proposition",
   "Differentials of a polynomial ring",
-  "Write $R=R_\\Delta=K[x,y]$ and $\\Omega^k=\\Omega^k_{\\mathrm{poly}}(\\Delta)$. Then",
-  "Set $F=Re_x\\oplus Re_y$ and $\\delta f=f_xe_x+f_ye_y$. The formal product rule makes $\\delta$ a $K$-derivation.|Every $K$-derivation $D:R\\to M$ satisfies$$D(f)=f_xD(x)+f_yD(y).$$The assignments $e_x\\mapsto D(x)$ and $e_y\\mapsto D(y)$ give the unique $R$-linear map $\\varphi:F\\to M$ with $D=\\varphi\\circ\\delta$. Thus $(F,\\delta)$ has the universal property.",
-  "The product rule gives $D(1)=2D(1)$, so $D$ vanishes on $K$. Induction gives $D(x^a)=ax^{a-1}D(x)$ and likewise for $y$. Hence$$D(x^ay^b)=ax^{a-1}y^bD(x)+bx^ay^{b-1}D(y).$$Omit terms with zero coefficients. Extend by linearity to all polynomials.|Since $\\delta x=e_x$ and $\\delta y=e_y$, factorization prescribes the images of both basis vectors. The monomial identity shows these images suffice. Thus $(F,\\delta)$ has the universal property, with $e_x,e_y$ corresponding to $dx,dy$."
- ],["\\Omega^1_{R/K}=R\\,dx\\oplus R\\,dy,","df=f_x\\,dx+f_y\\,dy."]);
+  "Write $R=R_\\Delta=\\mathbb R[x,y]$ and $\\Omega^k=\\Omega^k_{\\mathrm{poly}}(\\Delta)$. Then",
+  "Set $F=Re_x\\oplus Re_y$ and $\\delta f=f_xe_x+f_ye_y$. The formal product rule makes $\\delta$ an $\\mathbb R$-derivation.|Every $\\mathbb R$-derivation $D:R\\to M$ satisfies$$D(f)=f_xD(x)+f_yD(y).$$The assignments $e_x\\mapsto D(x)$ and $e_y\\mapsto D(y)$ give the unique $R$-linear map $\\varphi:F\\to M$ with $D=\\varphi\\circ\\delta$. Thus $(F,\\delta)$ has the universal property.",
+  "The product rule gives $D(1)=2D(1)$, so $D$ vanishes on $\\mathbb R$. Induction gives $D(x^a)=ax^{a-1}D(x)$ and likewise for $y$. Hence$$D(x^ay^b)=ax^{a-1}y^bD(x)+bx^ay^{b-1}D(y).$$Omit terms with zero coefficients. Extend by linearity to all polynomials.|Since $\\delta x=e_x$ and $\\delta y=e_y$, factorization prescribes the images of both basis vectors. The monomial identity shows these images suffice. Thus $(F,\\delta)$ has the universal property, with $e_x,e_y$ corresponding to $dx,dy$."
+ ],["\\Omega^1_{R/\\mathbb R}=R\\,dx\\oplus R\\,dy,","df=f_x\\,dx+f_y\\,dy."]);
  page('wedge',1,[
   "定义",
   "多项式微分形式的复形",
-  "记 $\\Omega^0=R$，$\\Omega^1=\\Omega^1_{R/K}$，取 $\\Omega^2=\\bigwedge_R^2\\Omega^1$。对 $\\omega=P\\,dx+Q\\,dy$，规定",
-  "由 $d\\omega=dP\\wedge dx+dQ\\wedge dy$ 及 $dy\\wedge dx=-dx\\wedge dy$ 得上式。形式偏导可交换，故 $d(df)=0$。于是得到 $K$-向量空间的复形$$0\\longrightarrow \\Omega^0\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2\\longrightarrow0.$$",
-  "外积是交替的，故 $dx\\wedge dx=dy\\wedge dy=0$。于是$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$多项式的形式偏导可交换，所以 $d(df)=(f_{yx}-f_{xy})dx\\wedge dy=0$。|由此得到 $K$-向量空间的复形$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$外微分一般不是 $R$-线性的，例如 $d(x\\,dy)=dx\\wedge dy$，而 $x\\,d(dy)=0$。"
+  "记 $\\Omega^0=R$，$\\Omega^1=\\Omega^1_{R/\\mathbb R}$，取 $\\Omega^2=\\bigwedge_R^2\\Omega^1$。对 $\\omega=P\\,dx+Q\\,dy$，规定",
+  "由 $d\\omega=dP\\wedge dx+dQ\\wedge dy$ 及 $dy\\wedge dx=-dx\\wedge dy$ 得上式。形式偏导可交换，故 $d(df)=0$。于是得到实向量空间的复形$$0\\longrightarrow \\Omega^0\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2\\longrightarrow0.$$",
+  "外积是交替的，故 $dx\\wedge dx=dy\\wedge dy=0$。于是$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$多项式的形式偏导可交换，所以 $d(df)=(f_{yx}-f_{xy})dx\\wedge dy=0$。|由此得到实向量空间的复形$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$外微分一般不是 $R$-线性的，例如 $d(x\\,dy)=dx\\wedge dy$，而 $x\\,d(dy)=0$。"
  ],[
   "Definition",
   "The complex of polynomial forms",
-  "Write $\\Omega^0=R$, $\\Omega^1=\\Omega^1_{R/K}$ and $\\Omega^2=\\bigwedge_R^2\\Omega^1$. For $\\omega=P\\,dx+Q\\,dy$, set",
-  "Expand $d\\omega=dP\\wedge dx+dQ\\wedge dy$ using $dy\\wedge dx=-dx\\wedge dy$. Formal partial derivatives commute, so $d(df)=0$. This yields a complex of $K$-vector spaces$$0\\longrightarrow \\Omega^0\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2\\longrightarrow0.$$",
-  "Alternation gives $dx\\wedge dx=dy\\wedge dy=0$. Thus$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$Formal partial derivatives commute, so $d(df)=0$. This is a complex of $K$-vector spaces$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$The exterior derivative need not be $R$-linear. Indeed $d(x\\,dy)=dx\\wedge dy$ but $x\\,d(dy)=0$."
+  "Write $\\Omega^0=R$, $\\Omega^1=\\Omega^1_{R/\\mathbb R}$ and $\\Omega^2=\\bigwedge_R^2\\Omega^1$. For $\\omega=P\\,dx+Q\\,dy$, set",
+  "Expand $d\\omega=dP\\wedge dx+dQ\\wedge dy$ using $dy\\wedge dx=-dx\\wedge dy$. Formal partial derivatives commute, so $d(df)=0$. This yields a complex of real vector spaces$$0\\longrightarrow \\Omega^0\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2\\longrightarrow0.$$",
+  "Alternation gives $dx\\wedge dx=dy\\wedge dy=0$. Thus$$d\\omega=dP\\wedge dx+dQ\\wedge dy$$$$=(-P_y+Q_x)\\,dx\\wedge dy.$$Formal partial derivatives commute, so $d(df)=0$. This is a complex of real vector spaces$$R\\xrightarrow{d}\\Omega^1\\xrightarrow{d}\\Omega^2.$$The exterior derivative need not be $R$-linear. Indeed $d(x\\,dy)=dx\\wedge dy$ but $x\\,d(dy)=0$."
  ],["\\Omega^2=R\\,(dx\\wedge dy),","d\\omega=(Q_x-P_y)\\,dx\\wedge dy."]);
  page('moments',2,[
   "定义",
   "在单项式基上定义积分",
-  "取 $a,b\\in\\mathbb Z_{\\ge0}$。在 $K[t]$ 与 $K[x,y]$ 的单项式基上规定 $K$-线性泛函 $J_1:K[t]\\to K$ 与 $J_2:K[x,y]\\to K$ 的值",
-  "特征为零，分母在 $K$ 中可逆。按 $K$-线性延拓，即得到所有多项式的积分。例如$$J_1(1-t)=1-\\tfrac12=\\tfrac12,\\qquad J_2(1)=\\tfrac12.$$",
-  "标准点上令 $J_0(c)=c$。线段上的泛函为 $J_1:K[t]\\to K$，面上的泛函为 $J_2:K[x,y]\\to K$。这是自由 $K$-模的基上赋值，因而存在且唯一。|例如$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$这里的线性只对 $K$ 中的标量成立。到这一步只用了域运算和有限和。"
+  "取 $a,b\\in\\mathbb Z_{\\ge0}$。在单项式基上规定实线性泛函 $J_1:\\mathbb R[t]\\to \\mathbb R$ 与 $J_2:\\mathbb R[x,y]\\to \\mathbb R$ 的值",
+  "按实线性延拓，便得到所有多项式的积分。例如$$J_1(1-t)=1-\\tfrac12=\\tfrac12,\\qquad J_2(1)=\\tfrac12.$$",
+  "标准点上令 $J_0(c)=c$。线段上的泛函为 $J_1:\\mathbb R[t]\\to \\mathbb R$，面上的泛函为 $J_2:\\mathbb R[x,y]\\to \\mathbb R$。单项式构成相应实向量空间的一组基，故这两个线性泛函存在且唯一。|例如$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$这里的标量是实数。到这一步只用了域运算和有限和。"
  ],[
   "Definition",
   "Integration on a monomial basis",
-  "For integers $a,b\\ge0$, specify the $K$-linear functionals $J_1:K[t]\\to K$ and $J_2:K[x,y]\\to K$ on monomials by",
-  "The denominators are invertible in characteristic zero. Extend by $K$-linearity to all polynomials. For example,$$J_1(1-t)=1-\\tfrac12=\\tfrac12,\\qquad J_2(1)=\\tfrac12.$$",
-  "On a point set $J_0(c)=c$. The monomials form bases of $K[t]$ and $K[x,y]$ as $K$-modules. Prescribing their images determines unique linear maps $J_1$ and $J_2$ into $K$.|For instance,$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$This definition uses only finite sums and field operations."
+  "For integers $a,b\\ge0$, specify the $\\mathbb R$-linear functionals $J_1:\\mathbb R[t]\\to \\mathbb R$ and $J_2:\\mathbb R[x,y]\\to \\mathbb R$ on monomials by",
+  "Extend by linearity over $\\mathbb R$ to all polynomials. For example,$$J_1(1-t)=1-\\tfrac12=\\tfrac12,\\qquad J_2(1)=\\tfrac12.$$",
+  "On a point set $J_0(c)=c$. The monomials form bases of $\\mathbb R[t]$ and $\\mathbb R[x,y]$ as real vector spaces. Prescribing their images determines unique linear maps $J_1$ and $J_2$ into $\\mathbb R$.|For instance,$$J_2(2x+3xy)=2\\cdot\\frac16+3\\cdot\\frac1{24}=\\frac{11}{24}.$$This definition uses only finite sums and field operations."
  ],["J_1(t^a)=\\frac1{a+1},","J_2(x^a y^b)=\\frac{a!\\,b!}{(a+b+2)!}."]);
  page('pullback',2,[
   "定义",
   "有向边上的拉回",
-  "对有向边 $e=[UV]$，令 $\\sigma_e(t)=(1-t)U+tV$。代入给出 $u_e:R\\to K[t]$，$f\\mapsto f(\\sigma_e(t))$。|经 $u_e$ 把 $K[t]\\,dt$ 看作 $R$-模。因 $d\\circ u_e$ 是 $K$-导子，由微分模的泛性质，存在唯一的 $R$-线性映射",
+  "对有向边 $e=[UV]$，令 $\\sigma_e(t)=(1-t)U+tV$。代入给出 $u_e:R\\to \\mathbb R[t]$，$f\\mapsto f(\\sigma_e(t))$。|经 $u_e$ 把 $\\mathbb R[t]\\,dt$ 看作 $R$-模。因 $d\\circ u_e$ 是 $\\mathbb R$-导子，由微分模的泛性质，存在唯一的 $R$-线性映射",
   "限制到边 $BC$ 时，$t_A$ 和 $dt_A$ 都映为零。取 $t_C=t$，得 $\\sigma_{BC}(t)=(1-t,t)$，故 $\\sigma_{BC}^*dx=-dt$，$\\sigma_{BC}^*dy=dt$。于是$$\\sigma_{BC}^*(P\\,dx+Q\\,dy)=(Q-P)(1-t,t)\\,dt.$$",
-  "令 $r\\cdot\\eta=u_e(r)\\eta$。由乘积法则，$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$因此 $d\\circ u_e$ 为 $K$-导子，泛性质给出 $\\sigma_e^*$。|写 $\\sigma_e(t)=(x(t),y(t))$。由 $R$-线性得$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$这里只用多项式的形式导数。"
+  "令 $r\\cdot\\eta=u_e(r)\\eta$。由乘积法则，$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$因此 $d\\circ u_e$ 为 $\\mathbb R$-导子，泛性质给出 $\\sigma_e^*$。|写 $\\sigma_e(t)=(x(t),y(t))$。由 $R$-线性得$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$这里只用多项式的形式导数。"
  ],[
   "Definition",
   "Pullback to an oriented edge",
-  "For $e=[UV]$, let $\\sigma_e(t)=(1-t)U+tV$. Substitution gives $u_e:R\\to K[t]$, $f\\mapsto f(\\sigma_e(t))$.|View $K[t]\\,dt$ as an $R$-module via $u_e$. Since $d\\circ u_e$ is a $K$-derivation, the universal property gives a unique $R$-linear map",
+  "For $e=[UV]$, let $\\sigma_e(t)=(1-t)U+tV$. Substitution gives $u_e:R\\to \\mathbb R[t]$, $f\\mapsto f(\\sigma_e(t))$.|View $\\mathbb R[t]\\,dt$ as an $R$-module via $u_e$. Since $d\\circ u_e$ is an $\\mathbb R$-derivation, the universal property gives a unique $R$-linear map",
   "On $BC$, both $t_A$ and $dt_A$ pull back to zero. Setting $t_C=t$ gives $\\sigma_{BC}(t)=(1-t,t)$, so $\\sigma_{BC}^*dx=-dt$ and $\\sigma_{BC}^*dy=dt$. Hence$$\\sigma_{BC}^*(P\\,dx+Q\\,dy)=(Q-P)(1-t,t)\\,dt.$$",
-  "Put $r\\cdot\\eta=u_e(r)\\eta$. The product rule gives$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$Thus $d\\circ u_e$ is a $K$-derivation. The universal property gives $\\sigma_e^*$.|For $\\sigma_e(t)=(x(t),y(t))$, linearity over $R$ yields$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$All derivatives here are formal."
- ],["\\sigma_e^*:\\Omega^1_{R/K}\\longrightarrow K[t]\\,dt,\\qquad \\sigma_e^*(df)=d(u_e(f))."]);
+  "Put $r\\cdot\\eta=u_e(r)\\eta$. The product rule gives$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$Thus $d\\circ u_e$ is an $\\mathbb R$-derivation. The universal property gives $\\sigma_e^*$.|For $\\sigma_e(t)=(x(t),y(t))$, linearity over $R$ yields$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$All derivatives here are formal."
+ ],["\\sigma_e^*:\\Omega^1_{R/\\mathbb R}\\longrightarrow \\mathbb R[t]\\,dt,\\qquad \\sigma_e^*(df)=d(u_e(f))."]);
  page('pairing',2,[
   "定义",
   "链与同次微分形式的积分配对",
-  "对 $k=0,1,2$，定义 $K$-双线性配对 $\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to K$。在顶点上令 $\\langle[V],f\\rangle=f(V)$。|对 $1$-形式 $\\omega$，写 $\\sigma_e^*\\omega=g_e(t)\\,dt$。对 $2$-形式，写 $\\eta=F\\,dx\\wedge dy$。规定",
+  "对 $k=0,1,2$，定义实双线性配对 $\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to \\mathbb R$。在顶点上令 $\\langle[V],f\\rangle=f(V)$。|对 $1$-形式 $\\omega$，写 $\\sigma_e^*\\omega=g_e(t)\\,dt$。对 $2$-形式，写 $\\eta=F\\,dx\\wedge dy$。规定",
   "例如取 $\\omega=x\\,dy$。沿 $AB,BC,CA$ 的拉回依次为 $0,(1-t)\\,dt,0$，且 $d\\omega=dx\\wedge dy$。因此$$\\langle\\partial\\Delta,\\omega\\rangle=0+J_1(1-t)+0=\\tfrac12,$$$$\\langle\\Delta,d\\omega\\rangle=J_2(1)=\\tfrac12.$$",
   "边 $[UV]$ 的参数化为 $\\sigma(t)=(1-t)U+tV$。将 $x,y$ 换成坐标多项式，将 $dx,dy$ 换成它们的形式微分。|反向时令 $t\\mapsto1-t$，则 $dt\\mapsto-dt$。为验证 $J_1(f(1-t))=J_1(f(t))$，取形式原函数 $F$，使 $F^\\prime=f$。逐个单项式可验 $J_1(F^\\prime)=F(1)-F(0)$。对 $-F(1-t)$ 也用此式即可。|对 $c=\\sum c_i\\sigma_i$ 规定 $\\langle c,\\eta\\rangle=\\sum c_i\\langle\\sigma_i,\\eta\\rangle$。点上是求值，标准三角形上使用恒等参数化。"
  ],[
   "Definition",
   "Pairing chains with forms of the same degree",
-  "For $k=0,1,2$ define a $K$-bilinear pairing $\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to K$. At a vertex put $\\langle[V],f\\rangle=f(V)$.|For a one-form $\\omega$ write $\\sigma_e^*\\omega=g_e(t)\\,dt$, and for a two-form write $\\eta=F\\,dx\\wedge dy$. Set",
+  "For $k=0,1,2$ define an $\\mathbb R$-bilinear pairing $\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to \\mathbb R$. At a vertex put $\\langle[V],f\\rangle=f(V)$.|For a one-form $\\omega$ write $\\sigma_e^*\\omega=g_e(t)\\,dt$, and for a two-form write $\\eta=F\\,dx\\wedge dy$. Set",
   "For $\\omega=x\\,dy$, the pullbacks to $AB,BC,CA$ are $0,(1-t)\\,dt,0$, and $d\\omega=dx\\wedge dy$. Thus$$\\langle\\partial\\Delta,\\omega\\rangle=0+J_1(1-t)+0=\\tfrac12,$$$$\\langle\\Delta,d\\omega\\rangle=J_2(1)=\\tfrac12.$$",
   "Parametrize $[UV]$ by $\\sigma(t)=(1-t)U+tV$. Substitute the coordinate polynomials and their formal differentials.|Reversal replaces $t$ by $1-t$ and $dt$ by $-dt$. To see that $J_1(f(1-t))=J_1(f(t))$, choose a polynomial $F$ with $F^\\prime=f$. Monomials give $J_1(F^\\prime)=F(1)-F(0)$. Apply the same identity to $-F(1-t)$.|Set $\\langle\\sum c_i\\sigma_i,\\eta\\rangle=\\sum c_i\\langle\\sigma_i,\\eta\\rangle$. At a point use evaluation. On the standard triangle use the identity map."
  ],["C_1\\times\\Omega^1:\\quad\\Big\\langle\\sum_e a_e e,\\omega\\Big\\rangle:=\\sum_e a_e J_1(g_e),","C_2\\times\\Omega^2:\\quad\\langle a\\Delta,F\\,dx\\wedge dy\\rangle:=aJ_2(F)."]);
@@ -115,50 +115,50 @@ window.makeTalk = en => {
   "斜边上的阶乘恒等式",
   "用 $(1-t,t)$ 参数化斜边。记 $B_{a,b}=J_1((1-t)^a t^b)$。",
   "由 $B_{0,b}=1/(b+1)$ 出发，对 $a$ 归纳。展开一个 $1-t$，由线性性和归纳假设，$$B_{a+1,b}=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$",
-  "设公式对某个 $a$ 及一切 $b\\ge0$ 成立。由 $K$-线性，$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$初值由 $J_1$ 的定义给出。证明只用归纳法。"
+  "设公式对某个 $a$ 及一切 $b\\ge0$ 成立。由实线性，$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$初值由 $J_1$ 的定义给出。证明只用归纳法。"
  ],[
   "Lemma",
   "A factorial identity on the hypotenuse",
   "Parametrize $BC$ by $(1-t,t)$. Set $B_{a,b}=J_1((1-t)^a t^b)$. Then",
   "Start with $B_{0,b}=1/(b+1)$ and induct on $a$. Expand a factor $1-t$ and use linearity to obtain$$B_{a+1,b}=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$",
-  "Assume the formula for some $a$ and every $b\\ge0$. By $K$-linearity,$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$The initial row follows from the definition of $J_1$."
+  "Assume the formula for some $a$ and every $b\\ge0$. By $\\mathbb R$-linearity,$$B_{a+1,b}=B_{a,b}-B_{a,b+1}$$$$=\\frac{a!\\,b!}{(a+b+1)!}\\left(1-\\frac{b+1}{a+b+2}\\right)$$$$=\\frac{(a+1)!\\,b!}{(a+b+2)!}.$$The initial row follows from the definition of $J_1$."
  ],["B_{a+1,b}=B_{a,b}-B_{a,b+1},","B_{a,b}=\\frac{a!\\,b!}{(a+b+1)!}."]);
  page('simplex',3,[
   "定理",
   "三角形上的多项式 Stokes 公式",
-  "设 $K$ 为特征零域。在标准定向三角形 $\\Delta=[ABC]$ 上，取多项式 $1$-形式 $\\omega=P\\,dx+Q\\,dy$。写 $\\sigma_e^*\\omega=g_e\\,dt$。两边的配对分别为",
-  "由 $K$-线性，只需检验单项式基。若 $a>0$，对 $x^ay^b\\,dy$ 只有斜边有贡献。若 $b>0$，对 $x^ay^b\\,dx$ 也只有斜边有贡献。由上页引理，$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$对 $y^b\\,dy$ 和 $x^a\\,dx$，外微分为零，斜边与对应直角边的贡献相消。",
-  "两边都是 $\\Omega^1$ 上的 $K$-线性泛函。作为 $K$-向量空间，$\\Omega^1$ 有基 $x^ay^b\\,dy$ 与 $x^ay^b\\,dx$，其中 $a,b\\ge0$。|一、取 $\\omega=x^ay^b\\,dy$。若 $a>0$，底边上 $dy=0$，左边上 $x=0$，仅斜边有贡献。$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $a=0$，则 $d\\omega=0$，斜边与左边的贡献为 $1/(b+1)$ 与 $-1/(b+1)$。|二、取 $\\omega=x^ay^b\\,dx$。若 $b>0$，底边上 $y=0$，左边上 $dx=0$，斜边上 $dx=-dt$。$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $b=0$，则 $d\\omega=0$，底边与斜边贡献相消。|由线性性即得结论。任意有序三角形均可用仿射拉回化为标准情形，形式链式法则给出 $d\\sigma^*=\\sigma^*d$。"
+  "在标准定向三角形 $\\Delta=[ABC]$ 上，取多项式 $1$-形式 $\\omega=P\\,dx+Q\\,dy$。写 $\\sigma_e^*\\omega=g_e\\,dt$。两边的配对分别为",
+  "由实线性，只需检验单项式基。若 $a>0$，对 $x^ay^b\\,dy$ 只有斜边有贡献。若 $b>0$，对 $x^ay^b\\,dx$ 也只有斜边有贡献。由上页引理，$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$对 $y^b\\,dy$ 和 $x^a\\,dx$，外微分为零，斜边与对应直角边的贡献相消。",
+  "两边都是 $\\Omega^1$ 上的实线性泛函。作为实向量空间，$\\Omega^1$ 有基 $x^ay^b\\,dy$ 与 $x^ay^b\\,dx$，其中 $a,b\\ge0$。|一、取 $\\omega=x^ay^b\\,dy$。若 $a>0$，底边上 $dy=0$，左边上 $x=0$，仅斜边有贡献。$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $a=0$，则 $d\\omega=0$，斜边与左边的贡献为 $1/(b+1)$ 与 $-1/(b+1)$。|二、取 $\\omega=x^ay^b\\,dx$。若 $b>0$，底边上 $y=0$，左边上 $dx=0$，斜边上 $dx=-dt$。$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $b=0$，则 $d\\omega=0$，底边与斜边贡献相消。|由线性性即得结论。任意有序三角形均可用仿射拉回化为标准情形，形式链式法则给出 $d\\sigma^*=\\sigma^*d$。"
  ],[
   "Theorem",
   "Polynomial Stokes on a triangle",
-  "Let $K$ have characteristic zero. On the oriented standard triangle $\\Delta=[ABC]$, take a polynomial one-form $\\omega=P\\,dx+Q\\,dy$. Write $\\sigma_e^*\\omega=g_e\\,dt$. The two pairings are",
-  "By $K$-linearity check the monomial basis. Only the hypotenuse contributes to $x^ay^b\\,dy$ for $a>0$ and to $x^ay^b\\,dx$ for $b>0$. The lemma gives$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$For $y^b\\,dy$ and $x^a\\,dx$ the exterior derivative is zero, and the hypotenuse cancels the corresponding leg.",
-  "Both sides are $K$-linear. A $K$-basis consists of $x^ay^b\\,dy$ and $x^ay^b\\,dx$ for $a,b\\ge0$.|First take $\\omega=x^ay^b\\,dy$. For $a>0$, the bottom edge has $dy=0$ and the left edge has $x=0$. Only $BC$ contributes.$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $a=0$, then $d\\omega=0$ and the contributions of $BC$ and $CA$ are $1/(b+1)$ and $-1/(b+1)$.|Next take $\\omega=x^ay^b\\,dx$. For $b>0$, the bottom edge has $y=0$, the left edge has $dx=0$ and on $BC$ we have $dx=-dt$.$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $b=0$, the bottom and sloping edges cancel and $d\\omega=0$.|Linearity finishes the proof. Pullback along an affine parametrization gives the ordered triangle case, since the formal chain rule gives $d\\sigma^*=\\sigma^*d$."
+  "On the oriented standard triangle $\\Delta=[ABC]$, take a polynomial one-form $\\omega=P\\,dx+Q\\,dy$. Write $\\sigma_e^*\\omega=g_e\\,dt$. The two pairings are",
+  "By $\\mathbb R$-linearity check the monomial basis. Only the hypotenuse contributes to $x^ay^b\\,dy$ for $a>0$ and to $x^ay^b\\,dx$ for $b>0$. The lemma gives$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$For $y^b\\,dy$ and $x^a\\,dx$ the exterior derivative is zero, and the hypotenuse cancels the corresponding leg.",
+  "Both sides are $\\mathbb R$-linear. An $\\mathbb R$-basis consists of $x^ay^b\\,dy$ and $x^ay^b\\,dx$ for $a,b\\ge0$.|First take $\\omega=x^ay^b\\,dy$. For $a>0$, the bottom edge has $dy=0$ and the left edge has $x=0$. Only $BC$ contributes.$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $a=0$, then $d\\omega=0$ and the contributions of $BC$ and $CA$ are $1/(b+1)$ and $-1/(b+1)$.|Next take $\\omega=x^ay^b\\,dx$. For $b>0$, the bottom edge has $y=0$, the left edge has $dx=0$ and on $BC$ we have $dx=-dt$.$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $b=0$, the bottom and sloping edges cancel and $d\\omega=0$.|Linearity finishes the proof. Pullback along an affine parametrization gives the ordered triangle case, since the formal chain rule gives $d\\sigma^*=\\sigma^*d$."
  ],["\\langle\\Delta,d\\omega\\rangle=J_2(Q_x-P_y),","\\langle\\partial\\Delta,\\omega\\rangle=J_1(g_{AB})+J_1(g_{BC})+J_1(g_{CA}).","\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle."]);
  page('dual',3,[
   "推论",
   "积分给出复形之间的映射",
-  "令 $C^k=\\operatorname{Hom}_K(C_k,K)$，$\\partial^\\vee\\lambda=\\lambda\\circ\\partial$。定义 $I_k:\\Omega^k\\to C^k$ 为 $I_k(\\eta)(c)=\\langle c,\\eta\\rangle$。则",
+  "令 $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k,\\mathbb R)$，$\\partial^\\vee\\lambda=\\lambda\\circ\\partial$。定义 $I_k:\\Omega^k\\to C^k$ 为 $I_k(\\eta)(c)=\\langle c,\\eta\\rangle$。则",
   "在 $c\\in C_{k+1}$ 上求值，上式即为$$\\langle c,d\\eta\\rangle=\\langle\\partial c,\\eta\\rangle.$$当 $k=0$，对边 $[UV]$，令 $g=f\\circ\\sigma_{UV}$，则 $J_1(g')=g(1)-g(0)=f(V)-f(U)$。当 $k=1$，只需对 $\\Delta$ 验证，即三角形上的多项式 Stokes 公式。",
   "对链 $c$，先求外微分，再积分，得到 $I_{k+1}(d\\eta)(c)=\\langle c,d\\eta\\rangle$。先积分，再取边界的对偶，得到 $(\\partial^\\vee I_k\\eta)(c)=\\langle\\partial c,\\eta\\rangle$。|当 $k=0$ 时只需对边验证。若 $g$ 是 $f$ 在边上的拉回，则逐个单项式有 $J_1(g^\\prime)=g(1)-g(0)$。当 $k=1$ 时只需对基向量 $\\Delta$ 验证。"
  ],[
   "Corollary",
   "Integration as a map of complexes",
-  "Let $C^k=\\operatorname{Hom}_K(C_k,K)$ and $\\partial^\\vee\\lambda=\\lambda\\circ\\partial$. Define $I_k:\\Omega^k\\to C^k$ by $I_k(\\eta)(c)=\\langle c,\\eta\\rangle$. Then",
+  "Let $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k,\\mathbb R)$ and $\\partial^\\vee\\lambda=\\lambda\\circ\\partial$. Define $I_k:\\Omega^k\\to C^k$ by $I_k(\\eta)(c)=\\langle c,\\eta\\rangle$. Then",
   "Evaluating on $c\\in C_{k+1}$ gives$$\\langle c,d\\eta\\rangle=\\langle\\partial c,\\eta\\rangle.$$For $k=0$ take $g=f\\circ\\sigma_{UV}$ on an edge. Then $J_1(g')=g(1)-g(0)=f(V)-f(U)$. For $k=1$ check the generator $\\Delta$ by polynomial Stokes.",
   "Differentiate and then integrate to get $I_{k+1}(d\\eta)(c)=\\langle c,d\\eta\\rangle$. Integrate and then apply the dual boundary to get $(\\partial^\\vee I_k\\eta)(c)=\\langle\\partial c,\\eta\\rangle$.|For $k=0$ check one edge at a time. The pullback $g$ of a polynomial to the edge satisfies $J_1(g^\\prime)=g(1)-g(0)$ by linearity on monomials. For $k=1$ it suffices to check the generator $\\Delta$."
  ],["I_{k+1}\\circ d=\\partial^\\vee\\circ I_k,\\quad k=0,1."]);
  page('extension',4,[
   "定理",
   "积分泛函的连续延拓",
-  "从这里起取 $K=\\mathbb R$。对标准单形 $\\Delta^k$ 上的实多项式 $p$，$k=1,2$，有",
+  "对标准单形 $\\Delta^k$ 上的实多项式 $p$，$k=1,2$，有",
   "若 $p\\ge 0$，取多项式 $Q$ 使 $Q_x=p$。由多项式 Stokes 公式，$$J_2(p)=J_1\\big(Q(1-t,t)-Q(0,t)\\big)\\ge0.$$这里用到中值定理与 $J_1$ 的正性。由正性得范数估计，再用多项式的稠密性与实数的完备性作连续延拓。",
   "先证正性。若 $p\\ge0$，取多项式 $F$ 使 $F^\\prime=p$，则由中值定理，$J_1(p)=F(1)-F(0)\\ge0$。|若 $p(x,y)\\ge0$，逐项取多项式 $Q$ 使 $Q_x=p$。对 $Q\\,dy$ 用多项式 Stokes 公式，得$$J_2(p)=J_1(Q(1-t,t)-Q(0,t))\\ge0.$$最后一步用到 $Q$ 在每条水平线段上单调不减。|将正性用于 $\\|p\\|_\\infty\\pm p$，再用 $J_k(1)=1/k!$ 即得估计。由 Stone–Weierstrass 定理及 $\\mathbb R$ 的完备性，任取 $p_m\\to f$ 一致收敛，$J_k(f)=\\lim_m J_k(p_m)$ 存在且与逼近列无关。"
  ],[
   "Theorem",
   "Extending the integral by continuity",
-  "Now take $K=\\mathbb R$. For a real polynomial $p$ on the standard simplex $\\Delta^k$, $k=1,2$, we have",
+  "For a real polynomial $p$ on the standard simplex $\\Delta^k$, $k=1,2$, we have",
   "For $p\\ge 0$, take a polynomial $Q$ with $Q_x=p$. Polynomial Stokes gives$$J_2(p)=J_1\\big(Q(1-t,t)-Q(0,t)\\big)\\ge0.$$This uses the mean value theorem and positivity of $J_1$. Positivity yields the norm bound. Use polynomial density and completeness to extend by continuity.",
   "First prove positivity. If $p\\ge0$, choose a polynomial $F$ with $F^\\prime=p$. By the mean value theorem, $J_1(p)=F(1)-F(0)\\ge0$.|For $p(x,y)\\ge0$ choose a polynomial $Q$ with $Q_x=p$. Polynomial Stokes for $Q\\,dy$ gives$$J_2(p)=J_1(Q(1-t,t)-Q(0,t))\\ge0,$$since $Q$ is nondecreasing on each horizontal segment.|Apply positivity to $\\|p\\|_\\infty\\pm p$ and use $J_k(1)=1/k!$. By Stone–Weierstrass and completeness, any uniformly convergent sequence of polynomials $p_m\\to f$ gives the same value $J_k(f)=\\lim_m J_k(p_m)$."
  ],["\\lvert J_k(p)\\rvert\\le\\frac1{k!}\\|p\\|_\\infty,","J_k(f)=\\lim_{m\\to\\infty}J_k(p_m),\\quad p_m\\xrightarrow{\\|\\cdot\\|_\\infty}f."]);
@@ -209,15 +209,15 @@ window.proofMap=en=>{
  const l=(a,b)=>en?b:a;
  const nodes=[
   ["boundary",l("三角形的链复形","Chains of the triangle"),l("定向三角形 $\\Delta=[ABC]$。","An oriented triangle $\\Delta=[ABC]$."),"C_2\\xrightarrow{\\partial} C_1\\xrightarrow{\\partial} C_0",l("顶点、定向边和面分别生成链模。边界的边界为零。","Vertices, oriented edges and the face generate the chain groups. The boundary of a boundary vanishes.")],
-  ["module",l("多项式微分形式","Polynomial forms"),l("$R=K[x,y]$，$\\operatorname{char}K=0$。","$R=K[x,y]$, $\\operatorname{char}K=0$."),"R\\xrightarrow{d}\\Omega^1_{R/K}\\xrightarrow{d}\\Omega^2_{R/K}",l("每个 $K$-导子 $D:R\\to M$ 都唯一地分解为 $D=\\varphi\\circ d$，其中 $\\varphi$ 为 $R$-线性映射。","Every $K$-derivation $D:R\\to M$ factors uniquely as $D=\\varphi\\circ d$ with $\\varphi$ linear over $R$.")],
-  ["pairing",l("积分配对","Integration pairing"),l("$k$-链与多项式 $k$-形式。","$k$-chains and polynomial $k$-forms."),"\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to K",l("在有向边上拉回 $1$-形式后用 $J_1$，在标准三角形上取 $2$-形式的系数用 $J_2$。","Apply $J_1$ to the coefficient of the pulled-back one-form on each edge, and $J_2$ to that of the two-form on the triangle.")],
-  ["simplex",l("多项式 Stokes 公式","Polynomial Stokes formula"),l("$\\omega$ 为 $\\Delta$ 上的多项式 $1$-形式。","A polynomial one-form $\\omega$ on $\\Delta$."),"\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle",l("只需验证 $x^ay^b\\,dx$ 和 $x^ay^b\\,dy$。斜边的拉回产生阶乘恒等式，等式在任意特征零域上成立。","Check $x^ay^b\\,dx$ and $x^ay^b\\,dy$. The factorial identity for the sloping edge works over every field of characteristic zero.")],
+  ["module",l("多项式微分形式","Polynomial forms"),"$R=R_\\Delta\\simeq \\mathbb R[x,y]$","R\\xrightarrow{d}\\Omega^1_{R/\\mathbb R}\\xrightarrow{d}\\Omega^2_{R/\\mathbb R}",l("每个 $\\mathbb R$-导子 $D:R\\to M$ 都唯一地分解为 $D=\\varphi\\circ d$，其中 $\\varphi$ 为 $R$-线性映射。","Every $\\mathbb R$-derivation $D:R\\to M$ factors uniquely as $D=\\varphi\\circ d$ with $\\varphi$ linear over $R$.")],
+  ["pairing",l("积分配对","Integration pairing"),l("$k$-链与多项式 $k$-形式。","$k$-chains and polynomial $k$-forms."),"\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to \\mathbb R",l("在有向边上拉回 $1$-形式后用 $J_1$，在标准三角形上取 $2$-形式的系数用 $J_2$。","Apply $J_1$ to the coefficient of the pulled-back one-form on each edge, and $J_2$ to that of the two-form on the triangle.")],
+  ["simplex",l("多项式 Stokes 公式","Polynomial Stokes formula"),l("$\\omega$ 为 $\\Delta$ 上的多项式 $1$-形式。","A polynomial one-form $\\omega$ on $\\Delta$."),"\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle",l("只需验证 $x^ay^b\\,dx$ 和 $x^ay^b\\,dy$。斜边上的积分由阶乘恒等式算出。","Check $x^ay^b\\,dx$ and $x^ay^b\\,dy$. The factorial identity gives the integral along the hypotenuse.")],
   ["smooth",l("C¹ 形式的 Stokes 公式","Stokes for C¹ forms on a triangle"),l("实三角形 $\\Delta$ 上的 $C^1$ 形式 $\\omega$。","A $C^1$ one-form on a real triangle $\\Delta$."),"\\int_\\Delta d\\omega=\\int_{\\partial\\Delta}\\omega",l("先把积分连续延拓到连续系数。再一致逼近所需偏导数，控制端点差，得到 $C^1$ 形式的等式。","Extend integration to continuous coefficients, then approximate the partial derivatives uniformly and control the endpoint differences.")],
   ["mesh",l("曲面上的 Stokes 公式","Stokes on a surface"),l("紧定向曲面 $M$ 有有限光滑三角剖分。","Compact oriented $M$ with a finite smooth triangulation."),"\\int_M d\\omega=\\int_{\\partial M}\\omega",l("把 $C^1$ 微分 $1$-形式逐片拉回。边界取诱导定向，每条内边以相反符号出现两次。","Pull back the $C^1$ one-form to each triangle. Each interior edge occurs twice with opposite induced orientations.")]
  ];
  const edges=[
-  ["module",l("取坐标环","Coordinate ring"),l("泛导子与外幂","Universal derivation and exterior powers"),l("用重心坐标表示三角形的多项式函数环 $R_\\Delta\\simeq K[x,y]$。用微分模的泛性质验证 $dx,dy$ 构成自由基，再取外幂。","Barycentric coordinates identify $R_\\Delta$ with $K[x,y]$. Verify the universal property for the free module on $dx,dy$, then take exterior powers.")],
-  ["pullback",l("基上赋值","Values on a basis"),l("沿边拉回","Pullback to edges"),l("先在单项式基上规定 $J_1,J_2$。由泛性质得到边的拉回，再按 $K$-线性延拓到链。","Specify $J_1,J_2$ on monomials. Obtain edge pullback by universality and extend by linearity to chains.")],
+  ["module",l("取坐标环","Coordinate ring"),l("泛导子与外幂","Universal derivation and exterior powers"),l("用重心坐标表示三角形的多项式函数环 $R_\\Delta\\simeq \\mathbb R[x,y]$。用微分模的泛性质验证 $dx,dy$ 构成自由基，再取外幂。","Barycentric coordinates identify $R_\\Delta$ with $\\mathbb R[x,y]$. Verify the universal property for the free module on $dx,dy$, then take exterior powers.")],
+  ["pullback",l("基上赋值","Values on a basis"),l("沿边拉回","Pullback to edges"),l("先在单项式基上规定 $J_1,J_2$。由泛性质得到边的拉回，再按实线性延拓到链。","Specify $J_1,J_2$ on monomials. Obtain edge pullback by universality and extend by linearity to chains.")],
   ["beta",l("单项式检验","Check monomials"),l("阶乘递推","Factorial recurrence"),l("用 $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ 算出斜边贡献。逐个比较单项式微分形式的边界积分与其外微分的面积分。","The recurrence $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ computes the sloping edge. Compare the face and boundary on each basis element.")],
   ["extension",l("积分连续延拓","Extend the integral"),l("一致逼近偏导数","Approximate derivatives"),l("由正性给出范数估计，利用多项式稠密性与实数完备性延拓 $J_k$。对偏导数作一致逼近，再用中值定理控制端点差。","Positivity bounds the norm. Density and completeness extend $J_k$. Approximate the partial derivatives and bound endpoint differences by the mean value theorem.")],
   ["mesh",l("三角剖分","Triangulation"),l("内边抵消","Edge cancellation"),l("由 $d\\sigma^*=\\sigma^*d$ 把等式拉回每个标准三角形。对所有面求和，内边因定向相反而相消。","Use $d\\sigma^*=\\sigma^*d$ on each parametrized triangle. Sum the identities, cancelling oppositely oriented interior edges.")]
