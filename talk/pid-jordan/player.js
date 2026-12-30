@@ -6,7 +6,7 @@ const stage=$('page'), dialog=$('toc'), nav=document.querySelector('nav');
 const storageKey='shengmeng-course-language-v1';
 let language=new URLSearchParams(location.search).get('lang');
 if(!language)try{language=localStorage.getItem(storageKey)}catch{}
-let en=language==='en', index=0, step=0;
+let en=language==='en', index=0, step=0, staged=false;
 const opts={size:4,col:3,two:1,three:0};
 const t=(zh,eng)=>en?eng:zh, tr=x=>Array.isArray(x)?t(...x):x;
 const title=p=>t(p[2],p[3]);
@@ -19,7 +19,7 @@ function math(tex,displayMode=true){
 }
 const inline=str=>str.split('$').map((s,i)=>i%2?math(s,false):s).join('');
 const count=i=>Math.max(1,pages[i][4].length);
-const href=(i,n)=>'#'+pages[i][0]+(n?'/'+n:'');
+const href=(i,n)=>'#'+pages[i][0]+(count(i)>1&&(staged||n<count(i)-1)?'/'+n:'');
 const tag=(el,txt)=>{el.setAttribute('aria-label',txt);el.title=txt};
 const langLabel=()=>t('切换到英文','Switch to Chinese');
 const book=$('stage'), fig=['block','basis','combine','classification'];
@@ -40,7 +40,6 @@ function controls(){
   tag($('language'),langLabel());tag($('prefs'),t('放映设置','Settings'));
   $('language').querySelector('span').textContent=langLabel();
   $('advance-label').textContent=t('单击进入下一步','Click to advance');
-  $('overview').textContent=t('展开本页全部步骤','Reveal all steps');
   $('back').textContent=t('返回课程安排','Course schedule');
   const path=new URL($('back').href);path.searchParams.set('lang',en?'en':'zh');$('back').href=path.href;
   dialog.querySelector('b').textContent=t('有限生成模及其应用','Modules and applications');
@@ -114,13 +113,13 @@ function fit(){
     if(w&&el.offsetWidth>w)el.style.fontSize=(w-2)/el.offsetWidth*parseFloat(getComputedStyle(el).fontSize)+'px';
   }
 }
-function go(i,n=0,immediate=false){
+function go(i,n=staged?0:99,immediate=false){
   const old=index,prev=step;
   index=Math.max(0,Math.min(pages.length-1,i));step=Math.max(0,Math.min(n,count(index)-1));
   if(stop){stop();stop=null}
   const p=pages[index],id=p[0];
   settings(false);
-  $('overview').disabled=count(index)===1;
+  $('overview').textContent=staged?t('切换到整页放映','Show full pages'):t('切换到逐步放映','Show step by step');
   book.className=id==='manual'?'tail':id==='cover'||id==='tail'?id:'';
   stage.dataset.id=id;
   stage.innerHTML=lesson(p);
@@ -143,6 +142,7 @@ function go(i,n=0,immediate=false){
   if(old!==index||step===0&&prev)scrollTo(0,0);
 }
 function move(d){
+  if(!staged){if(index+d>=0&&index+d<pages.length)go(index+d);return}
   if(d===1){if(step+1<count(index))go(index,step+1);else if(index+1<pages.length)go(index+1)}
   else if(step>0)go(index,step-1);
   else if(index)go(index-1,99);
@@ -151,14 +151,16 @@ function readHash(){
   const [raw,k]=location.hash.slice(1).split('/');
   const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","presentation":"free","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"combine-parts","primes":"torsion","crt":"torsion","layers":"unique","residues":"unique-factors","example":"basis","minimal":"basis","kernels":"uniqueness","return":"structure","field":"operator","matrix":"split"};
   const id=redirect[raw]||raw;
-  go(Math.max(0,pages.findIndex(p=>p[0]===id)),(raw===id||raw==="action")?parseInt(k,10)||0:0,true);
+  const n=(raw===id||raw==='action')&&/^\d+$/.test(k)?Number(k):undefined;
+  staged=n!==undefined;
+  go(Math.max(0,pages.findIndex(p=>p[0]===id)),n,true);
 }
 function invoke(e){
   const b=e.target.closest('button');
   if(!b||b.disabled)return;
   const {pos,step:n,key,value}=b.dataset;
   if(pos!==undefined){if(dialog.open)dialog.close();go(+pos);return}
-  if(n!==undefined){go(index,+n);return}
+  if(n!==undefined){staged=true;go(index,+n);return}
   if(key){
     opts[key]=+value;if(key==='size')opts.col=Math.min(opts.col,+value);
     stage.querySelector('.viz').innerHTML=scene();fit();
@@ -169,7 +171,7 @@ function invoke(e){
     case 'list': showMenu();break;
     case 'close': dialog.close();break;
     case 'prefs':settings($('settings').hidden);break;
-    case 'overview':go(index,99);break;
+    case 'overview':staged=!staged;go(index,undefined,true);scrollTo(0,0);break;
     case 'language':{
       en=!en;try{localStorage.setItem(storageKey,en?'en':'zh')}catch{}
       const url=new URL(location.href);url.searchParams.set('lang',en?'en':'zh');history.replaceState(null,'',url);
@@ -180,16 +182,21 @@ function invoke(e){
 }
 document.addEventListener('click',e=>{
   if(!$('settings').hidden&&!e.target.closest('#settings,#prefs')){settings(false);return}
-  if(e.target.closest('button')){invoke(e);return}
+  const button=e.target.closest('button');
+  if(button){if(e.detail>0)button.blur();invoke(e);return}
   if(dialog.open||e.target.closest('input,label,a,#settings,.choices')||getSelection()?.toString())return;
   if(e.target.closest('#folio')){move(e.clientX<$('folio').getBoundingClientRect().right-$('folio').getBoundingClientRect().height*.5?-1:1);return}
   if(stage.contains(e.target)&&$('clicknext').checked)move(1);
 });
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented||dialog.open)return;
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented||dialog.open)return;
   if(e.key==='Escape'){settings(false);return}
-  if(e.target.closest('input,select,textarea')||e.target.closest('button')&&['Enter',' '].includes(e.key))return;
-  if(['PageDown','ArrowDown','ArrowRight',' ','Enter'].includes(e.key))move(1);
+  if(e.target.closest('input,select,textarea,[contenteditable=true]'))return;
+  if(['Enter',' '].includes(e.key)){
+    if(!$('settings').hidden||e.target.closest('a,button'))return;
+    e.preventDefault();if(!e.repeat)move(1);return;
+  }
+  if(['PageDown','ArrowDown','ArrowRight'].includes(e.key))move(1);
   else if(['PageUp','ArrowLeft','ArrowUp','Backspace'].includes(e.key))move(-1);
   else if(e.key==='Home')go(0);else if(e.key==='End')go(pages.length-1);
   else if(e.key.toLowerCase()==='m')showMenu();else return;

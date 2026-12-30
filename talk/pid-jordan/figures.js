@@ -85,10 +85,10 @@ window.PIDFigures=({id,step,t,math,opts})=>{
       const k=opts.size,j=Math.min(k,opts.col);
       const values=Array.from({length:k},(_,a)=>Array.from({length:k},(_,b)=>a===b?'\\lambda':a===b-1?'1':'0'));
       return line(r`(e_1,\ldots,e_${k})=(${Array.from({length:k},(_,i)=>i===k-1?'1':i===k-2?'u':'u^{'+(k-i-1)+'}').join(',')})`)+
-        `<div class="rowcontrol">${math('k')}${integer('size',2,5)}</div>`+
+        `<div class="rowcontrol">${math('r')}${integer('size',2,5)}</div>`+
         `<div class="blockmat">${math(r`J_{${k}}(\lambda)=${mat(values,-1,j-1)}`)}</div>`+
         `<div class="rowcontrol">${math('j')}${integer('col',1,k)}</div>`+
-        line(r`Te_{${j}}=\lambda e_{${j}}${j>1?'+e_{'+(j-1)+'}':''}`);
+        line(r`xe_{${j}}=\lambda e_{${j}}${j>1?'+e_{'+(j-1)+'}':''}`);
     }
     case 'basis':return big(r`A=\begin{pmatrix}2&1&0\\-1&0&0\\0&0&3\end{pmatrix}`)+(step===1?line(r`v\xrightarrow{A-I}w\xrightarrow{A-I}0`):step===2?line(r`P=\begin{pmatrix}1&1&0\\-1&0&0\\0&0&1\end{pmatrix}\!,\quad J=\begin{pmatrix}1&1&0\\0&1&0\\0&0&3\end{pmatrix}`):'');
 
