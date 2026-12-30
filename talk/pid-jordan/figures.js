@@ -74,6 +74,8 @@ window.PidFront={mount};
 const r=String.raw, seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const choice=(key,values,current)=>`<div class="choices">${values.map(([v,label])=>`<button data-key="${key}" data-value="${v}" aria-pressed="${v===current}">${label}</button>`).join('')}</div>`;
 const mat=(rows,hi=-1,col=-1)=>r`\begin{pmatrix}${rows.map((row,i)=>row.map((v,j)=>i===hi||j===col?r`\textcolor{#b36209}{${v}}`:v).join('&')).join('\\\\')}\end{pmatrix}`;
+const twoParts=[r`\mathbb Z/8\mathbb Z`,r`\mathbb Z/4\mathbb Z\oplus\mathbb Z/2\mathbb Z`,r`(\mathbb Z/2\mathbb Z)^3`];
+const threeParts=[r`\mathbb Z/9\mathbb Z`,r`(\mathbb Z/3\mathbb Z)^2`];
 window.PIDFigures=({id,step,t,math,opts})=>{
   const big=tex=>`<div class="big">${math(tex)}</div>`;
   const line=tex=>`<div class="equation">${math(tex)}</div>`;
@@ -95,15 +97,15 @@ window.PIDFigures=({id,step,t,math,opts})=>{
     case 'combine':{
       const rows=[[3],[2,1],[1,1,1]],cols=[[2],[1,1]];
       const chooser=(key,items)=>choice(key,items.map((row,i)=>[i,row.join(' + ')]),opts[key]);
-      const a=['C_8','C_4\\oplus C_2','C_2^3'][opts.two];
-      const b=['C_9','C_3^2'][opts.three];
+      const a=twoParts[opts.two],b=threeParts[opts.three];
       return '<div class="pairs"><div>'+math('3=')+chooser('two',rows)+'</div><div>'+math('2=')+chooser('three',cols)+'</div></div>'+
-        line('G_2\\simeq '+a+',\\qquad G_3\\simeq '+b)+big('G\\simeq '+a+'\\oplus '+b);
+        line('G_2\\simeq '+a)+line('G_3\\simeq '+b)+big('G\\simeq '+a+'\\oplus '+b);
     }
     case 'classification':{
-      const two=['C_8','C_4\\oplus C_2','C_2^3'],three=['C_9','C_3^2'];
-      const table=[['',...three],...two.map(a=>[a,...three.map(b=>a+'\\oplus '+b)])];
-      return '<table class="orders">'+table.map((row,a)=>'<tr>'+row.map((cell,b)=>!a&&!b?'<th>'+math('G_2\\,\\backslash\\,G_3',false)+'</th>':!a||!b?'<th>'+math(cell,false)+'</th>':'<td>'+math(cell,false)+'</td>').join('')+'</tr>').join('')+'</table>'+line(r`C_d^{\,k}=\underbrace{C_d\oplus\cdots\oplus C_d}_{k}.`);
+      const sum=math(r`\oplus`,false);
+      const head='<thead><tr><th>'+math('G_2',false)+'</th><th>'+sum+'</th><th>'+math('G_3',false)+'</th></tr></thead>';
+      const rows=twoParts.map(a=>threeParts.map(b=>'<tr><td>'+math(a,false)+'</td><td>'+sum+'</td><td>'+math(b,false)+'</td></tr>').join('')).join('');
+      return '<table class="orders">'+head+'<tbody>'+rows+'</tbody></table>';
     }
   }
 };
