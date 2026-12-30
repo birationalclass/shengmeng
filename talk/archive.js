@@ -8,6 +8,7 @@ const categories = {
   classroom: ['Classroom', '课堂报告']
 };
 const talks = [
+  {category:'outreach',plate:5,bilingual:true,slug:'algebraic-analysis',date:['30 Dec','12 月 30 日'],type:['Outreach','科普报告'],venue:['Interactive talk','交互演示'],title:['Mathematical Analysis through Algebra','代数学视角下的数学分析'],info:['Complete the rationals in two different ways. How can a one-to-one p-adic function have zero derivative everywhere? Back over the reals, watch interior edges cancel in a proof of Stokes’ theorem.','用两种距离完备化有理数。为什么一个 p 进函数可以处处导数为零，却仍是单射？回到实数世界，看三角剖分中的内边如何两两抵消，证明 Stokes 公式。']},
   {category:'classroom',plate:4,bilingual:true,slug:'discrete-valuation-rings',date:['19 Dec','12 月 19 日'],type:['Algebra I  /  Supplement','代数学 I  /  专题'],venue:['East China Normal University','华东师范大学'],time:['30 minutes','30 分钟'],title:['Discrete Valuation<br>Rings','离散赋值环'],info:['See how valuation rings fit among integral domains. Prove the height-one localization theorem and use valuations to test whether a sum of algebraic numbers is rational.','从赋值环与整除性的关系出发，证明诺特整闭整环在高度一素理想处的局部化是离散赋值环，再用赋值判断两个代数数之和是否为有理数。']},
   {category:'academic',plate:3,bilingual:true,slug:'birational-dynamics-cqut-2026',date:['18 Dec','12 月 18 日'],type:['Research seminar','学术报告'],venue:['Chongqing University of Technology','重庆理工大学'],title:['Birational Geometry for Complex Dynamics','复动力系统的双有理几何'],info:['Follow an orbit of a power map, separate the branches of a node, and see why a Kummer surface points us toward equivariant log canonical small models.','从幂映射的轨道出发，观察结点的两支如何分开，再用 Kummer 曲面解释为什么要寻找等变的对数典范小模型。']},
   {category:'classroom',plate:0,notes:true,slug:'integral-closure',date:['17 Dec','12 月 17 日'],type:['Algebra I  /  Class 21','代数学 I  /  第 21 次课'],venue:['East China Normal University','华东师范大学'],time:['13:50 – 15:35  ·  Two 45-minute lessons','13:50 – 15:35  ·  两课时，各 45 分钟'],title:['Integrally Closed<br>Domains','整闭整环'],info:['Follow a missing element from a lattice to a singular curve. One parameter smooths a cusp and separates the two branches of a node.','从二次整数环中缺少的格点出发，找回曲线坐标环中的参数，观察尖点的光滑化与结点两支的分离。']},
@@ -38,7 +39,7 @@ function show() {
   const date = c ? '2026 年 ' + t.date[c] : t.date[c] + ' 2026';
   $('#copy').innerHTML = `<div class="copy">
     <div class="tag">${t.type[c]}</div>
-    <h1 class="${t.category==='academic' ? 'long' : ''}"><a href="${href}">${t.title[c]}</a></h1>
+    <h1 class="${t.category==='academic'||t.category==='outreach' ? 'long' : ''}"><a href="${href}">${t.title[c]}</a></h1>
     <p>${t.info[c]}</p>
     <div class="meta">${t.venue[c]}<br>${date}${t.time ? ' &nbsp; · &nbsp; ' + t.time[c] : ''}</div>
     <div class="actions"><a class="open" href="${href}">${c?'打开交互演示':'Open interactive talk'} <b>↗</b></a>

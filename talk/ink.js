@@ -74,6 +74,63 @@
       }
       cluster(0, 0, small ? 226 : 211, -TAU / 4, 0, 0);
     }
+    // A graph over the square. Its height changes, but its oriented rim stays fixed.
+    function stokesPlate(s){
+      const n=small?7:22, side=small?414:390;
+      const yaw=.62+.13*sin(.27*s)+x*.52, pitch=.63+.055*sin(.38*s)+y*.26;
+      const height=side*(.65+.092*sin(.57*s));
+      ctx.save();
+      if(!small && w<520){ctx.translate(0,-14);ctx.scale(.92,.92)}
+      const offset=Math.min(37,229-side*.5*(sin(yaw)+cos(yaw))*sin(pitch));
+      function point(i,j){
+        const u=i/n-.5, v=j/n-.5, depth=side*(u*sin(yaw)-v*cos(yaw));
+        const z=height*sin(Math.PI*i/n)*sin(Math.PI*j/n);
+        return [side*(u*cos(yaw)+v*sin(yaw)),depth*sin(pitch)-z*cos(pitch)+offset,depth,z];
+      }
+      const grid=Array.from({length:n+1},(_,i)=>Array.from({length:n+1},(_,j)=>point(i,j)));
+      const faces=[];
+      function face(a,b,c){
+        faces.push({a,b,c,depth:a[2]+b[2]+c[2]});
+      }
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+        const a=grid[i][j],b=grid[i+1][j],c=grid[i+1][j+1],d=grid[i][j+1];
+        face(a,b,c);face(a,c,d);
+      }
+      faces.sort((a,b)=>a.depth-b.depth);
+      ctx.lineJoin='round';
+      ctx.lineWidth=small?4:1.17;
+      for(const {a,b,c} of faces){
+        const level=(a[3]+b[3]+c[3])/(3*height);
+        const normal=((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))*(n/side)**2;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();
+        ctx.fillStyle='#fbf8f1';ctx.fill();
+        ctx.fillStyle='rgba(51,79,148,'+(.04+.17*(1-level)+.13*Math.max(0,normal))+')';ctx.fill();
+        ctx.strokeStyle=level>.68?'#334f94bf':normal>0?'#1427458c':'#142745ba';ctx.stroke();
+      }
+      const corners=[grid[0][0],grid[n][0],grid[n][n],grid[0][n]];
+      for(let i=0;i<4;i++){
+        const [ax,ay]=corners[i], [bx,by]=corners[(i+1)%4];
+        const u=bx-ax,v=by-ay,t=(.5+s/4)%1;
+        ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(v,u));
+        const length=Math.hypot(u,v);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);
+        const back=i>1;
+        if(back&&!small)ctx.setLineDash([8,4]);
+        ctx.strokeStyle='#fbf8f1';ctx.lineWidth=small?12:6;ctx.stroke();
+        ctx.strokeStyle='#925719';ctx.lineWidth=small?8:back?2.4:3;ctx.stroke();
+        ctx.translate(t*length,0);
+        ctx.globalAlpha=Math.min(1,t*9,(1-t)*9);
+        if(small)ctx.scale(1.75,1.75);
+        ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-9,-7);ctx.lineTo(-5,0);ctx.lineTo(-9,7);ctx.closePath();
+        ctx.fillStyle='#925719';ctx.fill();
+        ctx.restore();
+      }
+      for(const [a,b] of corners){
+        ctx.beginPath();ctx.arc(a,b,small?10:5,0,TAU);
+        ctx.fillStyle='#142745';ctx.fill();ctx.strokeStyle='#fbf8f1';ctx.lineWidth=small?3:1.5;ctx.stroke();
+      }
+      ctx.restore();
+    }
     function draw(now){
       raf=0;
       if(!w||!h||!on)return;
@@ -84,6 +141,11 @@
       ctx.translate(w/2,h/2);ctx.scale(scale,scale);
       const n=small?32:69,m=small?152:372;
       const rot=.11*sin(s*.29)+x*.14, tilt=.13*sin(.36*s)-.16*y;
+      if(kind===5){
+        stokesPlate(s);
+        if(!small&&!still.matches)raf=requestAnimationFrame(frame);
+        return;
+      }
       if(kind===4){
         ctx.rotate(rot);
         valuationPlate(s);

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111e">
+<meta name="description" content="孟晟的交互报告。从有理数的两种完备化出发，看中值定理为何失效，再从导数与积分走到三角剖分下的 Stokes 公式。">
+<title>代数学视角下的数学分析 · 孟晟</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="../../study/spectral/vendor/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="../../study/spectral/vendor/katex.min.js"></script>
+<script defer src="content.js"></script>
+<script defer src="graphics.js"></script>
+<script defer src="padic.js"></script>
+<script defer src="stokes.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="stage">
+<header>
+ <a id="home" href="https://birationalclass.github.io/shengmeng/talk/?lang=zh"><img src="mark.svg" width="38" height="38" alt=""><span id="brand"></span></a>
+ <nav id="chapters"></nav>
+ <div class="tools"><button id="menu"></button><button id="lang"></button><button id="full"></button></div>
+</header>
+<main>
+ <article id="text" aria-live="polite"></article>
+ <figure>
+  <div id="art"><canvas width="1600" height="1040" id="drawing" role="img"></canvas><div id="inscription"></div></div>
+  <figcaption>
+   <div id="options"></div>
+   <div id="transport"><button id="play"></button><input type="range" min="0" max="1000" value="0" id="scrub"><output id="value" for="scrub"></output></div>
+  </figcaption>
+ </figure>
+</main>
+<footer>
+ <button id="counter"></button><div id="progress"></div>
+ <button id="refs"></button><button id="prev"></button><button id="next"></button>
+</footer>
+</div>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="dhead"><h2 id="heading"></h2><button id="close"></button></div>
+ <div id="panel"></div>
+</dialog>
+<noscript>此演示需要启用 JavaScript。Please enable JavaScript for the animations.</noscript>
+</body>
+</html>
