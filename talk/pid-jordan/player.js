@@ -195,7 +195,8 @@ function cards(p){
   const [id,,,,items]=p;
   return items.map(([zh,eng,a,b,eq,type],j)=>{
     const label=type==='proof'&&j&&items[j-1][5]==='proof'?t('续证','Proof (cont.)'):tr(kind[type]);
-    const material=!j?'midnight':id==='structure'&&type==='theorem'?'midnight gilt':'glass';
+    const material=id==='structure'&&type==='theorem'?'midnight gilt':
+      !j&&type!=='definition'?'midnight':'glass';
     const body=classroom()?guidedBody(p,j):`${a?`<p>${inline(t(a,b))}</p>`:''}${eq?`<div class="eq">${math(eq)}</div>`:''}`;
     return `<section class="statement ${material} ${j>step?'future':''}" data-reveal="${j}"><div class="caption"><span class="typ">${label}</span><span class="subject">${inline(t(zh,eng))}</span></div><div class="groove"><i></i></div>${body}</section>`;
   }).join('');

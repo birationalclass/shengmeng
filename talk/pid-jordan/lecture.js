@@ -1,7 +1,8 @@
 window.PIDLecture = [
   ["cover",0,"主理想整环上的有限生成挠模及其应用","Finitely generated torsion modules over a PID and applications", []],
   ["structure",1,"有限生成挠模结构定理","Finitely generated torsion modules", [
-    ["挠模与 $p$-挠模","Torsion and $p$-torsion","设 $R$ 为主理想整环。若 $R$-模 $M$ 的每个元素都被某个非零元消去，称 $M$ 为挠模。若每个元素都被同一素元 $p$ 的某次幂消去，称 $M$ 为 $p$-挠模。","Let $R$ be a PID. An $R$-module $M$ is torsion if each element is killed by a nonzero scalar. It is $p$-torsion if each element is killed by some power of a fixed prime $p$.","","definition"],
+    ["挠模","Torsion module","设 $R$ 为主理想整环。若每个 $m\\in M$ 都有 $0\\ne a\\in R$ 使 $am=0$，称 $R$-模 $M$ 为挠模。","Let $R$ be a PID. An $R$-module $M$ is torsion if for every $m\\in M$ there exists $0\\ne a\\in R$ with $am=0$.","","definition"],
+    ["$p$-挠模","$p$-torsion module","固定素元 $p\\in R$。若对每个 $m\\in M$，都存在整数 $k\\ge1$ 使 $p^km=0$，则称 $M$ 为 $p$-挠模。","Fix a prime $p\\in R$. An $R$-module $M$ is $p$-torsion if for every $m\\in M$ there exists an integer $k\\ge1$ with $p^km=0$.","","definition"],
     ["有限生成挠模的分解","Decomposition of a finitely generated torsion module","有限生成挠模 $M$ 有如下有限直和分解。各 $p$ 两两不相伴，各素元幂的重数唯一。","Every finitely generated torsion module $M$ admits this finite decomposition, with pairwise nonassociate primes $p$. Each prime power has a unique multiplicity.","\\begin{gathered}M=\\bigoplus_p M_p,\\\\ M_p\\simeq\\bigoplus_i R/(p^{k_{p,i}}),\\qquad k_{p,i}\\ge1.\\end{gathered}","theorem"]
   ]],
   ["torsion",1,"第一步　把有限生成挠模分解成 $p$-挠模","Step 1. Split a torsion module by prime", [
