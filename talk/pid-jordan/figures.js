@@ -93,21 +93,16 @@ window.PIDFigures=({id,step,t,math,opts})=>{
     case 'basis':return big(r`A=\begin{pmatrix}2&1&0\\-1&0&0\\0&0&3\end{pmatrix}`)+(step===1?line(r`v\xrightarrow{A-I}w\xrightarrow{A-I}0`):step===2?line(r`P=\begin{pmatrix}1&1&0\\-1&0&0\\0&0&1\end{pmatrix}\!,\quad J=\begin{pmatrix}1&1&0\\0&1&0\\0&0&3\end{pmatrix}`):'');
 
     case 'combine':{
-      const rows=[[3],[1,2],[1,1,1]],cols=[[2],[1,1]];
-      const a=rows[opts.two],b=cols[opts.three],n=Math.max(a.length,b.length);
-      const pad=s=>[...Array(n-s.length).fill(0),...s],u=pad(a),v=pad(b),d=u.map((x,i)=>2**x*3**v[i]);
+      const rows=[[3],[2,1],[1,1,1]],cols=[[2],[1,1]];
       const chooser=(key,items)=>choice(key,items.map((row,i)=>[i,row.join(' + ')]),opts[key]);
-      const table=r`\begin{array}{c|${'c'.repeat(n)}} 2 & ${u.map(k=>'2^{'+k+'}').join('&')}\\ 3 & ${v.map(k=>'3^{'+k+'}').join('&')}\\ \hline d_i & ${d.join('&')} \end{array}`;
+      const a=['C_8','C_4\\oplus C_2','C_2^3'][opts.two];
+      const b=['C_9','C_3^2'][opts.three];
       return '<div class="pairs"><div>'+math('3=')+chooser('two',rows)+'</div><div>'+math('2=')+chooser('three',cols)+'</div></div>'+
-       big(table)+line('G\\cong '+d.map(v=>'C_{'+v+'}').join('\\oplus '));
+        line('G_2\\simeq '+a+',\\qquad G_3\\simeq '+b)+big('G\\simeq '+a+'\\oplus '+b);
     }
     case 'classification':{
-      const table=[
-        ['','C_9','C_3\\oplus C_3'],
-        ['C_8','C_{72}','C_3\\oplus C_{24}'],
-        ['C_2\\oplus C_4','C_2\\oplus C_{36}','C_6\\oplus C_{12}'],
-        ['C_2^{\\,3}','C_2^{\\,2}\\oplus C_{18}','C_2\\oplus C_6^{\\,2}']
-      ];
+      const two=['C_8','C_4\\oplus C_2','C_2^3'],three=['C_9','C_3^2'];
+      const table=[['',...three],...two.map(a=>[a,...three.map(b=>a+'\\oplus '+b)])];
       return '<table class="orders">'+table.map((row,a)=>'<tr>'+row.map((cell,b)=>!a&&!b?'<th>'+math('G_2\\,\\backslash\\,G_3',false)+'</th>':!a||!b?'<th>'+math(cell,false)+'</th>':'<td>'+math(cell,false)+'</td>').join('')+'</tr>').join('')+'</table>'+line(r`C_d^{\,k}=\underbrace{C_d\oplus\cdots\oplus C_d}_{k}.`);
     }
   }
@@ -316,7 +311,7 @@ const chapters=[
   '两项赋值不同时，和的赋值等于较小者。两项赋值相同，和的赋值才可能严格增大。'],
  ['九','归元篇','以整数观群，以多项式观变。','入门虽二，其法惟一，皆以循环为宗。',
   'Two paths, one art','Study groups through integers, maps through polynomials.','Two paths, one art. Split the module into cyclic parts.',
-  '有限阿贝尔群是整数模，有限维线性变换给出一元多项式环上的模。两者都可用主理想整环上的有限生成模结构定理分解为循环模。']
+  '有限阿贝尔群是整数模，有限维线性变换给出一元多项式环上的模。两者都可用主理想整环上的有限生成挠模结构定理分解为循环模。']
 ];
 const seal=label=>`<span class="red-seal">${label}</span>`;
 const inscription=(en)=>{

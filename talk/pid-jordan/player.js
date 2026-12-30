@@ -80,7 +80,6 @@ const breaks={
   'torsion/2':[['对互素','Repeat to get']],
   'primary/1':[['否则','Otherwise write'],['若 $\\sum','If $\\sum']],
   'primary/2':[['在 $K$','In the $R/(p)$-space']],
-  'jordan-theorem/2':[['由初等因子','The elementary divisors']]
 };
 function rows(p,j){
   const [,,zh,eng,eq,type]=p[4][j];
@@ -93,7 +92,7 @@ function rows(p,j){
   }
   chunks.push(text.slice(start).trim());
   const lines=chunks.map(v=>({text:v}));
-  if(eq)lines.splice(id==='torsion/2'||id==='jordan-theorem/2'?1:lines.length,0,{eq});
+  if(eq)lines.splice(id==='torsion/2'?1:lines.length,0,{eq});
   const together=type==='lemma'||type==='theorem'||type==='definition';
   return lines.map((line,i)=>({...line,part:together?0:i}));
 }
@@ -132,7 +131,7 @@ function controls(){
   $('advance-label').textContent=t('单击进入下一步','Click to advance');
   $('back').textContent=t('返回课程安排','Course schedule');
   const path=new URL($('back').href);path.searchParams.set('lang',en?'en':'zh');$('back').href=path.href;
-  dialog.querySelector('b').textContent=t('有限生成模及其应用','Modules and applications');
+  dialog.querySelector('b').textContent=t('有限生成挠模及其应用','Torsion modules and applications');
   dialog.querySelector('.dhead span').textContent=t('代数学 Ⅰ　·　第 24 次课','Algebra I · Lecture 24');
   dialog.querySelector('.keys span').textContent=t('← → 前进或后退　　M 目录　　Home / End 首尾页','← → Navigate　 M Contents　 Home / End First / Last');
   nav.setAttribute('aria-label',t('章节','Chapters'));
@@ -154,7 +153,7 @@ function showMenu(){
   dialog.showModal();dialog.querySelector('[aria-current]').scrollIntoView({block:'nearest'});
 }
 function front(){
-  const lines=t(['主理想整环上有限生成模的结构','及其应用'],['Finitely Generated Modules over a PID','and Their Applications']);
+  const lines=t(['主理想整环上的有限生成挠模','及其应用'],['Finitely Generated Torsion Modules','over a PID and Their Applications']);
   return `<section class="front"><h1>${lines.map(x=>`<span class="title-line"><span class="title-depth" aria-hidden="true">${x}</span><span class="title-face">${x}</span></span>`).join('')}</h1><div class="seal"></div><div class="imprint"><div class="sign">${t('孟晟（华东师范大学）','Sheng Meng (East China Normal University)')}</div><div class="course">${t('代数学 Ⅰ　·　第 24 次课','Algebra I　·　Lecture 24')}</div></div></section>`;
 }
 const scene=()=>window.PIDFigures({id:pages[index][0],step,t,math,opts});
@@ -193,12 +192,12 @@ function illuminate(){
   }
 }
 function cards(p){
-  const [id,,,,items]=p,chain=!fig.includes(id)&&items.length<4;
+  const [id,,,,items]=p;
   return items.map(([zh,eng,a,b,eq,type],j)=>{
     const label=type==='proof'&&j&&items[j-1][5]==='proof'?t('续证','Proof (cont.)'):tr(kind[type]);
     const material=!j?'midnight':id==='structure'&&type==='theorem'?'midnight gilt':'glass';
     const body=classroom()?guidedBody(p,j):`${a?`<p>${inline(t(a,b))}</p>`:''}${eq?`<div class="eq">${math(eq)}</div>`:''}`;
-    return `<section class="statement ${material} ${j>step?'future':''}" data-reveal="${j}">${j&&chain?'<span class="proof-link" aria-hidden="true"></span>':''}<div class="caption"><span class="typ">${label}</span><span class="subject">${inline(t(zh,eng))}</span></div><div class="groove"><i></i></div>${body}</section>`;
+    return `<section class="statement ${material} ${j>step?'future':''}" data-reveal="${j}"><div class="caption"><span class="typ">${label}</span><span class="subject">${inline(t(zh,eng))}</span></div><div class="groove"><i></i></div>${body}</section>`;
   }).join('');
 }
 function lesson(p){
@@ -296,7 +295,7 @@ function move(d){
 }
 function readHash(){
   const [raw,k,sub]=location.hash.slice(1).split('/');
-  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","free":"structure","combine-parts":"structure","presentation":"structure","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"primary","primes":"torsion","crt":"torsion","layers":"unique","residues":"unique-factors","example":"basis","minimal":"basis","kernels":"uniqueness","return":"structure","field":"operator","matrix":"split"};
+  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","free":"structure","combine-parts":"structure","presentation":"structure","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"primary","primes":"torsion","crt":"torsion","layers":"structure","residues":"structure","unique":"structure","unique-factors":"structure","p-groups":"abelian","uniqueness":"jordan-theorem","example":"basis","minimal":"basis","kernels":"jordan-theorem","return":"structure","field":"operator","matrix":"split"};
   const id=redirect[raw]||raw;
   const n=(raw===id||raw==='action')&&/^\d+$/.test(k)?Number(k):undefined;
   staged=!classroom()&&n!==undefined;

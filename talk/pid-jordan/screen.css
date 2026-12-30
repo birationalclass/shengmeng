@@ -483,24 +483,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--metal);outline-
  .statement p{line-height:1.56}
 
 }
-.proof-link{
- position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max(2px,.145em);
- height:var(--join-gap);z-index:1;pointer-events:none;
- background:linear-gradient(#96672b,#e4be75 22%,#6592a6 70%,#214b6a);
- box-shadow:1px 0 1px #244b6929;transform-origin:50% 0
-}
-.proof-link:before,.proof-link:after{
- content:"";position:absolute;left:50%;width:.48em;height:.48em;transform:translate(-50%,-50%);
- border-radius:50%;border:1px solid #fef6e1;
- background:radial-gradient(circle at 35% 28%,#ffeab5,#c48836 50%,#74460f);
- box-shadow:0 0 0 1px #ad793bdd,0 1px 3px #0d233759
-}
-.proof-link:before{top:0}
-.proof-link:after{top:100%;background:radial-gradient(circle at 35% 28%,#a1c9da,#315e80 55%,#112e48);box-shadow:0 0 0 1px #507491cc,0 1px 3px #0d233759}
-@media screen and (prefers-reduced-motion:no-preference){
- .statement:not(.future)>.proof-link{animation:join-proof .52s var(--ease) both}
- @keyframes join-proof{from{transform:translateX(-50%) scaleY(0)}to{transform:translateX(-50%) scaleY(1)}}
-}
 @media screen and (max-width: 760px), screen and (max-aspect-ratio: 1/1) {
   #stage .top {
     display: grid;
@@ -1049,7 +1031,6 @@ html[lang=en] #mode-picker b{font-size:1.16em}
 
  html[data-mode=classroom] #page .proof.chain .stack{width:96%;--join-gap:calc(.43em + .26em * var(--air,1))}
  html[data-mode=classroom] #page .board{font-size:calc(1.83 * var(--u))}
- html[data-mode=classroom] #page .proof-link{animation:none}
 }
 @media screen and (max-width:760px),screen and (max-aspect-ratio:1/1){
  html[data-mode=classroom] #page .columns{font-size:clamp(19px,3vw,26px)}
@@ -1083,7 +1064,6 @@ html[lang=en] #mode-picker b{font-size:1.16em}
 #page.guided .statement.future .katex [style*="color"]{color:inherit!important}
 
  #page.guided .statement.future .waiting{opacity:1}
- #page.guided .statement.future .proof-link{animation:none}
  #page.guided .stack .statement .present-line:before{opacity:.96;transform:scaleY(1)}
  #page.guided .statement .caption{align-items:baseline}
  #page.guided .statement .subject{line-height:1.23}
