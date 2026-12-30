@@ -1,38 +1,28 @@
 window.PIDLecture = [
   ["cover",0,"主理想整环上有限生成模的结构及其应用","Finitely generated modules over a PID and applications", []],
   ["structure",1,"有限生成模结构定理","The structure theorem", [
-    ["不变因子","Invariant factors","设 $R$ 为主理想整环，$M$ 为有限生成 $R$-模。则下式中 $d_i$ 非零且非单位，$r$ 唯一，$d_i$ 唯一到相伴。","Let $M$ be finitely generated over a PID $R$. The rank $r$ is unique and the nonzero nonunits $d_i$ are unique up to associates.","M\\simeq R^r\\oplus\\bigoplus_{i=1}^t R/(d_i),\\qquad d_1\\mid\\cdots\\mid d_t.","theorem"],
-    ["挠子模","Torsion submodule","若 $a,b\\ne0$ 且 $au=bv=0$，则 $ab(u-v)=0$。挠元的倍数仍是挠元。","For $a,b\\ne0$, if $au=bv=0$, then $ab(u-v)=0$. Multiples of torsion elements are torsion.","T=\\{v\\in M:\\exists\\,a\\ne0,\\ av=0\\}.","definition"],
-    ["先取商","Pass to the quotient","若 $a\\ne0$ 且 $am\\in T$，则某个 $b\\ne0$ 满足 $bam=0$，故 $m\\in T$。于是 $M/T$ 无挠。","If $am\\in T$ with $a\\ne0$, some $b\\ne0$ kills $am$. Thus $m\\in T$ and $M/T$ is torsion-free.","","proof"]
+    ["不变因子","Invariant factors","设 $R$ 为主理想整环，$M$ 为有限生成 $R$-模。则有下列分解，其中 $r$ 唯一，非零非单位 $d_i$ 唯一到相伴。","Let $M$ be finitely generated over a PID $R$. The rank $r$ is unique and the nonzero nonunits $d_i$ are unique up to associates.","M\\simeq R^r\\oplus\\bigoplus_{i=1}^t R/(d_i),\\qquad d_1\\mid\\cdots\\mid d_t.","theorem"],
+    ["挠模与 $p$-挠模","Torsion and $p$-torsion","若每个 $m\\in M$ 都被某个非零元消去，称 $M$ 为挠模。若固定素元 $p$，每个 $m$ 都被某个 $p$ 的幂消去，称 $M$ 为 $p$-挠模。","A module is torsion if each element is killed by a nonzero scalar. It is $p$-torsion if each element is killed by a power of a fixed prime $p$.","","definition"],
+    ["有限生成挠模的分解","Finitely generated torsion modules","若 $M$ 为挠模，则有如下有限直和分解。各 $p$ 两两不相伴，每个素元幂的重数唯一。","If $M$ is torsion, it has the following finite decomposition with unique multiplicities. Take one prime $p$ from each associate class.","\\begin{gathered}M=\\bigoplus_p M_p,\\\\ M_p\\simeq\\bigoplus_i R/(p^{k_{p,i}}),\\qquad k_{p,i}\\ge1.\\end{gathered}","theorem"]
   ]],
-  ["free",1,"有限生成无挠模是自由模","Finitely generated torsion-free modules", [
-    ["嵌入自由模","Embedding in a free module","设 $M$ 无挠。从一组有限生成元中取极大线性无关组 $u_1,\\ldots,u_r$，令 $L=\\bigoplus_i Ru_i$。由极大性，每个生成元都有非零倍数落在 $L$ 中。","Suppose $M$ is torsion-free. Choose a maximal independent subset $u_1,\\ldots,u_r$ of a finite generating set. By maximality each generator has a nonzero multiple in $L=\\bigoplus_i Ru_i$.","","lemma"],
-    ["乘以公倍数","Clear the denominators","取上述系数的乘积 $d$。无挠性给出单射。","Take the product $d$ of these coefficients. Torsion-freeness gives injectivity.","M\\xrightarrow[\\ m\\mapsto dm\\ ]{\\sim}dM\\subseteq L\\simeq R^r.","proof"],
-    ["子模自由","Submodules are free","对 $r$ 归纳。将 $H\\subseteq R^r$ 投影到末坐标，核 $K\\subseteq R^{r-1}$ 自由。像为零则 $H=K$。否则取 $h$ 映到像的生成元，得","Induct on $r$. The last projection of $H\\subseteq R^r$ has free kernel $K\\subseteq R^{r-1}$. If the image is zero, $H=K$. Otherwise lift a generator of the image to $h$.","H=K\\oplus Rh.","proof"]
+  ["torsion",1,"第一步　把有限生成挠模分解成 $p$-挠模","Step 1. Split a torsion module by prime", [
+    ["按素元分解","Primary decomposition","设 $R$ 为主理想整环。每个有限生成挠模 $M$ 都是有限个 $p$-挠模 $M_p$ 的直和，各 $p$ 两两不相伴。","Every finitely generated torsion module $M$ over a PID $R$ is a finite direct sum of finitely generated $p$-torsion modules for pairwise nonassociate primes $p$.","M=\\bigoplus_p M_p,\\qquad p^{e_p}M_p=0\\quad(e_p\\ge1).","lemma"],
+    ["共同消去元","A common annihilator","对一组有限生成元 $m_i$，取 $a_i\\ne0$ 使 $a_im_i=0$。将乘积分解，$\\varepsilon$ 为单位。","For a finite generating set $m_i$, choose $a_i\\ne0$ with $a_im_i=0$. Factor the product with unit $\\varepsilon$.","a=\\prod_i a_i=\\varepsilon\\prod_{p\\mid a} p^{e_p},\\qquad aM=0.","proof"],
+    ["互素分解","Coprime factors","若 $bcM=0$ 且 $ub+vc=1$，则 $M=\\ker b\\oplus\\ker c$。下式给出分解，交中的元素使两项都为零。对互素的素元幂反复应用，得 $M_p=\\ker p^{e_p}$。各项为投影像，故有限生成。","If $bcM=0$ and $ub+vc=1$, the sum below is direct since both terms vanish on the intersection. Repeat to get $M_p=\\ker p^{e_p}$. Each is a projection image, hence finitely generated.","m=\\underbrace{vcm}_{\\in\\ker b}+\\underbrace{ubm}_{\\in\\ker c}.","proof"]
   ]],
-  ["torsion",1,"挠模的主分解","Primary decomposition", [
-    ["共同消去元","A common annihilator","设 $M=\\sum_i Rm_i$ 为有限生成挠模。取 $a_i\\ne0$ 使 $a_im_i=0$。将乘积按不同素元分解，$\\varepsilon$ 为单位。","Let $M=\\sum_i Rm_i$ be torsion. Choose $a_i\\ne0$ with $a_im_i=0$. Factor using distinct primes and a unit $\\varepsilon$.","0\\ne a=\\prod_i a_i=\\varepsilon\\prod_j p_j^{e_j},\\qquad aM=0.","lemma"],
-    ["互素分解","Bézout’s identity","记 $M[b]=\\ker(b:M\\to M)$。若 $bcM=0$ 且 $ub+vc=1$，则","Write $M[b]=\\ker(b:M\\to M)$. If $bcM=0$ and $ub+vc=1$, then","m=\\underbrace{vcm}_{\\in M[b]}+\\underbrace{ubm}_{\\in M[c]}.","proof"],
-    ["直和","Direct sum","若 $m$ 同属两项，则两加数均为零。反复分解，各项都是投影像，故有限生成。","In the intersection both terms vanish. Repeat. Each summand is a projection image, hence finitely generated.","M=\\bigoplus_j M[p_j^{e_j}].","proof"]
+  ["primary",1,"第二步　把 $p$-挠模分解成循环模","Step 2. Split a $p$-torsion module into cyclic modules", [
+    ["循环分解","Cyclic decomposition","设 $p$ 为主理想整环 $R$ 的素元。每个有限生成 $p$-挠模 $M_p$ 都是有限个循环模的直和。","For a prime $p$ in a PID $R$, every finitely generated $p$-torsion module $M_p$ is a finite direct sum of cyclic modules.","M_p\\simeq\\bigoplus_{i=1}^t R/(p^{k_i}),\\qquad k_i\\ge1.","lemma"],
+    ["提升生成元","Lift generators","记 $H=M_p$。由有限生成，取 $e\\ge1$ 使 $p^eH=0$，对 $e$ 归纳。$e=1$ 时取 $R/(p)$-基。否则 $pH=\\bigoplus_i Ry_i$，其中 $\\operatorname{Ann}(y_i)=(p^{s_i})$，$s_i\\ge1$。取 $px_i=y_i$。若 $\\sum a_ix_i=0$，乘 $p$ 得各 $a_i=pb_i$。代回得 $\\sum b_iy_i=0$，故 $p^{s_i+1}\\mid a_i$。反之 $p^{s_i+1}x_i=0$。","Put $H=M_p$. Choose $e\\ge1$ with $p^eH=0$ by finite generation. Induct on $e$. For $e=1$ take an $R/(p)$-basis. Otherwise write $pH=\\bigoplus_i Ry_i$ with $\\operatorname{Ann}(y_i)=(p^{s_i})$, $s_i\\ge1$. Lift $px_i=y_i$. If $\\sum a_ix_i=0$, multiplying by $p$ gives $p^{s_i}\\mid a_i$. Write $a_i=pb_i$. Then $\\sum b_iy_i=0$, so $p^{s_i}\\mid b_i$. Conversely $p^{s_i+1}x_i=0$.","C:=\\sum_i Rx_i\\simeq\\bigoplus_i R/(p^{s_i+1}).","proof"],
+    ["补足直和","Take a complement","令 $K=\\ker(p:H\\to H)$。由 $pC=pH$ 得 $H=C+K$。在 $K$ 中取 $C\\cap K$ 的 $R/(p)$-线性补空间 $W$。因 $W\\simeq H/C$ 有限生成，故","Put $K=\\ker(p:H\\to H)$. Since $pC=pH$, we have $H=C+K$. In the $R/(p)$-space $K$, take a complement $W$ to $C\\cap K$. Now $W\\simeq H/C$ is finitely generated.","H=C\\oplus W\\simeq C\\oplus (R/(p))^s.","proof"]
   ]],
-  ["primary",1,"素元幂挠模的循环分解","Cyclic summands for one prime", [
-    ["对 $e$ 归纳","Induction on $e$","设 $p$ 为素元，$H$ 有限生成，$p^eH=0\\ (e\\ge1)$。$e=1$ 时取 $R/(p)$-基。否则对 $pH$ 用归纳假设，取 $px_i=y_i$。","Let $p$ be prime and $H$ be finitely generated with $p^eH=0\\ (e\\ge1)$. For $e=1$ take a basis over $R/(p)$. Otherwise apply induction to $pH$ and lift $y_i=px_i$.","pH=\\bigoplus_i Ry_i,\\qquad \\operatorname{Ann}(y_i)=(p^{k_i}),\\quad k_i\\ge1.","lemma"],
-    ["提升生成元","Lift the generators","若 $\\sum a_ix_i=0$，乘 $p$ 得 $\\sum a_iy_i=0$，故 $a_i=pb_i$。代回得 $\\sum b_iy_i=0$，故 $p^{k_i+1}\\mid a_i$。反之 $p^{k_i+1}x_i=0$。","If $\\sum a_ix_i=0$, multiply by $p$. Then $\\sum a_iy_i=0$, so $a_i=pb_i$. Substitution gives $\\sum b_iy_i=0$, hence $p^{k_i+1}\\mid a_i$. Conversely $p^{k_i+1}x_i=0$.","C=\\sum_i Rx_i\\simeq\\bigoplus_i R/(p^{k_i+1}).","proof"],
-    ["补空间","Add the length-one terms","由 $pC=pH$ 知 $H=C+H[p]$。在 $H[p]$ 中取 $C\\cap H[p]$ 的补空间 $W$。因 $W\\simeq H/C$ 有限生成，取基得","Since $pC=pH$, we have $H=C+H[p]$. In $H[p]$ take a complement $W$ to $C\\cap H[p]$. As $W\\simeq H/C$ is finitely generated, a basis gives","H=C\\oplus W\\simeq C\\oplus(R/(p))^s.","proof"]
-  ]],
-  ["combine-parts",1,"一般情形","The general case", [
-    ["提升商模的基","Lift a basis of the quotient","$M/T$ 有限生成且无挠，故自由。取基 $\\bar u_1,\\ldots,\\bar u_r$，任取提升 $u_i\\in M$。","The finitely generated torsion-free module $M/T$ is free. Lift a basis $\\bar u_1,\\ldots,\\bar u_r$ to $u_i\\in M$.","M=\\sum_i Ru_i+T.","lemma"],
-    ["直和","Directness","若 $\\sum_i a_iu_i\\in T$，则 $\\sum_i a_i\\bar u_i=0$，故各 $a_i=0$。","If $\\sum_i a_iu_i\\in T$, then $\\sum_i a_i\\bar u_i=0$, so every $a_i=0$.","M=\\left(\\bigoplus_i Ru_i\\right)\\oplus T.","proof"],
-    ["初等因子","Elementary divisors","$T$ 是 $M$ 的投影像，故有限生成。对 $T$ 应用挠模分解。","The projection onto $T$ makes it finitely generated. Apply the torsion decomposition.","M\\simeq R^r\\oplus\\bigoplus_i R/(p_i^{e_i}).","proof"]
-  ]],
-  ["unique",1,"自由秩与初等因子的唯一性","Uniqueness of rank and elementary divisors", [
-    ["内在维数","Intrinsic dimensions","取极大理想 $\\mathfrak m$。令 $L=M/T$。对素元 $p$ 和 $j\\ge1$，定义 $b_j$ 如下。","Fix a maximal ideal $\\mathfrak m$ and put $L=M/T$. For a prime $p$ and $j\\ge1$, define $b_j$ as below.","\\begin{gathered}r=\\dim_{R/\\mathfrak m}(L/\\mathfrak mL),\\\\ b_j=\\dim_{R/(p)}(p^{j-1}T/p^jT).\\end{gathered}","lemma"],
+  ["unique",1,"初等因子的唯一性","Uniqueness of elementary divisors", [
+    ["素元幂的重数","Multiplicities of prime powers","设 $M$ 为有限生成挠模。固定素元 $p$，则 $R/(p^j)$ 在分解中的重数 $m_j$ 由 $M$ 唯一确定。","Let $M$ be a finitely generated torsion module. For each prime $p$, the multiplicity $m_j$ of $R/(p^j)$ is determined by $M$.","\\begin{gathered}b_j=\\dim_{R/(p)}(p^{j-1}M/p^jM),\\\\ m_j=b_j-b_{j+1}\\quad(j\\ge1).\\end{gathered}","lemma"],
     ["逐项取商","One summand","在 $R/(q^e)$ 上，若 $q$ 与 $p$ 不相伴，则 $p$ 可逆。若 $q=p$，$j>e$ 时该层为零，$j\\le e$ 时","On $R/(q^e)$, $p$ is a unit if $q$ is not associated to $p$. For $q=p$ the layer vanishes if $j>e$. For $j\\le e$ we have","(p^{j-1})/(p^j)\\simeq R/(p),\\quad [p^{j-1}a]\\mapsto [a].","proof"],
-    ["重数","Multiplicity","取商与直和可交换。故 $b_j$ 等于指数至少为 $j$ 的 $p$-幂项数。相邻两层作差即得重数。","Quotients here commute with direct sums. Thus $b_j$ counts the $p$-powers with exponent at least $j$. Subtract adjacent counts.","m(p^j)=b_j-b_{j+1}.","proof"]
+    ["相邻两层作差","Subtract adjacent counts","直和逐项取商，故 $b_j$ 恰为指数至少为 $j$ 的 $p$-幂项数。于是","Taking the quotient summand by summand, $b_j$ counts the $p$-powers with exponent at least $j$. Thus","b_j=\\sum_{k\\ge j}m_k,\\qquad m_j=b_j-b_{j+1}.","proof"]
   ]],
   ["unique-factors",1,"由初等因子得到不变因子","From elementary divisors to invariant factors", [
     ["中国剩余定理","Chinese remainder theorem","各素元的正指数按升序排列，左端补零至等长。令 $d_i=\\prod_p p^{e_{p,i}}$，则 $d_i\\mid d_{i+1}$。同列各项两两互素。","Sort each row of exponents and pad with zeros on the left. Set $d_i=\\prod_p p^{e_{p,i}}$. Then $d_i\\mid d_{i+1}$ and the powers in each column are coprime.","\\bigoplus_p R/(p^{e_{p,i}})\\simeq R/(d_i).","proof"],
-    ["唯一性","Uniqueness","若 $T=0$，取空列。否则 $d_1$ 的任一素因子整除所有项，故列数等于最长行的长度。每行非降，补零方式唯一。","For $T=0$ take no columns. Otherwise a prime dividing $d_1$ divides every term, so the longest row fixes the number of columns. The order fixes the padding.","","proof"],
+    ["唯一性","Uniqueness","若 $M=0$，取空列。否则 $d_1$ 的任一素因子整除所有项，故列数等于最长行的长度。每行非降，补零方式唯一。","For $M=0$ take no columns. Otherwise a prime dividing $d_1$ divides every term, so the longest row fixes the number of columns. The order fixes the padding.","","proof"],
     ["整数模","Over the integers","$2$ 的指数为 $1,3$，$3$ 的指数补成 $0,2$。","The rows of exponents for $2$ and $3$ are $(1,3)$ and $(0,2)$.","\\mathbb Z/2\\oplus\\mathbb Z/8\\oplus\\mathbb Z/9\\simeq\\mathbb Z/2\\oplus\\mathbb Z/72.","example"]
   ]],
   ["operator",2,"矩阵对应的挠模","The torsion module of a matrix", [
@@ -51,8 +41,8 @@ window.PIDLecture = [
     ["第 $j$ 列","Column $j$","置 $e_0=0$。因 $u^r=0$，有 $ue_j=e_{j-1}$，故","Put $e_0=0$. Since $u^r=0$, we have $ue_j=e_{j-1}$.","xe_j=\\lambda e_j+e_{j-1}.","proof"]
   ]],
   ["existence",2,"若当基的构造","Constructing a Jordan basis", [
-    ["循环分解","Direct sum","取 $k[x]$-模同构","Write $W_i$ for the cyclic summands. Choose a $k[x]$-module isomorphism","\\Phi:\\bigoplus_i W_i\\xrightarrow{\\sim}V_A,\\qquad W_i=k[x]/((x-\\lambda_i)^{r_i}).","lemma"],
-    ["合并各项的基","Combine the bases","记 $u_i=[x-\\lambda_i]$。直和的基经 $\\Phi$ 映成 $V$ 的基。","Put $u_i=[x-\\lambda_i]$. The images of the summand bases form a basis of $V$.","v_{i,j}=\\Phi(0,\\ldots,u_i^{r_i-j},\\ldots,0),\\qquad 1\\le j\\le r_i.","proof"],
+    ["循环分量给出若当链","Jordan chains from cyclic summands","若 $V_A$ 有下列循环分解，则 $V$ 有一组由若当链组成的基，第 $i$ 条链的特征值为 $\\lambda_i$，长度为 $r_i$。","Given this cyclic decomposition of $V_A$, there is a basis of Jordan chains. The $i$th chain has eigenvalue $\\lambda_i$ and length $r_i$.","V_A\\simeq\\bigoplus_i W_i,\\qquad W_i=k[x]/((x-\\lambda_i)^{r_i}).","lemma"],
+    ["合并各项的基","Combine the bases","取 $k[x]$-模同构 $\\Phi:\\bigoplus_i W_i\\to V_A$，记 $u_i=[x-\\lambda_i]$。各项的基合并后经 $\\Phi$ 映成 $V$ 的基。","Choose a $k[x]$-isomorphism $\\Phi:\\bigoplus_i W_i\\to V_A$ and set $u_i=[x-\\lambda_i]$. The images of the summand bases form a basis of $V$.","v_{i,j}=\\Phi(0,\\ldots,u_i^{r_i-j},\\ldots,0),\\qquad 1\\le j\\le r_i.","proof"],
     ["逐列计算","Compute the columns","因 $\\Phi$ 保持 $x$ 的作用，置 $v_{i,0}=0$，得","Since $\\Phi$ respects $x$, setting $v_{i,0}=0$ gives","Av_{i,j}=\\lambda_i v_{i,j}+v_{i,j-1}.","proof"]
   ]],
   ["jordan-theorem",2,"若当标准型定理","Jordan canonical form", [

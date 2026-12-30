@@ -44,7 +44,7 @@ function controls(){
   const path=new URL($('back').href);path.searchParams.set('lang',en?'en':'zh');$('back').href=path.href;
   dialog.querySelector('b').textContent=t('有限生成模及其应用','Modules and applications');
   dialog.querySelector('.dhead span').textContent=t('代数学 Ⅰ　·　第 24 次课','Algebra I · Lecture 24');
-  dialog.querySelector('.keys span').textContent=t('← → 逐步放映　　M 目录　　Home / End 首尾页','← → Step　 M Contents　 Home / End First / Last');
+  dialog.querySelector('.keys span').textContent=t('← → 前进或后退　　M 目录　　Home / End 首尾页','← → Navigate　 M Contents　 Home / End First / Last');
   nav.setAttribute('aria-label',t('章节','Chapters'));
   nav.innerHTML=sections.map(([i,zh,eng,d],j)=>`<button data-pos="${i}" class="${j===0||j===4?'nav-endpoint':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${t(zh,eng)}</span></button>`).join('');
   setFull();
@@ -149,7 +149,7 @@ function move(d){
 }
 function readHash(){
   const [raw,k]=location.hash.slice(1).split('/');
-  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","presentation":"free","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"combine-parts","primes":"torsion","crt":"torsion","layers":"unique","residues":"unique-factors","example":"basis","minimal":"basis","kernels":"uniqueness","return":"structure","field":"operator","matrix":"split"};
+  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","free":"structure","combine-parts":"structure","presentation":"structure","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"primary","primes":"torsion","crt":"torsion","layers":"unique","residues":"unique-factors","example":"basis","minimal":"basis","kernels":"uniqueness","return":"structure","field":"operator","matrix":"split"};
   const id=redirect[raw]||raw;
   const n=(raw===id||raw==='action')&&/^\d+$/.test(k)?Number(k):undefined;
   staged=n!==undefined;
