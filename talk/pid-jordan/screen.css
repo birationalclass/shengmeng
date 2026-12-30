@@ -415,9 +415,9 @@ html[lang=zh-Hans] .new-term{white-space:nowrap}
  -webkit-text-stroke:0;
 }
 .statement .subject .gloss{font-size:.76em}
-#page[data-id=structure] .statement p{text-wrap:balance}
+#page:is([data-id=structure],[data-id=abelian]) .statement p{text-wrap:balance}
 @media screen and (min-width:761px) and (min-aspect-ratio:1001/1000) and (max-aspect-ratio:3/2){
- #page.guided[data-id=structure]:lang(zh-Hans) .statement.glass p{font-size:.96em}
+ #page.guided:is([data-id=structure],[data-id=abelian]):lang(zh-Hans) .statement.glass p{font-size:.96em}
 }
 @media (max-width:760px),(max-aspect-ratio:1/1){
  .statement .gloss{white-space:normal}
@@ -734,7 +734,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
 @media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
  .columns.proof.chain{display:flex;align-items:center}
  .columns.proof.chain .stack{flex:none}
- #page.guided[data-id=structure] .proof.chain .stack{
+ #page.guided:is([data-id=structure],[data-id=abelian]) .proof.chain .stack{
   gap:calc(.66em + (.24em + clamp(0px,7vh - 4vw,.9em)) * var(--air,1))
  }
 }
@@ -832,10 +832,8 @@ html[lang=en] .front .course{letter-spacing:.06em}
 #stage.tail .top{position:absolute;display:flex;justify-content:space-between;inset:0 2vw auto;height:7.4vh;border:0;padding:0;opacity:.56;transition:opacity .4s}
 #stage.tail .top:is(:hover,:focus-within){opacity:1}
 #stage.tail #chapters,#stage.tail #list span,#stage.tail #prefs{display:none}
-#stage.tail:has(.archive) .top{color:#ede2c7;height:6.2vh;opacity:.78}
-#stage.tail:has(.archive) .top #settings{color:var(--ink)}
 #stage.tail .top button{background:none}
-.epilogue,.archive{width:100%;height:100%;isolation:isolate;position:relative;overflow:hidden}
+.epilogue{width:100%;height:100%;isolation:isolate;position:relative;overflow:hidden}
 .epilogue{background:#f7f1e2}
 .epilogue canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .verse{position:absolute;right:13%;top:13%;height:72%;display:flex;flex-direction:row-reverse;gap:.68em;font:400 min(4.9vw,8.1vh)/1 "Ma Shan Zheng PID",KaiTi,serif;color:#1d2c2d}
@@ -858,63 +856,17 @@ html[lang=en] .front .course{letter-spacing:.06em}
 .verse-en p+p{margin-top:.68em}
 .verse-en p:nth-child(2){--delay:1s}
 .verse-en p:nth-child(3){--delay:2.8s}
-.archive{display:grid;place-items:center;background:radial-gradient(ellipse at 49% 45%,#485966 0%,#1e3348 60%,#0c1e31)}
-.archive:before,.leaf:before{content:"";position:absolute;inset:0;pointer-events:none}
-.archive:before{opacity:.22;background:repeating-linear-gradient(45deg,#d5e9d911 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,#06182c77 0 1px,transparent 1px 4px)}
-.codex-book{position:relative;display:flex;flex-direction:row-reverse;align-items:stretch;width:min(92vw,172vh);height:min(81vh,53vw);isolation:isolate;perspective:1900px;font-family:"Ma Shan Zheng PID",KaiTi,serif}
-.leaf{--shade:to left;position:relative;width:50%;height:100%;padding:5.2% 2.3% 5%;color:#272a24;background:linear-gradient(var(--shade),#c3aa7666 0%,#fcf6df00 3%,#f4ebd2aa 72%,#fff5dd33 91%,#c2a7735c 97%,#88745399),radial-gradient(ellipse at 50% 45%,#fdf8e9,#f5eacf 77%,#ead5ab);box-shadow:0 1px #8f794d,0 4px #e0cda7,0 6px #745d3f,0 8px #d1bf9a,0 10px #453624,0 19px 29px #07101cb0;transform-origin:left center;border-radius:1% 2% 1.5% .8%}
-.leaf.left{--shade:to right;transform-origin:right center;border-radius:2% 1% .8% 1.5%}
-.leaf:before{opacity:.17;background:repeating-linear-gradient(2deg,#84603722 0px 1px,transparent 1px 3px),repeating-linear-gradient(89deg,#72523021 0px 1px,transparent 1px 4px)}
-.frame{border:2px solid #623a27;outline:1px solid #8e5543;outline-offset:4px;height:100%;display:flex;flex-direction:row-reverse;align-items:stretch;justify-content:space-evenly;position:relative}
-.binding{position:absolute;top:0;bottom:0;width:1px;left:50%;background:#64523770;box-shadow:0 0 .6vw #281504b0}
-.signature{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:#744935;letter-spacing:.19em;font-size:min(1.14vw,2.08vh)}
-.manual-title,.art-chapter{display:flex;flex-direction:row-reverse;align-items:stretch;height:100%;position:relative;flex:1;min-width:0}
-.manual-title{flex:.85;align-items:center;flex-direction:column;justify-content:center;gap:5%;background:#93632c0c;box-shadow:inset 5px 0 0 #f2e5c6,inset 6px 0 0 #ab7f56;border-left:2px solid #996844}
-.manual-title span,.manual-title strong,.art-chapter h3,.art-chapter p{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap}
-.manual-title span{color:#7b4b2b;letter-spacing:.16em;font-size:min(1.54vw,2.79vh)}
-.manual-title strong{font-size:min(3.27vw,5.85vh);font-weight:400;letter-spacing:.1em}
-.manual-title .red-seal{color:#fdf1d4;padding:.14em;letter-spacing:0;font-size:min(1.55vw,2.86vh)}
-.art-chapter h3,.art-chapter p{display:flex;align-items:center;padding-top:min(1.59vw,2.9vh);font-weight:400;flex:1;line-height:1.02;letter-spacing:.06em;min-width:0}
-.art-chapter h3{color:#853725;font-size:min(2.02vw,3.56vh);gap:.52em}
-.art-chapter p{border-right:1px solid #b59b6f80;font-size:min(1.69vw,3.19vh)}
-.art-chapter p:last-child{padding-top:min(3.6vw,6.4vh)}
-.art-chapter:not(:last-child){border-left:1px solid #9a653eca}
-.art-chapter b{font-size:.67em;border:1px solid #963524;line-height:1;padding:.15em;letter-spacing:0;border-radius:1px;font-weight:400}
-.english .frame{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);align-items:center;padding:.1em 1em;gap:0}
-.english .leaf{font-family:Georgia,serif;font-size:min(1.12vw,2vh)}
-.english .art-chapter,.english .manual-title{height:auto;display:block;border:0;box-shadow:none;background:none}
-.english .manual-title span,.english .manual-title strong,.english .art-chapter h3,.english .art-chapter p{writing-mode:horizontal-tb;white-space:normal;display:block;letter-spacing:normal;font-size:1em;padding:0;border:0;line-height:1.22}
-.english .manual-title strong{font-size:1.6em}
-.english .art-chapter h3{font-size:1.12em;margin-bottom:.19em;font-weight:bold}
-.english .red-seal,.english b{display:none}
 @media(max-aspect-ratio:1/1){
  .verse{right:auto;left:50%;transform:translateX(-50%);top:10%;font-size:min(9.3vw,5.35vh)}
  .verse-en{width:88%;right:6%;top:13%;font-size:min(5.4vw,3.7vh)}
- .codex-book{width:min(91vw,68vh);height:85%;flex-direction:column;align-items:stretch}
- .leaf{width:100%;height:50%;padding:5% 5% 8%;transform-origin:top center;box-shadow:0 6px 15px #111a2466}
- .leaf.left{transform-origin:top center}
- .art-chapter p{font-size:min(3.78vw,1.88vh);padding-top:1.12em}
- .art-chapter p:last-child{padding-top:2.5em}
- .art-chapter h3{font-size:min(4.2vw,2.34vh);padding-top:1em}
- .manual-title strong{font-size:min(6.1vw,3.55vh)}
- .manual-title span,.manual-title .red-seal{font-size:min(3.6vw,1.94vh)}
- .binding{display:none}
- .signature{bottom:2.4%;font-size:min(2.53vw,1.42vh)}
- .english .leaf{font-size:min(2.66vw,1.35vh)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
  .verse i,.verse em,.verse .red-seal,.verse-en p{animation:inscribe .68s var(--delay,0s) both}
  @keyframes inscribe{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
- .codex-book{animation:unroll .9s cubic-bezier(.22,.65,.3,1) both}
- .art-chapter{animation:inscribe .92s .52s both}
- .leaf.left{animation:open-folio 1.08s cubic-bezier(.22,.65,.3,1) both}
- @keyframes unroll{from{opacity:0;transform:translateY(2%) scale(.97)}to{opacity:1;transform:none}}
- @keyframes open-folio{from{transform:rotateY(71deg)}to{transform:rotateY(0)}}
 }
 @media print{
  #stage.tail .top{display:none}
  #stage.tail{height:900px}
- .codex-book{perspective:none}
 }
 
 @media (max-aspect-ratio:1/1){
@@ -925,33 +877,6 @@ html[lang=en] .front .course{letter-spacing:.06em}
  #stage.tail{width:1600px}
  #stage.tail .top{display:none!important}
 }
-.archive.english .manual-title .red-seal{display:none}
-.archive.english .art-chapter p:last-child{padding-top:0}
-.english .signature{width:100%;text-align:center;letter-spacing:.055em;bottom:3%}
-.english .codex-book{flex-direction:row}
-.english .leaf.right{transform-origin:right center}
-.english .leaf.left{transform-origin:left center}
-@media (max-aspect-ratio:1/1){
- .archive:not(.english) .art-chapter p{font-size:min(3.7vw,calc(2.34vh - min(1.03vw,.79vh)))}
- .english .codex-book{flex-direction:column;width:min(94vw,75vh)}
- .english .leaf{font-size:min(2.68vw,1.27vh);padding:3% 4% 6%}
- .english .signature{bottom:1%;font-size:min(2.35vw,1.12vh)}
- .english .frame{padding-inline:.65em}
-}
-
-
-.archive:not(.english) .art-chapter p{display:block;text-align:start;line-height:1.4;letter-spacing:.1em}
-.archive:not(.english) .art-chapter p:last-child{padding-top:min(4.6vw,8.3vh)}
-.cadence{display:inline-block;position:relative;vertical-align:middle}.cinnabar{position:absolute;display:block;width:1em;height:1em;color:#a13221;font:400 .67em/1 'Ma Shan Zheng PID',KaiTi,serif;writing-mode:horizontal-tb;top:43%;left:76%;letter-spacing:0}
-@media(max-aspect-ratio:1/1){
- .archive:not(.english) .art-chapter p:last-child{padding-top:2.62em}
- .archive.english .leaf{font-size:min(2.53vw,1.24vh)}
-}
-
-
-@media screen and (max-aspect-ratio:1/1){.archive .cinnabar{width:.55em;overflow:hidden;text-align:left}}
-@media screen and (max-aspect-ratio:1/1){.archive:not(.english) .leaf.left .art-chapter p{line-height:1.19}.archive .leaf.left .cinnabar{left:72%;top:51%}}
-
 /* Viewing modes and classroom proof steps. */
 #mode-picker{
  margin:auto;padding:1.48em 1.65em 1.72em;width:min(32em,92vw);

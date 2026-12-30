@@ -282,37 +282,8 @@ window.PIDFigures=({id,step,t,math,opts})=>{
 })();
 ;
 
-/* The last two leaves are lecture-controlled, with no forced advance. */
+/* The closing inscription stays on screen until the lecturer navigates away. */
 (()=>{
-const chapters=[
- ['一','分合篇','万殊之中，求其所同。','两门若共一人，便是一门。',
-  'One and many','Amid ten thousand forms, seek what they share.','Two schools that share a disciple are one.',
-  '同一等价关系下，两个等价类若有交集，就必相等。'],
- ['二','化形篇','一人左乘，满门易位。','欲知来者为谁，但看幺元何往。',
-  'Changing forms','One left translation permutes the whole company.','To know the mover, follow the identity.',
-  '左乘给出群上的置换。幺元在左乘下的像，恰是左乘它的群元。'],
- ['三','归一篇','凡归于一者，尽收于核。','化核为一，则商与像同形。',
-  'Returning to one','All who reach the identity form the kernel.','Make them one, and the quotient mirrors the image.',
-  '群同态的核是幺元的原像，原群对核的商群与像同构。'],
- ['四','乘势篇','一身之所至，千招共一轨。','两招若同归，惟差守身一式。',
-  'The art of motion','From one stance, a thousand moves trace one orbit.','Moves with one end differ by a move that fixes the start.',
-  '固定起点，两群元将它送到同一点，当且仅当它们属于稳定子群的同一左陪集。'],
- ['五','铸环篇','门内相减不出，左右乘之不离。','举一门而归于零，余类自成环。',
-  'Forging a ring','Close under differences and products from either side.','Send the ideal to zero. Its cosets form a ring.',
-  '非空子集对减法封闭，且能吸收环中任意元素的左右乘法，就成为双边理想，可以据此作商环。'],
- ['六','辨素篇','素者，两因在外，其积亦在外。','极大者，商中非零之元皆可逆。',
-  'Testing the ideal','Outside a prime ideal, products stay outside.','Modulo a maximal ideal, every nonzero class has an inverse.',
-  '在交换幺环中，真理想为素当且仅当商环为整环，为极大当且仅当商环为域。'],
- ['七','析因篇','析之又析，至不可约而止。','序可易，伴可换，诸因重数不移。',
-  'The final factors','Split until no factor yields.','Order and associates may change. Multiplicities endure.',
-  '在唯一分解整环中，非零非单位元的不可约分解只差因子的次序和相伴。'],
- ['八','观微篇','两数相加，深浅不齐则从浅。','是故惟其同深，乃有相消之机。',
-  'Measuring depth','Add two terms of unequal depth. The shallower prevails.','Only equal depths can yield a deeper sum.',
-  '两项赋值不同时，和的赋值等于较小者。两项赋值相同，和的赋值才可能严格增大。'],
- ['九','归元篇','以整数观群，以多项式观变。','入门虽二，其法惟一，皆以循环为宗。',
-  'Two paths, one art','Study groups through integers, maps through polynomials.','Two paths, one art. Split the module into cyclic parts.',
-  '有限阿贝尔群是整数模，有限维线性变换给出一元多项式环上的模。两者都可用主理想整环上的有限生成挠模结构定理分解为循环模。']
-];
 const seal=label=>`<span class="red-seal">${label}</span>`;
 const inscription=(en)=>{
  const lines=['天之道','损有余而补不足','是故虚胜实','不足胜有余'];
@@ -321,21 +292,6 @@ const inscription=(en)=>{
  `<div class="verse" aria-label="天之道，损有余而补不足。是故虚胜实，不足胜有余。">${lines.map((s,i)=>`<span class="verse-line" aria-hidden="true">${Array.from(s).map(c=>`<i style="--delay:${(count++*.175+i*.38).toFixed(3)}s">${c}</i>`).join('')}<em>${i%2?'。':'，'}</em></span>`).join('')}${seal('卷末')}</div>`;
  return `<section class="epilogue"><canvas aria-hidden="true"></canvas>${verse}</section>`;
 };
-function phrase(text){
-  return text.replace(/([^，。])([，。])/g,(_,last,mark)=>'<span class="cadence">'+last+'<span class="cinnabar">'+mark+'</span></span>');
-}
-function article(row,en){
-  const [n,title,one,two,eng,a,b,note]=row;
-  const hint=en?'':' title="'+note+'"';
-  return '<section class="art-chapter"'+hint+'><h3><b>'+n+'</b>'+(en?eng:title)+'</h3><p>'+(en?a:phrase(one))+'</p><p>'+(en?b:phrase(two))+'</p></section>';
-}
-const leaf=(side,rows,en)=>`<article class="leaf ${side}"><div class="frame">
- ${side==='right'?`<header class="manual-title"><span>${en?'Algebra I':'代数学'}</span><strong>${en?'Nine maxims':'心法总纲'}</strong>${seal('壹')}</header>`:''}
- ${rows.map(row=>article(row,en)).join('')}
- </div><span class="signature">${en?(side==='right'?'Volume I　·　Groups':'Volume II　·　Rings and modules'):(side==='right'?'上卷　群论':'下卷　环与模')}</span></article>`;
-function manual(en){
- return `<section class="archive ${en?'english':''}"><div class="codex-book">${leaf('right',chapters.slice(0,4),en)}${leaf('left',chapters.slice(4),en)}<i class="binding" aria-hidden="true"></i></div></section>`;
-}
 function draw(canvas){
  let task=0;
  const paint=()=>{
@@ -350,5 +306,5 @@ function draw(canvas){
  ro.observe(canvas);paint();
  return ()=>{clearTimeout(task);ro.disconnect()};
 }
-window.PIDFinale={inscription,manual,draw};
+window.PIDFinale={inscription,draw};
 })();

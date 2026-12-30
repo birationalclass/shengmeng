@@ -119,7 +119,7 @@ const sections=[
   [1,'模的结构','Modules','M3 3l18 9-18 9M3 8l15 4-15 4M1 12h20'],
   [pages.findIndex(p=>p[0]==='operator'),'若当标准型','Jordan form','M7 3H3v18h4M17 3h4v18h-4M8 7h2m2 0h2m-2 5h2m2 0h1m-1 5h1'],
   [pages.findIndex(p=>p[0]==='abelian'),'有限阿贝尔群','Finite abelian groups','M12 3l9 9-9 9-9-9zM3 12h18M12 3v18'],
-  [pages.length-2,'封尾','Epilogue','M3 4h18v16H3zM8 12h8m-3-3 3 3-3 3']
+  [pages.findIndex(p=>p[0]==='tail'),'封尾','Epilogue','M3 4h18v16H3zM8 12h8m-3-3 3 3-3 3']
 ];
 const kind={strategy:['思路','Plan'],question:['问题','Question'],definition:['定义','Definition'],calculation:['计算','Calculation'],example:['例','Example'],theorem:['定理','Theorem'],corollary:['推论','Corollary'],lemma:['引理','Lemma'],proof:['证明','Proof'],remark:['注','Remark']};
 let stop=null;
@@ -199,7 +199,7 @@ function cards(p){
   const [id,,,,items]=p;
   return items.map(([zh,eng,a,b,eq,type],j)=>{
     const label=type==='proof'&&j&&items[j-1][5]==='proof'?t('续证','Proof (cont.)'):tr(kind[type]);
-    const material=id==='structure'&&type==='theorem'?'midnight gilt':
+    const material=['structure','abelian'].includes(id)&&type==='theorem'?'midnight gilt':
       !j&&type!=='definition'?'midnight':'glass';
     const body=classroom()?guidedBody(p,j):`${a?`<p>${inline(t(a,b))}</p>`:''}${eq?`<div class="eq">${math(eq)}</div>`:''}`;
     return `<section class="statement ${material} ${j>step?'future':''}" data-reveal="${j}"><div class="caption"><span class="typ">${label}</span><span class="subject">${inline(t(zh,eng))}</span></div><div class="groove"><i></i></div>${body}</section>`;
@@ -209,7 +209,6 @@ function lesson(p){
   const [id,,,,items]=p,show=fig.includes(id);
   if(id==='cover')return front();
   if(id==='tail')return window.PIDFinale.inscription(en);
-  if(id==='manual')return window.PIDFinale.manual(en);
   const steps=items.map((_,i)=>`<button data-step="${i}" aria-label="${t('步骤 ','Step ')+ (i+1)}" aria-pressed="${step===i}"><i></i></button>`).join('');
   return `<section class="scene"><div class="heading"><h2>${inline(title(p))}</h2><div class="ticks">${steps}</div></div><div class="columns ${show?'parallel':items.length>=4?'proof four':'proof chain'}"><article class="stack">${cards(p)}</article>${show?`<figure class="board"><div class="viz">${scene()}</div></figure>`:''}</div></section>`;
 }
@@ -258,7 +257,7 @@ function go(i,n,immediate=false,sub){
   $('overview').textContent=classroom()?t('展开本页全部步骤','Reveal all steps'):
     staged?t('切换到整页放映','Show full pages'):t('切换到逐步放映','Show step by step');
   $('overview').disabled=classroom()&&(!p[4].length||step===count(index)-1&&part===end);
-  book.className=id==='manual'?'tail':id==='cover'||id==='tail'?id:'';
+  book.className=id==='cover'||id==='tail'?id:'';
   stage.dataset.id=id;
   stage.classList.toggle('guided',classroom());
   if(!reuse)stage.innerHTML=lesson(p);
@@ -300,7 +299,7 @@ function move(d){
 }
 function readHash(){
   const [raw,k,sub]=location.hash.slice(1).split('/');
-  const redirect={"action":"operator","puzzle":"structure","generators":"structure","modules":"structure","free":"structure","combine-parts":"structure","presentation":"structure","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"primary","primes":"torsion","crt":"torsion","layers":"structure","residues":"structure","unique":"structure","unique-factors":"structure","p-groups":"abelian","uniqueness":"jordan-theorem","example":"basis","minimal":"basis","kernels":"jordan-theorem","return":"structure","field":"operator","matrix":"split"};
+  const redirect={"manual":"tail","action":"operator","puzzle":"structure","generators":"structure","modules":"structure","free":"structure","combine-parts":"structure","presentation":"structure","bezout":"torsion","smith":"primary","smith-example":"torsion","smith-chain":"primary","existence-pid":"primary","primes":"torsion","crt":"torsion","layers":"structure","residues":"structure","unique":"structure","unique-factors":"structure","p-groups":"abelian","uniqueness":"jordan-theorem","example":"basis","minimal":"basis","kernels":"jordan-theorem","return":"structure","field":"operator","matrix":"split"};
   const id=redirect[raw]||raw;
   const n=(raw===id||raw==='action')&&/^\d+$/.test(k)?Number(k):undefined;
   staged=!classroom()&&n!==undefined;

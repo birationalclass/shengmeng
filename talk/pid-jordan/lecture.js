@@ -55,9 +55,14 @@ window.PIDLecture = [
     ["换基","Change of basis","令 $P=(w,v,e_3)$。由 $\\det P=1$ 和 $AP=PJ$ 得","Set $P=(w,v,e_3)$. Since $\\det P=1$ and $AP=PJ$,","P^{-1}AP=J_2(1)\\oplus J_1(3).","calculation"]
   ]],
   ["abelian",3,"有限阿贝尔群结构定理","Finite abelian groups", [
-    ["素数幂阶循环群的直和","Cyclic groups of prime-power order","设 $G$ 为有限阿贝尔群<span lang='en' class='gloss'>(finite abelian group)</span>，$C_d=\\mathbb Z/d\\mathbb Z$。则 $G$ 可分解为素数幂阶循环群的直和。","Let $G$ be a finite abelian group and $C_d=\\mathbb Z/d\\mathbb Z$. Then $G$ is a direct sum of cyclic groups of prime-power order.","G\\simeq\\bigoplus_{p\\mid \\lvert G\\rvert}\\bigoplus_j C_{p^{e_{p,j}}},\\qquad e_{p,j}\\ge 1.","theorem"],
-    ["整数模","As a module","整数倍使 $G$ 成为有限生成 $\\mathbb Z$-模。由拉格朗日定理，$G$ 是挠模。","Integer multiples make $G$ a finitely generated $\\mathbb Z$-module. Lagrange’s theorem gives torsion.","\\lvert G\\rvert\\cdot G=0.","proof"],
-    ["应用挠模结构定理","Apply the torsion theorem","在主理想整环 $\\mathbb Z$ 上分解 $G$。比较两边群阶，若 $\\lvert G\\rvert=\\prod_p p^{a_p}$，则","Decompose $G$ over the PID $\\mathbb Z$. If $\\lvert G\\rvert=\\prod_p p^{a_p}$, comparing the orders gives","\\sum_j e_{p,j}=a_p.","proof"]
+    ["有限阿贝尔群<span lang='en' class='gloss'>(finite abelian group)</span>","Finite abelian group","若有限群 $G$ 的运算满足交换律，称 $G$ 为阿贝尔群。记 $d$ 阶循环群为 $C_d=\\mathbb Z/d\\mathbb Z$。","A finite group is abelian if its operation is commutative. Write the cyclic group of order $d$ as $C_d=\\mathbb Z/d\\mathbb Z$.","","definition"],
+    ["$p$-挠部分<span lang='en' class='gloss'>($p$-primary component)</span>","The $p$-primary component","设 $G$ 为有限阿贝尔群。对素数 $p$，记 $G_p=\\{g\\in G\\mid \\exists\\,k\\ge1,\\ p^kg=0\\}$。","For a finite abelian group $G$ and a prime $p$, let $G_p=\\{g\\in G\\mid \\exists\\,k\\ge1,\\ p^kg=0\\}$.","","definition"],
+    ["有限阿贝尔群的分解","Decomposition of a finite abelian group","有限阿贝尔群 $G$ 有如下直和分解。各素数幂阶循环群的重数唯一。","Every finite abelian group $G$ has the following decomposition. Each cyclic group of prime-power order has a unique multiplicity.","\\begin{gathered}G=\\bigoplus_{p\\mid\\, |G|} G_p,\\\\ G_p\\simeq\\bigoplus_j C_{p^{e_{p,j}}},\\qquad e_{p,j}\\ge1.\\end{gathered}","theorem"]
+  ]],
+  ["abelian-proof",3,"有限阿贝尔群结构定理的证明","Proof of the structure theorem", [
+    ["第一步　按素数分解","Step 1. Split by prime","整数倍使 $G$ 成为有限生成的 $\\mathbb Z$-模。由拉格朗日定理，$|G|G=0$。对这个挠模作主分解，得","Integer multiples make $G$ a finitely generated $\\mathbb Z$-module. By Lagrange’s theorem, $|G|G=0$. Apply primary decomposition to this torsion module.","G=\\bigoplus_{p\\mid\\, |G|}G_p.","proof"],
+    ["第二步　把 $G_p$ 分解成循环群","Step 2. Split $G_p$ into cyclic groups","$G_p$ 是有限生成的 $p$-挠模。在主理想整环 $\\mathbb Z$ 上应用循环分解引理，得","Each $G_p$ is a finitely generated $p$-torsion module. Apply the cyclic decomposition lemma over the PID $\\mathbb Z$.","G_p\\simeq\\bigoplus_j\\mathbb Z/p^{e_{p,j}}\\mathbb Z=\\bigoplus_j C_{p^{e_{p,j}}}.","proof"],
+    ["比较群阶","Compare orders","若 $|G|=\\prod_p p^{a_p}$，在等式 $|G|=\\prod_p |G_p|$ 中比较各素数的指数，得","Write $|G|=\\prod_p p^{a_p}$. Compare prime exponents in $|G|=\\prod_p|G_p|$.","|G_p|=\\prod_j p^{e_{p,j}}=p^{a_p},\\qquad \\sum_j e_{p,j}=a_p.","corollary"]
   ]],
   ["combine",3,"72 阶阿贝尔群的分解","Decomposing an abelian group of order 72", [
     ["按素数分解","Split by prime","设 $G$ 为 $72$ 阶阿贝尔群。由 $72=2^3\\cdot 3^2$ 得","Let $G$ be abelian of order $72$. Since $72=2^3\\cdot 3^2$,","G=G_2\\oplus G_3,\\quad |G_2|=8,\\quad |G_3|=9.","example"],
@@ -69,6 +74,10 @@ window.PIDLecture = [
     ["循环群<span lang='en' class='gloss'>(cyclic group)</span>","The cyclic case","取 $G_2=C_8$，$G_3=C_9$。由中国剩余定理，","Take $G_2=C_8$ and $G_3=C_9$. The Chinese remainder theorem gives","C_8\\oplus C_9\\simeq C_{72}.","calculation"],
     ["非循环群","A noncyclic case","取 $G_2=C_2^3$，$G_3=C_3^2$。每个元素的阶都整除 $6$。","Take $G_2=C_2^3$ and $G_3=C_3^2$. Every element has order dividing $6$.","6(C_2^3\\oplus C_3^2)=0.","calculation"]
   ]],
-  ["tail",0,"卷末题辞","Epilogue", []],
-  ["manual",0,"代数学总纲","Algebra I · A compendium", []]
+  ["abelian-localization",3,"$\\mathbb Z/6\\mathbb Z$ 的局部化","Localizing $\\mathbb Z/6\\mathbb Z$", [
+    ["按素数分解","Split by prime","令 $G=\\mathbb Z/6\\mathbb Z$。$\\bar 3$ 的阶为 $2$，$\\bar 2$ 的阶为 $3$，故","Let $G=\\mathbb Z/6\\mathbb Z$. The elements $\\bar 3$ and $\\bar 2$ have orders $2$ and $3$, respectively. Thus","G=\\underbrace{\\langle\\bar 3\\rangle}_{G_2}\\oplus\\underbrace{\\langle\\bar 2\\rangle}_{G_3},\\qquad \\bar 5=\\bar 3+\\bar 2.","example"],
+    ["在 $(2)$ 处局部化","Localize at $(2)$","在 $\\mathbb Z_{(2)}$ 中，$3$ 是单位。由 $3\\cdot\\bar 2=0$ 得 $\\bar 2/1=0$，故只剩 $G_2\\simeq C_2$。","In $\\mathbb Z_{(2)}$, the integer $3$ is a unit. Since $3\\cdot\\bar 2=0$, we get $\\bar 2/1=0$. Only $G_2\\simeq C_2$ remains.","G\\longrightarrow G_{(2)}\\simeq G_2,\\quad \\bar 5\\longmapsto \\bar 5/1\\longmapsto \\bar 3.","calculation"],
+    ["在 $(3)$ 处局部化","Localize at $(3)$","在 $\\mathbb Z_{(3)}$ 中，$2$ 是单位。由 $2\\cdot\\bar 3=0$ 得 $\\bar 3/1=0$，故只剩 $G_3\\simeq C_3$。","In $\\mathbb Z_{(3)}$, the integer $2$ is a unit. Since $2\\cdot\\bar 3=0$, we get $\\bar 3/1=0$. Only $G_3\\simeq C_3$ remains.","G\\longrightarrow G_{(3)}\\simeq G_3,\\quad \\bar 5\\longmapsto \\bar 5/1\\longmapsto \\bar 2.","calculation"]
+  ]],
+  ["tail",0,"卷末题辞","Epilogue", []]
 ];
