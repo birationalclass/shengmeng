@@ -7703,6 +7703,12 @@ vec3 iceRef99(vec3 base,vec3 N,vec3 U,vec3 V,vec3 L,float occlusion,float high){
                  farSite.w<1.55775?vec2(0.00020316667,-0.00004333333):
                  farSite.w<1.55825?vec2(0.00001462500,0.00000808333):vec2(0.00018000000,-0.00007000000);
     q+=flow120*drift120;
+    float eddy126=-1.483*smoothstep(360.275,361.744,second97)
+                  +1.812*smoothstep(361.563,363.328,second97)
+                  +-0.303*smoothstep(363.448,365.565,second97)
+                  +-1.093*smoothstep(364.101,366.759,second97)
+                  +-0.388*smoothstep(367.161,368.404,second97);
+    q.x+=.001*eddy126*float(abs(farSite.w-1.558)<.0002);
    }
 
    if(abs(farSite.w-1.886)<.00035){
@@ -9793,6 +9799,10 @@ vec3 skinN100=farTile.xyz;
          float through123=exp(-1.84*radius123);
          vec3 scattered123=mix(vec3(.25,.402,.409),vec3(.851,.884,.827),through123);
          scattered123+=.119*r107+.047*f107;
+         if((exposure99.x==60.||exposure99.x==61.)&&shade>.992){
+           vec3 deep126=mix(vec3(.138,.31,.348),vec3(.651,.815,.77),sat(.17+.79*r107+.12*v107));
+           scattered123=deep126+.10*f107+.16*cleft107;
+         }
          ice107=mix(ice107,scattered123,(.68+.26*through123)*smoothstep(.8,5.,q107.z));
        }
 
@@ -12656,7 +12666,18 @@ float s=length(d);
    vec3 coeff107=packetParams107(group107(q,s,age));
    vec2 wave=packet99(s,age,coeff107.x,coeff107.y,coeff107.z,4.75,29.)
        +packet99(s,max(0.,age-1.32),.057,.7473,6.614,2.63,16.);
-   return vec3(d*(wave.x/max(1.,s)),wave.y);
+   vec3 level126=vec3(d*(wave.x/max(1.,s)),wave.y);
+   if((exposure99.x==60.||exposure99.x==61.)&&east120.w>.015){
+      vec2 impact126=q-east120.xy;
+      float r126=length(impact126);
+      float lead126=8.4*(t-east120.z)-r126;
+      if(abs(lead126)<28.){
+        vec3 slope126=vec3(impact126/max(.1,r126),r126);
+        level126+=impulse120(slope126,east120,t,8.4,4.8,1.73)*
+          smoothstep(-9.5,-2.,lead126)*(1.-smoothstep(18.,28.,lead126));
+      }
+   }
+   return level126;
  }
  // The wing, keel and ice plate share one set of coordinates. Distances
  // in the ice chart are kilometres, optical depths below are in metres.
@@ -15578,6 +15599,7 @@ float s=length(d);
        vec2 d113=exposure99.x==59.?p113:p113-((exposure99.x==60.||exposure99.x==61.)?vec2(clamp(p113.x,-56.,7.),38.):vec2(clamp(p113.x,-64.,67.),4.));
        float r113=exposure99.x==59.?radius120(d113).z:length(d113),src113=min(abs(p113.x),60.);
        vec2 en113=d113/max(.02,r113);
+       if(exposure99.x==60.||exposure99.x==61.)en113=d113*inversesqrt(dot(d113,d113)+1975.);
        float age113=max(0.,t113-3.48-.010*src113);
        float cg113=group107(p113,r113,age113);
        if(exposure99.x==59.){cg113=16.4;age113=max(0.,t113-east120.z);}
@@ -15671,6 +15693,12 @@ float s=length(d);
         coastal-=vec3(.087,.107,.081)*smoothstep(.53,.89,abs(V.y))*(1.-hit113);
         coastal+=vec3(.028,.038,.051)*blue113*(1.-raft113)*(1.-hit113);
         coastal+=vec3(.046,.033,.019)*flux113*(1.-blue113)*smoothstep(.59,.92,abs(V.y));
+       if((exposure99.x==60.||exposure99.x==61.)&&east120.w>.015){
+         float edge126=8.4*(t113-east120.z)-length(world113-east120.xy)+2.3*eddy113;
+         float wake126=smoothstep(-5.,.1,edge126)*(1.-smoothstep(1.,16.,edge126));
+         float churn126=clamp(.52+.64*turbulence113+.58*eddy113+.35*lace113.a,.0,1.);
+         coastal=mix(coastal,mix(vec3(.26,.31,.28),sun113*.85,churn126),.89*wake126*east120.w);
+       }
        if(exposure99.x==59.){
          // The fjord uses the same shaded ice face as the mirror pass.
          // Scatter from the breaking front is added after the reflection.
@@ -16659,6 +16687,10 @@ float s=length(d);
         if(exposure99.x==60.){
           den113*=clamp(.77+.72*whirl113+.51*ripple113+.41*grit113,.24,1.51);
         }
+        if(exposure99.x==60.||exposure99.x==61.){
+          float load126=clamp(.94+1.98*eddy113+.88*ripple113+.53*fine113,.045,3.26);
+          den113=.399*cell113.r*cell113.r*load126*(.91-.21*cell113.b);
+        }
         float alpha113=1.-exp(-dt113*den113);
         float shadeEdge113=smoothstep(-62.,46.,.53*p113.x+p113.y+.74*p113.z-72.);
         float beam113=.245+.755*shadeEdge113;
@@ -16702,6 +16734,11 @@ float s=length(d);
         if(exposure99.x==60.){
           float light123=sat(.28+.64*sunlit113-.25*cell113.g+.21*eddy113);
           col113=mix(col113,mix(vec3(.339,.392,.41),vec3(.893,.886,.805),light123),.54);
+        }
+        if(exposure99.x==60.||exposure99.x==61.){
+          float direct126=clamp(.21+.65*(1.-cell113.g)+.19*eddy113+.16*cell113.b,.0,1.);
+          vec3 tint126=mix(vec3(.283,.333,.332),sun113,direct126);
+          col113=mix(col113,tint126,.47);
         }
         water113+=trans113*alpha113*(1.-cell113.b);
         glow113+=trans113*alpha113*col113;
@@ -16805,6 +16842,101 @@ function lace113(){
  cells(11,0);cells(27,2);return pixels;
 }
 function deposit113(){
+ function water126(t){
+  const model=front123(),event=touch126(model);
+  // Each slab contributes a narrow, tilted column. Droplets advect
+  // outwards and then fall; suspended ice dust lingers after the jets.
+  for(const p of model.sources){
+    const u=t-p.time;
+    if(u<=0||u>12.5||p.v<12)continue;
+    const v=p.v,phi=.46*p.x+.19*p.y;
+    const flux=sqrt(p.volume/1200)*(v*v/1444)*S(0,.55,u);
+    const travel=4.65*(1-exp(-u/4.65));
+    const x=p.x+(.083+.061*cos(phi))*v*travel;
+    const y=p.y+(.118+.056*sin(phi))*v*travel;
+    const w=8.4+.86*u;
+    const h=u*((.694+.071*sin(phi))*v-4.905*u);
+    if(h>0){
+      const q=flux*S(0,7,h);
+      emit(x,y,.45*h,w+1.4,w+1,2+.59*h,.078*q,0,.27,-.26,-.24);
+      emit(x-.082*h,y-.09*h,.79*h,.81*w,.77*w,2+.30*h,.093*q,0,.46,-.38,-.27);
+    }
+    const f=.014*flux*S(.15,1.61,u)*exp(-.34*max(0,u-4.6))*(1-S(9.4,12.5,u));
+    const loft=.0215*v*v*S(.23,3.35,u)*exp(-.104*max(0,u-4.2));
+    emit(x-2.4*u,y+.8*u,.59*loft,11+1.46*u,10+1.15*u,6+.56*loft,f,.13,.79,-.42,.12);
+  }
+  // Low aerated sheet at the toe of the wall. Peaks at the group
+  // velocity of the first packet, then separates into downwind streaks.
+  const age=max(0,t-3.7),dist=14*age;
+  const amp=S(0,1.5,age)*(1-S(5.2,12.9,age));
+  const roll=6.25*(1-exp(-age/6.25));
+  for(let i=0;amp>0&&i<27;i++){
+    const a=.14+2.82*i/26,c=cos(a),s=sin(a),phi=i*2.41;
+    const r=dist*(1+.105*sin(phi+.34*age));
+    const x=-24+(r+29)*c,y=38+r*s;
+    const crest=amp*(.64+.36*cos(phi+.77*age));
+    const h=(5+4*s)*(1.14+.39*cos(phi))*S(0,3,age)*exp(-.16*max(0,age-6));
+    emit(x,y,.47*h,12+.054*r,9+.053*r,3.9+.71*h,.044*crest,0,.78,.21*c,.21*s);
+    const trail=(21.6+2.34*cos(phi))*roll;
+    const wx=-24+(trail+27)*c,wy=38+trail*s;
+    emit(wx,wy,.49*h,16+1.1*roll,15+1.34*roll,5+.86*h,.039*crest,0,.88,-.36*c,-.41*s);
+  }
+  // Sheared mist from the first shallow entries advances over the
+  // breaking front. It lingers as the higher jet falls back.
+  const early=max(0,t-2.49);
+  const wind=8.65*(1-exp(-early/8.65)),drift=max(0,early-5.6);
+  const wash=S(.3,2.9,early)*exp(-.256*max(0,early-8.35));
+  for(let i=0;wash>0&&i<16;i++){
+    const a=-.34+.154*i,s=sin(a),c=cos(a),phi=2.411*i;
+    const wing=S(1.03,1.86,a);
+    const r=(26.3+2.8*cos(phi)+1.1*sin(phi+.36*t))*wind*(1-.24*wing);
+    const x=-18+r*c-8.6*drift,y=38+r*s+2.1*drift;
+    const h=(17+7*sin(phi+early*.31)+5*c)*(1.-.36*S(7.7,14.3,early))*(1-.31*wing);
+    const q=.084*wash*(.78+.21*sin(phi+.39*t))*(1-.58*wing);
+    const w=14+1.82*wind;
+    emit(x,y,.48*h,w,1.12*w,h,q,0,.86,.14*c,-.39*s,.18);
+    emit(x-9*c,y-8*s,3,w*1.17,w*.92,11,.67*q,0,.84,-.24,-.28);
+    emit(x+7*c,y+4*s,.92*h,.72*w,.62*w,.61*h,q*.63,0,.66,-.49,.25);
+  }
+  const stale=S(5.4,9.61,early)*(1-S(12.9,17.,early));
+  emit(-77-7.4*drift,152+5.77*drift,8,69,37,21,.057*stale,0,.85,-.52,.18);
+  emit(-33-5.2*drift,143+4.2*drift,4,71,32,17,.031*stale,0,.87);
+  emit(-49,83+9.6*wind,4,61,31,10,.026*wash,0,.71);
+  emit(5,46+11.7*wind,9,58,31,24,.038*wash,0,.82,.29,.56);
+  emit(-8,38+8.35*wind,12,32,23,26,.049*wash,0,.58,-.23,.19);
+  emit(21,38+11.7*wind,18,43,34,26,.043*wash,0,.83,-.34,.51);
+  const soft=S(1.5,4.21,t)*exp(-.143*max(0,t-9.3));
+  emit(-19,37,2,55,23,19,.123*soft,.19,.64);
+  emit(-30,53+4*roll,3,58,34,9,.035*soft,.08,.89);
+  emit(-25,47+16.7*roll,4,51,27,9,.016*amp,.04,.9);
+
+  // The single heavy spall drives a smaller, delayed secondary crown.
+  // Nothing may be emitted before the lowest point first touches water.
+  const m=t-event.time;
+  if(m<=0||m>=7.8)return;
+  const {x,y,z,v,lag}=event;
+  const power=strength126(event,t);
+  const rise=S(0,lag,m),aeration=rise*(1-S(4.1,7.8,m));
+  const speed=8.4;
+  for(let i=0;i<14;i++){
+    const phi=i*2*Math.PI/14,s=sin(phi),c=cos(phi);
+    const u=max(0,m-lag*(.67+.33*cos(3.14*i+.2)));
+    const height=u*(v*(.324+.082*sin(i*2.31))-4.905*u);
+    const side=1.8+speed*u;
+    const jx=x+c*side,jy=y+s*side+1.37*u;
+    if(height>0){
+      const q=S(0,3.7,height)*rise;
+      const w=5.75+u;
+      emit(jx,jy,z+.5*height,w,w,3+.59*height,.134*q,0,.42,.21*c,.21*s);
+      emit(jx+.17*c*height,jy+.17*s*height,z+.92*height,4.43,4.43,2.7+.23*height,.082*q,0,.52,.39*c,.39*s);
+    }
+    const mist=11*(1+.42*cos(i*2.17))*S(0,1.35,m)*exp(-.29*max(0,m-1.9));
+    const d=2+speed*m;
+    emit(x+c*d,y+s*d,z+1,7.8+.74*m,7.8+.74*m,5.3,.085*power,0,.84);
+    emit(x+.64*c*d-1.43*m,y+.64*s*d+1.44*m,z+.77*mist,8+1.31*m,8+1.21*m,5+.62*mist,
+      .034*aeration*S(.66*lag,1.37,m)*exp(-.38*max(0,m-2.4)),.06,.87,-.29,.26);
+  }
+}
  const {max,min,sin,cos,exp,sqrt,floor,ceil}=Math;
  const W=112,H=76,D=56,WH=W*H,N=WH*D;
  const out=new Uint8Array(4*N),rho=new Float32Array(N);
@@ -16849,7 +16981,7 @@ function deposit113(){
  // Collapsing face: low-foot failure precedes the main high release.
  // Each outlet carries a retarded signal under g, then spreads as the
  // entrained snow separates from the heavy ice. x is along the cliff.
- function veil(t,near){
+ function veil(t,near,shared126=false){
    const pulse=(tm,delay,xc,yc,h,vx,vy,w,a,r)=>{
      const u=max(0,tm-delay),z=h-4.905*u*u;
      emit(xc+vx*u,yc+vy*u,z,w+1.9*u,10+2.1*u,r,a*S(0,.73,u),1,0,.045,-.217);
@@ -16866,20 +16998,20 @@ function deposit113(){
      const l=i/13,x=14.5-92*l+2.12*sin(i*5.47),h=134+12*sin(i*3.1)+2.7*cos(i*1.7);
      const rate=.6+.3*sin(1.2*i+.412)+.16*cos(i*3.71);
      const release=1.64+2.5*l*l+.78*(1+sin(11.32*i));
-     const width=5.8+3.9*rate;
+     const width=shared126?3.92+3.17*rate:5.8+3.9*rate;
      for(let j=0;j<9;j++){
        const z=h*(1-j/8),tau=sqrt(2*(h-z)/9.81),u=t-tau-release;
        const bloom=S(-.8,1,u)*(1-S(3.17+1.9*l,8.1+2.5*l,u));
        if(!bloom)continue;
-       const spread=1.54*tau;
+       const spread=(shared126?1.12:1.54)*tau;
        const a=.66+.23*sin(i*2.31+u*.86)+.11*cos(u*2.37+i*.77);
        const y=20-.246*x-.216*h+(7.94+2.7*cos(.93*i)+.58*sin(u*.65))*tau;
        const xt=x-.071*(h-z)-.61*tau*sin(i*3.7+u*.66);
-       emit(xt,y,z,width+spread,6.3+spread*.66,18.9,bloom*a*rate*.089,1,0,.074,-.224);
+       emit(xt,y,z,width+spread,6.3+spread*.66,18.9,bloom*a*rate*(shared126?.067:.089),1,0,.074,-.224);
      }
    }
    const sheet=S(2.24,3.98,t)*(1-S(8.21,14.7,t));
-   emit(-34,28,72,42,25,95,.045*sheet,.85,0,.094,-.255);
+   emit(-34,28,72,42,25,95,(shared126?.016:.045)*sheet,.85,0,.094,-.255);
    // Snow entrained ahead of the broken face. At 3–5 s this reaches
    // the observer before the corresponding large blocks.
    const burst=S(2.11,3.62,t)*(1-S(5.19,6.73,t));
@@ -16895,7 +17027,7 @@ function deposit113(){
    for(let i=0;i<7;i++){
     const x=-54.-12.1*i;
     const e=wing*(.74+.25*sin(2.44*i+.63*t));
-    emit(x,31.8+.53*i+4.18*sin(i*2.1),46,10.5,10.5,78,.134*e,1,.01,.042,-.219);
+    emit(x,31.8+.53*i+4.18*sin(i*2.1),46,10.5,10.5,78,(shared126?.112:.134)*e,1,.01,.042,-.219);
    }
    if(near){
      const low=S(4.1,7.38,t)*(1-S(10.9,16.6,t));
@@ -17106,6 +17238,9 @@ function deposit113(){
    rho.fill(0);fall.fill(0);drift.fill(0);out.fill(0);
    a0.fill(W);a1.fill(-1);
    if(alt){separate(t);boreMist120(t,source120,emit)}
+   else if(id===60||id===61){
+     veil(t,false,true);water126(t);powder123(t)
+   }
    else{veil(t,id===61);crown(t,id===61,id===60);if(id===61){closeRoll(t);powder123(t)}else surge(t,id===60)}
    // Directional light sweep toward the sun. Transport optical depth
    // through the next row using bilinear interpolation, no shadow march.
@@ -17302,7 +17437,7 @@ function deposit113(){
   pupil.divisions=compactTerrain?90:144;
   bind(land,pupil);
   if(!glacier111(pupil.exposure99?.[0])&&!onAmber110(pupil.exposure99?.[0])&&pupil.exposure99?.[0]!==2&&values.crack98[0]<0.&&!onShore108(pupil.exposure99?.[0])&&!pass110[pupil.exposure99?.[0]]&&!sailScene110(pupil.exposure99?.[0])&&!inSunset110(pupil.exposure99?.[0])&&!nightScene111(pupil.exposure99?.[0])&&!regional113(pupil.exposure99?.[0])&&!inChannel109(pupil.exposure99?.[0]))gl.drawElements(gl.TRIANGLES,tessellate(pupil.divisions),gl.UNSIGNED_INT,0);
-  calvingDraw88(values.eye[1],terrainW,values.crack98);drawBergs86(pupil);
+  calvingDraw88(values.eye[1],terrainW,values.crack98,pupil);drawBergs86(pupil);
   gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);gl.viewport(0,0,w,h);
  }
 
@@ -18175,7 +18310,37 @@ function wallDraw107(gl,buffers,inputs,N,encoded){
 }
  let wallCache107;
  const cliffBuffers88=[null,null];
- function calvingDraw88(height,terrainW,sc){
+ function headlands126(gl,camera,size,D,r,table){
+ const {iceSight88:[du,dv],eye,forward,right,up,lens,viewport}=camera;
+ const base=D-.69465837*r,lon=base*du,lat=r*dv;
+ if(size!==table.size||base<3000||r<1000||Math.abs(lon)>35||Math.abs(lat)>35){
+   gl.drawElements(gl.TRIANGLES,size,gl.UNSIGNED_INT,0);
+   return
+ }
+ const fx=viewport[0]/(viewport[1]*lens),fy=1/lens;
+ let begin=0,first=-1;
+ // Bound individual sections in the ice tangent frame. Include .12 km
+ // for the vertex displacement and rounding. At most 22 km of survey
+ // offset changes rho/base by <.008. Bound the chord correction and
+ // both sag terms before testing near, horizontal and vertical planes.
+ for(const [end,u,h,w,radius] of table.rows){
+    const x=lon+u-eye[0],y=h-eye[1],z=w-lat-eye[2];
+    const e=Math.abs(lon+u)+radius+.12,n=Math.abs(w-lat)+radius+.12;
+    const bound=radius+.12+.009*e+.003*n+.5*(e*e/2800+n*n/925);
+    const depth=x*forward[0]+y*forward[1]+z*forward[2]+bound;
+    if(depth>0&&Math.abs(x*right[0]+y*right[1]+z*right[2])<=bound+depth*fx&&
+       Math.abs(x*up[0]+y*up[1]+z*up[2])<=bound+depth*fy){
+      if(first<0)first=begin
+    }else if(first>=0){
+      gl.drawElements(gl.TRIANGLES,begin-first,gl.UNSIGNED_INT,4*first);
+      first=-1;
+    }
+    begin=end;
+ }
+ if(first>=0)gl.drawElements(gl.TRIANGLES,size-first,gl.UNSIGNED_INT,4*first)
+}
+ const cliffs126={"rows":[[12288,9.39669,0.10073,11.25734,0.54749],[24576,10.10544,0.0875,11.30404,0.47353],[25386,9.73884,0.08884,11.01899,0.7794],[37674,12.06234,0.08003,9.2949,0.53301],[49962,12.86607,0.07132,8.83457,0.53465],[62250,13.43345,0.06251,8.17512,0.49618],[74538,13.51734,0.05714,7.41013,0.51458],[86826,13.70744,0.05403,6.54577,0.51309],[99114,14.03624,0.0615,5.79074,0.47871],[111402,13.6754,0.0509,5.06992,0.51028],[123690,13.33297,0.05591,4.20813,0.52457],[135978,13.07645,0.04858,3.43006,0.42918],[148266,12.78506,0.05219,2.78398,0.48831],[153180,12.22865,0.06861,5.8172,3.84112],[165468,5.07343,0.04598,-3.24612,0.19769],[177756,4.76193,0.05298,-3.21747,0.23719],[190044,4.49045,0.0569,-3.26464,0.21431],[202332,4.20306,0.04804,-3.14276,0.26415],[214620,3.88851,0.05276,-3.26762,0.23791],[226908,3.67795,0.05046,-3.3785,0.20579],[239196,3.5007,0.03864,-3.26727,0.23076],[251484,3.16059,0.04862,-3.21859,0.27164],[263772,2.9628,0.055,-3.38236,0.23703],[276060,2.83394,0.0471,-3.57447,0.21039],[288348,2.53855,0.05301,-3.63693,0.21345],[300636,2.20842,0.04714,-3.69219,0.24852],[312924,1.95666,0.05162,-3.85357,0.26579],[325212,1.80304,0.04834,-4.14295,0.24267],[337500,1.78432,0.04528,-4.50169,0.2114],[349788,1.71062,0.0368,-4.77647,0.23083],[362076,1.66376,0.05226,-5.04442,0.24868],[374364,1.78077,0.04891,-5.33349,0.22469],[386652,1.70814,0.05637,-5.57235,0.22996],[398940,1.53287,0.06159,-5.77242,0.25383],[411228,1.51768,0.05574,-6.11722,0.2368],[423516,1.58461,0.04763,-6.40346,0.20939],[435804,1.413,0.04594,-6.62695,0.24343],[448092,1.18001,0.05161,-6.84899,0.25113],[460380,0.97019,0.04095,-7.04678,0.23656],[463962,2.9706,0.04265,-5.18143,3.04043],[469458,-1.01743,0.05484,-9.48635,0.29093],[481746,-1.61848,0.05199,-11.25189,0.45952],[494034,-2.2775,0.03963,-11.34781,0.5028],[506322,-2.791,0.04675,-11.54777,0.41649],[518610,-3.60985,0.05287,-11.60486,0.53107],[521466,-2.74229,0.04925,-11.50341,1.60542]],"size":521466};
+ function calvingDraw88(height,terrainW,sc,camera126){
   if(sc&&sc[0]>=0.){
    gl.uniform1f(land.uniforms.patchIndex,-3);
    (wallCache107??=surveys123.take('wall')||wallDraw107(gl,buffers,farInputs,bergNormals86,wallData123()))();
@@ -18199,7 +18364,8 @@ function wallDraw107(gl,buffers,inputs,N,encoded){
    gl.enableVertexAttribArray(farInputs[k]);gl.vertexAttribPointer(farInputs[k],4,gl.FLOAT,false,32,16*k)
   }
   gl.uniform1f(land.uniforms.patchIndex,-3);
-  gl.drawElements(gl.TRIANGLES,size,gl.UNSIGNED_INT,0);
+  if(!low&&camera126&&(camera126.exposure99[0]===11||camera126.exposure99[0]===12))headlands126(gl,camera126,size,D,r,cliffs126);
+  else gl.drawElements(gl.TRIANGLES,size,gl.UNSIGNED_INT,0);
   gl.uniform1f(land.uniforms.patchIndex,-1);
   for(let k=0;k<2;k++)gl.disableVertexAttribArray(farInputs[k]);
   gl.bindBuffer(gl.ARRAY_BUFFER,null);
@@ -20110,6 +20276,29 @@ function faceBreak98(sec){
 }
 let curtain120,source120;
  let falling123,grid123;
+ function touch126(m){
+  if(m.touch126)return m.touch126;
+  // The worker has already integrated the dense fragment through the
+  // incident wave. The synchronous fallback uses exactly the same path.
+  const b=m.tracers[0];
+  const p=b.plunge124??=plunge124(b);
+  const i=Math.round((p.touch-p.start)*p.rate),k=4*i;
+  const x=p.path[k],y=p.path[k+1],z=p.path[k+2]-b.size;
+  const v=(p.path[k-2]-p.path[k+2])*p.rate;
+  // Contact and full immersion are separate events. Use the immersion
+  // interval to govern ejection, instead of an instant pressure step.
+  let j=i;
+  while(j<p.steps&&p.path[4*j+2]>z-b.size)j++;
+  const lag=Math.max(1/p.rate,(j-i)/p.rate);
+  const time=b.t+p.touch;
+  const wave=[x,y,time,0];
+  return m.touch126={x,y,z,v,lag,time,wave}
+}
+ function strength126(e,t){
+  const age=t-e.time;
+  const u=Math.min(1,Math.max(0,age/e.lag));
+  return u*u*(3-2*u)*Math.exp(-.48*Math.max(0,age-1.36))
+}
  function front123(){
    curtain120??=surveys123.grid()||new Int16Array(Uint8Array.from(atob(wallData123()),c=>c.charCodeAt(0)).buffer);
    if(grid123!==curtain120||!falling123){
@@ -21935,9 +22124,14 @@ function sailBerg110(gl,buffers,inputs,normal,id){
    // Nine views constrain the west shoulder to be nearer than the
    // summit. Bring the column forward from its old position at the
    // crest, letting it taper into the measured waterline.
-   const spur125=18.*ease(8.,24.,z)*ease(23,7,x);
+   const leeward126=18.*ease(8.,24.,z)+9.6*ease(3.,14.,z);
+   const sunward126=20.4*ease(11.,17.6,z)*ease(31.,25.,z);
+   const spur125=mix(leeward126,sunward126,ease(6.,18.,x))*ease(32.,25.,x);
    x-=(x+5.21)*.00394*spur125;y-=spur125;z-=(z-17)*spur125*.00394;
    y-=2.42*g((x+4.71)/1.43)*ease(32.1,35.82,z);
+   x+=ease(0.,8.,z)*(.335*g((x-18.8)/3.21)*g((z-24.75)/2.13)+.54*g((x-30.)/4.25)*g((z-10.7)/2.9));
+   z-=.069*g((x+11.85)/5.4)*ease(21.,28.,z);
+   x+=.184*ease(.0,6.,z)*ease(21.,10.,z)*g((x+22.4)/2.62);
    point(x,y,z,ICE,oc+.02*flake)
  });
  // Each side section terminates below the tide plane.
@@ -23840,6 +24034,7 @@ function surveyJob123(){
  };
 }
 function surveyQueue123(){
+ let archQueue126=[],dwell126=0;
  const ready=new Map(),used=new Set();
  let worker=null,active=null,pending=new Map(),disabled=false,previous='',timer=0;
  const close=()=>{clearTimeout(timer);worker?.terminate();worker=null;active=null};
@@ -23878,6 +24073,7 @@ function surveyQueue123(){
   const key=id+':'+next[0];
   if(previous===key||disabled)return;
   previous=key;
+  archQueue126=[];dwell126=0;
   if(!id){pending.clear();ready.clear();close();return}
   if(!plate98&&!uploaded98){
    plate98=new Image();plate98.src=plateData123();
@@ -23893,7 +24089,10 @@ function surveyQueue123(){
     if(j===2&&!survey97)add('survey',0,surveyData123());
     if(j===35&&!tabular108[0])add('shelf',0,shelfData123());
     const shores={2:[4,5,6,21,22,23,24,25],11:[0,11,12,13,14],12:[8,9,10,15],29:[7,16,17,18,19,20],31:[2,3]}[j]||[];
-    for(const i of shores)if(channel98[i]&&!channel98[i].gpu)add('shore',i,channel98[i]);
+    for(const i of shores)if(channel98[i]&&!channel98[i].gpu){
+      add('shore',i,channel98[i]);
+      if(id&&id!==j&&(j===11||j===12))archQueue126.push(i);
+    }
     if(pass110[j]&&j!==20&&!atlas110[j])add('tide',j,pass110[j]);
     if(j===7&&!atlas110[70])add('tide',70,pass110[70]);
     if(sailScene110(j)&&!sailCache110[j])add('sail',j);
@@ -23929,7 +24128,19 @@ function surveyQueue123(){
    if(columns===3)gl.disableVertexAttribArray(2)
   }
  }
- return {plan,take,stop,grid:()=>ready.get('wall0')?.grid}
+ // Move one completed survey per frame into its normal GPU buffers.
+ // A miss keeps the original draw-time upload path, including direct seeks.
+ function stage126(){
+   if(disabled||!archQueue126.length||++dwell126<30)return;
+   const i=archQueue126[0];
+   if(channel98[i].gpu||used.has('shore'+i)){archQueue126.shift();return}
+   if(!ready.has('shore'+i))return;
+   archQueue126.shift();
+   channel98[i].gpu=take('shore',i);
+   gl.bindBuffer(gl.ARRAY_BUFFER,null);
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,null);
+ }
+ return {plan,take,stage126,stop,grid:()=>ready.get('wall0')?.grid}
 }
  const surveys123=surveyQueue123();
 function ravine124(v,f){
@@ -23984,6 +24195,33 @@ function lowSun125(s){
  // N.normalize(L-ray) therefore cannot reach seaGlint's 0.77 cutoff.
  // Only remove the local receiver: the opposite ring still needs glint.
  return s.slice(0,a)+s.slice(b);
+}
+function tangentSea126(s){
+ const m=s.indexOf('vec3 planet(');
+ const cuts=['vec2 wind=vec2(dot(L,east),dot(L,north));',
+  'float grazing=smoothstep(.05,.5,mu);','float remoteDeck=mix(smoothstep(.076,.36,mu)',
+  'if(occlude>.0001&&lower>0.){','vec3 soft=ambientLight(base+normal*a.x);',
+  'return mix(result,distant,farWall);'].map(k=>s.indexOf(k,m));
+ const checks=['if(farWall>=1.)return distant;','float farWall=smoothstep(195.,625.,range)',
+   'if(disc109>=0.&&slope109>1.e-7&&meet109<4.)hit=meet109;',
+   'float localDeck=(1.-smoothstep(94.,185.,endRay))','float mu=sat(dot(normal,-ray));',
+   'if(pixel.a<=.70)P=foot(P)+.005*normal;','float range=max(.001,length(P-origin-global(eye)));',
+   'cover=0.,occlude=smoothstep(-.03,.38,lit)*vis;'];
+ if(m<0||cuts.some((x,i)=>x<0||i&&x<=cuts[i-1])||!checks.every(k=>s.includes(k)))return s;
+ // See dawn126-check for the bound. In the transition patch all
+ // sightlines have mu < .075 and eye.y < .0062, hence remoteDeck is
+ // zero. The four layers of acrossRing and the solar shadow on land
+ // still contribute. Keep both cloud-height lookups in original order.
+ return s.slice(0,cuts[0])+s.slice(cuts[1],cuts[2])+`
+  float occlude=smoothstep(-.03,.38,lit)*vis;
+  float lower=0.;
+  for(int probe=0;probe<int(fjordProbes124);++probe){
+   vec3 column124=deck(C,px);
+   if(probe==0)C+=toEye*clamp(column124.x-top,-1.25,2.2)*grazing*.44;
+   else {lower=1.-smoothstep(column124.x-.27,column124.x+.29,height);break;}
+  }
+  `+s.slice(cuts[3],cuts[4])+'return mix(albedo,distant,farWall);'+
+  s.slice(cuts[5]+'return mix(result,distant,farWall);'.length);
 }
 function buildPasses120(){
  const seaSrc=splitSky110?phases110(skyFrag,true):null;
@@ -24065,7 +24303,7 @@ function buildPasses120(){
        return [skyVert,source(s,id)]
      })
    ];
-   if(seaSrc&&!bare)tasks.push(get(dawn?'sea2-dawn':'sea'+ocean[0],'sea',()=>[skyVert,dawn?lowSun125(sunrise124(source(seaSrc,id,ocean))):(id===2||ocean[0]===59)?sunrise124(source(seaSrc,id,ocean)):source(ocean[0]===25?sunsetWater122(seaSrc):seaSrc,id,ocean)]));
+   if(seaSrc&&!bare)tasks.push(get(dawn===2?'sea2-tangent':dawn?'sea2-dawn':'sea'+ocean[0],'sea',()=>[skyVert,dawn===2?tangentSea126(lowSun125(sunrise124(source(seaSrc,id,ocean)))):dawn?lowSun125(sunrise124(source(seaSrc,id,ocean))):(id===2||ocean[0]===59)?sunrise124(source(seaSrc,id,ocean)):source(ocean[0]===25?sunsetWater122(seaSrc):seaSrc,id,ocean)]));
    return tasks
  }
  function finish(list){
@@ -24249,6 +24487,11 @@ function buildPasses120(){
        [values.east120,values.west120]=source120.wave(phase);
      }else{
        values.east120=values.west120=[0,0,0,0];
+       if(phase>.03&&(id===60||id===61)){
+         const e=touch126(front123());
+         e.wave[3]=strength126(e,phase);
+         values.east120=e.wave;
+       }
      }
      if(phase>.03&&(phase!==age113||id!==shot113)){
       if(!bake113){
@@ -24332,7 +24575,7 @@ function buildPasses120(){
    gl.viewport(0,0,w,h);
    gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
    gl.enable(gl.DEPTH_TEST);bind(land,values);if(!twilight106)gl.drawElements(gl.TRIANGLES,6*N*N,gl.UNSIGNED_INT,0);
-   if(onIce){bergHeight88=clearance;calvingDraw88(clearance,terrainW,values.crack98);drawBergs86(values);tessellate(N)}
+   if(onIce){bergHeight88=clearance;calvingDraw88(clearance,terrainW,values.crack98,values);drawBergs86(values);tessellate(N)}
    gl.activeTexture(gl.TEXTURE11);
    for(const {i,px,texture,amount} of visible){
     if(texture)gl.bindTexture(flat,texture);
@@ -24441,6 +24684,7 @@ function buildPasses120(){
    streams.draw(values,pose.graph)
   }
   if(pending)gl.deleteSync(pending);
+  surveys123.stage126();
   pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
   passes120.warm();
   // Choose a visible ridge on each side, then keep the same 3-D anchors
@@ -28593,7 +28837,22 @@ function airIllumination(view,space){
   const raw=activeCamera(t,w,h);
   waitingAtlas=false;
   try{
-   function opening125(c){
+   function guardedDawn126(c,aspect){
+ if(!opening125(c))return false;
+ const {R,r}=flightSpace,m=r+c.clearance,rho=R+m*Math.cos(c.v);
+ if(!(aspect>0&&aspect<=1.79&&c.clearance<.0062&&rho>5054.25&&rho<5055.75&&
+      Math.abs(R-6371)<.05&&m>1901.4&&m<1901.95&&Math.abs(Math.sin(c.v))<.7235&&
+      Math.abs(Math.cos(c.v))<.6945&&Math.cos(c.v)<0&&Math.sin(c.v)<0))return true;
+ // Both half-spaces are linear before normalization. At aspect <= 2,
+ // (round(w*s)-1)/round(h*s) <= w/h even after pixel-budget scaling.
+ const f=rig.frame(c.u,c.v);
+ for(const x of [-aspect,aspect])for(const y of [-1,1]){
+   const d=rig.add(rig.add(c.up.map(v=>v*y),c.right,x),c.forward,c.lens);
+   if(!(-rig.dot(d,f.north)-.067*rig.dot(d,f.normal)>.262*Math.abs(rig.dot(d,f.east))+.0001))return true;
+ }
+ return 2;
+}
+function opening125(c){
  if(!(c?.iceFilm97 && c.clearance>0 && c.clearance<.008 &&
       Math.abs(c.v+134*rads)<.012 && Math.abs(flightSpace.r-1902)<1 &&
       Math.abs(flightSpace.R-6371)<1))return false;
@@ -28603,7 +28862,7 @@ function airIllumination(view,space){
    const playing120=raw.iceFilm97&&!flight&&!parkedView;
    const id120=playing120?shots98[raw.index98].id118:0;
    const next120=playing120&&!paused?shots98.slice(raw.index98+1).map(v=>v.id118).concat(0):[];
-   if(lens.compiled?.(id120,next120,id120===2&&opening125(raw))===false){
+   if(lens.compiled?.(id120,next120,id120===2&&guardedDawn126(raw,w/h))===false){
     const [x,h,z]=valleyXYZ(raw.u,raw.v,raw.clearance);
     if(vistaFailed||h>=285||Math.hypot(x,z)>=1620||(!vista&&!raw.localPass)){
      waitingAtlas=true;dirtyTour=true;tour.setAttribute('aria-busy','true');window.__dvrMeter.blocked();return
