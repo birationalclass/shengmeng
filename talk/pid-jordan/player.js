@@ -77,7 +77,9 @@ for(const group of [picker,switcher]){
 }
 // Keep the same mathematical breaks in the Chinese and English proofs.
 const breaks={
-  'localization/1':[['取 $e','Choose $e']],
+  'localization/1':[['局部化与直和','Localization commutes']],
+  'localization/2':[['若 $m/1','If $m/1'],['又 $m/s','Also $m/s']],
+  'eigenspace/2':[['从 $K_0','Starting at $K_0']],
   'torsion/2':[['对互素','Repeat to get']],
   'primary/1':[['否则','Otherwise write'],['若 $\\sum','If $\\sum']],
   'primary/2':[['在 $K$','In the $R/(p)$-space']],
@@ -161,6 +163,7 @@ const scene=()=>window.PIDFigures({id:pages[index][0],step,t,math,opts});
 // The overview keeps the compact printed formulas. In class, line up the two actions.
 const R=String.raw;
 const comparisons={
+  'eigenspace/1':[R`\bigoplus_{\lambda_i=\lambda}\mathbb C[x]/((x-\lambda)^{r_i})`,R`V_\lambda=\bigcup_{j\ge1}\ker N^j`],
   'operator/0':[R`x\cdot v=Av,\quad f\cdot v=f(A)v`,R`v\mapsto Av,\quad f(A)=\sum_i a_i A^i`],
   'operator/2':[R`0\ne f=\sum_{i=0}^n a_ix^i,\quad f\cdot v=0`,R`\sum_{i=0}^n a_iA^iv=0`],
   'split/0':[R`V_A\simeq_{k[x]}V_B`,R`A\sim B`],
