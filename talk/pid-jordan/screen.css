@@ -409,6 +409,20 @@ h2{font:500 calc(3.02 * var(--u))/1.32 var(--book);letter-spacing:.012em}.headin
 .midnight:not(.gilt) .new-term{color:#ffe0a0;text-decoration-color:#ecbb6687}
 html[lang=zh-Hans] .new-term{white-space:nowrap}
 .statement .lemma-cue{font-weight:700;color:#884509;white-space:nowrap}
+.statement .gloss{
+ display:inline; margin-inline-start:.34em; font-family:Georgia,"Times New Roman",serif;
+ font-size:.79em; font-weight:400; letter-spacing:0; opacity:.9; white-space:nowrap;
+ -webkit-text-stroke:0;
+}
+.statement .subject .gloss{font-size:.76em}
+#page[data-id=structure] .statement p{text-wrap:balance}
+@media screen and (min-width:761px) and (min-aspect-ratio:1001/1000) and (max-aspect-ratio:3/2){
+ #page.guided[data-id=structure]:lang(zh-Hans) .statement.glass p{font-size:.96em}
+}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ .statement .gloss{white-space:normal}
+ .statement .subject .gloss{display:inline-block;margin-inline-start:.3em}
+}
 .statement.midnight .lemma-cue{color:#ffdb91}
 .statement.midnight.gilt .lemma-cue{color:#632f06}
 p .katex,.caption .katex{font-size:1.07em;display:inline-block;white-space:nowrap}
