@@ -9565,6 +9565,19 @@ vec3 skinN100=bearing131;
       // Project the wetting zone over the vertical extent of the fragment.
       float pixel159=.5*(abs(u137.z)+abs(v137.z));
       float wet=tower?1.-smoothstep(.005-pixel159,.077+pixel159,p.z):1.-smoothstep(.025,.60,p.z);
+      // Average the spray film over only the exposed fraction of the
+      // direct fragment. Its submerged part is shaded by the water pass.
+      // The mirror keeps the padded wall and the original wet return.
+      if(tower&&eye.y>0.){
+        vec2 slope163=abs(vec2(u137.z,v137.z));
+        float major163=max(1.e-5,max(slope163.x,slope163.y));
+        float minor163=max(1.e-6,min(slope163.x,slope163.y));
+        float above163=p.z-.024;
+        float left163=max(0.,.5*(major163+minor163)-abs(above163));
+        float tail163=left163<minor163?.5*left163*left163/minor163:left163-.5*minor163;
+        float dry163=above163<0.?tail163/major163:1.-tail163/major163;
+        wet=clamp((air141-dry163)/max(.005,air141),0.,1.);
+      }
       vec3 vein=vec3(.72*p.x+.18*p.y-.11*p.z,.91*p.y,.38*p.z+.17*p.x);
       float layer=basinNoise86(vein,1.29,fp)-.5;
       float grit=basinNoise86(p*vec3(.97,.91,1.24),4.67,fp)-.5;
@@ -9989,11 +10002,35 @@ vec3 skinN100=bearing131;
        // Screen footprint controls only filtering, never the phase.
        b111=q147*vec3(.341,.277,.298);
      }
-     float frost111=basinNoise86(b111,1.52,dx111)-.5;
+
+     float minor161=dx111, long161=dx111;
+     vec3 axis161=vec3(0.);
+     if(exposure99.x==56.&&abs(valley-1.574)<.00035){
+       // The Jacobian is in noise space, and includes the rotated bedding.
+       vec3 u161=dFdx(b111),v161=dFdy(b111);
+       float a161=dot(u161,u161),b161=dot(v161,v161),c161=dot(u161,v161);
+       float m161=.5*(a161+b161+length(vec2(a161-b161,2.*c161)));
+       long161=sqrt(max(.000001,m161));
+       minor161=max(long161/3.,sqrt(max(.000001,a161+b161-m161)));
+       vec2 p161=vec2(c161,m161-a161);
+       if(b161<a161)p161=vec2(m161-b161,c161);
+       p161*=inversesqrt(max(dot(p161,p161),1.e-12));
+       axis161=(u161*p161.x+v161*p161.y)*(.333*smoothstep(1.1,2.1,long161/minor161));
+     }
+     float frost111=basinNoise86(b111,1.52,minor161)-.5;
      float spark111=basinNoise86(b111,7.33,dx111)-.5;
      float flake111=basinNoise86(b111*vec3(1.4,1.2,.69),22.3,dx111)-.5;
      float grain111=.051*frost111+.068*spark111+.069*flake111;
      float surf111=basinNoise86(b111*vec3(1.48,1.27,.45),6.66,dx111)-.5;
+     if(exposure99.x==56.&&abs(valley-1.574)<.00035){
+       float wing161=basinNoise86(b111+axis161,1.52,minor161)+basinNoise86(b111-axis161,1.52,minor161)-1.;
+       frost111=(frost111+wing161)/3.;
+       vec3 frostAxis161=vec3(1.35,.94,1.33);
+       float crust161=basinNoise86(frostAxis161*b111,4.53,1.21*minor161);
+       crust161+=basinNoise86(frostAxis161*(b111+axis161),4.53,1.21*minor161);
+       crust161+=basinNoise86(frostAxis161*(b111-axis161),4.53,1.21*minor161);
+       flake111=crust161/3.-.5;
+     }
      if(exposure99.x==56.){
        // Fine joints travel with the ice in local coordinates. Band-limit
        // both the break and the narrow bright edge with the pixel footprint.
@@ -10186,7 +10223,33 @@ vec3 skinN100=bearing131;
       float fall160=clamp(.82*abs(cliff160.y)+.22*abs(cliff160.x),0.,1.);
       patina160+=.037*cliff160.x-.064*fall160;
       float dust160=patina160+mix(-.029,.068,ledge160)-(.102-.086*ledge160)*spall160;
+
+      // Settlement favours the nearly level benches. Exposed faces retain broken crust.
+      float deck161=1.-smoothstep(.062,.245,abs(cliff160.y)+.11*abs(cliff160.x)+.026*flute136);
+      float seat161=smoothstep(.69,.94,shade)*smoothstep(1.52,3.,local111.z)
+                    *(1.-smoothstep(8.,11.,local111.z));
+      float cover161=deck161*seat161*smoothstep(290.,337.,local111.y)*(1.-smoothstep(425.,477.,local111.y));
+      dust160=mix(dust160,.5*patina160+.106,cover161);
+      dust160-=(1.-deck161)*.083*seat161;
+      dust160+=seat161*(.108*flake111+.047*frost111);
+      float block161=smoothstep(5.,9.2,local111.z)*(1.-smoothstep(13.2,17.,local111.z));
+      float apron161=block161*sheet160*(.36+.64*(1.-ledge160));
+      dust160+=apron161*(.105+.246*flake111+.165*frost111+.167*glint147-.092*spall160);
       grain111=mix(grain111,dust160,sheet160);
+      // A short splay and a detached vein beside the main cut. Filter across the grain.
+      float y162=local111.y;
+      float q162=local111.x+11.69+.245*(y162-345.);
+      float aa162=max(.025,.5*fwidth(q162));
+      if(abs(q162)<4.&&y162>323.&&y162<361.&&local111.z>1.&&local111.z<8.){
+        float bend162=(y162-351.)*.32;
+        vec3 r162=q162+vec3(.36*exp(-bend162*bend162),-.98+.064*(y162-346.),-2.56+.052*(y162-352.))+.046*flake111;
+        vec3 gate162=smoothstep(vec3(325.,341.,350.),vec3(338.,345.,352.),vec3(y162))*
+                (1.-smoothstep(vec3(357.,352.,356.),vec3(360.,356.,358.),vec3(y162)));
+        vec3 w162=vec3(.154,.108,.094);
+        vec3 stain162=(1.-smoothstep(vec3(0.),w162+aa162,abs(r162)))*w162/(w162+.62*aa162);
+        grain111-=dot(gate162*stain162,vec3(.58,.42,.41))*(1.+.16*frost111);
+        grain111+=gate162.x*.083*(1.-smoothstep(.0,.19+aa162,abs(r162.x-.36)))*.24/(.24+aa162);
+      }
      }
      if(exposure99.x==56.&&abs(valley-1.574)<.00035&&shade>2.01&&local111.x< -105.){
        float distant155=smoothstep(480.,835.,local111.y);
@@ -10218,6 +10281,19 @@ vec3 skinN100=bearing131;
        vec3 brash154=vertexIce97*(1.+grain111*mix(.83,.43,block154));
        brash154+=vec3(.98,.94,.77)*edge154;
        brash154+=(1.-block154)*(vec3(-.020,-.006,-.006)+far154*vec3(.058,.051,.045));
+
+       // Diffuse sky, partly occluded at the foot of each slab. The chipped
+       // crest is evaluated in world space on both smooth and broken faces.
+       float s162=clamp(N154.z,0.,1.);
+       float lay162=.092*pow(s162,6.)+.142*rake154-.099*foot154;
+       float core162=basinNoise86(local111*vec3(.87,.65,1.16),.68,dx111)-.5;
+       float flint162=.52*core162+.34*frost111+.47*surf111+.22*spark111;
+       float flaw162=1.-smoothstep(.003,.031+.081*dx111,abs(core162+.16*frost111));
+       float pack162=mix(.869,mix(.828,.945,smoothstep(139.,232.,local111.y)),block154);
+
+       float strata162=basinNoise86(local111*vec3(1.3,.57,1.38),.22,dx111)-.5;
+       vec3 shade162=vertexIce97*(pack162+.094*strata162)+vec3(.88,.95,1.)*(mix(.238,.112,block154)*flint162-.035*flaw162+lay162);
+       brash154=mix(brash154,shade162,.86);
        col111=mix(col111,brash154,right154);
      }
      if(exposure99.x==56.&&abs(valley-1.573)<.00035){
@@ -13188,6 +13264,17 @@ vec2 reflectance132(float mu){
 
  uniform vec4 nightArc111;
  float g111(float x){return exp(-x*x);}
+ // Narrow leads in the loose pack. Integrate a transverse Gaussian over
+ // the pixel footprint on the sea plane, stretched in the view direction.
+ float channel163(vec2 p,vec3 ray,float fp,vec2 a,vec2 b,float rad){
+   vec2 e=b-a,u=p-a;
+   float inv=1./dot(e,e);
+   vec2 residual=u-e*clamp(dot(u,e)*inv,0.,1.);
+   vec2 n=vec2(-e.y,e.x)*sqrt(inv);
+   float slope=dot(n,ray.xy)/max(.075,abs(ray.z));
+   float var163=rad*rad+fp*fp*(1.+slope*slope)*.166667;
+   return rad*inversesqrt(var163)*exp(-dot(residual,residual)/var163);
+ }
  vec3 boreal111(vec2 p,float wet){
   float x=p.x,h=max(0.,p.y),t=nightArc111.w;
   // Daylight is almost constant over this short take. The same outgoing
@@ -15695,6 +15782,11 @@ float s=length(d);
    // existing mirror pass. Avoid clipping the red channel in deep water.
    vec3 exposed=radiance*radiance/(radiance+.0065);
    exposed=mix(exposed,pixel.rgb*pixel.rgb,coverage141);
+   if(coverage141>0.){
+     float confidence163=smoothstep(0.,.10,min(coverage141,1.-coverage141));
+     frag=vec4(sqrt(max(vec3(0.),exposed)),1.-confidence163);
+     return;
+   }
    frag=vec4(sqrt(max(vec3(0.),exposed)),1.);return;
   }
 
@@ -15769,7 +15861,107 @@ float s=length(d);
          float fuzz154=1.-smoothstep(.24,.59,fp);
          vec3 chips154=colour+vec3(-.017,-.008,-.003)+away154*vec3(.021,.022,.018);
          chips154+=floe*(.088*flake154+.059*wave+fuzz154*(.018-.135*cut154));
-         colour=mix(colour,chips154,reach154);
+
+         // Densely rafted centimetre and decimetre fragments between the hulls.
+         // The advected sea is visible only through the openings. The pack itself
+         // stays in survey metres so the moving eye does not drag the pattern.
+         float block162=smoothstep(2.,37.,p.x)*smoothstep(75.,117.,p.y)*(1.-smoothstep(365.,501.,p.y));
+         if(block162>.001){
+           vec2 frag162=mat2(.647,.301,-.172,.518)*p+vec2(.46*wave+.27*fleck+.081*flake154,.71*brash+.56*broad+.156*fleck);
+           vec2 part162=fract(frag162),id162=floor(frag162);
+           float lo162=8.,hi162=9.,w162=0.;
+           vec2 ray162=vec2(0.);
+           for(int l162=-1;l162<=1;l162++)for(int j162=-1;j162<=1;j162++){
+             vec2 tile162=vec2(float(j162),float(l162));
+             vec3 salt162=fract((id162+tile162).xyx*vec3(.1031,.11369,.13787));
+             salt162+=dot(salt162,salt162.yzx+19.19);
+             vec3 jitter162=fract((salt162.xxy+salt162.yzz)*salt162.zyx);
+             vec2 dr162=tile162-part162+.073+.854*jitter162.xy;
+             float ds162=dot(dr162,dr162);
+             if(ds162<lo162){hi162=lo162;lo162=ds162;ray162=dr162;w162=jitter162.z;}
+             else hi162=min(hi162,ds162);
+           }
+           float margin162=.5*(sqrt(hi162)-sqrt(lo162));
+           // Stretch the filter along the sea surface at grazing angles.
+           // Fade per-cell quantities at the bisector, where the two nearest
+           // fragment identities swap even under subpixel camera motion.
+           float dist162=fp/max(.18,abs(d.z));
+           float span162=.84*fp+.16*dist162;
+           float owner162=smoothstep(.0,.077+span162*.39,margin162);
+           w162=mix(.5,w162,owner162);
+           ray162*=owner162;
+           float shelf162=basinNoise86(vec3(.76*p.x+.47*p.y,p.y,3.4),.092,fp)-.5;
+           float drift162=.485+.211*broad+.49*brash+.41*wave+.389*shelf162;
+           float loose162=smoothstep(-.29,.28,shelf162-.38*wave+.52*broad);
+           float sep162=clamp(.068-.18*(drift162-.5)+.085*(w162-.5)-.076*loose162,-.07,.146);
+           float sigma162=sqrt(.127*.127+.135*span162*span162);
+           float crack162=1.-smoothstep(sep162-sigma162,sep162+sigma162,margin162+.058*fleck+.032*flake154);
+           float crush162=smoothstep(-.105,.35,drift162+.04*flake154);
+           float blur162=smoothstep(.22,.62,span162);
+           // Open channels follow the breaks around a protruding plate,
+           // fading where brash is densely compacted against it.
+           vec2 z162=p-vec2(56.6,165.3);
+           float parting162=min(abs(z162.y-.29*min(0.,z162.x)+.86*max(0.,z162.x)+2.*wave),abs(.83*z162.x+z162.y+2.7+1.7*brash));
+           float path162=exp(-.88*parting162*parting162-.0098*dot(z162,z162));
+           vec2 a162=p-vec2(100.,283.);
+           float leadDist162=a162.y+1.06*a162.x+5.*brash;
+           float gap162=exp(-.014*leadDist162*leadDist162-.00048*dot(a162,a162));
+           float shadow162=mix(crack162,.17,.69*blur162);
+           float grains162=basinNoise86(vec3(2.81*p.x,1.37*p.y,.26),1.17,span162*1.41)-.5;
+           float tilt162=dot(ray162,vec2(-.053,-.044));
+           float sparkle162=(.78+.22*crush162)*(.116*(w162-.5)+.57*tilt162);
+           float key162=.194*wave+.205*fleck+.314*flake154+.241*grains162+.051*broad+.022*shelf162+sparkle162*(1.-blur162);
+           key162=mix(key162,.12*wave+.081*fleck+.071*flake154+.044*grains162+.029*broad+.062*shelf162,loose162*.36);
+           vec3 field162=vec3(.435,.502,.673)+.055*smoothstep(175.,293.,p.y)+(.028+.003*drift162+.019*exp(-.002*dot(z162,z162)))+key162*vec3(.98,.92,.81);
+           vec3 lead162=vec3(.085,.113,.233)+.06*wave+.04*brash;
+           float open162=clamp((.498+.163*wave+.19*path162+.186*gap162)*shadow162*(1.-.30*loose162)+.339*(1.-crush162)+.103*path162+.37*gap162,0.,1.);
+           vec3 blend162=mix(field162,lead162,open162);
+           chips154=mix(chips154,blend162,block162);
+         }
+         colour=mix(colour,chips154,max(reach154,block162));
+         if(p.x> -4.&&p.x<62.&&p.y>301.&&p.y<417.){
+           vec2 q163=p+vec2(.47*brash+.23*wave,.84*wave+.65*broad+.38*fleck);
+           float width163=clamp(1.+.36*brash+.27*wave+.16*flake154,.68,1.32);
+           float open163=0.;
+           if(p.y>302.&&p.y<317.){
+             open163=max(open163,0.99*channel163(q163,d,fp,vec2(3.5,306.9),vec2(8.7,309.4),1.95*width163));
+             open163=max(open163,0.92*channel163(q163,d,fp,vec2(8.5,309.3),vec2(11.45,312.1),1.31*width163));
+           }
+           if(p.y>309.&&p.y<334.){
+             open163=max(open163,0.79*channel163(q163,d,fp,vec2(11.8,315.2),vec2(14.3,322.3),0.71*width163));
+             open163=max(open163,0.69*channel163(q163,d,fp,vec2(14.3,322.3),vec2(16.8,329.7),0.55*width163));
+           }
+           if(p.y>326.&&p.y<339.){
+             open163=max(open163,0.88*channel163(q163,d,fp,vec2(16.8,329.7),vec2(19.35,331.55),1.45*width163));
+             open163=max(open163,0.71*channel163(q163,d,fp,vec2(19.3,331.5),vec2(21.8,332.4),1.29*width163));
+           }
+           if(p.y>329.&&p.y<348.){
+             open163=max(open163,0.85*channel163(q163,d,fp,vec2(21.8,332.4),vec2(24.7,336.6),0.91*width163));
+             open163=max(open163,0.74*channel163(q163,d,fp,vec2(24.7,336.6),vec2(27.1,338.6),0.92*width163));
+             open163=max(open163,0.83*channel163(q163,d,fp,vec2(27.55,337.4),vec2(29.5,340.85),0.71*width163));
+             open163=max(open163,0.59*channel163(q163,d,fp,vec2(29.4,340.8),vec2(32.4,342.7),0.86*width163));
+           }
+           if(p.y>351.&&p.y<366.){
+             open163=max(open163,1.04*channel163(q163,d,fp,vec2(29.4,357.5),vec2(31.7,357.7),2.13*width163));
+             open163=max(open163,0.89*channel163(q163,d,fp,vec2(31.7,357.7),vec2(34.75,359.5),1.62*width163));
+             open163=max(open163,0.59*channel163(q163,d,fp,vec2(34.7,359.5),vec2(37.6,359.8),1.14*width163));
+           }
+           if(p.y>369.&&p.y<385.){
+             open163=max(open163,0.93*channel163(q163,d,fp,vec2(40.1,375.8),vec2(41.95,375.9),1.98*width163));
+             open163=max(open163,0.93*channel163(q163,d,fp,vec2(41.9,375.8),vec2(43.97,378.5),1.33*width163));
+           }
+           if(p.y>373.&&p.y<396.){
+             open163=max(open163,0.57*channel163(q163,d,fp,vec2(43.86,378.3),vec2(46.3,384.3),0.62*width163));
+             open163=max(open163,0.71*channel163(q163,d,fp,vec2(46.15,384.1),vec2(49.35,390.9),0.92*width163));
+           }
+           if(p.y>397.&&p.y<416.){
+             open163=max(open163,0.51*channel163(q163,d,fp,vec2(51.65,402.),vec2(54.2,405.6),0.72*width163));
+             open163=max(open163,0.57*channel163(q163,d,fp,vec2(54.15,405.6),vec2(56.58,409.3),0.9*width163));
+           }
+           vec3 trough163=vec3(.038,.067,.129)+.042*wave+.039*brash;
+           float chips163=clamp(.975+.17*fleck+.14*flake154+.11*brash,.68,1.06);
+           colour=mix(colour,trough163,clamp(open163*chips163,0.,1.));
+         }
        }
      }
     }
@@ -19123,6 +19315,7 @@ function makeResolve118(gl,shader,texture){
    const safe=previous&&previous.shot===shot&&fade<0&&Math.abs(previous.c.lens/c.lens-1)<.045&&
      (!c.iceFilm97||Math.abs(previous.c.second97-c.second97)<.155);
    pass={c,t,shot,blend,old:safe?previous.c:null};
+   pass.contact163=!!c.iceFilm97&&pose.attitude.key99?.[0]===30;
    gl.bindFramebuffer(gl.FRAMEBUFFER,output);
    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,flat,rgb[write],0);
    if(resized&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
@@ -19137,6 +19330,7 @@ function makeResolve118(gl,shader,texture){
    gl.uniform1i(u.nowRGB,26+write);gl.uniform1i(u.prevRGB,27-write);gl.uniform1i(u.zMap,4);
    gl.uniform2f(u.pixelSize,1/width,1/height);
    gl.uniform1f(u.showPrevious,blend);gl.uniform1f(u.useHistory,old?1:0);
+   gl.uniform1f(u.contact163,pass.contact163?1:0);
    if(old){
      const aspect=width/height;
      const dot=(v,b)=>v[0]*b[0]+v[1]*b[1]+v[2]*b[2];
@@ -19150,7 +19344,7 @@ function makeResolve118(gl,shader,texture){
  }
  return {begin,end,destroy(){gl.deleteFramebuffer(output)}}
 }
- const resolve118=makeResolve118(gl,program(skyVert,"#version 300 es\nprecision highp float;\nprecision highp sampler2D;\nuniform sampler2D nowRGB,prevRGB,zMap;\nuniform vec2 pixelSize;\nuniform vec4 oldX,oldY,oldZ;\nuniform float useHistory,showPrevious;\nout vec4 result;\nfloat y118(vec3 rgb){return dot(rgb,vec3(.25,.62,.13));}\nvec3 edge118(vec2 uv){\n vec2 x=vec2(pixelSize.x,0.),y=vec2(0.,pixelSize.y);\n vec3 c=textureLod(nowRGB,uv,0.).rgb;\n vec3 a=textureLod(nowRGB,uv-x,0.).rgb,b=textureLod(nowRGB,uv+x,0.).rgb;\n vec3 d=textureLod(nowRGB,uv-y,0.).rgb,e=textureLod(nowRGB,uv+y,0.).rgb;\n float l=y118(c),w=y118(a),r=y118(b),s=y118(d),n=y118(e);\n float hi=max(l,max(max(w,r),max(n,s))),lo=min(l,min(min(w,r),min(n,s)));\n float range=hi-lo;\n if(range<max(.016,hi*.048))return c;\n // Resolve edge coverage along the estimated tangent. Opposing edges of\n // fine lines stay separate even when the centre is a local extremum.\n vec2 grad=vec2(r-w,n-s);\n float amp=max(abs(grad.x),abs(grad.y));\n float confidence=smoothstep(.1,.7,amp/range);\n vec2 tangent=pixelSize*vec2(-grad.y,grad.x)/max(.001,amp);\n vec3 p=textureLod(nowRGB,uv+.56*tangent,0.).rgb;\n vec3 q=textureLod(nowRGB,uv-.56*tangent,0.).rgb;\n vec3 along=.5*(p+q);\n vec3 mean=.25*(a+b+d+e);\n float edge=abs(y118(mean)-l)/range;\n vec3 resolved=mix(c,along,.81*confidence);\n resolved=mix(resolved,mean,min(.45,.07+edge*.58));\n // Reproject a static surface point to the preceding camera. Clamp history\n // to this pixel's neighbourhood so a disocclusion cannot leave a silhouette.\n if(useHistory>.0){\n   float z=textureLod(zMap,uv,0.).r;\n   float axial=(exp2(z*22.)-1.)*.0625;\n   if(z<1.&&axial>.028){\n     vec4 ray=vec4(uv*2.-1.,1.,1./axial);\n     float denom=dot(oldZ,ray);\n     vec2 lastUV=.5+.5*vec2(dot(oldX,ray),dot(oldY,ray))/max(.1,denom);\n     vec2 dist=abs(lastUV-.5);\n     if(denom>.2&&max(dist.x,dist.y)<.499){\n       vec3 prev=textureLod(prevRGB,lastUV,0.).rgb;\n       vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e)));\n       float error=abs(y118(prev)-y118(resolved));\n       float k=.32*(1.-smoothstep(.17,.78,error/(range+.04)));\n       resolved=mix(resolved,clamp(prev,mn,mx),k);\n     }\n   }\n }\n return resolved;\n}\nvoid main(){\n vec2 uv=gl_FragCoord.xy*pixelSize;\n vec3 rgb=edge118(uv);\n if(showPrevious>0.)rgb=mix(rgb,textureLod(prevRGB,uv,0.).rgb,showPrevious);\n result=vec4(rgb,1.);\n}"),texture);
+ const resolve118=makeResolve118(gl,program(skyVert,"#version 300 es\nprecision highp float;\nprecision highp sampler2D;\nuniform sampler2D nowRGB,prevRGB,zMap;\nuniform vec2 pixelSize;\nuniform vec4 oldX,oldY,oldZ;\nuniform float useHistory,showPrevious,contact163;\nout vec4 result;\nfloat y118(vec3 rgb){return dot(rgb,vec3(.25,.62,.13));}\nvec3 edge118(vec2 uv){\n vec2 x=vec2(pixelSize.x,0.),y=vec2(0.,pixelSize.y);\n vec4 current163=textureLod(nowRGB,uv,0.);\n vec3 c=current163.rgb;\n vec4 west163=textureLod(nowRGB,uv-x,0.),east163=textureLod(nowRGB,uv+x,0.);\n vec3 a=west163.rgb,b=east163.rgb;\n vec4 south163=textureLod(nowRGB,uv-y,0.),north163=textureLod(nowRGB,uv+y,0.);\n vec3 d=south163.rgb,e=north163.rgb;\n float l=y118(c),w=y118(a),r=y118(b),s=y118(d),n=y118(e);\n float hi=max(l,max(max(w,r),max(n,s))),lo=min(l,min(min(w,r),min(n,s)));\n float range=hi-lo;\n if(range<max(.016,hi*.048))return c;\n // Resolve edge coverage along the estimated tangent. Opposing edges of\n // fine lines stay separate even when the centre is a local extremum.\n vec2 grad=vec2(r-w,n-s);\n float amp=max(abs(grad.x),abs(grad.y));\n float confidence=smoothstep(.1,.7,amp/range);\n vec2 tangent=pixelSize*vec2(-grad.y,grad.x)/max(.001,amp);\n vec3 p=textureLod(nowRGB,uv+.56*tangent,0.).rgb;\n vec3 q=textureLod(nowRGB,uv-.56*tangent,0.).rgb;\n vec3 along=.5*(p+q);\n vec3 mean=.25*(a+b+d+e);\n float edge=abs(y118(mean)-l)/range;\n vec3 resolved=mix(c,along,.81*confidence);\n resolved=mix(resolved,mean,min(.45,.07+edge*.58));\n // Reproject a static surface point to the preceding camera. Clamp history\n // to this pixel's neighbourhood so a disocclusion cannot leave a silhouette.\n if(useHistory>.0){\n   float z=textureLod(zMap,uv,0.).r;\n   float axial=(exp2(z*22.)-1.)*.0625;\n   if(z<1.&&axial>.028){\n     vec4 ray=vec4(uv*2.-1.,1.,1./axial);\n     float denom=dot(oldZ,ray);\n     vec2 lastUV=.5+.5*vec2(dot(oldX,ray),dot(oldY,ray))/max(.1,denom);\n     vec2 dist=abs(lastUV-.5);\n     if(denom>.2&&max(dist.x,dist.y)<.499){\n       vec3 prev=textureLod(prevRGB,lastUV,0.).rgb;\n       vec3 mn=min(c,min(min(a,b),min(d,e))),mx=max(c,max(max(a,b),max(d,e)));\n       float error=abs(y118(prev)-y118(resolved));\n       float k=.32*(1.-smoothstep(.17,.78,error/(range+.04)));\n       resolved=mix(resolved,clamp(prev,mn,mx),k);\n     }\n   }\n }\n // The five samples already carry analytic coverage at the contact.\n // Retain the original neighbourhood and history resolve elsewhere.\n if(contact163>.5){\n   float keep163=min(current163.a,min(min(west163.a,east163.a),min(south163.a,north163.a)));\n   resolved=mix(c,resolved,keep163);\n }\n return resolved;\n}\nvoid main(){\n vec2 uv=gl_FragCoord.xy*pixelSize;\n vec3 rgb=edge118(uv);\n if(showPrevious>0.)rgb=mix(rgb,textureLod(prevRGB,uv,0.).rgb,showPrevious);\n result=vec4(rgb,1.);\n}"),texture);
  const weatherBuffer=gl.createFramebuffer();
  const airFrames=[0,1].map(()=>{
   const tex=texture(10,0,0,null,gl.LINEAR);
@@ -24087,15 +24281,29 @@ function nightBerg111(gl,buffers,inputs,normal,id){
  }
  // Traced plates in the loose pack. One rigid set of horizontal sections
  // for every view. Positions and freeboards are in local survey metres.
+ let base162;
  const plates154=id===56?[
   [49,135,1.62,[[39.3,130.5],[40,127.8],[44.4,129.1],[44.6,125.5],[48.2,124.6],[54.1,126.8],[58.8,128.5],[63.2,132.6],[62.6,135.5],[59.3,135.9],[57.5,139.7],[53.6,143.7],[49.1,147.1],[46.6,145.8],[40.6,138.9],[37.5,132.2]]],
   [132,254,2.73,[[114.8,249.1],[123.4,244.3],[129.2,237.5],[130,231.1],[135.6,235.4],[143.8,252.7],[142.8,259.1],[142.7,275.8],[138.9,278.7],[130.5,272.8],[118,265.8],[111.2,257.8]]],
   [52,159,1.03,[[46.7,155.3],[51.1,154.4],[56,155.3],[58.9,159.8],[55.6,165],[52.7,163.4],[46.1,159.2]]],
   [38,191,1.38,[[29,192.7],[29,188.4],[36.3,183.6],[42.8,181.6],[45.7,189.8],[45.4,198.7],[38.1,201.1]]],
   [36.6,121,.96,[[31.8,119.2],[33.5,115],[39.4,113.6],[41.7,116.6],[39.3,125.5],[37.9,130.8],[32.2,128.5]]]
+ ,[48.65,238.02,2.64,[[45.7,233.57],[50.06,234.82],[51.78,238.02],[52.16,245.36],[51.39,247.45],[48,246.05],[46.15,242.64],[43.46,237.37]],0.71],
+  [37.54,225.15,2,[[33.85,221.16],[36.21,220.05],[39.2,223.42],[39.77,228.09],[39.3,230.49],[37.19,229.88],[34.21,225.15]],0.37],
+  [67.16,211.02,2.81,[[64.83,206.53],[67.27,208.5],[70.52,209],[72.18,211.53],[71.83,215.7],[69.81,217.85],[67.87,216.24],[64.47,210.51]],0.64],
+  [62.31,188.3,1.68,[[59.77,187.09],[61.49,185.5],[63.66,184.72],[65.32,186.29],[65.91,190.35],[63.86,192.02],[61.52,191.6],[59.17,189.11]],0.55],
+  [65.45,277.26,3.06,[[60.02,271.24],[63.19,272.08],[68.54,266.28],[73.06,267.91],[73.52,282.64],[70.47,289.18],[67.05,290.14],[63.98,286.34],[60.98,279.03]],0.52],
+  [98.04,318.69,6.49,[[89.55,307.49],[93.1,305.34],[96.46,311.87],[102.19,308.57],[109.84,317.53],[111.69,330.75],[105.9,330.75],[106.53,345.11],[100.81,341.07],[96.69,334.55],[90.78,325.82]],0.83],
+  [119.46,349.24,2.69,[[113.64,343.75],[115.03,338.43],[121.06,342.41],[125.24,352.06],[124.86,359.29],[117.52,354.92],[112.52,347.86]],0.77],
+  [129.01,332,4.02,[[126.3,328.26],[130.53,325.81],[133.84,328.26],[137.89,343.75],[135.76,346.47],[130.47,341.07],[124.58,333.27]],0.92],
+  [88.38,365.3,3.62,[[83.05,357.83],[86.61,356.37],[92.31,352.06],[99.32,360.78],[95.97,362.27],[92.5,373.1],[86.96,374.7],[81.32,366.84]],0.54],
+  [43.96,308.58,3.4,[[41.23,302.18],[46.37,300.1],[46.99,310.77],[46.11,316.4],[42.36,313],[39.29,306.42]],0.52]
  ]:null;
+ let proposal162=0;
+ const omitted162='00e8100041c88401129402061043a893008926120588420a8882004841503b81c6051614a050c005c122a04042084108909a020458a02004d0d9f00106c20a208e163a1001848200c1468dc144050b2a43848480223746500b94644bb782800524c110282ce780f5c1416130c2c400000200e1f9d5444fea114fa88d02400dda15015302348060438840590b221e25360281b56300185009201b611c01400459c499403f80001e18c102484b20c116d404004481c18100d4024127a013fc3c6b5600001036288111edb031e1c0e0c0d270e0a814073f06864a8320c9d8d4899e42120426d0a81d462b867400c51680601380037a921061b3d00fc0018ca5945182114b0c08104060d12485560c8949108677582eab405642b42103b8220410c8108948518c310d050101841aa60ca259002e1a6422281145e97694a9229644005300404ab0983041c2318021141207240701acc024a1209200a2818ecb04008101203c2104f840a000fbe039384caaf0e4478e8a222640240f88f900152960064008a00211f51';
+ function omit162(k){const u=k>>2;return u<omitted162.length&&((parseInt(omitted162[u],16)>>(k&3))&1)}
  function overlaps154(x,y,r){
-   if(x<22||x>157||y<103||y>290)return false;
+   if(x<18||x>167||y<93||y>404)return false;
    for(const [cx,cy,H,P] of plates154){
      if(abs(x-cx)>22+r||abs(y-cy)>24+r)continue;
      let inside=false;
@@ -24109,36 +24317,69 @@ function nightBerg111(gl,buffers,inputs,normal,id){
    }
    return false;
  }
- function packPlates154(){
-   for(const [cx,cy,H,P] of plates154){
-     const start=key.length,A=P.length*3;
+  function packPlates154(){
+   for(const [cx,cy,H,outline,ridge] of plates154){
+     // The old envelope remains the exclusion zone for smaller bodies.
+     const P=cx===49?[[38.76,130.12],[40.52,128.5],[44.86,129.57],[45.48,126.51],[48.84,124.93],[53.91,126.88],[58.48,128.95],[63.05,132.74],[62.32,135.1],[59.3,135.78],[57.43,139.6],[53.55,143.58],[49.17,146.9],[46.66,145.73],[40.88,138.91],[37.72,131.91]]:outline;
+     const start=key.length,firstFace=index.length,A=P.length*3;
      const roof=(x,y,r)=>{
-       const bed=.089*noise(.62*x,.46*y)+.074*noise(.29*y,.19*x);
-       const split=cx===49?.34*g((x-.42*(y-130)-45.)/1.65)*ease(143,131,y):0.;
+       const u=x-cx,w=y-cy;
+       const shear=.07*noise(.62*x,.46*y)+.115*noise(.29*y,.19*x);
+       if(ridge){
+         const a=cos(cx),b=sin(cx),s=(a*u+b*w)/H,t=(a*w-b*u)/H;
+         // Independent planes of a fractured pressure ridge, with a level
+         // step on one shoulder. Restrict the tilted part to its own face.
+         const spur=min(1.08-.32*s+.06*t,1.12+.50*s-.11*t,1.-.22*t-.23*s,.94+.41*t+.07*s);
+         const cleft=.084*g((s+.28-.17*t)/.156)*ease(-1.,.02,t);
+         const back=.47*ease(-.45,-.86,t)*ease(.57,.06,s);
+         const step=.132*ease(.04,.19,s+.15*t+shear);
+         const chip=.118*noise(.97*x,.35*y)+.093*noise(.33*x,1.21*y);
+         return max(.045,H*(.232+.72*min(1.05,max(.02,spur))+chip+shear-cleft-step+back)*(1.-.92*r**(2.9+ridge)));
+       }
+       if(cx===49){
+         // Two lobes and one shallow saddle cut into a single, continuous keel.
+         const k=x-.408*(y-130.)-45.31;
+         const back=g((x-44.6+.11*w)/6.75)*g((y-137.7)/7.2);
+         const tip=g((x-51.8-.11*w)/7.1)*g((y-130.6)/5.58);
+         const notch=.54*g(k/1.62)*ease(142.,131.,y);
+         return max(.072,H*(.21+1.43*back+1.17*tip+.96*shear-notch-.06*r*r)*(1.-.855*r**4));
+       }
        const tilt=.105*(cx-x)/H/5+.048*(y-cy)/H/5;
-       return max(.13,H*(.97-.69*r*r+bed+tilt-split));
+       return max(.09,H*(1.06-.78*r*r+shear+tilt));
      };
-     const layers=[[-.84,.73],[-.13,.97],[0,1],[.52,.983],[1,.89],[1,.64],[1,.31]];
+     // Retain measured high points and rim XY on the steep, broken
+     // pieces, with a narrower exposed spine on smaller waterplanes.
+     const angler={48.65:.80,37.54:1.37,67.16:.97,98.04:.47,119.46:.18,129.01:1.41,43.96:1.52}[cx]||0.;
+     const layers=[[-.91,.78],[-.19,.983],[0.,1.],[.47,.995],[1.,.91],[1.,.677],[1.,.38],[1.,.174]];
      for(let j=0;j<layers.length;j++){
        const [v,r]=layers[j];
        for(let i=0;i<A;i++){
-         const p=P[floor(i/3)],q=P[(floor(i/3)+1)%P.length],u=i%3/3;
-         const a=mix(p[0],q[0],u)-cx,b=mix(p[1],q[1],u)-cy;
-         const chip=.031*hash(i,17+cx|0)+.019*hash(53+i,cy|0);
+         const p=P[floor(i/3)],q=P[(floor(i/3)+1)%P.length],t=i%3/3;
+         const a=mix(p[0],q[0],t)-cx,b=mix(p[1],q[1],t)-cy;
+         const chip=.016*hash(i,17+cx|0)+.012*hash(53+i,cy|0);
          const w=r*(1.+chip),x=cx+w*a,y=cy+w*b;
-         const z=v<0?H*5.65*v:v*roof(x,y,r);
-         // Encoded plate brightness is independent of the submerged return.
-         point(x,y,z,BRASH,1.7+.28*min(1.,v)+.033*chip+.028*noise(.29*x,.35*y));
-         if(j){
-           const c=start+j*A+i,d=start+j*A+(i+1)%A;
-           index.push(c-A,d-A,c,c,d-A,d);
-         }
+         const z=v<0?H*v:v*roof(x,y,r)*(angler?.108+.892*Math.pow(max(.001,1.-r*r),angler*1.95):1.);
+         point(x,y,z,BRASH,1.68+.31*min(1.,v)+.07*noise(.79*x,.65*y));
+         if(j){const c=start+j*A+i,d=start+j*A+(i+1)%A;index.push(c-A,d-A,c,c,d-A,d)}
        }
      }
      const top=key.length,base=top+1,last=start+(layers.length-1)*A;
      point(cx,cy,roof(cx,cy,0),BRASH,1.99);
-     point(cx,cy,-H*5.1,BRASH,1.48);
+     point(cx,cy,-H,BRASH,1.47);
      for(let i=0;i<A;i++){const k=(i+1)%A;index.push(last+i,last+k,top,start+k,start+i,base)}
+     // The mesh has a ring at z = 0, so the oriented tetrahedra can
+     // be integrated above and below the water plane independently.
+     let above=0,below=0;
+     for(let f=firstFace;f<index.length;f+=3){
+       const i=index[f]*3,j=index[f+1]*3,k=index[f+2]*3;
+       const x=xyz[i]-1.34-cx*.001,y=xyz[i+1]-11.75-cy*.001,z=xyz[i+2];
+       const a=xyz[j]-1.34-cx*.001,b=xyz[j+1]-11.75-cy*.001,c=xyz[j+2];
+       const u=xyz[k]-1.34-cx*.001,v=xyz[k+1]-11.75-cy*.001,w=xyz[k+2];
+       const vol=x*(b*w-c*v)+y*(c*u-a*w)+z*(a*v-b*u);
+       if(z+c+w>0)above+=vol;else below+=vol;
+     }
+     const ratio=7.2*above/below;
+     for(let i=start*3+2;i<xyz.length;i+=3)if(xyz[i]<0.)xyz[i]*=ratio;
    }
  }
  function drift(cx,cy,rx,ry,h,lean=.0,kind=BRASH,n=11,m=6,fl=0){
@@ -24159,38 +24400,62 @@ function nightBerg111(gl,buffers,inputs,normal,id){
    if(kind===BRASH&&n<=8&&id>50){
 
      const l=key.length,arms=rx<2.4?5:7;
-     if(id===56){
-       // Broken metre-scale plates interspersed with brash. Concentrate large
-       // fragments into bands. The same wind steers their long axes.
-       if(lead144(cx,cy)<20.+.57*rx)return;
-        if(overlaps154(cx,cy,1.17*max(rx,ry)+.51))return;
-       const slab140=ease(2.,6.,rx)*(.64+.36*noise(.047*cx,.031*cy));
-       const tilt140=.29*sin(.032*cy)+.13*sin(.14*cx);
-       const C=cos(tilt140),S=sin(tilt140);
-       const diameter140=1.+slab140*.66;
-       const pitch140=.19*sin(b)+.093*cos(a);
-        const zone154=ease(17.,36.,cx)*ease(102.,141.,cy);
-        const ridge154=zone154*(.41+.46*ease(174.,258.,cy))*(.5+.5*sin(2.*a+phase));
-        const tone154=zone154*(.102*cos(a*4.17)+.061*noise(.14*cx,.11*cy));
-       for(let i=0;i<arms;i++){
-         const t=2*PI*i/arms+phase,c=cos(t),s=sin(t);
-         const fracture=noise(a+1.8*c,b+1.8*s);
-         const q=1.+.19*fracture+.118*sin(3*t+a);
-         const u=rx*q*diameter140*c,v=ry*q*(1.+slab140*.48)*s;
-         const dx=C*u-S*v,dy=S*u+C*v;
-         const top=h*(.76+.108*fracture+.12*cos(t+a)+pitch140*c+ridge154*(.84+.41*cos(t+b)));
-         point(cx+dx,cy+dy,-.22*ry,kind,.74);
-         const lobe=.90+.053*sin(a+t);
-         point(cx+lobe*dx,cy+lobe*dy,top,kind,.88+.071*fracture+.112*slab140+tone154);
+   if(id===56){
+     if(lead144(cx,cy)<20.+.57*rx)return;
+     const theta162=phase+.59*sin(a+cy*.02),c162=cos(theta162),s162=sin(theta162);
+     const scale162=.62+.23*abs(cos(a*1.63))+.07*sin(phase);
+     const W162=scale162*rx,T162=scale162*ry*(.87+.43*abs(sin(b)));
+     const radius162=max(W162,T162);
+     if(overlaps154(cx,cy,1.15*radius162+.02))return;
+     const ticket162=++proposal162;
+     if(omit162(ticket162))return;
+     const high162=min(.36*radius162,h*(.41+.63*ease(.18,.97,cos(2.*a+phase))));
+     const lean162=.34*cos(a),edge162=.13+.55*abs(sin(phase+.25));
+     const tint162=.96+.13*sin(6.83*a)+.06*noise(.119*cx,.137*cy);
+     const cap=high162*(.92+.15*sin(b));
+     let twice=0,volume=0,ox=0,oy=0,oz=0,fx=0,fy=0,fz=0;
+     let mx=0,my=0,xx=0,yy=0,xy=0,zz=0;
+     for(let i=0;i<=arms;i++){
+       let x,y,z;
+       if(i===arms){x=fx;y=fy;z=fz}
+       else {
+         const ang=(i+.128*hash(i,ticket162))*2*PI/arms+phase;
+         const w=.999+.146*hash(i+27,ticket162);
+         const dx=W162*w*cos(ang),dy=T162*w*sin(ang);
+         x=c162*dx-s162*dy;y=s162*dx+c162*dy;
+         const lift=max(.11,edge162+lean162*cos(ang)+.23*hash(i+74,ticket162));
+         z=lift*high162;
+         point(cx+x,cy+y,0,kind,.66*tint162);
+         point(cx+x,cy+y,z,kind,tint162*(.96+.13*lift));
+         if(!i){fx=x;fy=y;fz=z}
        }
-       const tip=key.length;
-       point(cx+.15*lean*rx,cy+.134*ry*sin(b),(.86+.91*ridge154)*h,kind,1.02+tone154);
-       for(let i=0;i<arms;i++){
-         const a=l+i*2,d=l+((i+1)%arms)*2;
-         index.push(a,d,a+1,a+1,d,d+1,a+1,d+1,tip)
+       if(i){const w=ox*y-x*oy;twice+=w;volume+=w*(cap+oz+z);
+         mx+=w*(ox+x);my+=w*(oy+y);
+         xx+=w*(ox*ox+ox*x+x*x);yy+=w*(oy*oy+oy*y+y*y);
+         xy+=w*(2*ox*oy+ox*y+x*oy+2*x*y);
+         zz+=w*(oz*oz+z*z+cap*cap+oz*z+z*cap+cap*oz);
        }
-       return
+       ox=x;oy=y;oz=z;
      }
+     // With vertical sides Vsub = area * draft. The top fan integrates
+     // the freeboard exactly. Density ratio 900 / 1025 is an estimate.
+     // Limit thickness by the smaller principal second moment of the
+     // waterplane. BM scales inversely with height, BG linearly with it.
+     const f=volume/(3*twice),d0=7.2*f,tip=key.length;
+     mx/=3*twice;my/=3*twice;
+     xx=xx/(6*twice)-mx*mx;yy=yy/(6*twice)-my*my;xy=xy/(12*twice)-mx*my;
+     const I=.5*(xx+yy-Math.hypot(xx-yy,2*xy));
+     const BG=(zz/(6*twice)+d0*f)/(2*(d0+f));
+     const trim=min(1.,.91*Math.sqrt(I/(BG*d0))),draft162=d0*trim;
+     point(cx,cy,cap*trim,kind,tint162*1.11);
+     point(cx,cy,-draft162,kind,.58*tint162);
+     for(let i=0;i<arms;i++){
+       const a=l+i*2,d=l+((i+1)%arms)*2;
+       xyz[a*3+2]=-.001*draft162;xyz[a*3+5]*=trim;
+       index.push(a,d,a+1,a+1,d,d+1,a+1,d+1,tip,d,a,tip+1);
+     }
+     return
+   }
      for(let i=0;i<arms;i++){
        const t=6.283185*i/arms+phase,c=cos(t),s=sin(t),q=noise(a+1.55*c,b+1.55*s);
        const w=1+.27*q+.156*sin(3*t+a);
@@ -26279,6 +26544,21 @@ function fronts136(){
            const stretch=w147*k159+34.*recess-19.*spread+ledge159*broken;
            const height=h<0?max(-1.14,h):h*face159+min(1.,h/4.)*.56*broken;
            point(x*1.158,stretch,height,REMOTE,edge);
+          }else if(y===879&&id===56){
+            // A raked fracture face, a short shelf on the left, and one
+            // recessed joint below the saddle between the two broken caps.
+            const slot162=g((x-112.70+.45*(1.-v)-.64*g((v-.42)/.22))/1.07);
+            const lip162=ease(.95,.76,v)*ease(-.17,.14,v);
+            const shelf162=ease(98.,87.,x)+ease(129.,134.,x);
+            const step162=g((x-128.22-.7*(1.-v))/.72)*ease(.28,.84,v);
+            const recess162=slot162*(2.25+.93*lip162)+step162*.63;
+            const flake162=.28*noise(.58*x+.13*z*v,.4*z*v)+.24*noise(.17*x,.27*z*v);
+            const ridge162=.19*noise(.55*x,.095*plane);
+            const depth162=plane+s*d+tilt*z*(v-.5)+.45*flake162+recess162;
+            const high162=h+(v<0?0.:ridge162*ease(.42,.94,v)+.35*flake162*lip162);
+            const white162=albedo+.018*r+.079*flake162-.398*slot162-.046*shelf162-.059*step162;
+            const frost162=near?white162-.055*ease(.34,.015,v):1.10+.044*r;
+            point(x,depth162,high162,REMOTE,frost162);
           }else point(x,w147,h,REMOTE,edge);
           if(j>0){
             const k=start+j*w+i,l=start+j*w+(i+1)%w;
@@ -26453,7 +26733,15 @@ function fronts136(){
     apron150(826,77,[[290,5,7],[323,16,5],[346,23,3],[365,21,4],[392,16,-9],[402,19,3],[416,31,-7],[434,32,5],[447,37,8],[455,31,-3],[491,22,4]],5,.866,1.09);
     // Overlapping bluffs with an isolated white fracture face.
     bank147(922,81,[[30,2,11],[46,13,9],[74,23,-3],[90,29,2],[108,28,20],[146,30,4],[160,28,11],[193,27,8],[212,24,9],[224,22,17],[252,19,3],[274,6,-5]],6,.933,-.43,.93);
-    bank147(879,35,[[76,2,6],[82,10,2],[89,17,0],[95,24,-1],[99,25,0],[106,24,1],[112,25,4],[118,22,7],[128,16,3],[135,11,1],[140,1,2]],5,1.33,-.165,.93);
+    bank147(879,33,[
+      [78.6,1.42,90.1],[80.7,3,87.6],[82.4,4.66,83.8],[86.6,4.72,77.8],
+      [88.2,7.28,75.5],[91.4,8.85,70.1],[95.5,8.89,63.4],[97.5,11.76,60.3],
+      [100.4,16.42,54.3],[102.8,22.61,51.2],[104.8,24,47.9],[109.6,23.44,39.5],
+      [111.7,22.93,35.5],[112.9,22.23,36.2],[114.3,23.1,31.1],[117.6,24.01,25.3],
+      [120.3,22.62,20.7],[123.,20.95,15.6],[127.25,17.63,7.6],[128.25,15.8,6.6],
+      [130.6,14.72,2.1],[132.4,12.82,-1.2],[133.4,10.66,-2.9],[133.8,6.45,-2.5],
+      [135.15,5.47,-5.1],[136.2,1.55,-6.5]
+    ],2,1.808,-.084,.155);
     bank147(736,38,[[182,1,3],[183,18,1],[188,17.8,-3],[205,15,3],[218,13,1],[226,12,4],[234,11,7],[235,1,6]],7,1.29,-.128,1.1);
     bank147(606,16,[[205,2,0],[210,5,1],[214,11,-1],[216,14,-3],[218,13,-1],[221,6,3],[224,3,6]],4,1.29,.088,.84);
     bank147(495,49,[[185,1,3],[190,7,1],[197,8,4],[217,11,-1],[220,14,7],[228,11.3,13],[249,9,9],[257,4,0],[276,3,12]],5,1.026,.123,1.2);
@@ -26475,7 +26763,8 @@ function fronts136(){
        [133,522,547,1.2,.8]];
      const section151=[[1.26,-.28],[1.20,.67],[1.07,.938],[1.,1.],[.862,.96],[.74,.85],
        [.704,.72],[.62,.455],[.488,.337],[.332,.31],[.211,.235],[.072,.096],[0.,0.],[-.011,-.38]];
-     const w=section151.length,start=key.length,N=4*(rows151.length-1);
+     const retreat163=[0,2.35,6.45,6.35,2.9,0.44,0,0,0,1.25,6.7,4.9,4.25,3.8,2.25,1.55,4.4,8.75,12.9,12.55,8.72,4.45,1.1,0];
+     const w=section151.length,start=key.length,N=4*(rows151.length-1);base162=index.length;
      for(let j=0;j<=N;j++){
        const p=min(floor(j/4),rows151.length-2),u=j*.25-p;
        const s=k=>mix(rows151[p][k],rows151[p+1][k],u);
@@ -26512,7 +26801,21 @@ function fronts136(){
          const drop160=(1.35*ease(11.,19.,x)*ease(49.,30.,x)-1.03*ease(-6.,3.,x)*ease(14.,9.,x))*ease(3.,6.,i)*ease(9.,6.,i);
          const z160=mix(z,h160,across160*ramp160)+across160*(crest160*relief160-drop160);
          const color160=albedo+across160*(.093*relief160-.083*ramp160*open+(.093+.045*slab)*ease(3.,6.,i)*ease(7.,6.,i)-.155*ease(6.,7.,i)*ease(9.,7.,i)+.057*ease(7.,9.,i)*ease(11.,9.,i));
-         point(x,y,z160,REMOTE,color160);
+         const lobe161=ease(-46.,-32.,x)*ease(38.,32.,x);
+         const toe161=(.236+.062*ease(12.,-15.,x))*high+.26*lobe+.116*slab-.88*ease(12.,4.,x)*ease(-9.,1.,x);
+         const lip161=toe161+[0.,0.,0.,0.,0.,0.,0.,0.,1.52,.74,0.,0.,0.,0.][i];
+         const mask161=lobe161*(i===8?.92:i===9?.95:i===10?.85*ease(.5,13.,x):0.);
+         const z161=mix(z160,lip161,mask161);
+         const y161=y-(i===10?.064:i===9?.032:0.)*ease(.5,13.,x)*lobe161*(crest-toe);
+         const aeolian161=(i===8?.075:i===9?.091:i===10?.042:0.)*lobe161*(.48+.52*ease(-7.,6.,x));
+         const rubble161=noise(.109*x+.035*y,.219*y+.35*z161);
+         const folds161=ease(-61.,-38.,x)*ease(77.,42.,x);
+         const plane161=folds161*ease(3.,6.,i)*ease(8.,7.,i);
+         const seam161=noise(x*.135+z*.17,y*.04+.1*z);
+         const relief161=(.48*rubble161+.51*groove-.33*open)*folds161*ease(0.,3.,i)*ease(6.,4.,i)+(.74*seam161-.24*open)*plane161;
+         const dirt161=plane161*(-.056-.11*seam161)+ease(0.,3.,i)*ease(7.,4.,i)*(.064-.14*rubble161)*folds161;
+         const delta163=(retreat163[j-25]||0)*(i>=12?1.:i===11?.64:i===10?.17:0.);
+         point(x,y161+delta163,z161+((i===3||i===6)?0:relief161),REMOTE,color160+aeolian161-dirt161);
          if(j){
            const a=start+j*w+i,b=start+j*w+(i+1)%w;
            index.push(a-w,b-w,a,a,b-w,b);
@@ -27713,6 +28016,51 @@ function fronts136(){
  // Bake directional sky irradiance once in the local tangent system. The
  // source exposure changes during the long take, but the ice does not
  // change shape with the camera. The low sun is behind the crevasses.
+
+ if(base162!==undefined){
+   // Split the same edges on both incident triangles. Coordinates in local metres.
+   const X=i=>xyz[3*i]*1000-1340,Y=i=>xyz[3*i+1]*1000-11750;
+   const slots=[],added=[];
+   let F=[];
+   for(let j=15;j<=21;j++)for(let i=8;i<=11;i++)for(let n=0;n<6;n+=3){
+     const k=base162+6*(j*14+i)+n;
+     slots.push(k);F.push(index.slice(k,k+3));
+   }
+   function cut(D,ok){
+     const edges=new Map(),out=[];
+     function cross(a,b){
+       const u=D(a),v=D(b);
+       if(u*v>=0||Math.min(Math.abs(u),Math.abs(v))<.017)return -1;
+       const code=Math.min(a,b)*200000+Math.max(a,b);
+       if(edges.has(code))return edges.get(code);
+       const t=u/(u-v),x=mix(X(a),X(b),t),y=mix(Y(a),Y(b),t);
+       if(!ok(x,y))return -1;
+       const n=key.length;
+       point(x,y,1000*mix(xyz[a*3+2],xyz[b*3+2],t),key[a],mix(shade[a],shade[b],t));
+       added.push(n);edges.set(code,n);return n;
+     }
+     for(const f of F){
+       const p=f.map((a,i)=>cross(a,f[(i+1)%3]));
+       const j=p.findIndex((a,i)=>a>=0&&p[(i+2)%3]<0);
+       if(j<0){out.push(f);continue}
+       const a=f[j],b=f[(j+1)%3],c=f[(j+2)%3],u=p[j],v=p[(j+1)%3];
+       if(v<0)out.push([a,u,c],[u,b,c]);
+       else out.push([u,b,v],[a,u,v],[a,v,c]);
+     }
+     F=out;
+   }
+   const q=(x,y)=>x+11.69+.245*(y-345)+.36*Math.exp(-(((y-351)*.32)**2));
+   for(const y of [328,337,346,352,358])cut(i=>Y(i)-y,(x,y)=>Math.abs(q(x,y))<4);
+   for(const w of [-.31,0,.30])cut(i=>q(X(i),Y(i))-w,(x,y)=>y>329&&y<361);
+   for(const i of added){
+     const y=Y(i),u=q(X(i),y),fade=ease(330,339,y)*ease(360,356,y);
+     xyz[3*i+2]+=.001*fade*(.036*Math.exp(-(((u-.30)/.15)**2))-.106*Math.exp(-((u/.145)**2)));
+   }
+   for(let i=0;i<F.length;i++){
+     if(i>=slots.length)index.push(...F[i]);
+     else for(let j=0;j<3;j++)index[slots[i]+j]=F[i][j];
+   }
+ }
  const pos=new Float32Array(xyz),faces=new Uint32Array(index),N=normal(pos,faces);
  function sampleLight130(xyz,index,N,types){
  const W=688,H=592,C=types.length;
@@ -27953,6 +28301,7 @@ function fronts136(){
   packed[j+4]=R/255;packed[j+5]=G/255;packed[j+6]=B/255;packed[j+7]=a
  }
  if(!gl)return {pos,faces,packed};
+ collision164.hold(id,packed,faces);
  const vb=gl.createBuffer(),eb=gl.createBuffer();buffers.push(vb,eb);
  gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,eb);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,faces,gl.STATIC_DRAW);
@@ -27970,6 +28319,78 @@ function arc118(t){
  const power=.875+.166*Math.sin(.417*t-1.29)+.041*Math.sin(.682*t-2.44);
  return [bearing,base,power,t];
 }
+ const collision164=(function manualIce164(){
+ const meshes={};
+ function hold(id,P,F){
+   if(id===30||id===56)meshes[id]={P,F};
+ }
+ // A small array of bounds per consecutive 32 triangles. Built only on the
+ // first manual movement, never on playback or when a survey is prefetched.
+ function bounds({P,F}){
+   const T=new Float32Array(6*Math.ceil(F.length/96));
+   for(let j=0,w=0;j<F.length;j+=96,w+=6){
+     let l=1e6,r=-1e6,b=1e6,t=-1e6,z0=1e6,z1=-1e6;
+     const end=Math.min(j+96,F.length);
+     for(let i=j;i<end;i++){
+       const k=F[i]*8,x=P[k],y=P[k+1],z=P[k+2];
+       if(x<l)l=x;if(x>r)r=x;if(y<b)b=y;if(y>t)t=y;
+       if(z<z0)z0=z;if(z>z1)z1=z;
+     }
+     T[w]=l;T[w+1]=r;T[w+2]=b;T[w+3]=t;T[w+4]=z0;T[w+5]=z1;
+   }
+   return T
+ }
+ // Clip the entire proposed step against the plan view of each triangle.
+ // Interpolate the true height on the entry and exit edges, never return a
+ // whole grid cell's maximum. An overhang wholly above the eye stays open.
+ function floor(id,x,y,X,Y,eye){
+   const m=meshes[id],sea=.00055,pad=.00021;
+   if(!m)return sea;
+   const B=m.B??=bounds(m),{P,F}=m;
+   const l=Math.min(x,X),r=Math.max(x,X),b=Math.min(y,Y),t=Math.max(y,Y),dx=X-x,dy=Y-y;
+   let highest=sea-pad;
+   for(let j=0;j<B.length;j+=6){
+     if(B[j]>r||B[j+1]<l||B[j+2]>t||B[j+3]<b||B[j+5]<=highest||B[j+4]>eye+pad)continue;
+     const end=Math.min(F.length,j*16+96);
+     for(let i=j*16;i<end;i+=3){
+       const a=F[i]*8,c=F[i+1]*8,d=F[i+2]*8;
+       const ax=P[a],ay=P[a+1],az=P[a+2],cx=P[c],cy=P[c+1],cz=P[c+2],ex=P[d],ey=P[d+1],ez=P[d+2];
+       if((ax<l&&cx<l&&ex<l)||(ax>r&&cx>r&&ex>r)||(ay<b&&cy<b&&ey<b)||(ay>t&&cy>t&&ey>t))continue;
+       if(Math.max(az,cz,ez)<=highest||Math.min(az,cz,ez)>eye+pad)continue;
+       const u=cx-ax,v=cy-ay,h=ex-ax,k=ey-ay,det=u*k-v*h;
+       if(Math.abs(det)<1e-19){
+         // Exactly vertical faces have no plan area. Test the swept segment
+         // against their horizontal slice at the observer's altitude.
+         if(!dx&&!dy)continue;
+         let left=Infinity,right=-Infinity;
+         for(let n=0;n<3;n++){
+           const p=n===0?a:n===1?c:d,q=n===0?c:n===1?d:a;
+           const ux=P[q]-P[p],uy=P[q+1]-P[p+1],den=dx*uy-dy*ux;
+           if(!den)continue;
+           const vx=P[p]-x,vy=P[p+1]-y,s=(vx*uy-vy*ux)/den,o=(vx*dy-vy*dx)/den;
+           if(s<0||s>1||o<0||o>1)continue;
+           const z=P[p+2]+o*(P[q+2]-P[p+2]);left=Math.min(left,z);right=Math.max(right,z);
+         }
+         if(left<=eye+pad&&right>=eye-pad)highest=Math.max(highest,right);
+         continue;
+       }
+       const rx=x-ax,ry=y-ay;
+       const p=(rx*k-ry*h)/det,q=(u*ry-v*rx)/det;
+       const dp=(dx*k-dy*h)/det,dq=(u*dy-v*dx)/det;
+       let low=0,high=1;
+       if(dp>0)low=Math.max(low,-p/dp);else if(dp<0)high=Math.min(high,-p/dp);else if(p<0)continue;
+       if(dq>0)low=Math.max(low,-q/dq);else if(dq<0)high=Math.min(high,-q/dq);else if(q<0)continue;
+       const ds=dp+dq;
+       if(ds>0)high=Math.min(high,(1-p-q)/ds);else if(ds<0)low=Math.max(low,(1-p-q)/ds);else if(p+q>1)continue;
+       if(low>high+1e-10)continue;
+       const z=az+p*(cz-az)+q*(ez-az),dz=dp*(cz-az)+dq*(ez-az),z0=z+low*dz,z1=z+high*dz;
+       if(Math.min(z0,z1)<=eye+pad)highest=Math.max(highest,z0,z1);
+     }
+   }
+   return highest+pad;
+ }
+ return {hold,floor}
+})();
  const nightCache111={};const nightScene111=i=>i===30||i===13||i===54||i===55||i===56;
 
  const torvBanks111={"16":window.__dvrMeter.packs[37],"17":window.__dvrMeter.packs[38],"18":window.__dvrMeter.packs[39],"scree":window.__dvrMeter.packs[40]},torvLand111={},torvFlow111={};
@@ -28863,6 +29284,7 @@ function surveyQueue123(){
   if(!mesh)return;
   ready.delete(key);
   if(kind==="burst")return mesh;
+  if(kind==='night')collision164.hold(id,mesh.packed,mesh.faces);
   const {packed,faces,grid,columns=2,count=faces.length,...extra}=mesh;
   if(grid)curtain120??=grid;
   const vb=gl.createBuffer(),eb=gl.createBuffer();
@@ -29711,7 +30133,7 @@ function buildPasses120(){
    const [l,r]=ends(qx,6.2,10.6,0),[s,n]=ends(qy,5.85,12.05,4.76);
    return max(safe,polarAt86(l,s),polarAt86(l,n),polarAt86(r,s),polarAt86(r,n))+.008;
  }
- return {iceFloor86,paint:window.__dvrMeter.watch(gl,paint),ready,compiled,offer130:parallel&&passes120.offer130,prime(){uploadSky();uploadGround();uploadGlen()},destroy(){
+ return {handIce164:collision164.floor,iceFloor86,paint:window.__dvrMeter.watch(gl,paint),ready,compiled,offer130:parallel&&passes120.offer130,prime(){uploadSky();uploadGround();uploadGlen()},destroy(){
   if(pending)gl.deleteSync(pending);
   surveys123.stop();resolve118.destroy();stellar.destroy();
   streams?.destroy();
@@ -31601,7 +32023,13 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
   const ramp=t*t*(3-2*t),length=Math.hypot(side,ahead,lift);
   const unit=.006-.005*away; // torus km per scene metre
   const altitude=Math.min(1,Math.max(0,(gap/unit-10)/990));
-  const cruise=100/3.6,horizontal=cruise*(1+3*altitude*altitude*(3-2*altitude));
+  const cruise=100/3.6,high163=altitude*altitude*(3-2*altitude);
+  // Near the surface 300 km/h, merging into the existing 400 km/h
+  // at 1 km. Preserve both the climb curve and long-range travel.
+  const horizontal=cruise*(3+high163);
+  const low163=1-high163;
+  const fast163=Math.min(1,t*6/2.45);
+  const planarRamp163=ramp+low163*(fast163*fast163*(3-2*fast163)-ramp);
   // Follow the survey's physical units near the ground. At high clearance,
   // retain the planet viewer's distance-dependent travel envelope.
   const transition=Math.min(1,Math.max(0,(gap/unit-1000)/2500));
@@ -31612,10 +32040,13 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
   // near land. A straight climb never increases the horizontal component.
   const start=Math.max(8*unit,.11*large);
   const norm=(boost?2.5:1)/Math.max(1,length);
-  const planar=(start+(planarCap-start)*ramp)*norm;
+  const launch163=start+6*unit*low163;
+  const planar=(launch163+(planarCap-launch163)*planarRamp163)*norm;
   const climb=(start+(climbCap-start)*ramp)*norm;
   const tau=length?.145:.095;
   const gain=-Math.expm1(-dt/tau);
+  const planarTau163=tau-low163*((side||ahead) ? .04 : .035);
+  const planarGain163=-Math.expm1(-dt/planarTau163);
   const eps=.001*Math.max(unit,large/horizontal);
   // Integrate the decaying velocity over the entire substep. Sampling only
   // the final velocity shortens a tap or a coast at lower frame rates.
@@ -31625,8 +32056,8 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
     return target+(old-target)*weight*smooth/dt;
   }
   return {
-    unit,side:average('side',side*planar,tau,gain,eps),
-    ahead:average('ahead',ahead*planar,tau,gain,eps),
+    unit,side:average('side',side*planar,planarTau163,planarGain163,eps),
+    ahead:average('ahead',ahead*planar,planarTau163,planarGain163,eps),
     lift:average('lift',lift*climb,tau,gain,eps),
     turn:average('turn',turn,.16,-Math.expm1(-dt/.16),.001)
   };
@@ -31823,10 +32254,28 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
    const local=typeof vistaFloor==='function'?vistaFloor(f):null;
    return local??floorAt(f,true)
   }
+  function handFloor163(f,base){
+   // The wide tour guide envelope covers multiple distinct iceberg
+   // surveys. It is not a collision mesh in their navigable channels.
+   if(base.iceFilm97){
+    const east=wrap(f.u+86.15*PI/180)*(R-.69465837*r);
+    const north=wrap(f.v+134*PI/180)*r;
+    if(east*east+north*north<18*18){
+     const id164=shots98[base.index98]?.id118;
+     if((id164===30||id164===56)&&lens?.handIce164){
+       const u164=wrap(base.u+86.15*PI/180)*(R-.69465837*r);
+       const v164=wrap(base.v+134*PI/180)*r;
+       return lens.handIce164(id164,.8*u164-.6*v164,.6*u164+.8*v164,.8*east-.6*north,.6*east+.8*north,base.clearance);
+     }
+     return .00055;
+    }
+   }
+   return freeFloor(f)
+  }
   function moveEye(base,delta){
    let position=add(base.position,delta),geo=coords(position);
    if(geo.clearance<80){
-    const f=frame(geo.u,geo.v),safe=freeFloor(f);
+    const f=frame(geo.u,geo.v),safe=handFloor163(f,base);
     if(geo.clearance<safe){position=add(f.point,f.normal,safe);geo=coords(position)}
    }
    if(hypot(...position)>R*18)return base;
@@ -31855,7 +32304,7 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
   function drive(base,side,ahead,lift,seconds,turn=0,aspect=16/9,keyboard=false,moving=false){
    const f=frame(base.u,base.v);
    const translating=side||ahead||lift||(keyboard&&(motion.side||motion.ahead||motion.lift));
-   const floor=translating&&base.clearance<80?freeFloor(f):0;
+   const floor=translating&&base.clearance<80?handFloor163(f,base):0;
    const gap=max(0,base.clearance-floor);
    const valley=hypot(wrap(f.u+18.02*PI/180)*(R+.8660254*r),wrap(f.v+PI/6)*r);
    const away=smooth((valley-17)/12);
@@ -31895,7 +32344,7 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
    let next=f,safe=floor;
    if(side||ahead){
     const p=coords(add(base.position,dir,step));
-    const dest=frame(p.u,p.v),ground=min(base.clearance,target)<80?freeFloor(dest):0;
+    const dest=frame(p.u,p.v),ground=min(base.clearance,target)<80?handFloor163(dest,base):0;
     if(ground<=max(floor,base.clearance,target)){next=dest;safe=ground}
     else if(keyboard)motion.side=motion.ahead=0;
    }
@@ -32076,7 +32525,8 @@ function leg(a,b,t){
    // during a shortcut starting on the far side of the world.
    const limit=cos(v)<0?(R-1)/-cos(v)-r:Infinity;
    const base=lerp(a.clearance,b.clearance,k);
-   const envelope=lerp(base,floorAt(f,true),ease(k*15)*ease((1-k)*15));
+   const sameSurvey163=a.iceFilm97&&b.iceFilm97&&a.index98===b.index98;
+   const envelope=lerp(base,sameSurvey163?handFloor163(f,a):floorAt(f,true),ease(k*15)*ease((1-k)*15));
    const h=max(envelope,min(limit,base+lift*arc));
    const position=add(f.point,f.normal,h),orientation=rotateFrame(a,b,k);
    return {...a,...orientation,u,v,position,clearance:h,orbit:smooth((h-19)/188),
@@ -33854,6 +34304,7 @@ function airIllumination(view,space){
   pose.shadowFloor=shadowControl.valueAsNumber*.01;
   pose.innerLight=0;
   const raw=activeCamera(t,w,h);
+  const inSurvey163=!!raw.iceFilm97&&(!flight||flight.kind==="return");
   waitingAtlas=false;
   try{
    function guardedDawn126(c,aspect){
@@ -33878,8 +34329,9 @@ function opening125(c){
  const n=rig.frame(c.u,c.v).normal;
  return rig.dot(n,sunlightFrom(c.position,light98(c).sunBall))<-.015;
 }
-   const playing120=raw.iceFilm97&&!flight&&!parkedView;
-   const id120=playing120?shots98[raw.index98].id118:0;
+   const survey163=inSurvey163;
+   const playing120=survey163&&!flight&&!parkedView;
+   const id120=survey163?shots98[raw.index98].id118:0;
    const next120=playing120&&!paused?shots98.slice(raw.index98+1).map(v=>v.id118).concat(0):[];
    const short140=next120.length>1&&shots98[raw.index98].end-raw.second97<=1;
    if(lens.compiled?.(id120,next120,id120===2&&guardedDawn126(raw,w/h),short140,raw.clearance)===false){
@@ -33898,9 +34350,9 @@ function opening125(c){
   const inSpace=t>=end&&!flight&&!parkedView?.night&&parkedView?.resumeTo==null;
   if(inSpace&&spaceAnchor===null)spaceAnchor=viewPhase=spinPhase;
   if(!inSpace)spaceAnchor=null;
-  displayCamera=pose.camera=flight?.kind==='transfer'||(raw.iceFilm97&&!parkedView&&!flight)?{...raw}:horizon.level(inSpace?spaceCamera(raw):{...raw},performance.now());
+  displayCamera=pose.camera=flight?.kind==='transfer'||inSurvey163?{...raw}:horizon.level(inSpace?spaceCamera(raw):{...raw},performance.now());
   readAltitude86();
-  pose.attitude=(displayCamera.iceFilm97&&!flight&&!parkedView)?light98(displayCamera):airIllumination(displayCamera,attitude);
+  pose.attitude=inSurvey163?light98(displayCamera):airIllumination(displayCamera,attitude);
   displayCamera.key=sunlightFrom(displayCamera.position,pose.attitude.sunBall);
 
   pose.cloud=displayCamera.cloud;pose.alt=displayCamera.alt;pose.yaw=pose.group.az+dragYaw;
@@ -33965,10 +34417,10 @@ function opening125(c){
   line86(!flight&&!parkedView&&!inSpace&&n.site?.id==='valley'&&!!displayCamera.localPass,(t-pose.group.start)*.001);
   paintIcePass97(pose,w,h);
   blendVista(displayCamera,w,h,airTime);
-  if(!displayCamera.iceFilm97||parkedView||flight)birdLife.draw(pose,w,h);
+  if(!inSurvey163)birdLife.draw(pose,w,h);
   reportValleySize();
   const river117=!!vista&&!vistaFailed&&+vistaCanvas.style.opacity>=.5;
-  const film117=displayCamera.iceFilm97&&!flight&&!parkedView;
+  const film117=inSurvey163;
   const index117=displayCamera.index98;
   const name117=river117?(en?'River valley':'河谷'):
     film117&&Number.isInteger(index117)?((en?'Greenland ':'冰川 ')+String(shots98[index117].number128).padStart(2,'0')+(en?'':' '+shots98[index117].name)):
