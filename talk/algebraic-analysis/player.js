@@ -12,6 +12,7 @@ const at=id=>pages.findIndex(p=>p.id===id);
 const maths=new Map();
 function math(tex,displayMode=false){
  const key=String(displayMode)+tex;
+ if(maths.size>750)maths.clear();
  if(!maths.has(key))maths.set(key,katex.renderToString(tex,{displayMode,throwOnError:true,strict:'ignore'}));
  return maths.get(key);
 }
@@ -92,7 +93,7 @@ function drawMap(){
    e.onmouseenter=()=>show(key);e.onfocus=()=>show(key);
    if(key[0]==='e')e.onclick=()=>{
      const j=+key[1], [id,a,b,note]=edges[j];
-     const ids=[['module','forms','polynomial','wedge'],['moments','pullback','pairing'],['beta','simplex','dual'],['extension','smooth'],['mesh','surface']][j];
+     const ids=[['module','forms','polynomial','wedge'],['moments','pullback','pairing','affine'],['beta','simplex','dual'],['extension','smooth'],['cochain','assembly','mesh','surface']][j];
      modal(a+' · '+b,'<div class="inference"><p>'+rich(note)+'</p>'+block(nodes[j+1][3])+'</div><div class="toc">'+ids.map(s=>'<button data-index="'+at(s)+'">'+pages[at(s)].title+svg(ico.next)+'</button>').join('')+'</div>');
    };
  }
@@ -118,7 +119,7 @@ function lesson(p){
  const theorem=p.id==='simplex';
  const recall=theorem?'<div class="recall"><button data-index="'+at('pairing')+'">'+l('积分配对的定义','Definition of the pairing')+svg(ico.detail)+'</button>'+paragraphs(p.lead)+p.eq.slice(0,2).map(block).join('')+'</div>':'';
  const lead=theorem?'':paragraphs(p.lead);
- const proof=['polynomial','beta','simplex','dual'].includes(p.id);
+ const proof=['polynomial','beta','simplex','dual','cochain','mesh'].includes(p.id);
  const end=proof?'<b>'+l('证明　','Proof. ' )+'</b>'+p.end:p.end;
  const detail=p.id==='module'?l('构造与唯一性','Construction and uniqueness'):l('展开推导','Derivation');
  return '<h1><span>'+p.ch+'.</span> '+p.title+'</h1>'+recall+
@@ -142,7 +143,13 @@ function go(n,keep=false){
      $('text').innerHTML='<h1>'+p.title+'</h1><p>'+l('从三角形的链复形到曲面上的 Stokes 公式','From the chain complex of a triangle to Stokes’ theorem on surfaces')+'</p>'+
        '<button id="begin" data-index="1">'+l('开始','Begin')+svg(ico.next)+'</button>';
    }else{
-     $('text').innerHTML=lesson(p);
+     if(p.id==='affine'){
+       $('text').innerHTML='<div id="affine-demo"></div><div class="aff-bottom"><button id="detail">'+l('展开推导','Derivation')+svg(ico.detail)+'</button><span>'+p.end+'</span></div>';
+       mountAffine($('affine-demo'),p,{l,rich,math,block,fit});
+     }else if(p.id==='assembly'){
+       $('text').innerHTML='<div id="glue"></div><div class="aff-bottom"><button id="detail">'+l('展开推导','Derivation')+svg(ico.detail)+'</button><span>'+l('边界链','Boundary chain')+'　'+math('c_{\\partial M}=\\sum_{e\\subset\\partial M}[e]')+'</span></div>';
+       mountAssembly($('glue'),p,{l,rich,block,fit});
+     }else $('text').innerHTML=lesson(p);
      $('detail').onclick=()=>modal(p.kind+' '+p.num+'　'+p.title,paragraphs(p.more));
    }
    bind($('text'));
@@ -179,7 +186,7 @@ window.addEventListener('keydown',e=>{
  if(Object.hasOwn(actions,key)){e.preventDefault();actions[key]()}
 });
 let sw;
-window.addEventListener('touchstart',e=>{sw=dialog.open||e.target.closest('button,input,canvas,a,#pan')?null:e.touches[0]},{passive:true});
+window.addEventListener('touchstart',e=>{sw=dialog.open||e.target.closest('button,input,canvas,a,#pan,#affine-demo')?null:e.touches[0]},{passive:true});
 window.addEventListener('touchend',e=>{if(sw){const a=e.changedTouches[0],x=a.clientX-sw.clientX;if(Math.abs(x)>58&&Math.abs(x)>2*Math.abs(a.clientY-sw.clientY))go(index+(x>0?-1:1));sw=null}},{passive:true});
 window.addEventListener('resize',fit);window.addEventListener('hashchange',readHash);
 init();readHash();

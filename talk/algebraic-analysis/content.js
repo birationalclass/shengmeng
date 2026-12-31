@@ -87,13 +87,13 @@ window.makeTalk = en => {
  page('pullback',2,[
   "定义",
   "有向边上的拉回",
-  "对有向边 $e=[UV]$，令 $\\sigma_e(t)=(1-t)U+tV$。代入给出 $u_e:R\\to \\mathbb R[t]$，$f\\mapsto f(\\sigma_e(t))$。|经 $u_e$ 把 $\\mathbb R[t]\\,dt$ 看作 $R$-模。因 $d\\circ u_e$ 是 $\\mathbb R$-导子，由微分模的泛性质，存在唯一的 $R$-线性映射",
+  "设有向边 $e=[UV]$ 的起点为 $U=(x_0,y_0)$，终点为 $V=(x_1,y_1)$。令 $\\sigma_e(t)=(1-t)U+tV$。代入同态 $u_e:R\\to\\mathbb R[t]$ 由下式确定$$x\\mapsto(1-t)x_0+tx_1,\\qquad y\\mapsto(1-t)y_0+ty_1.$$|经 $u_e$ 把 $\\mathbb R[t]\\,dt$ 看作 $R$-模。因 $d\\circ u_e$ 是 $\\mathbb R$-导子，由微分模的泛性质，存在唯一的 $R$-线性映射",
   "限制到边 $BC$ 时，$t_A$ 和 $dt_A$ 都映为零。取 $t_C=t$，得 $\\sigma_{BC}(t)=(1-t,t)$，故 $\\sigma_{BC}^*dx=-dt$，$\\sigma_{BC}^*dy=dt$。于是$$\\sigma_{BC}^*(P\\,dx+Q\\,dy)=(Q-P)(1-t,t)\\,dt.$$",
   "令 $r\\cdot\\eta=u_e(r)\\eta$。由乘积法则，$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$因此 $d\\circ u_e$ 为 $\\mathbb R$-导子，泛性质给出 $\\sigma_e^*$。|写 $\\sigma_e(t)=(x(t),y(t))$。由 $R$-线性得$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$这里只用多项式的形式导数。"
  ],[
   "Definition",
   "Pullback to an oriented edge",
-  "For $e=[UV]$, let $\\sigma_e(t)=(1-t)U+tV$. Substitution gives $u_e:R\\to \\mathbb R[t]$, $f\\mapsto f(\\sigma_e(t))$.|View $\\mathbb R[t]\\,dt$ as an $R$-module via $u_e$. Since $d\\circ u_e$ is an $\\mathbb R$-derivation, the universal property gives a unique $R$-linear map",
+  "For the edge $e=[UV]$ from $U=(x_0,y_0)$ to $V=(x_1,y_1)$, let $\\sigma_e(t)=(1-t)U+tV$. Substitution $u_e:R\\to\\mathbb R[t]$ is determined by$$x\\mapsto(1-t)x_0+tx_1,\\qquad y\\mapsto(1-t)y_0+ty_1.$$|View $\\mathbb R[t]\\,dt$ as an $R$-module via $u_e$. Since $d\\circ u_e$ is an $\\mathbb R$-derivation, the universal property gives a unique $R$-linear map",
   "On $BC$, both $t_A$ and $dt_A$ pull back to zero. Setting $t_C=t$ gives $\\sigma_{BC}(t)=(1-t,t)$, so $\\sigma_{BC}^*dx=-dt$ and $\\sigma_{BC}^*dy=dt$. Hence$$\\sigma_{BC}^*(P\\,dx+Q\\,dy)=(Q-P)(1-t,t)\\,dt.$$",
   "Put $r\\cdot\\eta=u_e(r)\\eta$. The product rule gives$$d(u_e(fg))=u_e(f)d(u_e(g))+u_e(g)d(u_e(f)).$$Thus $d\\circ u_e$ is an $\\mathbb R$-derivation. The universal property gives $\\sigma_e^*$.|For $\\sigma_e(t)=(x(t),y(t))$, linearity over $R$ yields$$\\sigma_e^*(P\\,dx+Q\\,dy)=(u_e(P)x'(t)+u_e(Q)y'(t))\\,dt.$$All derivatives here are formal."
  ],["\\sigma_e^*:\\Omega^1_{R/\\mathbb R}\\longrightarrow \\mathbb R[t]\\,dt,\\qquad \\sigma_e^*(df)=d(u_e(f))."]);
@@ -110,6 +110,19 @@ window.makeTalk = en => {
   "For $\\omega=x\\,dy$, the pullbacks to $AB,BC,CA$ are $0,(1-t)\\,dt,0$, and $d\\omega=dx\\wedge dy$. Thus$$\\langle\\partial\\Delta,\\omega\\rangle=0+J_1(1-t)+0=\\tfrac12,$$$$\\langle\\Delta,d\\omega\\rangle=J_2(1)=\\tfrac12.$$",
   "Parametrize $[UV]$ by $\\sigma(t)=(1-t)U+tV$. Substitute the coordinate polynomials and their formal differentials.|Reversal replaces $t$ by $1-t$ and $dt$ by $-dt$. To see that $J_1(f(1-t))=J_1(f(t))$, choose a polynomial $F$ with $F^\\prime=f$. Monomials give $J_1(F^\\prime)=F(1)-F(0)$. Apply the same identity to $-F(1-t)$.|Set $\\langle\\sum c_i\\sigma_i,\\eta\\rangle=\\sum c_i\\langle\\sigma_i,\\eta\\rangle$. At a point use evaluation. On the standard triangle use the identity map."
  ],["C_1\\times\\Omega^1:\\quad\\Big\\langle\\sum_e a_e e,\\omega\\Big\\rangle:=\\sum_e a_e J_1(g_e),","C_2\\times\\Omega^2:\\quad\\langle a\\Delta,F\\,dx\\wedge dy\\rangle:=aJ_2(F)."]);
+ page('affine',2,[
+  "定义",
+  "一般三角形的积分配对",
+  "记标准三角形为 $\\Delta_0$，取有向三角形 $T=[ABC]$。",
+  "拖动顶点，或选中顶点后按方向键。",
+  "将标准三角形 $\\Delta_0$ 的三个顶点 $(0,0),(1,0),(0,1)$ 依次映到 $A,B,C$。令$$(X,Y)=\\sigma(u,v)=A+u(B-A)+v(C-A).$$坐标代入给出环同态 $\\mathbb R[x,y]\\to\\mathbb R[u,v]$，把 $x,y$ 分别送到 $X,Y$。由微分模的泛性质及取外幂，$$\\sigma^*(dx\\wedge dy)=dX\\wedge dY=D\\,du\\wedge dv,$$其中 $D=\\det(B-A,C-A)$。对 $\\omega=F(x,y)\\,dx\\wedge dy$，定义$$\\langle T,\\omega\\rangle_2:=\\langle\\Delta_0,\\sigma^*\\omega\\rangle_2=D\\,J_2(F(X,Y)).$$交换 $B,C$ 会交换 $u,v$。单项式公式关于这两个变量对称，而 $D$ 变号。三点共线时 $D=0$，拉回的 $2$-形式为零。|记 $P_i=(x_i,y_i)$ 依次为 $A,B,C$，取 $\\lambda=(1-u-v,u,v)$，则 $X=\\sum_i x_i\\lambda_i$，$Y=\\sum_i y_i\\lambda_i$。由单项式公式，$$J_2(1)=\\tfrac12,\\quad J_2(\\lambda_i)=\\tfrac16,\\quad J_2(\\lambda_i\\lambda_j)=\\tfrac{1+\\delta_{ij}}{24}.$$因此 $F=1,x,xy$ 对应的积分依次为$$\\frac{D}{2},\\qquad\\frac{D}{6}\\sum_i x_i,$$$$\\frac{D}{24}\\left(\\Big(\\sum_i x_i\\Big)\\Big(\\sum_i y_i\\Big)+\\sum_i x_i y_i\\right).$$"
+ ],[
+  "Definition",
+  "Integration on an arbitrary triangle",
+  "Map the standard triangle $\\Delta_0$ to the oriented triangle $T=[ABC]$.",
+  "Drag a vertex or focus it and use the arrow keys.",
+  "Map $(0,0),(1,0),(0,1)$ in $\\Delta_0$ to $A,B,C$, respectively. Set$$(X,Y)=\\sigma(u,v)=A+u(B-A)+v(C-A).$$Substitution gives a ring homomorphism $\\mathbb R[x,y]\\to\\mathbb R[u,v]$ taking $x,y$ to $X,Y$. The universal property of differentials and the exterior product give$$\\sigma^*(dx\\wedge dy)=dX\\wedge dY=D\\,du\\wedge dv,$$where $D=\\det(B-A,C-A)$. For $\\omega=F(x,y)\\,dx\\wedge dy$ define$$\\langle T,\\omega\\rangle_2:=\\langle\\Delta_0,\\sigma^*\\omega\\rangle_2=D\\,J_2(F(X,Y)).$$Swapping $B,C$ exchanges $u,v$. The monomial rule for $J_2$ is symmetric in these variables, while $D$ changes sign. For collinear vertices $D=0$ and the pulled-back two-form vanishes.|Let $P_i=(x_i,y_i)$ run through $A,B,C$ and put $\\lambda=(1-u-v,u,v)$. Then $X=\\sum_i x_i\\lambda_i$ and $Y=\\sum_i y_i\\lambda_i$. The monomial rule gives$$J_2(1)=\\tfrac12,\\quad J_2(\\lambda_i)=\\tfrac16,\\quad J_2(\\lambda_i\\lambda_j)=\\tfrac{1+\\delta_{ij}}{24}.$$Thus the integrals for $F=1,x,xy$, respectively, are$$\\frac{D}{2},\\qquad\\frac{D}{6}\\sum_i x_i,$$$$\\frac{D}{24}\\left(\\Big(\\sum_i x_i\\Big)\\Big(\\sum_i y_i\\Big)+\\sum_i x_i y_i\\right).$$"
+ ],["\\sigma(u,v)=A+u(B-A)+v(C-A)","\\langle T,\\omega\\rangle_2:=\\langle\\Delta_0,\\sigma^*\\omega\\rangle_2"]);
  page('beta',3,[
   "引理",
   "斜边上的阶乘恒等式",
@@ -128,13 +141,13 @@ window.makeTalk = en => {
   "三角形上的多项式 Stokes 公式",
   "在标准定向三角形 $\\Delta=[ABC]$ 上，取多项式 $1$-形式 $\\omega=P\\,dx+Q\\,dy$。写 $\\sigma_e^*\\omega=g_e\\,dt$。两边的配对分别为",
   "由实线性，只需检验单项式基。若 $a>0$，对 $x^ay^b\\,dy$ 只有斜边有贡献。若 $b>0$，对 $x^ay^b\\,dx$ 也只有斜边有贡献。由上页引理，$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$对 $y^b\\,dy$ 和 $x^a\\,dx$，外微分为零，斜边与对应直角边的贡献相消。",
-  "两边都是 $\\Omega^1$ 上的实线性泛函。作为实向量空间，$\\Omega^1$ 有基 $x^ay^b\\,dy$ 与 $x^ay^b\\,dx$，其中 $a,b\\ge0$。|一、取 $\\omega=x^ay^b\\,dy$。若 $a>0$，底边上 $dy=0$，左边上 $x=0$，仅斜边有贡献。$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $a=0$，则 $d\\omega=0$，斜边与左边的贡献为 $1/(b+1)$ 与 $-1/(b+1)$。|二、取 $\\omega=x^ay^b\\,dx$。若 $b>0$，底边上 $y=0$，左边上 $dx=0$，斜边上 $dx=-dt$。$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $b=0$，则 $d\\omega=0$，底边与斜边贡献相消。|由线性性即得结论。任意有序三角形均可用仿射拉回化为标准情形，形式链式法则给出 $d\\sigma^*=\\sigma^*d$。"
+  "两边都是 $\\Omega^1$ 上的实线性泛函。作为实向量空间，$\\Omega^1$ 有基 $x^ay^b\\,dy$ 与 $x^ay^b\\,dx$，其中 $a,b\\ge0$。|一、取 $\\omega=x^ay^b\\,dy$。若 $a>0$，底边上 $dy=0$，左边上 $x=0$，仅斜边有贡献。$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $a=0$，则 $d\\omega=0$，斜边与左边的贡献为 $1/(b+1)$ 与 $-1/(b+1)$。|二、取 $\\omega=x^ay^b\\,dx$。若 $b>0$，底边上 $y=0$，左边上 $dx=0$，斜边上 $dx=-dt$。$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$若 $b=0$，则 $d\\omega=0$，底边与斜边贡献相消。|由线性性即得结论。对一般三角形 $T$，取仿射参数化 $\\sigma:\\Delta\\to T$。因 $\\sigma$ 将三条有向边依次映到对应的有向边，且 $d\\sigma^*=\\sigma^*d$，故$$\\langle T,d\\omega\\rangle=\\langle\\Delta,d(\\sigma^*\\omega)\\rangle$$$$=\\langle\\partial\\Delta,\\sigma^*\\omega\\rangle=\\langle\\partial T,\\omega\\rangle.$$"
  ],[
   "Theorem",
   "Polynomial Stokes on a triangle",
   "On the oriented standard triangle $\\Delta=[ABC]$, take a polynomial one-form $\\omega=P\\,dx+Q\\,dy$. Write $\\sigma_e^*\\omega=g_e\\,dt$. The two pairings are",
   "By $\\mathbb R$-linearity check the monomial basis. Only the hypotenuse contributes to $x^ay^b\\,dy$ for $a>0$ and to $x^ay^b\\,dx$ for $b>0$. The lemma gives$$aJ_2(x^{a-1}y^b)=B_{a,b},\\qquad -bJ_2(x^ay^{b-1})=-B_{a,b}.$$For $y^b\\,dy$ and $x^a\\,dx$ the exterior derivative is zero, and the hypotenuse cancels the corresponding leg.",
-  "Both sides are $\\mathbb R$-linear. An $\\mathbb R$-basis consists of $x^ay^b\\,dy$ and $x^ay^b\\,dx$ for $a,b\\ge0$.|First take $\\omega=x^ay^b\\,dy$. For $a>0$, the bottom edge has $dy=0$ and the left edge has $x=0$. Only $BC$ contributes.$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $a=0$, then $d\\omega=0$ and the contributions of $BC$ and $CA$ are $1/(b+1)$ and $-1/(b+1)$.|Next take $\\omega=x^ay^b\\,dx$. For $b>0$, the bottom edge has $y=0$, the left edge has $dx=0$ and on $BC$ we have $dx=-dt$.$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $b=0$, the bottom and sloping edges cancel and $d\\omega=0$.|Linearity finishes the proof. Pullback along an affine parametrization gives the ordered triangle case, since the formal chain rule gives $d\\sigma^*=\\sigma^*d$."
+  "Both sides are $\\mathbb R$-linear. An $\\mathbb R$-basis consists of $x^ay^b\\,dy$ and $x^ay^b\\,dx$ for $a,b\\ge0$.|First take $\\omega=x^ay^b\\,dy$. For $a>0$, the bottom edge has $dy=0$ and the left edge has $x=0$. Only $BC$ contributes.$$\\langle\\Delta,d\\omega\\rangle=aJ_2(x^{a-1}y^b)$$$$=\\frac{a!\\,b!}{(a+b+1)!}=B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $a=0$, then $d\\omega=0$ and the contributions of $BC$ and $CA$ are $1/(b+1)$ and $-1/(b+1)$.|Next take $\\omega=x^ay^b\\,dx$. For $b>0$, the bottom edge has $y=0$, the left edge has $dx=0$ and on $BC$ we have $dx=-dt$.$$\\langle\\Delta,d\\omega\\rangle=-bJ_2(x^ay^{b-1})$$$$=-B_{a,b}=\\langle\\partial\\Delta,\\omega\\rangle.$$If $b=0$, the bottom and sloping edges cancel and $d\\omega=0$.|Linearity finishes the proof. For an arbitrary triangle $T$, its affine parametrization $\\sigma:\\Delta\\to T$ carries each oriented edge to the corresponding edge. Since $d\\sigma^*=\\sigma^*d$,$$\\langle T,d\\omega\\rangle=\\langle\\Delta,d(\\sigma^*\\omega)\\rangle$$$$=\\langle\\partial\\Delta,\\sigma^*\\omega\\rangle=\\langle\\partial T,\\omega\\rangle.$$"
  ],["\\langle\\Delta,d\\omega\\rangle=J_2(Q_x-P_y),","\\langle\\partial\\Delta,\\omega\\rangle=J_1(g_{AB})+J_1(g_{BC})+J_1(g_{CA}).","\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle."]);
  page('dual',3,[
   "推论",
@@ -175,19 +188,45 @@ window.makeTalk = en => {
   "Approximate the partial derivatives uniformly. The mean value theorem controls endpoint differences and lets us pass to the limit.",
   "Write $\\delta_xQ(t)=Q(1-t,t)-Q(0,t)$ and $\\delta_yP(t)=P(t,1-t)-P(t,0)$.|Choose polynomials $q_m\\to Q_x$ uniformly and take polynomial primitives $(F_m)_x=q_m$. Apply the mean value theorem to $F_m-Q$ on horizontal segments.$$\\|\\delta_x F_m-\\delta_x Q\\|_\\infty\\le\\|q_m-Q_x\\|_\\infty.$$Pass to the limit in $J_2(q_m)=J_1(\\delta_x F_m)$ to get $J_2(Q_x)=J_1(\\delta_x Q)$. Subtract the corresponding vertical identity.$$J_2(Q_x-P_y)=J_1(\\delta_xQ)-J_1(\\delta_yP).$$The right side is exactly the counterclockwise boundary integral.|Ordinary integration gives the same factorial values on monomials and satisfies the same norm bounds. Uniqueness identifies the two integrals on continuous functions."
  ],["\\int_\\Delta d\\omega=\\int_{\\partial\\Delta}\\omega."]);
+ page('cochain',4,[
+  "命题",
+  "剖分上的积分余链",
+  "设紧定向光滑曲面 $M$ 有与边界相容的有限光滑三角剖分 $\\mathcal T$。取实系数链复形$$C_2(\\mathcal T)\\xrightarrow{\\partial}C_1(\\mathcal T)\\xrightarrow{\\partial}C_0(\\mathcal T).$$|对 $C^1$ 的 $1$-形式 $\\omega$ 和连续 $2$-形式 $\\eta$，按线性延拓定义积分余链",
+  "对每个定向面 $T$，取保定向的参数化 $\\sigma_T:\\Delta\\to T$。由 $d\\sigma_T^*=\\sigma_T^*d$ 和三角形公式，$$I_2(d\\omega)([T])=\\int_\\Delta d(\\sigma_T^*\\omega)$$$$=\\int_{\\partial\\Delta}\\sigma_T^*\\omega=I_1(\\omega)(\\partial[T]).$$因 $(\\partial^\\vee I_1(\\omega))(c)=I_1(\\omega)(\\partial c)$，而各面生成 $C_2(\\mathcal T)$，故命题成立。",
+  "取所有顶点、边和面，各选定一次方向。边界算子与单个三角形相同，按实线性延拓。$$C_2(\\mathcal T)\\xrightarrow{\\partial_2}C_1(\\mathcal T)\\xrightarrow{\\partial_1}C_0(\\mathcal T),\\qquad\\partial_1\\partial_2=0.$$记 $C_k(\\mathcal T)^\\vee=\\operatorname{Hom}_{\\mathbb R}(C_k(\\mathcal T),\\mathbb R)$。一个 $k$-余链是对每个 $k$-链赋值的线性泛函。对 $1$-余链 $\\lambda$，定义 $(\\partial^\\vee\\lambda)(c)=\\lambda(\\partial c)$。|第 3 节的交换关系在这里写成$$\\begin{array}{ccc}\\Omega^1_{C^1}(M)&\\xrightarrow{\\ d\\ }&\\Omega^2_{C^0}(M)\\\\ \\downarrow I_1&&\\downarrow I_2\\\\ C_1(\\mathcal T)^\\vee&\\xrightarrow{\\ \\partial^\\vee\\ }&C_2(\\mathcal T)^\\vee\\end{array}$$面参数化光滑至边界，故 $\\sigma_T^*\\omega$ 是标准三角形上的 $C^1$ 形式。面上的积分为 $\\int_\\Delta\\sigma_T^*\\eta$，每条边上的积分由限制到相应有向边的参数化计算。换向时积分变号，所以这些赋值给出余链。|若 $c=\\sum_T a_T[T]$，将每个面的等式乘以 $a_T$ 再求和，得到$$I_2(d\\omega)(c)=\\sum_T a_T I_1(\\omega)(\\partial[T])=I_1(\\omega)(\\partial c).$$"
+ ],[
+  "Proposition",
+  "Integration cochains on a triangulation",
+  "Let $\\mathcal T$ be a finite smooth triangulation of a compact oriented smooth surface $M$, compatible with its boundary. Use the real chain complex$$C_2(\\mathcal T)\\xrightarrow{\\partial}C_1(\\mathcal T)\\xrightarrow{\\partial}C_0(\\mathcal T).$$|For a $C^1$ one-form $\\omega$ and a continuous two-form $\\eta$, define linear functionals on edges and faces by",
+  "On each face use an oriented parametrization $\\sigma_T:\\Delta\\to T$ and the triangle formula.$$I_2(d\\omega)([T])=\\int_\\Delta d(\\sigma_T^*\\omega)$$$$=\\int_{\\partial\\Delta}\\sigma_T^*\\omega=I_1(\\omega)(\\partial[T]).$$Now $(\\partial^\\vee I_1(\\omega))(c)=I_1(\\omega)(\\partial c)$ and the faces span $C_2(\\mathcal T)$.",
+  "Orient each edge and face. Extend the usual triangle boundary maps by linearity.$$C_2(\\mathcal T)\\xrightarrow{\\partial_2}C_1(\\mathcal T)\\xrightarrow{\\partial_1}C_0(\\mathcal T),\\qquad\\partial_1\\partial_2=0.$$A $k$-cochain is a linear functional on $C_k(\\mathcal T)$. Write $C_k(\\mathcal T)^\\vee=\\operatorname{Hom}_{\\mathbb R}(C_k(\\mathcal T),\\mathbb R)$. For a one-cochain $\\lambda$ put $(\\partial^\\vee\\lambda)(c)=\\lambda(\\partial c)$.|The commutative square from Section 3 becomes$$\\begin{array}{ccc}\\Omega^1_{C^1}(M)&\\xrightarrow{\\ d\\ }&\\Omega^2_{C^0}(M)\\\\ \\downarrow I_1&&\\downarrow I_2\\\\ C_1(\\mathcal T)^\\vee&\\xrightarrow{\\ \\partial^\\vee\\ }&C_2(\\mathcal T)^\\vee\\end{array}$$The face parametrizations are smooth up to the edges and corners, so $\\sigma_T^*\\omega$ is $C^1$ on the standard triangle. Integrate $\\eta$ on a face by integrating $\\sigma_T^*\\eta$ on $\\Delta$, and use the restricted parametrizations for the edges. Reversing orientation changes the sign, so the integrals define cochains.|For $c=\\sum_T a_T[T]$, multiply each face identity by $a_T$ and sum to get$$I_2(d\\omega)(c)=\\sum_T a_T I_1(\\omega)(\\partial[T])=I_1(\\omega)(\\partial c).$$"
+ ],["I_1(\\omega)([e])=\\int_e\\omega,\\qquad I_2(\\eta)([T])=\\int_T\\eta.","I_2(d\\omega)=\\partial^\\vee I_1(\\omega)."]);
+ page('assembly',4,[
+  "引理",
+  "剖分的内边为何抵消",
+  "所有面取曲面诱导的定向。把边界链视为剖分中的链，记 $c_M=\\sum_T[T]$。",
+  "每条内边出现两次，符号相反。每条外边按诱导方向只出现一次。",
+  "两个面取相容的定向 $[ABC]$ 与 $[ACD]$。于是$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$沿公共边 $AC$，第一个面的边界含 $[CA]$，第二个面的边界含 $[AC]$。由 $[CA]=-[AC]$ 得到抵消。|一般地，给每条内边任选一个方向，边界上的边取诱导方向。记 $\\varepsilon(T,e)$ 为 $T$ 在 $e$ 上诱导的方向与选定方向相同时的 $+1$，反向时为 $-1$。按边收集系数，$$\\partial c_M=\\sum_{e}\\left(\\sum_{T\\supset e}\\varepsilon(T,e)\\right)[e].$$内边的系数是 $1-1=0$，外边的系数是 $1$，故 $\\partial c_M=c_{\\partial M}$。若曲面没有边界，所有边都抵消。"
+ ],[
+  "Lemma",
+  "Why interior edges cancel",
+  "Orient the faces by $M$ and set $c_M=\\sum_T[T]$. Regard boundary chains as chains of the triangulation.",
+  "Interior edges occur twice with opposite signs. Each boundary edge occurs once with its induced orientation.",
+  "For the compatibly oriented faces $[ABC]$ and $[ACD]$,$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$The shared edge occurs as $[CA]$ on the first face and $[AC]$ on the second. These cancel because $[CA]=-[AC]$.|In general choose an orientation for each interior edge and use the induced orientation on the boundary. Put $\\varepsilon(T,e)=1$ if the induced direction agrees with the chosen one and $-1$ otherwise. Collecting coefficients gives$$\\partial c_M=\\sum_{e}\\left(\\sum_{T\\supset e}\\varepsilon(T,e)\\right)[e].$$Every interior edge has coefficient $1-1=0$ and each boundary edge has coefficient $1$. Thus $\\partial c_M=c_{\\partial M}$. If the surface has no boundary, every edge cancels."
+ ],["\\partial c_M=c_{\\partial M}"]);
  page('mesh',4,[
   "定理",
   "三角剖分与曲面上的 Stokes 公式",
-  "设 $M$ 是有相容有限光滑三角剖分的紧定向曲面，边界取诱导定向。对 $C^1$ 微分 $1$-形式 $\\omega$，有",
-  "每条内边的两个诱导方向相反，贡献逐对抵消。外边界上的每条边恰好出现一次。",
-  "每片取保定向的光滑参数化 $\\sigma_T:\\Delta\\to M$。由光滑链式法则，拉回与外微分可交换，故$$\\int_T d\\omega=\\int_\\Delta d(\\sigma_T^*\\omega)=\\int_{\\partial T}\\omega.$$把所有三角形的等式相加。以两片为例，$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$其中 $[CA]+[AC]=0$。一般地，公共边在相邻两片中方向相反，若参数不同则先作一维换元。故 $\\sum_T\\partial T=\\partial M$，由线性性即得结论。"
+  "设 $M$ 是带相容有限光滑三角剖分的紧定向光滑曲面，$i:\\partial M\\hookrightarrow M$ 为包含映射。边界取诱导定向。对每个 $C^1$ 微分 $1$-形式 $\\omega$，有",
+  "将积分余链等式 $I_2(d\\omega)=\\partial^\\vee I_1(\\omega)$ 用于整张曲面的 $2$-链 $c_M=\\sum_T[T]$，再用 $\\partial c_M=c_{\\partial M}$，得到$$\\begin{aligned}\\int_M d\\omega&=I_2(d\\omega)(c_M)\\\\&=(\\partial^\\vee I_1(\\omega))(c_M)\\\\&=I_1(\\omega)(\\partial c_M)\\\\&=I_1(\\omega)(c_{\\partial M})\\\\&=\\int_{\\partial M}i^*\\omega.\\end{aligned}$$",
+  "连续延拓得到的积分与通常积分一致。由积分对有限剖分的可加性，$\\int_M d\\omega=\\sum_T\\int_T d\\omega$。逐片使用三角形上的公式，得到$$\\sum_T\\int_T d\\omega=\\sum_T\\int_{\\partial T}\\omega$$$$=\\sum_{e\\subset\\partial M}\\int_e\\omega=\\int_{\\partial M}i^*\\omega.$$这里将边界链看作 $M$ 上的链。在每条内边上，两份线积分方向相反，恰好相消。剩下的边积分只用到 $\\omega$ 在边界切向量上的取值，这正是 $i^*\\omega$。"
  ],[
   "Theorem",
   "Stokes on a triangulated surface",
-  "Let $M$ be a compact oriented surface with a compatible finite smooth triangulation. Use the induced boundary orientation. For a $C^1$ one-form $\\omega$,",
-  "Each interior edge receives opposite orientations from its two incident triangles. Every boundary edge appears just once.",
-  "Use an oriented smooth parametrization $\\sigma_T:\\Delta\\to M$ on each triangle. By the smooth chain rule, pullback commutes with the exterior derivative, so$$\\int_T d\\omega=\\int_\\Delta d(\\sigma_T^*\\omega)=\\int_{\\partial T}\\omega.$$Sum over all triangles. For two pieces,$$\\partial([ABC]+[ACD])$$$$=[AB]+[BC]+[CA]+[AC]+[CD]+[DA].$$The terms $[CA]+[AC]$ cancel. In general use one-dimensional substitution if the edge parameters differ. The induced orientations are opposite, so $\\sum_T\\partial T=\\partial M$. Linearity finishes the proof."
- ],["\\int_M d\\omega=\\sum_T\\int_{\\partial T}\\omega","=\\int_{\\partial M}\\omega."]);
+  "Let $M$ be a compact oriented smooth surface with a compatible finite smooth triangulation and $i:\\partial M\\hookrightarrow M$ the boundary inclusion. With the induced orientation, every $C^1$ one-form $\\omega$ satisfies",
+  "Evaluate $I_2(d\\omega)=\\partial^\\vee I_1(\\omega)$ on the surface chain $c_M=\\sum_T[T]$ and use $\\partial c_M=c_{\\partial M}$.$$\\begin{aligned}\\int_M d\\omega&=I_2(d\\omega)(c_M)\\\\&=(\\partial^\\vee I_1(\\omega))(c_M)\\\\&=I_1(\\omega)(\\partial c_M)\\\\&=I_1(\\omega)(c_{\\partial M})\\\\&=\\int_{\\partial M}i^*\\omega.\\end{aligned}$$",
+  "The continuous extensions agree with ordinary integrals. Finite additivity gives $\\int_M d\\omega=\\sum_T\\int_T d\\omega$. Applying the formula face by face yields$$\\sum_T\\int_T d\\omega=\\sum_T\\int_{\\partial T}\\omega$$$$=\\sum_{e\\subset\\partial M}\\int_e\\omega=\\int_{\\partial M}i^*\\omega.$$View the boundary chain as a chain in $M$. Opposite orientations cancel the two integrals on every interior edge. On the remaining edges only the tangential values of $\\omega$ enter, precisely its pullback $i^*\\omega$."
+ ],["\\int_M d\\omega=\\int_{\\partial M}i^*\\omega."]);
  page('surface',4,[
   "例",
   "固定边界的曲面",
@@ -210,17 +249,17 @@ window.proofMap=en=>{
  const nodes=[
   ["boundary",l("三角形的链复形","Chains of the triangle"),l("定向三角形 $\\Delta=[ABC]$。","An oriented triangle $\\Delta=[ABC]$."),"C_2\\xrightarrow{\\partial} C_1\\xrightarrow{\\partial} C_0",l("顶点、定向边和面分别生成链模。边界的边界为零。","Vertices, oriented edges and the face generate the chain groups. The boundary of a boundary vanishes.")],
   ["module",l("多项式微分形式","Polynomial forms"),"$R=R_\\Delta\\simeq \\mathbb R[x,y]$","R\\xrightarrow{d}\\Omega^1_{R/\\mathbb R}\\xrightarrow{d}\\Omega^2_{R/\\mathbb R}",l("每个 $\\mathbb R$-导子 $D:R\\to M$ 都唯一地分解为 $D=\\varphi\\circ d$，其中 $\\varphi$ 为 $R$-线性映射。","Every $\\mathbb R$-derivation $D:R\\to M$ factors uniquely as $D=\\varphi\\circ d$ with $\\varphi$ linear over $R$.")],
-  ["pairing",l("积分配对","Integration pairing"),l("$k$-链与多项式 $k$-形式。","$k$-chains and polynomial $k$-forms."),"\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to \\mathbb R",l("在有向边上拉回 $1$-形式后用 $J_1$，在标准三角形上取 $2$-形式的系数用 $J_2$。","Apply $J_1$ to the coefficient of the pulled-back one-form on each edge, and $J_2$ to that of the two-form on the triangle.")],
+  ["pairing",l("积分配对","Integration pairing"),l("$k$-链与多项式 $k$-形式。","$k$-chains and polynomial $k$-forms."),"\\langle\\, ,\\,\\rangle:C_k\\times\\Omega^k\\to \\mathbb R",l("沿有向边拉回 $1$-形式后用 $J_1$。将 $2$-形式拉回标准三角形后，对系数用 $J_2$，保留行列式的符号。","Pull back to the standard edge or triangle and apply $J_1$ or $J_2$ to the coefficient, keeping the sign of the determinant.")],
   ["simplex",l("多项式 Stokes 公式","Polynomial Stokes formula"),l("$\\omega$ 为 $\\Delta$ 上的多项式 $1$-形式。","A polynomial one-form $\\omega$ on $\\Delta$."),"\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle",l("只需验证 $x^ay^b\\,dx$ 和 $x^ay^b\\,dy$。斜边上的积分由阶乘恒等式算出。","Check $x^ay^b\\,dx$ and $x^ay^b\\,dy$. The factorial identity gives the integral along the hypotenuse.")],
   ["smooth",l("C¹ 形式的 Stokes 公式","Stokes for C¹ forms on a triangle"),l("实三角形 $\\Delta$ 上的 $C^1$ 形式 $\\omega$。","A $C^1$ one-form on a real triangle $\\Delta$."),"\\int_\\Delta d\\omega=\\int_{\\partial\\Delta}\\omega",l("先把积分连续延拓到连续系数。再一致逼近所需偏导数，控制端点差，得到 $C^1$ 形式的等式。","Extend integration to continuous coefficients, then approximate the partial derivatives uniformly and control the endpoint differences.")],
   ["mesh",l("曲面上的 Stokes 公式","Stokes on a surface"),l("紧定向曲面 $M$ 有有限光滑三角剖分。","Compact oriented $M$ with a finite smooth triangulation."),"\\int_M d\\omega=\\int_{\\partial M}\\omega",l("把 $C^1$ 微分 $1$-形式逐片拉回。边界取诱导定向，每条内边以相反符号出现两次。","Pull back the $C^1$ one-form to each triangle. Each interior edge occurs twice with opposite induced orientations.")]
  ];
  const edges=[
   ["module",l("取坐标环","Coordinate ring"),l("泛导子与外幂","Universal derivation and exterior powers"),l("用重心坐标表示三角形的多项式函数环 $R_\\Delta\\simeq \\mathbb R[x,y]$。用微分模的泛性质验证 $dx,dy$ 构成自由基，再取外幂。","Barycentric coordinates identify $R_\\Delta$ with $\\mathbb R[x,y]$. Verify the universal property for the free module on $dx,dy$, then take exterior powers.")],
-  ["pullback",l("基上赋值","Values on a basis"),l("沿边拉回","Pullback to edges"),l("先在单项式基上规定 $J_1,J_2$。由泛性质得到边的拉回，再按实线性延拓到链。","Specify $J_1,J_2$ on monomials. Obtain edge pullback by universality and extend by linearity to chains.")],
+  ["pullback",l("基上赋值","Values on a basis"),l("仿射拉回","Affine pullback"),l("先在单项式基上规定 $J_1,J_2$。由泛性质和外幂得到仿射拉回，再按实线性延拓到链。","Specify $J_1,J_2$ on monomials. Use the universal property and exterior powers to obtain affine pullback, then extend by linearity to chains.")],
   ["beta",l("单项式检验","Check monomials"),l("阶乘递推","Factorial recurrence"),l("用 $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ 算出斜边贡献。逐个比较单项式微分形式的边界积分与其外微分的面积分。","The recurrence $B_{a+1,b}=B_{a,b}-B_{a,b+1}$ computes the sloping edge. Compare the face and boundary on each basis element.")],
   ["extension",l("积分连续延拓","Extend the integral"),l("一致逼近偏导数","Approximate derivatives"),l("由正性给出范数估计，利用多项式稠密性与实数完备性延拓 $J_k$。对偏导数作一致逼近，再用中值定理控制端点差。","Positivity bounds the norm. Density and completeness extend $J_k$. Approximate the partial derivatives and bound endpoint differences by the mean value theorem.")],
-  ["mesh",l("三角剖分","Triangulation"),l("内边抵消","Edge cancellation"),l("由 $d\\sigma^*=\\sigma^*d$ 把等式拉回每个标准三角形。对所有面求和，内边因定向相反而相消。","Use $d\\sigma^*=\\sigma^*d$ on each parametrized triangle. Sum the identities, cancelling oppositely oriented interior edges.")]
+  ["mesh",l("逐片拉回","Pull back to faces"),l("内边抵消","Cancel interior edges"),l("逐片拉回得到 $I_2(d\\omega)=\\partial^\\vee I_1(\\omega)$。在 $c_M=\\sum_T[T]$ 上求值，再用 $\\partial c_M=c_{\\partial M}$。","Pull back face by face to get $I_2(d\\omega)=\\partial^\\vee I_1(\\omega)$. Evaluate on $c_M=\\sum_T[T]$ and use $\\partial c_M=c_{\\partial M}$.")]
  ];
  return {nodes,edges};
 };
