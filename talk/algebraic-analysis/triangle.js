@@ -10,11 +10,11 @@ window.trianglePages = (pages,en) => {
  set('boundary',[
    "标准三角形与定向边界",
    "在平面上取 $A=(0,0)$、$B=(1,0)$、$C=(0,1)$。标准三角形 $\\Delta=\\Delta^2=[ABC]$ 按 $A\\to B\\to C\\to A$ 逆时针定向。",
-   "对有向边 $[UV]$，规定 $\\partial[UV]=[V]-[U]$。对三角形按顶点次序交错删点，得$$\\partial[ABC]=[BC]-[AC]+[AB]=[AB]+[BC]+[CA].$$再次取边界，每个顶点出现两次，符号相反。$$\\partial^2[ABC]=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
+   "规定 $\\partial[AB]=[B]-[A]$，$[BC]$、$[CA]$ 同理。对三角形按顶点次序交错删点，得$$\\partial[ABC]=[BC]-[AC]+[AB]=[AB]+[BC]+[CA].$$再次取边界，每个顶点出现两次，符号相反。$$\\partial^2[ABC]=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
  ],[
    "The oriented standard triangle",
    "Take $A=(0,0)$, $B=(1,0)$ and $C=(0,1)$. Orient the standard triangle $\\Delta=\\Delta^2=[ABC]$ counterclockwise, from $A$ to $B$ to $C$ and back to $A$.",
-   "An oriented edge has boundary $\\partial[UV]=[V]-[U]$. Alternating deletion of the three vertices gives$$\\partial[ABC]=[BC]-[AC]+[AB]=[AB]+[BC]+[CA].$$Taking the boundary again gives each vertex twice with opposite signs.$$\\partial^2[ABC]=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
+   "Set $\\partial[AB]=[B]-[A]$ and likewise for $[BC]$ and $[CA]$. Alternating deletion of the three vertices gives$$\\partial[ABC]=[BC]-[AC]+[AB]=[AB]+[BC]+[CA].$$Taking the boundary again gives each vertex twice with opposite signs.$$\\partial^2[ABC]=([B]-[A])+([C]-[B])+([A]-[C])=0.$$"
  ],["\\Delta=\\{(x,y)\\in\\mathbb R^2:x\\ge0,\\ y\\ge0,\\ x+y\\le1\\},","0\\to\\underbrace{C_2(\\Delta)}_{\\mathbb R}\\xrightarrow{\\partial_2}\\underbrace{C_1(\\Delta)}_{\\mathbb R^3}\\xrightarrow{\\partial_1}\\underbrace{C_0(\\Delta)}_{\\mathbb R^3}\\to0."]);
  set('forms',[
    "三角形上的多项式微分形式",
@@ -45,22 +45,22 @@ window.trianglePages = (pages,en) => {
  ],["0\\to\\mathbb R\\to R\\xrightarrow{d}R\\,dx\\oplus R\\,dy\\xrightarrow{d}R\\,(dx\\wedge dy)\\to0."]);
  set('pairing',[
    "三角形上的积分配对与 Stokes 性质",
-   "在 $\\Delta=[ABC]$ 上取 $R=\\mathbb R[x,y]$，$\\Omega^k=\\bigwedge_R^k\\Omega^1_{R/\\mathbb R}$。多项式积分配对是一族实双线性映射$$\\langle\\cdot,\\cdot\\rangle_k:C_k(\\Delta)\\times\\Omega^k\\to\\mathbb R,\\qquad k=0,1,2.$$<b>顶点求值</b>　$\\langle[V],f\\rangle_0=f(V)$。|<b>面上限制</b>　$\\langle\\sigma,\\eta\\rangle_k$ 只依赖于 $\\eta$ 在有向 $k$ 维面 $\\sigma$ 上的限制。|<b>Stokes 性质</b>　对每条有向边 $[UV]$、$f\\in R$ 和 $\\omega\\in\\Omega^1$，有",
-   "记 $\\int_c\\eta=\\langle c,\\eta\\rangle_k$。边与 $1$-形式配对，三角形与 $2$-形式配对。"
+   "在 $\\Delta=[ABC]$ 上取 $R=\\mathbb R[x,y]$，$\\Omega^k=\\bigwedge_R^k\\Omega^1_{R/\\mathbb R}$。多项式积分配对是一族实双线性映射$$\\langle\\cdot,\\cdot\\rangle_k:C_k(\\Delta)\\times\\Omega^k\\to\\mathbb R,\\qquad k=0,1,2.$$<b>顶点求值</b>　$$\\langle[A],f\\rangle_0=f(A),\\quad\\langle[B],f\\rangle_0=f(B),\\quad\\langle[C],f\\rangle_0=f(C).$$<b>面上限制</b>　$\\langle\\sigma,\\omega\\rangle_k$ 只依赖于 $\\omega$ 在有向 $k$ 维面 $\\sigma$ 上的限制。|<b>Stokes 性质</b>　对 $f\\in R$ 和 $\\alpha\\in\\Omega^1$，有",
+   "第一式对 $[BC]$、$[CA]$ 循环替换顶点后也成立。记 $\\int_c\\omega=\\langle c,\\omega\\rangle_k$。"
  ],[
    "Integration and Stokes on a triangle",
-   "On $\\Delta=[ABC]$ take $R=\\mathbb R[x,y]$ and $\\Omega^k=\\bigwedge_R^k\\Omega^1_{R/\\mathbb R}$. Polynomial integration is a family of real bilinear pairings$$\\langle\\cdot,\\cdot\\rangle_k:C_k(\\Delta)\\times\\Omega^k\\to\\mathbb R,\\qquad k=0,1,2.$$<b>Vertex values.</b> $\\langle[V],f\\rangle_0=f(V)$.|<b>Restriction.</b> $\\langle\\sigma,\\eta\\rangle_k$ depends only on the restriction of $\\eta$ to the oriented $k$-face $\\sigma$.|<b>Stokes property.</b> For each oriented edge $[UV]$, $f\\in R$ and $\\omega\\in\\Omega^1$,",
-   "Write $\\int_c\\eta=\\langle c,\\eta\\rangle_k$. Edges pair with one-forms and triangles with two-forms."
- ],["\\langle[UV],df\\rangle_1=f(V)-f(U),","\\langle\\Delta,d\\omega\\rangle_2=\\langle[AB]+[BC]+[CA],\\omega\\rangle_1."]);
+   "On $\\Delta=[ABC]$ take $R=\\mathbb R[x,y]$ and $\\Omega^k=\\bigwedge_R^k\\Omega^1_{R/\\mathbb R}$. Polynomial integration is a family of real bilinear pairings$$\\langle\\cdot,\\cdot\\rangle_k:C_k(\\Delta)\\times\\Omega^k\\to\\mathbb R,\\qquad k=0,1,2.$$<b>Vertex values.</b>$$\\langle[A],f\\rangle_0=f(A),\\quad\\langle[B],f\\rangle_0=f(B),\\quad\\langle[C],f\\rangle_0=f(C).$$<b>Restriction.</b> $\\langle\\sigma,\\omega\\rangle_k$ depends only on the restriction of $\\omega$ to the oriented $k$-face $\\sigma$.|<b>Stokes property.</b> For $f\\in R$ and $\\alpha\\in\\Omega^1$,",
+   "The first identity also holds for $[BC]$ and $[CA]$ by cyclic permutation. Write $\\int_c\\omega=\\langle c,\\omega\\rangle_k$."
+ ],["\\langle[AB],df\\rangle_1=f(B)-f(A),","\\langle\\Delta,d\\alpha\\rangle_2=\\langle[AB]+[BC]+[CA],\\alpha\\rangle_1."]);
  set('construction',[
    "从顶点到边，再到三角形",
-   "三角形上存在唯一的多项式积分配对。|对 $e=[UV]$，取 $f$ 使 $df\\rvert_e=\\omega\\rvert_e$。对 $\\eta\\in\\Omega^2$，取 $\\alpha\\in\\Omega^1$ 使 $d\\alpha=\\eta$。则",
-   "<b>边</b>　把 $\\omega$ 拉回为 $g(t)\\,dt$。逐项取 $G'=g$，再用边上的仿射坐标将 $G$ 延拓为平面多项式 $f$。两种选择在边上相差常数，端点差相同。|<b>三角形</b>　由正合性，原形式 $\\alpha$ 存在。另一个原形式与它相差 $dh$，而$$\\langle\\partial\\Delta,dh\\rangle_1=\\langle\\partial^2\\Delta,h\\rangle_0=0.$$故配对与选择无关，按线性延拓到链。反过来，面上限制与 Stokes 性质唯一确定这两个值。"
+   "三角形上存在唯一的多项式积分配对。",
+   "<b>0 次配对</b>　$\\langle[A],f\\rangle_0=f(A)$，$\\langle[B],f\\rangle_0=f(B)$，$\\langle[C],f\\rangle_0=f(C)$。|<b>1 次配对</b>　在 $[AB]$ 上，$y=0$，$dy=0$。由 Stokes 性质和 $d(x^{m+1})=(m+1)x^m\\,dx$，$$\\begin{aligned}\\langle[AB],dx\\rangle_1&=\\langle[B]-[A],x\\rangle_0=1,\\\\\\langle[AB],x\\,dx\\rangle_1&=\\tfrac12\\langle[B]-[A],x^2\\rangle_0=\\tfrac12,\\\\\\langle[AB],x^2\\,dx\\rangle_1&=\\tfrac13\\langle[B]-[A],x^3\\rangle_0=\\tfrac13,\\\\\\langle[AB],x^m\\,dx\\rangle_1&:=\\tfrac1{m+1}\\langle[B]-[A],x^{m+1}\\rangle_0=\\tfrac1{m+1}\\quad(m\\ge0).\\end{aligned}$$在 $[BC]$、$[CA]$ 上分别以 $y$、$1-y$ 代替 $x$，按线性延拓。|<b>2 次配对</b>　由正合性，$\\Omega^2=d\\Omega^1$。Stokes 性质唯一确定$$\\langle\\Delta,d\\alpha\\rangle_2:=\\langle[AB]+[BC]+[CA],\\alpha\\rangle_1.$$同一形式的两个原形式相差 $dh$，而$$\\langle\\partial\\Delta,dh\\rangle_1=\\langle\\partial^2\\Delta,h\\rangle_0=0.$$"
  ],[
    "From vertices to edges to the triangle",
-   "A triangle has a unique polynomial integration pairing. For $e=[UV]$, take $f$ with $df\\rvert_e=\\omega\\rvert_e$. For $\\eta\\in\\Omega^2$, take $\\alpha\\in\\Omega^1$ with $d\\alpha=\\eta$. Then",
-   "<b>Edge.</b> Pull $\\omega$ back to $g(t)\\,dt$. Take $G'=g$ term by term and extend $G$ to a polynomial $f$ on the plane using the affine coordinate of the edge. Two choices differ on the edge by a constant, so the endpoint difference is fixed.|<b>Triangle.</b> Exactness gives a primitive $\\alpha$. Two choices differ by $dh$, and$$\\langle\\partial\\Delta,dh\\rangle_1=\\langle\\partial^2\\Delta,h\\rangle_0=0.$$Thus the rule is well defined. Extend linearly to chains. Restriction and Stokes force both values."
- ],["\\langle e,\\omega\\rangle_1=f(V)-f(U),\\qquad \\langle\\Delta,\\eta\\rangle_2=\\langle\\partial\\Delta,\\alpha\\rangle_1."]);
+   "There is a unique polynomial integration pairing on the triangle.",
+   "<b>Degree 0.</b>　$\\langle[A],f\\rangle_0=f(A)$, $\\langle[B],f\\rangle_0=f(B)$, $\\langle[C],f\\rangle_0=f(C)$.|<b>Degree 1.</b> On $[AB]$, $y=0$ and $dy=0$. Apply Stokes to $d(x^{m+1})=(m+1)x^m\\,dx$.$$\\begin{aligned}\\langle[AB],dx\\rangle_1&=\\langle[B]-[A],x\\rangle_0=1,\\\\\\langle[AB],x\\,dx\\rangle_1&=\\tfrac12\\langle[B]-[A],x^2\\rangle_0=\\tfrac12,\\\\\\langle[AB],x^2\\,dx\\rangle_1&=\\tfrac13\\langle[B]-[A],x^3\\rangle_0=\\tfrac13,\\\\\\langle[AB],x^m\\,dx\\rangle_1&:=\\tfrac1{m+1}\\langle[B]-[A],x^{m+1}\\rangle_0=\\tfrac1{m+1}\\quad(m\\ge0).\\end{aligned}$$Use $y$ on $[BC]$ and $1-y$ on $[CA]$ in place of $x$. Extend linearly.|<b>Degree 2.</b> Exactness gives $\\Omega^2=d\\Omega^1$. Stokes forces$$\\langle\\Delta,d\\alpha\\rangle_2:=\\langle[AB]+[BC]+[CA],\\alpha\\rangle_1.$$Two primitives differ by $dh$, and$$\\langle\\partial\\Delta,dh\\rangle_1=\\langle\\partial^2\\Delta,h\\rangle_0=0.$$"
+ ],[]);
  set('beta',[
    "从三角形降到区间",
    "在 $\\Delta=[ABC]$ 上取多项式 $1$-形式 $\\omega=Q(x,y)\\,dy$。则 $d\\omega=Q_x\\,dx\\wedge dy$。由 Stokes 性质，",
@@ -81,23 +81,23 @@ window.trianglePages = (pages,en) => {
  ],["\\langle\\Delta,x^ay^b\\,dx\\wedge dy\\rangle_2=\\frac{a!\\,b!}{(a+b+2)!}.","\\int_\\Delta dx\\wedge dy=\\frac12,\\quad\\int_\\Delta x\\,dx\\wedge dy=\\frac16,\\quad\\int_\\Delta xy\\,dx\\wedge dy=\\frac1{24}."]);
  set('dual',[
    "三角形上的积分余链",
-   "记 $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k(\\Delta),\\mathbb R)$，$\\partial^\\vee\\lambda=\\lambda\\circ\\partial$。定义 $I_k(\\eta)(c)=\\langle c,\\eta\\rangle_k$，其中 $k=0,1,2$。下图交换。",
-   "两个方块分别对应边和三角形上的 Stokes 性质。$$\\begin{aligned} I_1(df)([UV])&=f(V)-f(U)=I_0(f)(\\partial[UV]),\\\\I_2(d\\omega)(\\Delta)&=\\langle\\partial\\Delta,\\omega\\rangle_1=I_1(\\omega)(\\partial\\Delta).\\end{aligned}$$"
+   "记 $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k(\\Delta),\\mathbb R)$，$\\partial^\\vee\\lambda=\\lambda\\circ\\partial$。定义 $I_k(\\omega)(c)=\\langle c,\\omega\\rangle_k$，其中 $k=0,1,2$。下图交换。",
+   "两个方块分别对应边和三角形上的 Stokes 性质。$$\\begin{aligned} I_1(df)([AB])&=f(B)-f(A)=I_0(f)(\\partial[AB]),\\\\I_2(d\\alpha)(\\Delta)&=\\langle\\partial\\Delta,\\alpha\\rangle_1=I_1(\\alpha)(\\partial\\Delta).\\end{aligned}$$"
  ],[
    "Integration cochains on the triangle",
-   "Set $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k(\\Delta),\\mathbb R)$, $\\partial^\\vee\\lambda=\\lambda\\circ\\partial$ and $I_k(\\eta)(c)=\\langle c,\\eta\\rangle_k$ for $k=0,1,2$. This diagram commutes.",
-   "The two squares express Stokes on an edge and on the triangle.$$\\begin{aligned} I_1(df)([UV])&=f(V)-f(U)=I_0(f)(\\partial[UV]),\\\\I_2(d\\omega)(\\Delta)&=\\langle\\partial\\Delta,\\omega\\rangle_1=I_1(\\omega)(\\partial\\Delta).\\end{aligned}$$"
+   "Set $C^k=\\operatorname{Hom}_{\\mathbb R}(C_k(\\Delta),\\mathbb R)$, $\\partial^\\vee\\lambda=\\lambda\\circ\\partial$ and $I_k(\\omega)(c)=\\langle c,\\omega\\rangle_k$ for $k=0,1,2$. This diagram commutes.",
+   "The two squares express Stokes on an edge and on the triangle.$$\\begin{aligned} I_1(df)([AB])&=f(B)-f(A)=I_0(f)(\\partial[AB]),\\\\I_2(d\\alpha)(\\Delta)&=\\langle\\partial\\Delta,\\alpha\\rangle_1=I_1(\\alpha)(\\partial\\Delta).\\end{aligned}$$"
  ],["\\begin{array}{ccccc}R&\\xrightarrow{\\ d\\ }&\\Omega^1&\\xrightarrow{\\ d\\ }&\\Omega^2\\\\\\downarrow I_0&&\\downarrow I_1&&\\downarrow I_2\\\\ C^0&\\xrightarrow{\\partial^\\vee}&C^1&\\xrightarrow{\\partial^\\vee}&C^2\\end{array}"]);
  set('extension',[
    "三角形上积分配对的唯一连续延拓",
    "取 $R=\\mathbb R[x,y]$。当 $k=0,1,2$ 时，积分配对按系数的一致范数唯一连续延拓到 $\\Omega^k_{\\mathrm{cont}}(\\Delta)=C(\\Delta)\\otimes_R\\Omega^k$。对 $c\\in C_k(\\Delta)$ 和一致收敛的多项式形式列 $\\omega_m\\to\\omega$，有",
    "<b>有界性</b>　若 $g\\ge0$，取 $G'=g$，由中值定理 $G(1)-G(0)\\ge0$。若 $H\\ge0$，取 $Q_x=H$，则 $Q(1-t,t)-Q(0,t)\\ge0$。由降维公式，三角形上的积分也非负。由正性得$$\\left\\lvert\\int_{[0,1]}g\\,dt\\right\\rvert\\le\\|g\\|_\\infty,\\qquad\\left\\lvert\\int_\\Delta H\\,dx\\wedge dy\\right\\rvert\\le\\tfrac12\\|H\\|_\\infty.$$<b>存在唯一性</b>　将每条边拉回区间。上述估计和实数的完备性保证极限存在，多项式形式的稠密性保证延拓唯一。",
-   "将正性用于 $\\|g\\|_\\infty\\pm g$ 和 $\\|H\\|_\\infty\\pm H$，再用 $\\int_{[0,1]}dt=1$ 与 $\\int_\\Delta dx\\wedge dy=1/2$ 得到估计。|在边 $[UV]$ 上写 $V-U=(u,v)$。拉回 $\\omega=P\\,dx+Q\\,dy$ 后，系数为 $g(t)=(uP+vQ)((1-t)U+tV)$，故$$\\|g\\|_\\infty\\le\\lvert u\\rvert\\|P\\|_\\infty+\\lvert v\\rvert\\|Q\\|_\\infty.$$由线性性，对于固定的链 $c$ 有 $\\lvert\\langle c,\\eta\\rangle_k\\rvert\\le C_c\\|\\eta\\|_\\infty$。|逐个一致逼近系数。将估计用于 $\\eta=\\omega_m-\\omega_\\ell$，可知配对值为柯西列。两列逼近同一形式时，其差一致趋于零，故对应极限相同。连续性强制延拓取此极限。"
+   "将正性用于 $\\|g\\|_\\infty\\pm g$ 和 $\\|H\\|_\\infty\\pm H$，再用 $\\int_{[0,1]}dt=1$ 与 $\\int_\\Delta dx\\wedge dy=1/2$ 得到估计。|将 $\\omega=P\\,dx+Q\\,dy$ 依次拉回到 $[AB]$、$[BC]$、$[CA]$，$dt$ 的系数分别为$$P(t,0),\\qquad (Q-P)(1-t,t),\\qquad -Q(0,1-t).$$三者的一致范数均不超过 $\\|P\\|_\\infty+\\|Q\\|_\\infty$。由线性性，对固定的链 $c$ 有 $\\lvert\\langle c,\\omega\\rangle_k\\rvert\\le C_c\\|\\omega\\|_\\infty$。|逐个一致逼近系数。将估计用于 $\\omega_m-\\omega_\\ell$，可知配对值为柯西列。两列逼近同一形式时，其差一致趋于零，故对应极限相同。连续性强制延拓取此极限。"
  ],[
    "Continuous extension on the triangle",
    "Let $R=\\mathbb R[x,y]$. In degrees $k=0,1,2$ the pairing has a unique continuous extension to $\\Omega^k_{\\mathrm{cont}}(\\Delta)=C(\\Delta)\\otimes_R\\Omega^k$ in the uniform norm on coefficients. If polynomial forms $\\omega_m$ tend uniformly to $\\omega$, then for $c\\in C_k(\\Delta)$,",
    "<b>Bounds.</b> For $g\\ge0$, take $G'=g$. The mean value theorem gives $G(1)-G(0)\\ge0$. For $H\\ge0$, take $Q_x=H$. Then $Q(1-t,t)-Q(0,t)\\ge0$. Dimension reduction gives positivity on the triangle as well. Hence$$\\left\\lvert\\int_{[0,1]}g\\,dt\\right\\rvert\\le\\|g\\|_\\infty,\\qquad\\left\\lvert\\int_\\Delta H\\,dx\\wedge dy\\right\\rvert\\le\\tfrac12\\|H\\|_\\infty.$$<b>Existence and uniqueness.</b> Pull each edge back to the interval. The bounds and completeness give the limit. Density of polynomial forms gives uniqueness.",
-   "Apply positivity to $\\|g\\|_\\infty\\pm g$ and $\\|H\\|_\\infty\\pm H$, using $\\int_{[0,1]}dt=1$ and $\\int_\\Delta dx\\wedge dy=1/2$.|For $[UV]$ put $V-U=(u,v)$. Pulling back $\\omega=P\\,dx+Q\\,dy$ gives coefficient $g(t)=(uP+vQ)((1-t)U+tV)$, so$$\\|g\\|_\\infty\\le\\lvert u\\rvert\\|P\\|_\\infty+\\lvert v\\rvert\\|Q\\|_\\infty.$$For a fixed chain $c$, linearity gives $\\lvert\\langle c,\\eta\\rangle_k\\rvert\\le C_c\\|\\eta\\|_\\infty$.|Approximate the coefficients uniformly. Applying the estimate to $\\eta=\\omega_m-\\omega_\\ell$ makes the values Cauchy. Two approximations of the same form differ by a sequence tending uniformly to zero, so the limits agree. Continuity forces this limit."
+   "Apply positivity to $\\|g\\|_\\infty\\pm g$ and $\\|H\\|_\\infty\\pm H$, using $\\int_{[0,1]}dt=1$ and $\\int_\\Delta dx\\wedge dy=1/2$.|Pulling $\\omega=P\\,dx+Q\\,dy$ back to $[AB]$, $[BC]$ and $[CA]$ gives the respective coefficients of $dt$.$$P(t,0),\\qquad (Q-P)(1-t,t),\\qquad -Q(0,1-t).$$Each has uniform norm at most $\\|P\\|_\\infty+\\|Q\\|_\\infty$. For a fixed chain $c$, linearity gives $\\lvert\\langle c,\\omega\\rangle_k\\rvert\\le C_c\\|\\omega\\|_\\infty$.|Approximate the coefficients uniformly. Applying the estimate to $\\omega_m-\\omega_\\ell$ makes the values Cauchy. Two approximations of the same form differ by a sequence tending uniformly to zero, so the limits agree. Continuity forces this limit."
  ],["\\langle c,\\omega\\rangle_k=\\lim_{m\\to\\infty}\\langle c,\\omega_m\\rangle_k."]);
  set('smooth',[
    "三角形上 C¹ 微分形式的 Stokes 公式",
