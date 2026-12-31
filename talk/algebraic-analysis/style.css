@@ -511,3 +511,42 @@ html:lang(en) .maphead h1{font:clamp(25px,2.15vw,48px)/1.22 var(--serif)}
 @media(max-width:380px){
  [data-id=assembly] .aff-bottom{gap:.24em;font-size:.75em}
 }
+
+/* Integration pairing theorem */
+[data-id=construction] .statement{
+ color:#382609;border:1px solid #bd8935;border-radius:.62em;
+ background:
+  radial-gradient(ellipse 88% 145% at 102% -56%,#fff8d7aa 0 56%,#fff6c54d 58%,transparent 66%),
+  repeating-linear-gradient(0deg,#9d621309 0 1px,transparent 1px 3px),
+  linear-gradient(112deg,#eac27a 0%,#ffedbd 29%,#fae3a6 56%,#e9bb63 100%);
+ box-shadow:inset 0 1px 1px #fff9e0,0 .14em .45em #8358191a;
+ padding:.68em 1em .72em;line-height:1.52
+}
+[data-id=construction] .statement h3{color:#4b2e09;border-bottom:1px solid #93600e66;padding-bottom:.24em;margin-bottom:.4em}
+[data-id=construction] .statement b{color:#5c3806}
+[data-id=construction] .statement .formula{margin:.32em auto 0;color:#342306;padding-bottom:.08em}
+[data-id=construction] #after p{line-height:1.48}
+@media(min-width:941px) and (orientation:landscape){
+ :is([data-id=construction],[data-id=pairing],[data-id=wedge],[data-id=beta],[data-id=smooth],[data-id=extension],[data-id=simplex]) #text,[data-id=boundary] #text,[data-id=moments] #text,[data-id=pullback] #text{font-size:clamp(17px,min(1.82vw,2.66svh),36px)}
+ [data-id=construction] #text h1,[data-id=boundary] #text h1,[data-id=moments] #text h1{margin-bottom:.48em}
+ [data-id=boundary] .statement .formula{gap:.5em;margin:.45em 0 .32em}
+ :is([data-id=extension],[data-id=construction],[data-id=pairing],[data-id=smooth]) #text{width:min(100%,50em)}
+ [data-id=boundary] #after p,[data-id=moments] #after p{line-height:1.45}
+ [data-id=moments] #after .mathline{margin:.28em auto}
+ [data-id=moments] #after{padding-bottom:.38em}
+ [data-id=moments] .statement{padding-block:.62em}
+ [data-id=moments] .statement .formula{margin:.26em 0 0}
+}
+@media(max-width:600px){
+ [data-id=construction] .statement{padding:.72em .8em}
+}
+@media(min-width:941px) and (orientation:landscape){
+ :is([data-id=extension],[data-id=simplex],[data-id=dual]) #text h1{margin-bottom:.48em}
+ :is([data-id=extension],[data-id=simplex],[data-id=dual]) #after{padding:.24em .1em .43em;line-height:1.47}
+ [data-id=extension] .statement{padding-block:.6em;line-height:1.45}
+ [data-id=extension] .statement .formula{margin:.28em auto 0}
+ [data-id=dual] #text{font-size:clamp(17px,min(1.82vw,2.65svh),35px)}
+}
+@media(max-width:380px){
+ [data-id=affine] .aff-top{gap:.42em;font-size:.88em}
+}

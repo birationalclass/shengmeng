@@ -117,7 +117,7 @@
     text(c,'B (1, 0)',[431,464],ink,26);
     text(c,'C (0, 1)',[107,36],ink,26);
     for(const v of [A,B,C]){dot(c,v,6.5,paper); dot(c,v,4.6,ink)}
-    text(c,'J₂('+coefficient+')',[205,289],ink,31);
+    text(c,'⟨Δ, dω⟩₂',[205,289],ink,30);
     fraction(c,face,den,205,350,30);
     const footer=454;
     if(t>.91){

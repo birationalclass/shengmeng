@@ -33,7 +33,7 @@ function plane(fixed){
     const [x,y]=uv(p);
     return '<circle cx="'+x+'" cy="'+y+'" r="5.6" fill="'+colors[i]+'"/>'+
      '<text x="'+(x+(i===2?16:0))+'" y="'+(y+(i===2?-5:25))+'" text-anchor="'+(i===2?'start':'middle')+'">('+p.join(', ')+')</text>'
-   }).join('')+'<text x="114" y="167" text-anchor="middle" class="ax name">Δ₀</text>';
+   }).join('')+'<text x="114" y="167" text-anchor="middle" class="ax name">Δ²</text>';
  }else{
    inside='<g class="tri-face"></g><g class="labels"></g>'+colors.map((color,i)=>
     '<g data-point="'+i+'" tabindex="0" role="button"><circle r="17" fill="transparent"/><circle class="halo" r="11" fill="'+color+'" fill-opacity=".17"/><circle r="6.3" fill="'+color+'" stroke="white" stroke-width="1.7"/></g>').join('');
@@ -83,12 +83,12 @@ window.mountAffine=(root,page,{l,rich,math,block,fit})=>{
    '<div class="aff-scenes">'+plane(true)+'<div class="aff-transform">'+
    '<div class="aff-arrow">'+math('\\sigma')+'<i></i></div><div class="images"></div>'+
    '<div class="aff-arrow back"><i></i>'+math('\\sigma^*')+'</div></div>'+plane(false)+'</div>'+
-   '<section class="aff-eq statement"><div class="aff-top"><span>'+math('F(x,y)=')+'</span><div class="weights">'+
-   weights.map((w,i)=>'<button data-weight="'+i+'" aria-label="F = '+w+'">'+math(w)+'</button>').join('')+'</div><div class="aff-pair">'+math(page.eq[1])+'</div>'+
+   '<section class="aff-eq statement"><div class="aff-top"><span>'+math('\\omega=')+'</span><div class="weights">'+
+   weights.map((w,i)=>'<button data-weight="'+i+'" aria-label="ω = '+w+' dx ∧ dy">'+math(w)+'</button>').join('')+'</div><span>'+math('dx\\wedge dy')+'</span><div class="aff-pair">'+math(page.eq[1])+'</div>'+
    '<div class="determinant"></div></div><div class="aff-out" aria-live="polite"></div></section>';
  const find=sel=>root.querySelector(sel),chart=find('.target'),handles=Array.from(root.querySelectorAll('[data-point]'));
  chart.setAttribute('aria-label',l('可拖动的有向三角形','Draggable oriented triangle'));
- const coeff=['','x\\,','xy\\,'],sub=['1','X','XY'];
+ const coeff=['','x\\,','xy\\,'],sub=['','X\\,','XY\\,'];
  function render(){
    const p=vertices.map(xy);
    const [[x,y],[a,b],[c,d]]=vertices;
@@ -110,7 +110,7 @@ window.mountAffine=(root,page,{l,rich,math,block,fit})=>{
    const moment=frac(n,q);
    const factor=D===1?'':D===-1?'-':D+'\\,';
    const actual=(D!==0&&Math.abs(D)!==1&&n)?'='+D+'\\cdot '+(n<0?'\\left('+moment+'\\right)':moment):'';
-   find('.aff-out').innerHTML=block('\\langle T,'+coeff[weight]+'dx\\wedge dy\\rangle_2='+factor+'J_2('+sub[weight]+')'+actual+'=\\boldsymbol{'+frac(D*n,q)+'}');
+   find('.aff-out').innerHTML=block('\\langle T,'+coeff[weight]+'dx\\wedge dy\\rangle_2='+factor+'\\langle\\Delta^2,'+sub[weight]+'du\\wedge dv\\rangle_2'+actual+'=\\boldsymbol{'+frac(D*n,q)+'}');
    fit()
  }
  function setPoint(i,x,y){

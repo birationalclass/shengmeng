@@ -78,7 +78,7 @@ function drawMap(){
      '<span class="inference"></span>'+part('result',head,'<span class="formula">'+math(formula,true)+'</span>')+'</button></div>';
  };
  const arrow=([id,a,b],i)=>'<button class="edge e'+i+'" data-map="e'+i+'" aria-label="'+a+' · '+b+'"><span>'+a+'</span><span>'+b+'</span></button>';
- $('map').innerHTML='<div class="maphead"><div><h1>'+pages[index].title+'</h1><span>'+l('从三角形的链复形到曲面上的 Stokes 公式','From chains to Stokes on surfaces')+'</span></div><button id="layout">'+svg('M3 7h18M3 17h18M7 3 3 7l4 4m10 2 4 4-4 4')+'<span></span></button></div>'+
+ $('map').innerHTML='<div class="maphead"><div><h1>'+pages[index].title+'</h1><span>'+l('从单形的链复形到曲面上的 Stokes 公式','From chains to Stokes on surfaces')+'</span></div><button id="layout">'+svg('M3 7h18M3 17h18M7 3 3 7l4 4m10 2 4 4-4 4')+'<span></span></button></div>'+
  '<div id="pan"><div id="nodes">'+nodes.map((n,i)=>node(n,i)+(edges[i]?arrow(edges[i],i):'')).join('')+'</div></div>'+
  '<div id="explain"></div>';
  bind($('map'));
@@ -93,7 +93,7 @@ function drawMap(){
    e.onmouseenter=()=>show(key);e.onfocus=()=>show(key);
    if(key[0]==='e')e.onclick=()=>{
      const j=+key[1], [id,a,b,note]=edges[j];
-     const ids=[['module','forms','polynomial','wedge'],['moments','pullback','pairing','affine'],['beta','simplex','dual'],['extension','smooth'],['cochain','assembly','mesh','surface']][j];
+     const ids=[['module','forms','polynomial','wedge'],['pairing','construction'],['beta','moments','pullback','affine','simplex','dual'],['extension','smooth'],['cochain','assembly','mesh','surface']][j];
      modal(a+' · '+b,'<div class="inference"><p>'+rich(note)+'</p>'+block(nodes[j+1][3])+'</div><div class="toc">'+ids.map(s=>'<button data-index="'+at(s)+'">'+pages[at(s)].title+svg(ico.next)+'</button>').join('')+'</div>');
    };
  }
@@ -119,9 +119,9 @@ function lesson(p){
  const theorem=p.id==='simplex';
  const recall=theorem?'<div class="recall"><button data-index="'+at('pairing')+'">'+l('积分配对的定义','Definition of the pairing')+svg(ico.detail)+'</button>'+paragraphs(p.lead)+p.eq.slice(0,2).map(block).join('')+'</div>':'';
  const lead=theorem?'':paragraphs(p.lead);
- const proof=['polynomial','beta','simplex','dual','cochain','mesh'].includes(p.id);
+ const proof=['polynomial','wedge','beta','dual','smooth','cochain','mesh'].includes(p.id);
  const end=proof?'<b>'+l('证明　','Proof. ' )+'</b>'+p.end:p.end;
- const detail=p.id==='module'?l('构造与唯一性','Construction and uniqueness'):l('展开推导','Derivation');
+ const detail=p.id==='module'?l('构造与唯一性','Construction and uniqueness'):p.id==='construction'?l('存在性与唯一性证明','Proof of existence and uniqueness'):p.id==='extension'?l('展开延拓证明','Proof of extension'):p.id==='moments'?l('展开递推证明','Show the recurrence'):l('展开推导','Derivation');
  return '<h1><span>'+p.ch+'.</span> '+p.title+'</h1>'+recall+
    '<section class="statement"><h3>'+p.kind+' '+p.num+'.</h3>'+lead+'<div class="formula">'+(theorem?p.eq.slice(-1):p.eq).map(block).join('')+'</div></section>'+
    '<div id="after">'+paragraphs(end)+'</div><button id="detail">'+detail+svg(ico.detail)+'</button>';
@@ -140,7 +140,7 @@ function go(n,keep=false){
  if(isMap)drawMap();
  else{
    if(!n){
-     $('text').innerHTML='<h1>'+p.title+'</h1><p>'+l('从三角形的链复形到曲面上的 Stokes 公式','From the chain complex of a triangle to Stokes’ theorem on surfaces')+'</p>'+
+     $('text').innerHTML='<h1>'+p.title+'</h1><p>'+l('从单形的链复形到曲面上的 Stokes 公式','From the chain complex of a simplex to Stokes’ theorem on surfaces')+'</p>'+
        '<button id="begin" data-index="1">'+l('开始','Begin')+svg(ico.next)+'</button>';
    }else{
      if(p.id==='affine'){

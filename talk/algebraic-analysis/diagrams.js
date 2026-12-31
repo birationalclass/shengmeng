@@ -27,19 +27,19 @@ window.algebraDiagram=(id,opt,en,math,block,rich)=>{
      }
    }
    const p=m===2?pow('x',A)+pow('y',B):pow('(1-t)',A)+pow('t',B);
-   const evalLine='J_'+m+'('+(p||'1')+')=';
+   const evalLine=(m===2?'\\int_{\\Delta^2}':'\\int_{[0,1]}')+(p||'')+(m===2?'\\,dx\\wedge dy=':'\\,dt=');
    const v=m===2?'\\frac{'+A+'!\\,'+B+'!}{'+(A+B+2)+'!}':A===0?'\\frac1{'+B+'+1}':val(A-1,B,1)+'-'+val(A-1,B+1,1);
    return cap(m===2?l('单项式的积分值','Monomial values'):l('斜边上的递推','Hypotenuse recurrence'))+grid+'</div>'+block(evalLine+v+'='+val(A,B,m));
  }
  if(id==='pairing'){
    const [face,pt,w,v]=[
-    ['AB','(t,0)','x\\,dy\\mapsto t\\,d0=0','J_1(0)=0'],
-    ['BC','(1-t,t)','x\\,dy\\mapsto (1-t)\\,dt','J_1(1-t)=1-\\tfrac12=\\tfrac12'],
-    ['CA','(0,1-t)','x\\,dy\\mapsto 0\\,d(1-t)=0','J_1(0)=0'],
-    ['\\Delta','(x,y)','dx\\wedge dy\\mapsto dx\\wedge dy','J_2(1)=\\tfrac12']
+    ['AB','(t,0)','x\\,dy\\mapsto t\\,d0=0','\\int_{[0,1]}0\\,dt=0'],
+    ['BC','(1-t,t)','x\\,dy\\mapsto (1-t)\\,dt','\\int_{[0,1]}(1-t)\\,dt=1-\\tfrac12=\\tfrac12'],
+    ['CA','(0,1-t)','x\\,dy\\mapsto 0\\,d(1-t)=0','\\int_{[0,1]}0\\,dt=0'],
+    ['\\Delta','(x,y)','dx\\wedge dy\\mapsto dx\\wedge dy','\\int_{\\Delta^2}dx\\wedge dy=\\tfrac12']
    ][opt];
    return stand(stage(l('仿射参数化','Affine parametrization'),block('\\sigma_{'+face+'}('+(opt===3?'x,y':'t')+')='+pt))+
-    stage(l('拉回微分形式','Pull the form back'),block(w))+stage(l('取系数，应用线性泛函','Apply the functional to the coefficient'),block(v)));
+    stage(l('拉回微分形式','Pull the form back'),block(w))+stage(l('与定向单形配对','Pair with the oriented simplex'),block(v)));
  }
  if(id==='dual'){
    const row=(top)=>['\\Omega^0','\\Omega^1','\\Omega^2'].map((s,i)=>{
@@ -48,7 +48,7 @@ window.algebraDiagram=(id,opt,en,math,block,rich)=>{
    }).join('');
    const mid=[0,1,2].map(i=>'<div class="'+(i===opt||i===opt+1?'lit':'')+'">'+math('\\downarrow\\!{\\scriptstyle I_'+i+'}')+'</div>').join('<span></span>');
    return cap(l('积分映射与两个复形','Integration and the two complexes'))+'<div class="squares">'+row(true)+mid+row(false)+'</div>'+
-     block(opt?'\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle':'J_1(g^\\prime)=g(1)-g(0)');
+     block(opt?'\\langle\\Delta,d\\omega\\rangle=\\langle\\partial\\Delta,\\omega\\rangle':'\\int_{[0,1]}dg=g(1)-g(0)');
  }
  if(id==='smooth'){
    const [r,c,F,sub,dq,delta]=opt?
@@ -57,7 +57,7 @@ window.algebraDiagram=(id,opt,en,math,block,rich)=>{
    return stand(stage(l('沿线段取端点差','Endpoint difference'),block('\\delta_'+r+F+'(t)='+delta))+
     stage(l('多项式逼近，再取形式原函数','Approximate and take a polynomial primitive'),block(c+'_m\\longrightarrow '+dq+',\\quad \\partial_'+sub+' F_m='+c+'_m'))+
     stage(l('中值定理','Mean value theorem'),block('\\|\\delta_'+r+'(F_m-'+F+')\\|_\\infty\\le\\|'+c+'_m-'+dq+'\\|_\\infty'))+
-    stage(l('两边取极限','Pass to the limit'),block('J_2('+dq+')=J_1(\\delta_'+r+F+')')));
+    stage(l('两边取极限','Pass to the limit'),block('\\int_{\\Delta^2}'+dq+'\\,dx\\wedge dy=\\int_{[0,1]}\\delta_'+r+F+'\\,dt')));
  }
  return '';
 };
