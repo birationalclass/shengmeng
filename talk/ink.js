@@ -131,6 +131,61 @@
       }
       ctx.restore();
     }
+    // J4(λ) ⊕ J3(λ) ⊕ J2(λ). Each chain stops at the edge of its square.
+    function jordanPlate(s){
+      const a=.39+.065*sin(.38*s)+x*.22, k=.73+.045*sin(.32*s)+y*.11;
+      const unit=small?45:43, ink='#142745', paper='#fbf8f1';
+      ctx.save();
+      ctx.transform(cos(a),-k*sin(a),sin(a),k*cos(a),0,4);
+      ctx.translate(-4.5*unit,-4.5*unit);
+      const width=unit*9;
+      ctx.lineJoin='round';
+      // The zero entries share a fine grid. Leave a gap before the brackets.
+      ctx.strokeStyle='#334f9450';ctx.lineWidth=small?3:.9;
+      ctx.beginPath();
+      for(let i=0;i<=9;i++){
+        ctx.moveTo(0,i*unit);ctx.lineTo(width,i*unit);
+        ctx.moveTo(i*unit,0);ctx.lineTo(i*unit,width);
+      }
+      ctx.stroke();
+      ctx.strokeStyle=ink;ctx.lineWidth=small?7:3;
+      for(const side of [-1,1]){
+        const edge=side<0?-13:width+13;
+        ctx.beginPath();ctx.moveTo(edge-side*23,-10);ctx.lineTo(edge,-10);
+        ctx.lineTo(edge,width+10);ctx.lineTo(edge-side*23,width+10);ctx.stroke();
+      }
+      const blue='#334f94', gold='#995515';
+      let start=0;
+      for(const size of [4,3,2]){
+        const span=size*unit;
+        ctx.save();ctx.translate(start*unit,start*unit);
+        ctx.fillStyle='#334f9410';ctx.fillRect(0,0,span,span);
+        for(let j=0;j<size;j++)for(let d=0;d<2 && j+d<size;d++){
+          ctx.save();ctx.translate((j+d)*unit,j*unit);
+          const color=d?gold:blue;
+          ctx.fillStyle=small?color:d?'#f0debf':'#d3dced';
+          ctx.fillRect(0,0,unit,unit);
+          if(!small){
+            ctx.beginPath();
+            for(let t=4;t<unit;t+=4){
+              ctx.moveTo(t,0);ctx.lineTo(0,t);
+              ctx.moveTo(t,unit);ctx.lineTo(unit,t);
+            }
+            ctx.lineWidth=.85;ctx.strokeStyle=color+'65';ctx.stroke();
+            ctx.fillStyle=color;ctx.strokeStyle=paper;ctx.lineWidth=4;
+            ctx.font=(d?'':'italic ')+'bold 29px Georgia,serif';
+            ctx.textAlign='center';ctx.textBaseline='middle';
+            const label=d?'1':'λ';
+            ctx.strokeText(label,unit/2,unit/2+1);ctx.fillText(label,unit/2,unit/2+1);
+          }
+          ctx.lineWidth=small?2:1.5;ctx.strokeStyle=small?paper:color;
+          ctx.strokeRect(0,0,unit,unit);ctx.restore();
+        }
+        ctx.strokeStyle=ink;ctx.lineWidth=small?5:2.1;ctx.strokeRect(0,0,span,span);
+        ctx.restore();start+=size;
+      }
+      ctx.restore();
+    }
     function draw(now){
       raf=0;
       if(!w||!h||!on)return;
@@ -141,6 +196,11 @@
       ctx.translate(w/2,h/2);ctx.scale(scale,scale);
       const n=small?32:69,m=small?152:372;
       const rot=.11*sin(s*.29)+x*.14, tilt=.13*sin(.36*s)-.16*y;
+      if(kind===6){
+        jordanPlate(s);
+        if(!small&&!still.matches)raf=requestAnimationFrame(frame);
+        return;
+      }
       if(kind===5){
         stokesPlate(s);
         if(!small&&!still.matches)raf=requestAnimationFrame(frame);
