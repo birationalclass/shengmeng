@@ -3,9 +3,10 @@
 const $ = id=>document.getElementById(id);
 const svg = d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const ico={prev:'M20 12H4m7-7-7 7 7 7',next:'M4 12h16m-7-7 7 7-7 7',menu:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',refs:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',close:'M5 5l14 14M5 19 19 5',detail:'M5 19 19 5M6 5h13v13',replay:'M3 10a9 9 0 1 1 1 7M3 4v6h6'};
-let en=new URL(location.href).searchParams.get('lang')==='en';
+const query=new URL(location.href).searchParams;
+let en=query.get('lang')==='en',triangle=query.get('dim')==='2';
 const l=(zh,eng)=>en?eng:zh;
-let {pages,chapters}=makeTalk(en);
+let {pages,chapters}=makeTalk(en,triangle);
 const dialog=$('dialog'),reduced=matchMedia('(prefers-reduced-motion:reduce)'),pad=i=>String(i).padStart(2,'0');
 let index=0,wide=false,unmountMap;
 const at=id=>pages.findIndex(p=>p.id===id);
@@ -46,6 +47,14 @@ function init(){
  icon('menu',l('目录','Contents'),'menu',true);icon('full',l('全屏','Fullscreen'));
  icon('refs',l('讲义','Notes'),'refs',true);icon('close',l('关闭','Close'));
  $('lang').textContent=l('EN','中');$('lang').title=l('English','中文');
+ const dim=$('dimension');
+ document.body.classList.toggle('triangle-mode',triangle);
+ dim.setAttribute('aria-pressed',String(triangle));
+ dim.title=triangle?l('返回一般 n 维单形','Return to the general n-simplex'):l('切换到二维三角形','Switch to the 2D triangle');
+ dim.setAttribute('aria-label',dim.title);
+ dim.innerHTML=svg(triangle?'M8 5 2 11l6 6M3 11h12a6 6 0 0 1 6 6v2':'M3 20V4l18 16H3Zm0-4h4v4')+
+   '<span>'+(triangle?l('返回 n 维','Back to nD'):l('二维三角形','2D triangle'))+'</span>'+
+   '<small>'+(triangle?l('n 维','nD'):'2D')+'</small>';
  $('chapters').setAttribute('aria-label',l('章节','Chapters'));
  $('chapters').innerHTML='<button data-index="0">'+l('封面','Cover')+'</button>'+chapters.map((c,i)=>'<button data-index="'+pages.findIndex(p=>p.ch===i+1)+'"><small>'+pad(i+1)+'</small>'+c+'</button>').join('')+'<button data-index="'+at('map')+'">'+l('关系图','Proof map')+'</button>';
  $('progress').innerHTML=pages.map((p,i)=>'<button data-index="'+i+'" title="'+pad(i+1)+' · '+p.title+'" aria-label="'+p.title+'"></button>').join('');
@@ -66,11 +75,12 @@ function refs(){
 }
 function address(){
  const u=new URL(location.href);
+ if(triangle)u.searchParams.set('dim','2');else u.searchParams.delete('dim');
  u.searchParams.set('lang',l('zh','en'));u.hash=index?pages[index].id:'';
  history.replaceState(null,'',u);
 }
 function drawMap(){
- const {nodes,edges}=proofMap(en);
+ const {nodes,edges}=proofMap(en,triangle);
  const node=([id,head,premise,formula],i)=>{
    const part=(group,label,body)=>'<span class="'+group+'"><span class="logic-label">'+label+'</span><span class="relation">'+body+'</span></span>';
    return '<div class="slab slot'+i+'"><button data-index="'+at(id)+'" class="node n'+i+'" data-map="n'+i+'" data-id="'+(i===0?'goal':i===5?'end':id)+'">'+
@@ -78,7 +88,7 @@ function drawMap(){
      '<span class="inference"></span>'+part('result',head,'<span class="formula">'+math(formula,true)+'</span>')+'</button></div>';
  };
  const arrow=([id,a,b],i)=>'<button class="edge e'+i+'" data-map="e'+i+'" aria-label="'+a+' · '+b+'"><span>'+a+'</span><span>'+b+'</span></button>';
- $('map').innerHTML='<div class="maphead"><div><h1>'+pages[index].title+'</h1><span>'+l('从单形的链复形到曲面上的 Stokes 公式','From chains to Stokes on surfaces')+'</span></div><button id="layout">'+svg('M3 7h18M3 17h18M7 3 3 7l4 4m10 2 4 4-4 4')+'<span></span></button></div>'+
+ $('map').innerHTML='<div class="maphead"><div><h1>'+pages[index].title+'</h1><span>'+l(triangle?'从三角形的链复形到曲面上的 Stokes 公式':'从单形的链复形到曲面上的 Stokes 公式',triangle?'From a triangle to Stokes on surfaces':'From chains to Stokes on surfaces')+'</span></div><button id="layout">'+svg('M3 7h18M3 17h18M7 3 3 7l4 4m10 2 4 4-4 4')+'<span></span></button></div>'+
  '<div id="pan"><div id="nodes">'+nodes.map((n,i)=>node(n,i)+(edges[i]?arrow(edges[i],i):'')).join('')+'</div></div>'+
  '<div id="explain"></div>';
  bind($('map'));
@@ -115,16 +125,37 @@ function drawMap(){
  pan.onpointerup=pan.onpointercancel=()=>{start=null};
  pan.addEventListener('click',e=>{if(swallow&&e.detail){e.preventDefault();e.stopPropagation()}swallow=false},true);
 }
+// Link only to calculations and proofs that add to the slide.
+const supplemental={
+ module:['构造与唯一性','Construction and uniqueness'],
+ forms:['面的限制与延拓','Restriction and extension'],
+ wedge:['正合性的证明','Proof of exactness'],
+ construction:['存在性与唯一性证明','Proof of existence and uniqueness'],
+ beta:['面的参数化与符号','Face maps and signs'],
+ moments:['递推证明','Proof by recurrence'],
+ pullback:['三条边的拉回','Pullbacks to the three edges'],
+ affine:['拉回与积分计算','Pullback calculation'],
+ simplex:['逐项验证','Check the monomials'],
+ extension:['延拓证明','Proof of extension'],
+ smooth:['各面的定向与极限','Orientation and limits'],
+ cochain:['积分余链与交换图','Integration and the diagram'],
+ assembly:['内边的符号','Signs on interior edges']
+};
+function detailLink(p){
+ const label=supplemental[p.id];
+ return p.more&&label?'<button id="detail">'+l(...label)+svg(ico.detail)+'</button>':'';
+}
 function lesson(p){
  const theorem=p.id==='simplex';
  const recall=theorem?'<div class="recall"><button data-index="'+at('pairing')+'">'+l('积分配对的定义','Definition of the pairing')+svg(ico.detail)+'</button>'+paragraphs(p.lead)+p.eq.slice(0,2).map(block).join('')+'</div>':'';
- const lead=theorem?'':paragraphs(p.lead);
+ const lead=theorem?'':Array.isArray(p.lead)
+   ?p.lead.map(part=>Array.isArray(part)?'<ul class="axioms">'+part.map(x=>'<li><p>'+rich(x)+'</p></li>').join('')+'</ul>':paragraphs(part)).join('')
+   :paragraphs(p.lead);
  const proof=['polynomial','wedge','beta','dual','smooth','cochain','mesh'].includes(p.id);
  const end=proof?'<b>'+l('证明　','Proof. ' )+'</b>'+p.end:p.end;
- const detail=p.id==='module'?l('构造与唯一性','Construction and uniqueness'):p.id==='construction'?l('存在性与唯一性证明','Proof of existence and uniqueness'):p.id==='extension'?l('展开延拓证明','Proof of extension'):p.id==='moments'?l('展开递推证明','Show the recurrence'):l('展开推导','Derivation');
  return '<h1><span>'+p.ch+'.</span> '+p.title+'</h1>'+recall+
    '<section class="statement"><h3>'+p.kind+' '+p.num+'.</h3>'+lead+'<div class="formula">'+(theorem?p.eq.slice(-1):p.eq).map(block).join('')+'</div></section>'+
-   '<div id="after">'+paragraphs(end)+'</div><button id="detail">'+detail+svg(ico.detail)+'</button>';
+   (end?'<div id="after">'+paragraphs(end)+'</div>':'')+detailLink(p);
 }
 function go(n,keep=false){
  if(n<0||n>=pages.length)return;
@@ -140,17 +171,17 @@ function go(n,keep=false){
  if(isMap)drawMap();
  else{
    if(!n){
-     $('text').innerHTML='<h1>'+p.title+'</h1><p>'+l('从单形的链复形到曲面上的 Stokes 公式','From the chain complex of a simplex to Stokes’ theorem on surfaces')+'</p>'+
+     $('text').innerHTML='<h1>'+p.title+'</h1><p>'+l(triangle?'从三角形的链复形到曲面上的 Stokes 公式':'从单形的链复形到曲面上的 Stokes 公式',triangle?'From the chain complex of a triangle to Stokes’ theorem on surfaces':'From the chain complex of a simplex to Stokes’ theorem on surfaces')+'</p>'+
        '<button id="begin" data-index="1">'+l('开始','Begin')+svg(ico.next)+'</button>';
    }else{
      if(p.id==='affine'){
-       $('text').innerHTML='<div id="affine-demo"></div><div class="aff-bottom"><button id="detail">'+l('展开推导','Derivation')+svg(ico.detail)+'</button><span>'+p.end+'</span></div>';
+       $('text').innerHTML='<div id="affine-demo"></div><div class="aff-bottom">'+detailLink(p)+'<span>'+p.end+'</span></div>';
        mountAffine($('affine-demo'),p,{l,rich,math,block,fit});
      }else if(p.id==='assembly'){
-       $('text').innerHTML='<div id="glue"></div><div class="aff-bottom"><button id="detail">'+l('展开推导','Derivation')+svg(ico.detail)+'</button><span>'+l('边界链','Boundary chain')+'　'+math('c_{\\partial M}=\\sum_{e\\subset\\partial M}[e]')+'</span></div>';
+       $('text').innerHTML='<div id="glue"></div><div class="aff-bottom">'+detailLink(p)+'<span>'+l('边界链','Boundary chain')+'　'+math('c_{\\partial M}=\\sum_{e\\subset\\partial M}[e]')+'</span></div>';
        mountAssembly($('glue'),p,{l,rich,block,fit});
      }else $('text').innerHTML=lesson(p);
-     $('detail').onclick=()=>modal(p.kind+' '+p.num+'　'+p.title,paragraphs(p.more));
+     if($('detail'))$('detail').onclick=()=>modal(p.kind+' '+p.num+'　'+p.title,paragraphs(p.more));
    }
    bind($('text'));
  }
@@ -170,7 +201,13 @@ $('full').onclick=async()=>{
    else{const el=document.documentElement;await (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}
  }catch{$('full').hidden=true}
 };
-$('lang').onclick=()=>{en=!en;({pages,chapters}=makeTalk(en));init();go(index,true)};
+function refreshTalk(){
+ const id=pages[index].id;
+ ({pages,chapters}=makeTalk(en,triangle));
+ init();go(at(id),true);
+}
+$('lang').onclick=()=>{en=!en;refreshTalk()};
+$('dimension').onclick=()=>{triangle=!triangle;refreshTalk()};
 $('prev').onclick=()=>go(index-1);$('next').onclick=()=>go((index+1)%pages.length);
 $('close').onclick=()=>dialog.close();
 dialog.onclick=e=>{

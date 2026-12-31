@@ -550,3 +550,42 @@ html:lang(en) .maphead h1{font:clamp(25px,2.15vw,48px)/1.22 var(--serif)}
 @media(max-width:380px){
  [data-id=affine] .aff-top{gap:.42em;font-size:.88em}
 }
+
+/* Switch between corresponding slides without leaving the lecture. */
+#dimension{padding:0 .84em;gap:.43em;color:#285b51;white-space:nowrap}
+#dimension svg{width:1.1em;height:1.1em}
+#dimension[aria-pressed=true]{background:#255e52;color:#fff;border-color:#22574d}
+#dimension[aria-pressed=true]:hover{background:#1f5147}
+#dimension small{display:none;font:500 .94em var(--sans)}
+.axioms{margin:.58em 0 .7em;padding-left:1.55em}
+.axioms li{padding-left:.18em}
+.axioms li::marker{color:var(--t)}
+.axioms li p{margin:.3em 0}
+#text:not(:has(#detail)) #after{border:0;padding-bottom:0}
+@media(min-width:941px) and (max-width:1480px){
+ html:lang(en) nav button{padding-inline:.46em}
+ html:lang(en) nav small{display:none}
+}
+@media(min-width:941px) and (max-width:1240px){
+ nav button{padding-inline:.5em}
+ #menu span{display:none}
+ #menu{padding:0}
+ header{gap:.5em}
+}
+@media(min-width:941px) and (max-width:1110px){
+ nav small{display:none}
+ html:lang(en) nav button{padding-inline:.35em;font-size:.91em}
+}
+@media(max-width:480px),(min-width:941px) and (max-width:1110px){
+ #dimension{padding:0 .65em;gap:.3em}
+ #dimension span{display:none}
+ #dimension small{display:inline}
+}
+@media(max-width:360px){
+ .tools{gap:.28em}
+ #dimension{padding:0 .55em}
+ html:lang(en) #brand{font-size:.87em}
+}
+@media(min-width:941px) and (orientation:landscape){
+ [data-id=module] #text,.triangle-mode:is([data-id=construction],[data-id=dual],[data-id=moments],[data-id=extension],[data-id=wedge]) #text{width:min(100%,50em);font-size:clamp(17px,min(1.82vw,2.61svh),36px)}
+}
