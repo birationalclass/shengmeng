@@ -24664,16 +24664,13 @@ window.RingAtlas=host=>{
  });
  const all=Object.values(nodes);
  links.forEach((l,i)=>{l.key=l.a+'-'+l.b;l.index=i});
- const labels=en?['All','Factorization','Ideals & closure','Local','Chains','Norms']:['全景','因子分解','理想与整闭性','局部结构','素理想链','范数'];
  const heading=en?'True Vista':'真实视界';
  const restoreLabel=en?'Restore the orbital view':'恢复环面全景';
  const replayLabel=en?'Replay the flight':'重播环面巡游';
  const familyColor=['#193953','#a43d27','#275e92','#08766b','#6542a3','#007b9a'];
  const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
  const button=(type,label,graphic)=>'<button type="button" class="'+type+'" aria-label="'+label+'" title="'+label+'">'+icon(graphic)+'</button>';
- host.innerHTML='<div class="atlas-head"><h1>'+heading+'</h1><div class="atlas-choices" role="group" aria-label="'+(en?'Topics':'主题')+'">'+
-  labels.map((name,i)=>'<button type="button" data-family="'+i+'" style="--family:'+familyColor[i]+'" aria-pressed="'+!i+'">'+name+'</button>').join('')+
-  '</div></div>'+
+ host.innerHTML='<div class="atlas-head"><h1>'+heading+'</h1></div>'+
   '<div class="atlas-end"><div>'+
   button('atlas-toggle',en?'Pause flight':'暂停巡游','M8 5v14M16 5v14')+
   button('atlas-home',restoreLabel,'M3 11L12 4L21 11M5 10v10h14V10M10 20v-6h4v6')+
@@ -24690,7 +24687,6 @@ window.RingAtlas=host=>{
   ink.fillRect(rand()*132,rand()*108,rand()*1.75,.32+rand()*1.54)
  }
  $('.atlas-head h1').style.setProperty('--summit-dust','url("'+dust.toDataURL()+'")');
- const buttons=[...host.querySelectorAll('[data-family]')];
  const silent=matchMedia('(prefers-reduced-motion: reduce),print');
  let family=0,animation=0;
  const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
@@ -24709,7 +24705,6 @@ window.RingAtlas=host=>{
  }
  function select(k){
   family=k;
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)));
   const keep=new Set(all.filter(n=>!k||n.group===k).map(n=>n.id));
   for(const l of links)if(l.group===k){keep.add(l.a);keep.add(l.b)}
   if(k===1)for(const a of ['ed','pid','dvr','field'])keep.add(a);
@@ -26408,7 +26403,7 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
  }
  const steeringKey=e=>e.code&&e.code!=='Unidentified'?e.code:
   e.key===' '||e.key==='Spacebar'?'Space':'Key'+e.key.toUpperCase();
- const keyboardBlocked=()=>tour.hidden||!host.isConnected||document.hidden||
+ const keyboardBlocked=()=>music84.covering||tour.hidden||!host.isConnected||document.hidden||
   !!document.querySelector('dialog[open],#prefs[aria-expanded="true"],#settings:not([hidden])')||
   document.activeElement?.matches('input,select,textarea,[role=textbox],[contenteditable]:not([contenteditable="false"])');
  // Integrate the exponential response in scene units per second.
@@ -27380,40 +27375,14 @@ function leg(a,b,t){
    follow.onclick=()=>{suspend();placeNow(leg.start+riverTour.chapters[4][0]*1000,false);follow.blur();wake()};
    toggle.before(follow);
    toggle.before(control);
-   const preset="./sheng-meng.mp3?v=a040186949",originalCuts=cut.slice();
-   let clipURL=null;
-   const change=document.createElement('button');
-   change.type='button';change.className='atlas-bones river-source';change.hidden=true;
-   control.before(change);
-   const choose=document.createElement("input");
-   choose.type="file";choose.accept="audio/*,video/mp4,video/webm,.m4a,.mp4";
-   choose.className="valley-song";choose.hidden=true;choose.style.display="none";control.after(choose);
-   function setClip(url){
-     suspend();
-     if(clipURL)URL.revokeObjectURL(clipURL);
-     clipURL=url;
-     cut.splice(0,cut.length,...originalCuts);
-     failed=false;unlockRequired=false;allowed=true;
-     track.src=clipURL||preset;
-     show();wake();
-     if(active&&!paused&&!document.hidden)start(toTrack((elapsed-leg.start)*.001));
-   }
-   change.onclick=()=>{if(clipURL)setClip(null);else choose.click()};
-   choose.onchange=()=>{
-     const f=choose.files?.[0];if(!f||!alive)return;
-     choose.value="";setClip(URL.createObjectURL(f));
-   };
-
+   const preset="./sheng-meng.mp3?v=a040186949";
+   let cover=null;
    let unlockRequired=false,progressAt=0,lastPosition=-1;
    function show(){
-     const name=clipURL?(en?'Local soundtrack':'本机配乐'):'sheng meng';
-     change.innerHTML=icon(clipURL?'M4 5v6h6M4 11a8 8 0 1 1 1.9 6':'M10 17V5l9-2v7M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M17 13v8m-4-4h8');
-     change.title=clipURL?(en?'Restore sheng meng':'恢复配乐 · sheng meng'):(en?'Choose local audio':'换用本机配乐');
-     change.setAttribute('aria-label',change.title);
      const speaker='M4 10v4h4l5 4V6L8 10H4';
      control.innerHTML=icon(speaker+(allowed?' M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14':
        unlockRequired||failed?' M17 9l5 3-5 3z':' M16 10l5 5m0-5-5 5'));
-     control.title=(failed?(en?'Retry':'重试'):allowed?(en?'Mute':'静音'):(en?'Play':'开启配乐'))+' · '+name;
+     control.title=(failed?(en?'Retry':'重试'):allowed?(en?'Mute':'静音'):(en?'Play':'开启配乐'))+' · sheng meng';
      control.dataset.audio=failed?'error':unlockRequired?'unlock':allowed?'on':'muted';
      control.setAttribute('aria-label',control.title);
      control.setAttribute('aria-pressed',String(allowed));
@@ -27424,8 +27393,8 @@ function leg(a,b,t){
    }
    function start(at){
      if(!alive||!allowed||pending||failed||!active)return;
-     if(document.hidden||paused)return;
-     if(!track.hasAttribute('src'))track.src=clipURL||preset;
+     if(document.hidden||paused||cover)return;
+     if(!track.hasAttribute('src'))track.src=preset;
      if(!track.paused)return;
      if(Math.abs(track.currentTime-at)>.045||track.ended)track.currentTime=at;
      lastPosition=-1;progressAt=performance.now();const id=++generation;
@@ -27460,7 +27429,7 @@ function leg(a,b,t){
    };
    function align(hold){
      const inValley=!!leg&&!flight&&!tour.hidden&&elapsed>=leg.start&&elapsed<leg.start+leg.length;
-     if(control.hidden===inValley)control.hidden=follow.hidden=change.hidden=!inValley;
+     if(control.hidden===inValley)control.hidden=follow.hidden=!inValley;
      active=inValley&&!hold;
      if(!active)suspend();
    }
@@ -27490,7 +27459,45 @@ function leg(a,b,t){
      if(t>=final()-.0001){suspend();active=false;return leg.start+leg.length}
      return leg.start+1000*toFilm(t);
    }
+   function dismiss(){
+     if(!cover)return;
+     const panel=cover;
+     cover=null;
+     stage.inert=false;
+     delete document.body.dataset.riverCover;
+     document.body.removeAttribute('data-starting');
+     panel.inert=true;
+     setTimeout(()=>panel.remove(),500);
+   }
+   function reveal(){
+     if(!cover||cover.classList.contains('ready'))return;
+     cover.classList.add('ready');
+     const enter=cover.querySelector('.river-enter');
+     enter.hidden=false;
+     enter.onclick=()=>{
+       if(!cover||!alive)return;
+       dismiss();
+       pause(false);
+       align(false);
+       // Keep play() on the click stack for browsers requiring user activation.
+       start(toTrack((elapsed-leg.start)*.001));
+     };
+   }
    function begin(){
+     if(leg&&params.get('still')!=='1'){
+       cover=document.getElementById('start167');
+       if(cover){
+         stage.inert=true;
+         document.body.dataset.riverCover='';
+         cover.setAttribute('role','dialog');
+         cover.setAttribute('aria-modal','true');
+         cover.setAttribute('aria-label',en?'True Vista':'真实视界');
+         const enter=document.createElement('button');
+         enter.type='button';enter.hidden=true;enter.className='river-enter';
+         enter.innerHTML='<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1L11 7L1 13Z"/></svg>'+(en?'Enter':'进入');
+         cover.append(enter);
+       }
+     }
      if(leg&&Number.isInteger(cue)&&cue>=1&&cue<=riverTour.chapters.length){
        placeNow(leg.start+riverTour.chapters[cue-1][0]*1000,paused);
        dirtyTour=true;
@@ -27498,15 +27505,15 @@ function leg(a,b,t){
    }
 
    function unlock(event){
-     if(!unlockRequired||!active||!event.isTrusted||control.contains(event.target)||change.contains(event.target)||control.hidden||paused)return;
+     if(!unlockRequired||!active||!event.isTrusted||control.contains(event.target)||control.hidden||paused)return;
      unlockRequired=false;allowed=true;show();start(toTrack((elapsed-leg.start)*.001));
    }
    document.addEventListener('click',unlock,true);
    document.addEventListener('keydown',unlock,true);
    const quiet=()=>{if(document.hidden)suspend()};
    document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',suspend);
-   return {next,align,begin,suspend,clear(){suspend();active=false;control.hidden=follow.hidden=change.hidden=true},
-     dispose(){alive=false;document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();change.remove();choose.remove();if(clipURL)URL.revokeObjectURL(clipURL);
+   return {next,align,begin,suspend,reveal,get covering(){return !!cover},clear(){dismiss();suspend();active=false;control.hidden=follow.hidden=true},
+     dispose(){alive=false;document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();
        document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',suspend)}};
  })();
 function daylightPlanner72(route,frame,attitude,R,r,solarRadiusKm,solarAU){
@@ -29001,6 +29008,7 @@ function opening125(c){
     globe?(en?'Orbit':'环面全景'):flight?(en?'In transit':'转场飞行'):
     pose.sea?(en?'Ocean':'海面'):(n.site?.[lang]||n.label||(en?'Terrain':'地形'));
   window.__dvrMeter.scene(name117,river117?vistaCanvas:flightCanvas,river117);
+  if(music84.covering&&(river117||fallback||vistaFailed))music84.reveal();
   if(parkedView)pose.alpha*=1-smooth(Math.max((Math.abs(zoomLog)-.12)/.27,(Math.hypot(...panShift)-.7)/1.8,(Math.abs(dragPitch)-.08)/.22));
   relations.draw(pose.graph,displayCamera,w,h);
   dirtyTour=false;
@@ -29266,7 +29274,7 @@ function opening125(c){
   host.classList.add('touring');
   listenTour(true);fitTour();
   if(landingSite){
-   goToRegion(landingSite,true,!(landingSite.id==='ice'&&iceEye90)&&!silent.matches&&query.get('still')!=='1');if(landingSite.id==='valley')music84.begin()
+   goToRegion(landingSite,true,!(landingSite.id==='ice'&&iceEye90)&&(!silent.matches||landingSite.id==='valley')&&query.get('still')!=='1');if(landingSite.id==='valley')music84.begin()
   }else if(entry==='night'){
    parkedView=rig.nightView();pause(true)
   }else if(descentStart!==null){
@@ -29291,7 +29299,7 @@ function opening125(c){
     const p=poseAt(elapsed);
     if(!p.sea&&p.g.site?.id==='valley'){bootVista();loadingRiver=true}
    }
-   const hold=blocked||paused||pointer||loadingRiver||beginTracking||waitingAtlas||(!flight&&elapsed>=end);
+   const hold=music84.covering||blocked||paused||pointer||loadingRiver||beginTracking||waitingAtlas||(!flight&&elapsed>=end);
    music84.align(hold);iceAudio99?.align(hold);
    const atOrbit=!flight&&elapsed>=end&&!parkedView?.night&&parkedView?.resumeTo==null;
    const spinning=atOrbit&&!spinPaused&&!silent.matches&&!pointer;
@@ -29299,7 +29307,7 @@ function opening125(c){
    // Only the guide consumes elapsed and flight.ms. A manual stop fixes
    // the framing while water, flocks, clouds and solar time keep moving.
    if(running)stillEntry=false;
-   const liveWorld=!blocked&&!silent.matches&&!stillEntry&&!loadingRiver&&!beginTracking&&!waitingAtlas;
+   const liveWorld=!music84.covering&&!blocked&&!silent.matches&&!stillEntry&&!loadingRiver&&!beginTracking&&!waitingAtlas;
    const quietLanding=silent.matches&&paused&&!blocked&&!stillEntry&&!beginTracking&&!waitingAtlas&&!flight&&!parkedView?.solarHold&&daylight72.settling&&!matchMedia("print").matches;
    const weather=liveWorld&&!running||quietLanding;
    if(dt>0&&(liveWorld||(!hold&&silent.matches)||quietLanding)){
@@ -29400,7 +29408,6 @@ function opening125(c){
    flyTo(end,5450,'orbit')
   }else if(outside&&orbitSource?.topic){spinPaused=false;refreshToggle()}
  }
- for(const [i,b] of buttons.entries())b.onclick=()=>overview(i);
  $('.atlas-home').onclick=()=>overview(0,true);
  $('.atlas-replay').onclick=()=>{select(0);flyTo(0,elapsed>=clockEnd?7200:4600,'restart')};
  function motionChanged(){

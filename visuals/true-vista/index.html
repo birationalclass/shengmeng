@@ -871,7 +871,21 @@ body:not([data-starting]) #start167{opacity:0}
 @media(max-width:960px){#stage .atlas:has(.filmStrip98:not([hidden])) .atlas-end>.speed87{bottom:calc(106px + env(safe-area-inset-bottom));width:clamp(92px,25vw,114px)}}
 @media(max-height:465px) and (orientation:landscape){#stage .atlas:has(.filmStrip98:not([hidden])) .atlas-end>.speed87{left:0;bottom:5px;width:93px}}
 .atlas .atlas-end .atlas-map svg{fill:none;stroke-width:1.5;stroke:currentColor}
-#stage.tail .atlas .atlas-end button:hover{color:var(--gold)}</style>
+#stage.tail .atlas .atlas-end button:hover{color:var(--gold)}
+#stage.world .atlas-head{display:none}
+#start167.ready{pointer-events:auto;z-index:10001}
+#start167.ready progress{display:none}
+#start167 .river-enter{
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;min-width:138px;height:46px;
+ margin:16px auto 0;padding:0 24px 0 27px;border:1px solid #d0e7ff9c;border-radius:99px;
+ background:#c4e6ff12;color:#f3f9ff;font:500 16px/1 var(--ui);letter-spacing:.2em;
+ cursor:pointer;touch-action:manipulation;
+}
+#start167 .river-enter svg{width:10px;height:12px;fill:currentColor}
+#start167 .river-enter:hover{background:#c4e6ff2b;border-color:#eaf4ff}
+#start167 .river-enter:focus-visible{outline:2px solid white;outline-offset:5px}
+#start167.ready[inert]{pointer-events:none}
+</style>
 </head><body data-starting>
 <div id="start167" role="status"><h1>真实视界</h1><p>True Vista</p><progress max="100" value="0"></progress></div>
 <main id="stage" class="tail world">
@@ -933,7 +947,7 @@ window.VAL_EN=new URLSearchParams(location.search).get('lang')==='en';
  const view=new URL(location.href),hash=view.hash.slice(1);
  if(!window.ICE_ISLAND&&!view.searchParams.has('view')&&!view.searchParams.has('region')&&!view.searchParams.has('peak')){
   if(scenes[hash])view.searchParams.set('region',scenes[hash]);
-  else view.searchParams.set('view','orbit');
+  else view.searchParams.set('region','valley');
   history.replaceState(null,'',view)
  }
 })();
@@ -1076,12 +1090,12 @@ window.VAL_EN=new URLSearchParams(location.search).get('lang')==='en';
 <script src="./resources/cliffs.js?v=96b67e1188" data-percent="72"></script>
 <script src="./resources/river.js?v=f01aa608a1" data-percent="98"></script>
 <script src="./resources/atlas.js?v=3b1b9f6c59"></script>
-<script src="./torus.js?v=ac18c22828"></script>
+<script src="./torus.js?v=795008b25d"></script>
 
 <script>
 window.vista167=RingAtlas(document.querySelector('.atlas'));
 window.show167=()=>{
- if(!document.body.hasAttribute("data-starting"))return;
+ if(document.body.hasAttribute('data-river-cover')||!document.body.hasAttribute('data-starting'))return;
  document.body.removeAttribute('data-starting');
  setTimeout(()=>document.getElementById('start167')?.remove(),550);
 };
