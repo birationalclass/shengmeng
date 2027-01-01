@@ -27369,7 +27369,7 @@ function leg(a,b,t){
    const final=()=>cut[cut.length-1];
    const params=new URLSearchParams(location.search);
    const cue=Number(params.get('take'));
-   let allowed=false,pending=false,active=false,failed=false,alive=true;
+   let allowed=true,pending=false,active=false,failed=false,alive=true;
    let generation=0;
    track.preload='none';track.volume=.56;
    control.type='button';control.className='atlas-bones river-music';control.hidden=true;
@@ -27380,33 +27380,43 @@ function leg(a,b,t){
    follow.onclick=()=>{suspend();placeNow(leg.start+riverTour.chapters[4][0]*1000,false);follow.blur();wake()};
    toggle.before(follow);
    toggle.before(control);
+   const preset="./sheng-meng.mp3?v=a040186949",originalCuts=cut.slice();
    let clipURL=null;
+   const change=document.createElement('button');
+   change.type='button';change.className='atlas-bones river-source';change.hidden=true;
+   control.before(change);
    const choose=document.createElement("input");
    choose.type="file";choose.accept="audio/*,video/mp4,video/webm,.m4a,.mp4";
    choose.className="valley-song";choose.hidden=true;choose.style.display="none";control.after(choose);
+   function setClip(url){
+     suspend();
+     if(clipURL)URL.revokeObjectURL(clipURL);
+     clipURL=url;
+     cut.splice(0,cut.length,...originalCuts);
+     failed=false;unlockRequired=false;allowed=true;
+     track.src=clipURL||preset;
+     show();wake();
+     if(active&&!paused&&!document.hidden)start(toTrack((elapsed-leg.start)*.001));
+   }
+   change.onclick=()=>{if(clipURL)setClip(null);else choose.click()};
    choose.onchange=()=>{
      const f=choose.files?.[0];if(!f||!alive)return;
-     suspend();if(clipURL)URL.revokeObjectURL(clipURL);
-     clipURL=URL.createObjectURL(f);choose.value="";track.src=clipURL;
-     failed=false;allowed=true;show();wake();
-     if(paused&&leg)placeNow(elapsed,false);
-     if(leg&&!flight&&!tour.hidden){active=true;start(toTrack((elapsed-leg.start)*.001))}
+     choose.value="";setClip(URL.createObjectURL(f));
    };
 
    let unlockRequired=false,progressAt=0,lastPosition=-1;
    function show(){
-     const noFile=!clipURL,choose=noFile||failed;
-     const plus='M10 17V5l9-2v7M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M17 13v8m-4-4h8';
+     const name=clipURL?(en?'Local soundtrack':'本机配乐'):'sheng meng';
+     change.innerHTML=icon(clipURL?'M4 5v6h6M4 11a8 8 0 1 1 1.9 6':'M10 17V5l9-2v7M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M17 13v8m-4-4h8');
+     change.title=clipURL?(en?'Restore sheng meng':'恢复配乐 · sheng meng'):(en?'Choose local audio':'换用本机配乐');
+     change.setAttribute('aria-label',change.title);
      const speaker='M4 10v4h4l5 4V6L8 10H4';
-     const glyph=choose?plus:speaker+(allowed?' M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14':
-       unlockRequired?' M17 9l5 3-5 3z':' M16 10l5 5m0-5-5 5');
-     control.innerHTML=icon(glyph);
-     control.title=failed?(en?'Cannot play this file. Choose another.':'文件无法播放，请重选配乐'):
-       noFile?(en?'Choose a local soundtrack · Bones':'选择本机配乐 · Bones'):
-       allowed?(en?'Mute soundtrack':'静音 · Bones'):(en?'Play soundtrack':'开启配乐 · Bones');
-     control.dataset.audio=failed?'error':noFile?'choose':unlockRequired?'unlock':allowed?'on':'muted';
+     control.innerHTML=icon(speaker+(allowed?' M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14':
+       unlockRequired||failed?' M17 9l5 3-5 3z':' M16 10l5 5m0-5-5 5'));
+     control.title=(failed?(en?'Retry':'重试'):allowed?(en?'Mute':'静音'):(en?'Play':'开启配乐'))+' · '+name;
+     control.dataset.audio=failed?'error':unlockRequired?'unlock':allowed?'on':'muted';
      control.setAttribute('aria-label',control.title);
-     if(choose)control.removeAttribute('aria-pressed');else control.setAttribute('aria-pressed',String(allowed));
+     control.setAttribute('aria-pressed',String(allowed));
    }
    show();
    function suspend(){
@@ -27414,12 +27424,20 @@ function leg(a,b,t){
    }
    function start(at){
      if(!alive||!allowed||pending||failed||!active)return;
-     if(!clipURL)return;
+     if(document.hidden||paused)return;
+     if(!track.hasAttribute('src'))track.src=clipURL||preset;
      if(!track.paused)return;
      if(Math.abs(track.currentTime-at)>.045||track.ended)track.currentTime=at;
      lastPosition=-1;progressAt=performance.now();const id=++generation;
      pending=true;
-     track.play().then(()=>{if(id===generation)pending=false}).catch(err=>{
+     track.play().then(()=>{
+       if(id!==generation)return;
+       pending=false;
+       if(!active||paused||document.hidden){suspend();return}
+       const here=toTrack((elapsed-leg.start)*.001);
+       if(Math.abs(here-track.currentTime)>.35)track.currentTime=here;
+       progressAt=performance.now();
+     }).catch(err=>{
         if(!alive||id!==generation)return;
         pending=false;allowed=false;failed=err.name==='NotSupportedError';unlockRequired=!failed;
         show();wake();
@@ -27435,14 +27453,14 @@ function leg(a,b,t){
    };
    track.onerror=()=>{if(alive){allowed=false;failed=true;pending=false;show()}};
    control.onclick=()=>{
-     if(!clipURL||failed){choose.click();return}
+     if(failed){failed=false;track.removeAttribute('src')}
      unlockRequired=false;allowed=!allowed;show();wake();
      if(!allowed)suspend();
      else if(active&&!paused)start(toTrack((elapsed-leg.start)*.001));
    };
    function align(hold){
      const inValley=!!leg&&!flight&&!tour.hidden&&elapsed>=leg.start&&elapsed<leg.start+leg.length;
-     if(control.hidden===inValley)control.hidden=follow.hidden=!inValley;
+     if(control.hidden===inValley)control.hidden=follow.hidden=change.hidden=!inValley;
      active=inValley&&!hold;
      if(!active)suspend();
    }
@@ -27458,11 +27476,11 @@ function leg(a,b,t){
            lastPosition=track.currentTime;progressAt=performance.now();
          }
          // Never let blocked or stalled media pin the camera to one frame.
-         if(performance.now()-progressAt>1700){
+         if(performance.now()-progressAt>(pending?12000:1700)){
            suspend();allowed=false;unlockRequired=true;show();
            return leg.start+1000*toFilm(Math.min(final(),t));
          }
-         if(pending)return elapsed;
+         if(pending)return leg.start+1000*toFilm(Math.min(final(),t));
          if(!track.paused){
            if(Math.abs(track.currentTime-pos)>1.2&&pos<.1&&!track.seeking)track.currentTime=pos;
            t=track.currentTime;
@@ -27480,15 +27498,15 @@ function leg(a,b,t){
    }
 
    function unlock(event){
-     if(!unlockRequired||!active||!event.isTrusted||control.contains(event.target)||control.hidden||paused)return;
+     if(!unlockRequired||!active||!event.isTrusted||control.contains(event.target)||change.contains(event.target)||control.hidden||paused)return;
      unlockRequired=false;allowed=true;show();start(toTrack((elapsed-leg.start)*.001));
    }
    document.addEventListener('click',unlock,true);
    document.addEventListener('keydown',unlock,true);
    const quiet=()=>{if(document.hidden)suspend()};
    document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',suspend);
-   return {next,align,begin,suspend,clear(){suspend();active=false;control.hidden=follow.hidden=true},
-     dispose(){alive=false;document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();choose.remove();if(clipURL)URL.revokeObjectURL(clipURL);
+   return {next,align,begin,suspend,clear(){suspend();active=false;control.hidden=follow.hidden=change.hidden=true},
+     dispose(){alive=false;document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();change.remove();choose.remove();if(clipURL)URL.revokeObjectURL(clipURL);
        document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',suspend)}};
  })();
 function daylightPlanner72(route,frame,attitude,R,r,solarRadiusKm,solarAU){
