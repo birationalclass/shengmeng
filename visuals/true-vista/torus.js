@@ -24394,7 +24394,7 @@ async function openKrossa(canvas,packed,low){
   tex.colorSpace=key.endsWith('Normal')||["felt80"].includes(key)?T.NoColorSpace:T.SRGBColorSpace;
   tex.anisotropy=low?4:8;tex.needsUpdate=true;textures[key]=tex
  }
- const world=worldFromBytes(valleyPlanes(files.get('ground.bin'),false),files.get('krossa86.bin'),files.get('uplands86.bin'));
+ const world=worldFromBytes(valleyPlanes(files.get('ground.bin'),false));
  world.scan=files.get('scan.bin');
  world.small80=low;
  textures.felt80.flipY=false;textures.felt80.anisotropy=low?2:4;
@@ -24416,7 +24416,7 @@ async function openKrossa(canvas,packed,low){
  const steps118=['detail','botany','shingle','ground','water','walker'];
  for(const f of [addDetails,addBotany,addShingle,addLand,addRiver]){
   report118(steps118[refresh.length],refresh.length,steps118.length);
-  await step();refresh.push(f(scene,world,textures))
+  await step();refresh.push(await f(scene,world,textures))
  }
  report118('walker',refresh.length,steps118.length);
  refresh.push(addWalker84(scene,world));
@@ -24506,6 +24506,8 @@ async function openKrossa(canvas,packed,low){
 })(T,world);
  const seconds={value:0};
  const renderSurvey=optics(renderer,scene,camera,vector,seconds,world.grassCloud,low,airCover,world.beam82,world);
+ report118("warm",0,5);await step();
+ await renderSurvey.prime((n,m)=>report118("warm",n,m));
  const mat=new T.Matrix4(),xAxis=new T.Vector3(),yAxis=new T.Vector3(),zAxis=new T.Vector3();
  const gl=renderer.getContext(),fences=[];
  const viewport=gl.getParameter(gl.MAX_VIEWPORT_DIMS);
@@ -25659,6 +25661,7 @@ function exploreSite(site,t,aspect){
   switchList(false);showRegions.focus({preventScroll:true})
  };
  function placeNow(time,watch=true){
+  shotAfterLoad=null;
   iceAudio99?.suspend();
   select(0);resetHand();contacts.clear();pointer=null;flight=null;
   elapsed=time;directVisit=poseAt(time).g.k;orbitSource=null;spaceAnchor=null;spinPaused=false;rotationButton=false;
@@ -25733,7 +25736,7 @@ function paintSurvey(pose,w,h){
  const p=valleyXYZ(c.u,c.v,c.clearance);
  const planar=Math.hypot(p[0],p[2]);
  const local=p[1]<=148&&planar<=950;
- const opening=!vista&&!vistaFailed&&!fallback&&local;
+ const opening=!vista&&!vistaFailed&&!fallback&&local&&!flight;
  if(opening!==!!previewShot)tour.toggleAttribute('data-survey-pending',opening);
  if(opening){
   bootVista();
@@ -25892,7 +25895,7 @@ vistaCanvas.onwebglcontextrestored=()=>{dirtyTour=true};
   const stop=route.find(g=>g.list[0].id===(site.ring||site.id));
   if(!initial&&!silent.matches){
    select(0);contacts.clear();pointer=null;
-   if(site.id==='ice'&&!iceEye90)flyTo(stop.start,0,'bookmark',false);
+   if(site.id==='valley'||(site.id==='ice'&&!iceEye90))flyTo(stop.start,0,'bookmark',false);
    else flyTo(stop.start,0,'bookmark',true,{region:site.id});
    return
   }
@@ -27389,10 +27392,21 @@ function leg(a,b,t){
      if(paused&&leg)placeNow(elapsed,false);
      if(leg&&!flight&&!tour.hidden){active=true;start(toTrack((elapsed-leg.start)*.001))}
    };
+
+   let unlockRequired=false,progressAt=0,lastPosition=-1;
    function show(){
-     control.innerHTML=icon(allowed?'M4 10v4h4l5 4V6L8 10H4 M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14':'M4 10v4h4l5 4V6L8 10H4 M16 10l5 5m0-5-5 5');
-     control.title=!clipURL||failed?(en?'Choose a local soundtrack · Bones':'选择本机配乐 · Bones'):failed?(en?'Audio unavailable':'配乐未能载入'):allowed?(en?'Mute Bones':'静音 · Bones'):(en?'Play Bones':'开启配乐 · Bones');
-     control.setAttribute('aria-label',control.title);control.setAttribute('aria-pressed',String(allowed));
+     const noFile=!clipURL,choose=noFile||failed;
+     const plus='M10 17V5l9-2v7M10 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M17 13v8m-4-4h8';
+     const speaker='M4 10v4h4l5 4V6L8 10H4';
+     const glyph=choose?plus:speaker+(allowed?' M16 8a6 6 0 0 1 0 8 M19 5a10 10 0 0 1 0 14':
+       unlockRequired?' M17 9l5 3-5 3z':' M16 10l5 5m0-5-5 5');
+     control.innerHTML=icon(glyph);
+     control.title=failed?(en?'Cannot play this file. Choose another.':'文件无法播放，请重选配乐'):
+       noFile?(en?'Choose a local soundtrack · Bones':'选择本机配乐 · Bones'):
+       allowed?(en?'Mute soundtrack':'静音 · Bones'):(en?'Play soundtrack':'开启配乐 · Bones');
+     control.dataset.audio=failed?'error':noFile?'choose':unlockRequired?'unlock':allowed?'on':'muted';
+     control.setAttribute('aria-label',control.title);
+     if(choose)control.removeAttribute('aria-pressed');else control.setAttribute('aria-pressed',String(allowed));
    }
    show();
    function suspend(){
@@ -27403,11 +27417,11 @@ function leg(a,b,t){
      if(!clipURL)return;
      if(!track.paused)return;
      if(Math.abs(track.currentTime-at)>.045||track.ended)track.currentTime=at;
-     const id=++generation;
+     lastPosition=-1;progressAt=performance.now();const id=++generation;
      pending=true;
      track.play().then(()=>{if(id===generation)pending=false}).catch(err=>{
         if(!alive||id!==generation)return;
-        pending=false;allowed=false;failed=err.name==='NotSupportedError';
+        pending=false;allowed=false;failed=err.name==='NotSupportedError';unlockRequired=!failed;
         show();wake();
      })
    }
@@ -27422,7 +27436,7 @@ function leg(a,b,t){
    track.onerror=()=>{if(alive){allowed=false;failed=true;pending=false;show()}};
    control.onclick=()=>{
      if(!clipURL||failed){choose.click();return}
-     allowed=!allowed;show();wake();
+     unlockRequired=false;allowed=!allowed;show();wake();
      if(!allowed)suspend();
      else if(active&&!paused)start(toTrack((elapsed-leg.start)*.001));
    };
@@ -27440,6 +27454,14 @@ function leg(a,b,t){
        if(track.ended&&pos>final()-.8)t=final();
        else{
          start(pos);
+         if(!pending&&track.currentTime!==lastPosition&&!track.paused){
+           lastPosition=track.currentTime;progressAt=performance.now();
+         }
+         // Never let blocked or stalled media pin the camera to one frame.
+         if(performance.now()-progressAt>1700){
+           suspend();allowed=false;unlockRequired=true;show();
+           return leg.start+1000*toFilm(Math.min(final(),t));
+         }
          if(pending)return elapsed;
          if(!track.paused){
            if(Math.abs(track.currentTime-pos)>1.2&&pos<.1&&!track.seeking)track.currentTime=pos;
@@ -27456,13 +27478,20 @@ function leg(a,b,t){
        dirtyTour=true;
      }
    }
+
+   function unlock(event){
+     if(!unlockRequired||!active||!event.isTrusted||control.contains(event.target)||control.hidden||paused)return;
+     unlockRequired=false;allowed=true;show();start(toTrack((elapsed-leg.start)*.001));
+   }
+   document.addEventListener('click',unlock,true);
+   document.addEventListener('keydown',unlock,true);
    const quiet=()=>{if(document.hidden)suspend()};
    document.addEventListener('visibilitychange',quiet);window.addEventListener('pagehide',suspend);
    return {next,align,begin,suspend,clear(){suspend();active=false;control.hidden=follow.hidden=true},
-     dispose(){alive=false;suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();choose.remove();if(clipURL)URL.revokeObjectURL(clipURL);
+     dispose(){alive=false;document.removeEventListener('click',unlock,true);document.removeEventListener('keydown',unlock,true);suspend();track.removeAttribute('src');track.load();control.remove();follow.remove();choose.remove();if(clipURL)URL.revokeObjectURL(clipURL);
        document.removeEventListener('visibilitychange',quiet);window.removeEventListener('pagehide',suspend)}};
  })();
- function daylightPlanner72(route,frame,attitude,R,r,solarRadiusKm,solarAU){
+function daylightPlanner72(route,frame,attitude,R,r,solarRadiusKm,solarAU){
  const rad=Math.PI/180,tau=2*Math.PI,count=720,step=tau/count;
  const {sin,cos,sqrt,asin,abs,max,min}=Math;
  const wrapPositive=x=>(x%tau+tau)%tau;
@@ -29053,6 +29082,7 @@ function opening125(c){
   music84.clear();iceAudio99?.clear();
   flight={from,destination,duration,kind,stay,pin,ms:0};
   flight.landing=kind==='transfer'&&from.clearance>155;
+  flight.approachRiver=kind==='transfer'&&destination<clockEnd&&poseAt(destination).group.site?.id==='valley'&&!vista;
   if(kind==='night')flight.nightTarget=destinationCamera;
   if(kind==='night')flight.path=rig.descent(from,destinationCamera);
   spinPaused=false;spaceAnchor=null;
@@ -29268,7 +29298,12 @@ function opening125(c){
    }
    if(!hold){
     if(flight){
-     flight.ms+=dt;
+     if(flight.approachRiver){
+      const waiting=!vista&&!vistaFailed&&!fallback;
+      const pace=waiting?Math.max(0,Math.min(1,(.9-flight.ms/flight.duration)/.32)):1;
+      flight.pace=waiting?pace:Math.min(1,(flight.pace??1)+dt/420);
+      flight.ms+=dt*flight.pace;
+     }else flight.ms+=dt;
      if(flight.ms>=flight.duration){
       const {destination,stay}=flight;
       if(flight.kind==='night')parkedView=flight.nightTarget;
