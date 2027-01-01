@@ -720,9 +720,9 @@ svg foreignObject{overflow:visible}
 
 @media print {
   #chapters .nav-endpoint { display: none; }
-  #stage.tail { grid-template-rows: 1fr; }
-  #stage.tail .top, #stage.tail #folio { display: none; }
-  #stage.tail #page { grid-row: 1; }
+
+
+
 }
 html[lang="en"] #chapters { gap: clamp(10px, 1.55vw, 30px); }
 html[lang="en"] #chapters button { font-size: .92em; }
@@ -923,12 +923,12 @@ html[lang=en] #mode-picker b{font-size:1.16em}
  .eq .katex{font-size:1.238em}
  .eq+.eq,.eq+p,p+.eq,p+p{margin-top:calc(.14em + var(--air,1)*.2em)}
 }
-/* 封面与封尾各自占用整个画面。 */
-#stage.cover,#stage.tail{grid-template-rows:minmax(0,1fr);padding-bottom:0}
-#stage.cover #page,#stage.tail #page{grid-row:1}
-#stage.tail #folio{display:none}
+/* 封面占用整个画面。 */
+#stage.cover{grid-template-rows:minmax(0,1fr);padding-bottom:0}
+#stage.cover #page{grid-row:1}
+
 @media screen{
- #stage.cover .top,#stage.tail .top{position:absolute;inset:0 4.1vw auto;display:grid;height:7.7%;border:0}
+ #stage.cover .top{position:absolute;inset:0 4.1vw auto;display:grid;height:7.7%;border:0}
 }
 @media screen and (min-width:761px) and (min-aspect-ratio:1001/1000){
  #stage.cover .top #list span{display:inline}
@@ -971,9 +971,9 @@ html[lang=en] #mode-picker b{font-size:1.16em}
 .front .imprint{width:43vw;border-top:1px solid var(--rule);padding-top:calc(1.46 * var(--u));display:grid;gap:calc(.53 * var(--u))}
 .front .sign{font:500 calc(2.2 * var(--u))/1.43 var(--book)}
 .front .course{font:500 calc(1.16 * var(--u))/1.4 var(--ui);color:var(--gold);letter-spacing:.14em}
-.front.closing h1{font:400 calc(7.8 * var(--u))/1.12 var(--book);letter-spacing:.025em}
-.front.closing svg{width:calc(16 * var(--u))}
-.front.closing .qa{font:italic 400 calc(2.95 * var(--u))/1.22 var(--book);color:var(--gold)}
+
+
+
 html[lang=en] .front h1{font-size:calc(5.87 * var(--u));letter-spacing:-.022em;line-height:1.07}
 html[lang=en] .front .imprint{width:57vw}
 html[lang=en] .front .course{letter-spacing:.06em}
@@ -982,19 +982,19 @@ html[lang=en] .front .course{letter-spacing:.06em}
  #stage .front{min-height:0;height:auto;padding:3vh 0 6vh;gap:3vh}
  #stage .front .imprint{width:min(87vw,650px);padding-top:2.4vh;gap:1vh}
  .front:lang(zh) h1{font-size:min(13.1vw,10.3vh)}
- .front.closing h1{font-size:min(18vw,14vh)}
+
  html[lang=en] .front h1{font-size:7.6vw;text-wrap:balance}
  html[lang=en] .front h1 .title-line{white-space:normal}
- .front svg,.front.closing svg{width:min(62vw,30vh)}
+ .front svg{width:min(62vw,30vh)}
  .front .sign{font-size:clamp(18px,4.6vw,31px)}
  .front .course{font-size:clamp(13px,3.6vw,20px)}
- .front.closing .qa{font-size:min(7vw,7vh)}
+
  .statement .subject{line-height:1.36}
 }
 @media screen and (max-width:760px),screen and (max-aspect-ratio:1/1){
- #stage.cover,#stage.tail{display:flex;flex-direction:column}
- #stage.cover .top,#stage.tail .top{position:relative;inset:auto;height:auto}
- #stage.cover #page,#stage.tail #page{flex:auto;display:grid;min-height:0}
+ #stage.cover{display:flex;flex-direction:column}
+ #stage.cover .top{position:relative;inset:auto;height:auto}
+ #stage.cover #page{flex:auto;display:grid;min-height:0}
  #stage #chapters button{min-height:44px;font-size:clamp(13px,3.55vw,17px)}
  #stage #chapters .nav-endpoint{flex:none}
  html[lang=en] #stage #chapters{gap:min(1.25vw,10px)}
@@ -1005,7 +1005,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
  html[lang=en] #stage #chapters svg{display:none}
 }
 @media print{
- #stage.cover .top,#stage.tail .top{display:none}
+ #stage.cover .top{display:none}
  .front h1 .title-face{animation:none;background-image:var(--metal-face);background-size:100% 100%;background-position:0 0}
  .front h1 .title-line::after{content:"";position:absolute;inset:-3px;border:8px solid var(--paper);pointer-events:none}
  .front h1 .title-depth{display:none}
@@ -1019,7 +1019,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
 }
 @media(min-width:761px) and (min-aspect-ratio:1001/1000){
  html[data-mode=classroom]{--lecture:min(2.16vw,3.87vh)}
- html[data-mode=classroom] #stage:not(.cover):not(.tail){padding-inline:2.55vw;grid-template-rows:6.7% 86.7% 6.6%}
+ html[data-mode=classroom] #stage:not(.cover){padding-inline:2.55vw;grid-template-rows:6.7% 86.7% 6.6%}
  html[data-mode=classroom] #stage .top{font-size:calc(1.31 * var(--u))}
  html[data-mode=classroom] .heading{min-height:calc(4.95 * var(--u));margin:.3vh 0 .52vh}
  html[data-mode=classroom] .heading h2{font-size:calc(3.08 * var(--u));font-weight:550}
@@ -1239,7 +1239,7 @@ html[lang=en] .front .course{letter-spacing:.06em}
 #folio .folio-progress{transition:stroke-dashoffset .82s var(--ease)}
 
 @media(max-aspect-ratio:1/1),(max-width:760px){
- #stage:not(.cover):not(.tail){padding-bottom:clamp(56px,12vw,90px)}
+ #stage:not(.cover){padding-bottom:clamp(56px,12vw,90px)}
  #folio{font-size:clamp(36px,9.8vw,70px);bottom:max(6px,1.1vw);right:4vw}
 }
 @media print{
@@ -2471,7 +2471,7 @@ page('seventeen',4,'拓展 · 十七次方程的三个根',
   r`相乘时赋值相加。三项的赋值互异，故`,
   r`v(s)=\min\left\{\frac2{17},\frac3{17},\frac4{17}\right\}=\textcolor{#91500b}{\frac2{17}}.`,
   r`因 $v(\mathbb Q^\times)=\mathbb Z$，而 $\tfrac2{17}\notin\mathbb Z$，故 $s\notin\mathbb Q$。`));
-page('tail',0,'感谢聆听');
+
 window.VAL_SLIDES=slides;
 })();
 
@@ -2881,7 +2881,7 @@ page('seventeen',4,r`Three roots of a degree-17 equation`,
   r`Values add in a product. The three values are distinct, so`,
   r`v(s)=\min\left\{\frac2{17},\frac3{17},\frac4{17}\right\}=\textcolor{#91500b}{\frac2{17}}.`,
   r`Since $v(\mathbb Q^\times)=\mathbb Z$ and $\tfrac2{17}\notin\mathbb Z$, we have $s\notin\mathbb Q$.`));
-page('tail',0,'Thank you');
+
 window.VAL_SLIDES_EN=slides;
 })();
 
@@ -4673,7 +4673,7 @@ const edition={
   chapters:['诺特环与中山引理','赋值环','局部化定理','代数数的赋值'],
   navChapters:['诺特环','赋值环','局部化定理','代数数的赋值'],
   course:'代数学 I',title:'离散赋值环',speaker:'孟晟',school:'华东师范大学',
-  nav:'报告导航',cover:'封面',tail:'封尾',toc:'目录',tocLabel:'目录',
+  nav:'报告导航',cover:'封面',toc:'目录',tocLabel:'目录',
   keys:'← → 逐步放映　　M 目录　　F 全屏　　Home / End 首尾页',
   preferences:'放映设置',advance:'单击进入下一步',allSteps:'展开本页全部步骤',close:'关闭',
   full:'全屏',exitFull:'退出全屏',switchLanguage:'切换到英文',alternate:'EN',alternateLang:'en',
@@ -4684,7 +4684,7 @@ const edition={
   chapters:['Noetherian rings and Nakayama’s lemma','Valuation rings','Localization theorem','Valuations of algebraic numbers'],
   navChapters:['Noetherian rings','Valuation rings','Localization','Algebraic numbers'],
   course:'Abstract Algebra I',title:'Discrete Valuation Rings',speaker:'Sheng Meng',school:'East China Normal University',
-  nav:'Talk navigation',cover:'Cover',tail:'End',toc:'Outline',tocLabel:'Outline',
+  nav:'Talk navigation',cover:'Cover',toc:'Outline',tocLabel:'Outline',
   keys:'← → Previous / next step    M Outline    F Full screen    Home / End First / last slide',
   preferences:'Presentation settings',advance:'Click to advance',allSteps:'Show all steps',close:'Close',
   full:'Full screen',exitFull:'Exit full screen',switchLanguage:'Switch to Chinese',alternate:'中文',alternateLang:'zh-Hans',
@@ -5325,7 +5325,7 @@ function template(s){
   return '<section class="front">'+goldTitle(text.title)+ValCover()+
    '<div class="imprint"><div class="sign">'+author+'</div><div class="course">'+text.course+'</div></div></section>';
  }
- if(s.id==='tail')return '<section class="front closing">'+goldTitle(s.title)+ValCover(true)+'<div class="imprint"><div class="sign">'+text.title+'</div><div class="course">'+text.course+'</div></div></section>';
+
  const optional=s.id==='padic'?'<span class="optional-lesson">'+(window.VAL_EN?'Enrichment · <b>Not required</b>':'拓展 · <b>不要求掌握</b>')+'</span>':'';
  const ticks=s.frames.length===1?'':s.frames.map((_,j)=>'<button aria-label="'+text.step(j+1)+'" data-k="'+j+'"><i></i></button>').join('');
  const supplement=s.id.startsWith('padic-');
@@ -5344,7 +5344,7 @@ function template(s){
 }
 const topNavigation=$('#chapters');
 function outlineEntry(s,i,text){
- const endpoint=s.id==='cover'?text.cover+' · ':s.id==='tail'?text.tail+' · ':s.id==='padic'?(window.VAL_EN?'Optional · ':'拓展 · '):'';
+ const endpoint=s.id==='cover'?text.cover+' · ':s.id==='padic'?(window.VAL_EN?'Optional · ':'拓展 · '):'';
  return '<button type="button" data-pos="'+i+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+endpoint+
   rich(s.title)+'</span>'+(s.id.startsWith('padic-')?'<small class="optional-tag">'+(window.VAL_EN?'Optional':'选讲')+'</small>':'')+'</button>';
 }
@@ -5356,8 +5356,7 @@ function renderNavigation(){
  }));
  const links=[
   {label:text.cover,ariaLabel:text.cover,position:0,icon:'M3 6h18v13H3zM7 10h10m-10 5h6',endpoint:true},
-  ...chapterLinks,
-  {label:text.tail,ariaLabel:text.tail,position:slides.length-1,icon:'M3 6h18v13H3zM8 12h8m-7 3h6',endpoint:true}
+  ...chapterLinks
  ];
  topNavigation.innerHTML=links.map(({label,ariaLabel,position,icon,endpoint})=>
   '<button type="button" data-pos="'+position+'" aria-label="'+ariaLabel+'"'+(endpoint?' class="nav-endpoint"':'')+
@@ -5365,7 +5364,7 @@ function renderNavigation(){
  ).join('');
  $('#outline').innerHTML=text.chapters.map((chapter,j)=>{
   const entries=slides.map((s,i)=>{
-   const included=s.ch===j+1||(j===0&&s.id==='cover')||(j===text.chapters.length-1&&s.id==='tail');
+   const included=s.ch===j+1||(j===0&&s.id==='cover');
    return included?outlineEntry(s,i,text):'';
   });
   return '<section><h3>'+chapter+'</h3>'+entries.join('')+'</section>';
@@ -6031,7 +6030,6 @@ function go(i,k=0,immediate=false,detail){
    board?.destroy?.();
    board=null;
    $('#stage').classList.toggle('cover',s.id==='cover');
-   $('#stage').classList.toggle('tail',s.id==='tail');
    page.dataset.id=s.id;
    page.innerHTML=template(s);
     if(s.id==="lineage")treeWatch(page);
@@ -6079,6 +6077,7 @@ window.syncLessonMode=()=>{
  go(pos,step,true,resume?pausedLecture.beat:undefined);
 };
 function loadLocation(){
+ if(/^#tail(?:\/|$)/.test(location.hash)){go(slides.length-1,0,true);return}
  const [name,k,part]=location.hash.slice(1).split('/');
  if(name==='padic'&&k==='proof'){
   go(slides.findIndex(s=>s.id==='padic-1'),0,true);return;
