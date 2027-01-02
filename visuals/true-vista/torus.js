@@ -24575,7 +24575,7 @@ async function openKrossa(canvas,packed,low){
   if(agl86>18)overlook86=true;
   else if(agl86<12)overlook86=false;
   const raster86=aloft86?Math.min(1.32,Math.max(1.045,ratio)):overlook86?Math.min(1.47,Math.max(1.16,ratio)):2;
-  const scale=uhd?target:Math.min(target,auto,raster86);
+  const scale=uhd?target:low?Math.min(target,auto):Math.min(target,auto,raster86);
   const width=Math.max(1,Math.round(w*scale)),height=Math.max(1,Math.round(h*scale));
   if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
   function frame(p,forward,right,up,lens){
@@ -24591,7 +24591,8 @@ async function openKrossa(canvas,packed,low){
   }
   vector.value.fromArray(sunward).normalize();sun.position.copy(vector.value);
   seconds.value=t;
-  world.grassBufferHeight=height;camera.userData.bufferHeight=height;
+  const lodHeight=low&&!uhd?Math.max(1,Math.round(h*Math.min(target,auto/resolution))):height;
+  world.grassBufferHeight=lodHeight;camera.userData.bufferHeight=lodHeight;
   airCover.value=cover;
   const sunHeight=T.MathUtils.smoothstep(vector.value.y,-.035,.32);
   sun.intensity=1.72*sunHeight;
@@ -25670,14 +25671,16 @@ vistaCanvas.setAttribute('aria-hidden','true');
 flightCanvas.after(vistaCanvas);
 let vista=null,vistaOpening=false,vistaGone=false,vistaFailed=false;
 let lastUnderlay=null,previewShot=null,beginTracking=false,coverSky=1,waitingAtlas=false;
-let valleyTier=2,fastSamples=0;
+let valleyTier=2,fastSamples=0,slowSamples175=0;
 function valleyBudget(ms,interval){
  if(valleyUHD.checked||!vista||+vistaCanvas.style.opacity!==1)return;
  const before=valleyTier;
  fastSamples=ms<interval*1.08+1?fastSamples+1:0;
- if(ms>interval*1.33+2)valleyTier=Math.max(0,valleyTier-1);
+ const mobile175=vista.world.small80;
+ slowSamples175=ms>interval*1.33+2?slowSamples175+1:0;
+ if(slowSamples175>=(mobile175?2:1)||ms>interval*1.9)valleyTier=Math.max(0,valleyTier-1);
  else if(fastSamples>=8)valleyTier=Math.min(2,valleyTier+1);
- if(before!==valleyTier){vista.budget(valleyTier);fastSamples=0}
+ if(before!==valleyTier){vista.budget(valleyTier);fastSamples=slowSamples175=0}
 }
 let vistaReadyAt=0,shotAfterLoad=null;
 const rads=Math.PI/180,VU=-18.02*rads,VV=-30*rads;
@@ -29361,13 +29364,15 @@ function opening125(c){
    // The clock advances on every active tick. Rendering has its own
    // budget; do not enqueue another scene while the GPU is still busy.
    const saving=eco.checked;
-   const hz=fallback?(saving?15:24):saving?(atOrbit||coarse.matches?24:30):60;
+   const mobileRiver175=!!(vista?.world.small80&&+vistaCanvas.style.opacity===1&&!atOrbit&&!fallback);
+   const hz=mobileRiver175?(saving?30:60):fallback?(saving?15:24):saving?(atOrbit||coarse.matches?24:30):60;
    const interval=1000/hz;
-   const due=clock>=nextPaint-.5;
+   const tolerance175=mobileRiver175?1.6:.5;
+   const due=clock>=nextPaint-tolerance175;
    // Low-rate weather never postpones an input frame or drives the
    // adaptive flight budget. Reuse the depth buffer between shadow updates.
-   const weatherHz=fallback?5:vista&&+vistaCanvas.style.opacity===1?(saving?(coarse.matches?20:24):30):atOrbit?(saving?12:24):displayCamera?.clearance>=155?8:saving?(coarse.matches?10:12):20;
-   const weatherDue=weather&&clock>=nextWeather-.5;
+   const weatherHz=mobileRiver175?(saving&&valleyTier===0?20:30):fallback?5:vista&&+vistaCanvas.style.opacity===1?(saving?(coarse.matches?20:24):30):atOrbit?(saving?12:24):displayCamera?.clearance>=155?8:saving?(coarse.matches?10:12):20;
+   const weatherDue=weather&&clock>=nextWeather-tolerance175;
    const requested=(running||horizon.active)&&due||dirtyTour&&(!pointer&&!held.size&&!coasting()||due)||weatherDue;
    if(!animation||(!blocked&&requested&&lens.ready?.()!==false&&(!vista||!+vistaCanvas.style.opacity||vista.available()))){
     const gap=clock-lastPaint;
@@ -29387,10 +29392,10 @@ function opening125(c){
      }
     }
     settlingGraph=direct(elapsed);lastPaint=clock;beginTracking=false;
-    if(running||horizon.active||pointer||held.size||coasting())nextPaint=clock+interval-(clock-nextPaint<interval*.6?Math.max(0,clock-nextPaint):0);
+    if(running||horizon.active||pointer||held.size||coasting())nextPaint=clock+interval-(clock-nextPaint<interval*.6?Math.max(mobileRiver175?-tolerance175:0,clock-nextPaint):0);
     else nextPaint=clock;
     const period=1000/weatherHz;
-    nextWeather=clock+period-(clock-nextWeather<period*.5?Math.max(0,clock-nextWeather):0);
+    nextWeather=clock+period-(clock-nextWeather<period*.5?Math.max(mobileRiver175?-tolerance175:0,clock-nextWeather):0);
     graphUntil=clock+870
    }else if(!blocked&&!running&&settlingGraph&&atOrbit&&clock<graphUntil){
     // Let the 2D lettering finish its inertial motion over a frozen frame.
