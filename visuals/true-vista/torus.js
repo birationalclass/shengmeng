@@ -27479,8 +27479,20 @@ function leg(a,b,t){
        dismiss();
        pause(false);
        align(false);
-       // Keep play() on the click stack for browsers requiring user activation.
+       // Both calls need the original click. Fullscreen can consume its activation.
        start(toTrack((elapsed-leg.start)*.001));
+       if(document.fullscreenElement||document.webkitFullscreenElement)return;
+       const full=document.getElementById('full'),root=document.documentElement;
+       if(!root.requestFullscreen&&root.webkitRequestFullscreen&&document.webkitExitFullscreen){
+         full.hidden=false;
+         full.onclick=async()=>{
+           try{
+             if(document.webkitFullscreenElement)await document.webkitExitFullscreen();
+             else await root.webkitRequestFullscreen();
+           }catch{}
+         };
+       }
+       if(!full.hidden)full.onclick();
      };
    }
    function begin(){
