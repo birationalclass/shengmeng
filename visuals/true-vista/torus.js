@@ -24400,7 +24400,7 @@ async function openKrossa(canvas,packed,low){
  textures.felt80.flipY=false;textures.felt80.anisotropy=low?2:4;
  world.cliffTexture=textures.cliff;world.gritTexture=textures.grit;
  world.cliffNormal=textures.cliffNormal;world.gritNormal=textures.gritNormal;
- world.assets80=Object.fromEntries(["fronds80.bin"].map(k=>[k,files.get(k)]));
+ world.assets80=Object.fromEntries(["fronds80.bin","wash174.bin"].map(k=>[k,files.get(k)]));
  files.clear();
  const renderer=new T.WebGLRenderer({canvas,alpha:true,premultipliedAlpha:false,antialias:false,powerPreference:'low-power'});
  renderer.setClearColor(0,0);
